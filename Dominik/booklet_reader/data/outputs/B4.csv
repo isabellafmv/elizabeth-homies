@@ -1,0 +1,16 @@
+booklet_id,page,row,section,date_raw,date_iso,date_precision,date_score,date_alternatives,vaccine_raw,vaccine_code,product,vaccine_score,source,lot,lot_score,expiry_raw,dose_note,stamp,flags,needs_review,notes
+B4,2,1,dtp_polio,3.4.81,1981-04-03,day,1.0,,DiTe Per Polio,DTP-IPV,,0.929,handwritten,,1.0,,,signature_only,no_stamp,True,lookup: shorthand
+B4,2,2,dtp_polio,8.6.81,1981-06-08,day,1.0,,DiTe Per Polio,DTP-IPV,,0.95,handwritten,,1.0,,,signature_only,no_stamp,False,lookup: shorthand
+B4,2,3,dtp_polio,10.8.81,1981-08-10,day,0.996,,DiTe Per Polio,DTP-IPV,,0.95,handwritten,,1.0,,,signature_only,no_stamp,False,lookup: shorthand
+B4,2,4,dtp_polio,25.8.6,,unreadable,0.0,.:0.964,DiTe Polio,DT-IPV,,0.95,handwritten,,1.0,,,signature_only,no_stamp,True,date format not recognised: '25.8.6' | lookup: shorthand
+B4,2,5,dtp_polio,1996,1996-01-01,year,0.794,,dT,dT,,0.945,handwritten,,1.0,,,none,no_stamp;year_only,True,only year known | lookup: shorthand
+B4,2,6,dtp_polio,14.09.2006,2006-09-14,day,1.0,,Boostrix® Polio dTpa-IPV Lot: AC208027AB EXP: 04.2008,dTpa-IPV,Boostrix Polio,0.725,sticker,,1.0,,,none,no_stamp,True,lookup: exact
+B4,3,1,tbe,02.04.2020,2020-04-02,day,1.0,,Encepur® N FSME / TBE,TBE,Encepur N,0.862,sticker,309741D,0.776,EXP: 10.2021,,stamp,,True,lookup: exact
+B4,3,2,tbe,04.05.2020,2020-05-04,day,1.0,,Encepur® N FSME / TBE,TBE,Encepur N,1.0,sticker,309741D,1.0,EXP: 10.2021,,stamp,,False,lookup: exact
+B4,4,1,other,11.3.02,2002-03-11,day,0.993,,Twinrix® 720/20 Hepatitis A+B,HepA+B,Twinrix,1.0,sticker,AHABB204AE,0.994,EXP: 05.2004,,stamp,,False,lookup: exact
+B4,4,2,other,15.4.02,2002-04-15,day,1.0,,Twinrix,HepA+B,Twinrix,1.0,handwritten,,1.0,,,stamp,,True,lookup: exact
+B4,4,3,other,7.10.02,2002-10-07,day,1.0,,Twinrix,HepA+B,Twinrix,1.0,handwritten,,1.0,,,stamp,,False,lookup: exact
+B4,4,4,other,22.6.05,2005-06-22,day,1.0,,Mencevax ACWY (Reise),MenACWY-PS,Mencevax ACWY,0.992,handwritten,,1.0,,,stamp,,False,lookup: exact
+B4,4,5,other,2.06.2013,2013-06-02,day,0.975,6:0.025,Dukor.. 2x,Cholera-oral,Dukoral,0.423,handwritten,,1.0,,2x,stamp,dose_number_noted,True,lookup: fuzzy | fuzzy: 'dukor' looks like 'dukoral' -- confirm
+B4,4,6,other,29.5.21,2021-05-29,day,1.0,,Spikevax,COVID-19,Spikevax,0.994,handwritten,,1.0,,,signature_only,no_stamp,True,lookup: exact
+B4,4,7,other,26.6.21,2021-06-26,day,1.0,,Spikevax,COVID-19,Spikevax,1.0,handwritten,,1.0,,,signature_only,no_stamp,False,lookup: exact
