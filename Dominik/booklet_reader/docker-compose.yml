@@ -1,0 +1,11 @@
+# The vision model is NOT in a container: OrbStack/Docker on macOS has no GPU access,
+# so Ollama runs natively (Metal) and containers reach it via host.docker.internal.
+services:
+  tools:
+    build: .
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434
+      VLM_MODEL: qwen3-vl:8b-instruct
+    volumes:
+      - .:/app                                                   # code + data/ (outputs)
+      - "../../GSK Data/03_Vaccination_booklets:/data/booklets:ro" # original pack photos

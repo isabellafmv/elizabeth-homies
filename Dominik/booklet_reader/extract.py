@@ -1,0 +1,447 @@
+"""Booklet photo(s) -> Booklet table with per-field uncertainty.
+
+    python extract.py /data/booklets/B4_Furrer_p1-2.jpg /data/booklets/B4_Furrer_p3-4.jpg --id B4
+
+Pass all photos of one booklet, the personal-data page first: its date of birth is
+needed to read two-digit years (".81" -> 1981) and to check dates.
+
+Uncertainty per field (schema.FieldConfidence):
+  p_model  token probabilities from the vision model (weakest token in the value)
+  p_check  checks in code: date parses and fits, vaccine found in lookup, ...
+  score    p_model * p_check -> needs_review below REVIEW_BELOW or on a blocking note
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import csv
+import json
+import math
+import os
+import re
+import time
+from datetime import date
+from pathlib import Path
+
+import httpx
+
+from lookup.lookup import match
+from schema import (REFERENCE_DATE, REVIEW_BELOW, Alternative, Booklet, DatePrecision, Entry,
+                    FieldConfidence, Flag, Patient, Section, Sex, Source)
+
+OLLAMA = os.environ.get("OLLAMA_URL", "http://host.docker.internal:11434")
+MODEL = os.environ.get("VLM_MODEL", "qwen3-vl:8b-instruct")
+
+S = {"type": "string"}
+SN = {"type": ["string", "null"]}
+FORMAT = {
+    "type": "object",
+    "properties": {"pages": {"type": "array", "items": {
+        "type": "object",
+        "properties": {
+            "page_number": {"type": ["integer", "null"]},
+            "section_title": S,
+            "patient": {"type": ["object", "null"], "properties": {
+                "last_name": SN, "first_name": SN, "date_of_birth": SN, "sex": SN,
+                "street": SN, "postcode_city": SN, "allergies": SN}},
+            "rows": {"type": "array", "items": {
+                "type": "object",
+                "properties": {
+                    "date_as_written": S,
+                    "vaccine_as_written": S,
+                    "source": {"type": "string", "enum": ["sticker", "handwritten", "both"]},
+                    "lot": SN,
+                    "sticker_expiry": SN,
+                    "dose_note": SN,
+                    "stamp": {"type": "string", "enum": ["stamp", "signature_only", "none"]},
+                    "illegible": {"type": "boolean"},
+                },
+                "required": ["date_as_written", "vaccine_as_written", "source", "stamp", "illegible"]}},
+        },
+        "required": ["section_title", "rows"]}}},
+    "required": ["pages"],
+}
+
+PROMPT = """This photo shows an open Swiss vaccination booklet (two pages, German or French).
+Transcribe it exactly. For each page give the printed section title, the personal data if
+the page has it, and every filled table row from top to bottom. Skip empty rows.
+- date_as_written: the date in the Datum/Date column exactly as written. Do not reformat.
+- vaccine_as_written: the vaccine from the sticker and/or handwriting, exactly as written,
+  including any handwritten remark in that cell (e.g. "lt. Pat.", "recopié", "(Reise)").
+- lot: the lot / Ch.-B. number if present.
+- sticker_expiry: the "EXP:" value on the sticker. It is NOT the vaccination date.
+- dose_note: dose numbering or remarks like "1/2", "1re dose", "2.", "Booster", "Auffrischung".
+- stamp: "stamp" if there is a printed stamp, "signature_only" if only a signature, else "none".
+- If a field is not in the row at all (no lot, no dose note ...), use null.
+- If a character is there but cannot be read with certainty, write "?" in its place and
+  set illegible=true. Never guess a character.
+- Handwritten abbreviations are common, e.g. DiTePer, DiTe, DTPa, dT, Td, IPV, Polio, MMR,
+  ROR, FSME. Copy them letter by letter."""
+
+SECTIONS = [
+    (r"diphth|dipht|tetan|tétan|pertuss|coqueluche|polio", Section.dtp_polio),
+    (r"masern|rougeole|morbillo|mumps|röteln|rubéole", Section.mmr),
+    (r"fsme|frühsommer|encéphalite|encefalite|tbe", Section.tbe),
+    (r"grippe|influenza", Section.influenza),
+    (r"andere|autres|altre", Section.other),
+]
+
+# --- model call ------------------------------------------------------------------------
+
+
+def call_model(image_path: str, model: str) -> tuple[str, list[dict]]:
+    img = base64.b64encode(open(image_path, "rb").read()).decode()
+    r = httpx.post(f"{OLLAMA}/api/chat", timeout=900, json={
+        "model": model, "stream": False, "think": False, "format": FORMAT,
+        "logprobs": True, "top_logprobs": 5,
+        "options": {"temperature": 0},
+        "messages": [{"role": "user", "content": PROMPT, "images": [img]}],
+    })
+    r.raise_for_status()
+    body = r.json()
+    content = body["message"].get("content", "")
+    if not content.strip():
+        raise RuntimeError(f"empty answer from {model}; use an instruct (non-thinking) model")
+    return content, body.get("logprobs") or []
+
+
+# --- JSON value spans + token alignment ------------------------------------------------
+
+
+def value_spans(s: str) -> dict[tuple, tuple[int, int]]:
+    """Char span of every leaf value in a JSON text, keyed by path ('pages', 0, 'rows', 2, 'lot')."""
+    out: dict[tuple, tuple[int, int]] = {}
+
+    def ws(i):
+        while i < len(s) and s[i] in " \t\r\n":
+            i += 1
+        return i
+
+    def string_end(i):  # i at opening quote -> index of closing quote
+        j = i + 1
+        while s[j] != '"':
+            j += 2 if s[j] == "\\" else 1
+        return j
+
+    def val(i, path):
+        i = ws(i)
+        c = s[i]
+        if c == "{":
+            i = ws(i + 1)
+            if s[i] == "}":
+                return i + 1
+            while True:
+                j = string_end(i)
+                key = json.loads(s[i:j + 1])
+                i = ws(j + 1) + 1                      # skip ':'
+                i = ws(val(i, path + (key,)))
+                if s[i] == "}":
+                    return i + 1
+                i = ws(i + 1)                          # skip ','
+        if c == "[":
+            i, k = ws(i + 1), 0
+            if s[i] == "]":
+                return i + 1
+            while True:
+                i = ws(val(i, path + (k,)))
+                k += 1
+                if s[i] == "]":
+                    return i + 1
+                i = ws(i + 1)
+        if c == '"':
+            j = string_end(i)
+            out[path] = (i + 1, j)
+            return j + 1
+        m = re.compile(r"-?[0-9.eE+]+|true|false|null").match(s, i)
+        out[path] = (i, m.end())
+        return m.end()
+
+    val(0, ())
+    return out
+
+
+class TokenConfidence:
+    def __init__(self, content: str, tokens: list[dict]):
+        self.content = content
+        self.ok = bool(tokens)
+        self.spans = value_spans(content)
+        # char index -> byte offset, so token byte ranges can be compared with value spans
+        self.byte_at = [0]
+        for ch in content:
+            self.byte_at.append(self.byte_at[-1] + len(ch.encode()))
+        self.toks, pos = [], 0
+        for t in tokens:
+            b = bytes(t.get("bytes") or t["token"].encode())
+            self.toks.append((pos, pos + len(b), t))
+            pos += len(b)
+        if pos != self.byte_at[-1]:
+            self.ok = False   # tokens do not reproduce the text: no token-level confidence
+
+    def field(self, path: tuple, keep=None) -> FieldConfidence:
+        if not self.ok or path not in self.spans:
+            return FieldConfidence(notes=["no token probabilities"] if not self.ok else [])
+        cs, ce = self.spans[path]
+        bs, be = self.byte_at[cs], self.byte_at[ce]
+        if bs == be:   # empty string: use the token holding the closing quote
+            bs, be = max(bs - 1, 0), be + 1
+        toks = [t for s, e, t in self.toks if s < be and e > bs]
+        if keep:
+            kept = [t for t in toks if keep(t["token"])]
+            toks = kept or toks
+        if not toks:
+            return FieldConfidence()
+        weakest = min(toks, key=lambda t: t["logprob"])
+        alts = [Alternative(text=a["token"], p=round(math.exp(a["logprob"]), 3))
+                for a in weakest.get("top_logprobs", [])
+                if a["token"] != weakest["token"] and math.exp(a["logprob"]) >= 0.02][:3]
+        return FieldConfidence(p_model=round(math.exp(weakest["logprob"]), 3),
+                               weakest=weakest["token"], alternatives=alts)
+
+
+# --- parsing + checks --------------------------------------------------------------------
+
+
+def parse_date(raw: str | None, dob: date | None, expiry: str | None = None):
+    """-> (date | None, precision, p_check, notes). Never fills in an unreadable part."""
+    if not raw or not raw.strip():
+        return None, DatePrecision.unreadable, 0.0, ["no date"]
+    t = raw.strip().replace(" ", "")
+    notes: list[str] = []
+    m = re.fullmatch(r"([0-9?]{1,2})[./\-]([0-9?]{1,2})[./\-]([0-9?]{2}|[0-9?]{4})", t)
+    if m:
+        d, mo, y = m.groups()
+    elif re.fullmatch(r"[0-9?]{4}", t):
+        d, mo, y = None, None, t
+    elif (m := re.fullmatch(r"([0-9?]{1,2})[./\-]([0-9?]{4})", t)):
+        d, (mo, y) = None, m.groups()
+    else:
+        return None, DatePrecision.unreadable, 0.0, [f"date format not recognised: {raw!r}"]
+    if "?" in y:
+        return None, DatePrecision.unreadable, 0.0, ["year unreadable"]
+    precision = DatePrecision.day
+    if d is None or "?" in d:
+        precision = DatePrecision.month
+        d = "1"
+    if mo is None or "?" in mo:
+        precision = DatePrecision.year
+        mo = "1"
+    if precision != DatePrecision.day:
+        notes.append(f"only {precision.value} known")
+    years = [int(y)] if len(y) == 4 else [1900 + int(y), 2000 + int(y)]
+    cands = []
+    for yy in years:
+        try:
+            dt = date(yy, int(mo), int(d))
+        except ValueError:
+            continue
+        if dt <= REFERENCE_DATE and (dob is None or dt >= date(dob.year, 1, 1) if precision == DatePrecision.year
+                                     else dob is None or dt >= dob):
+            cands.append(dt)
+    if not cands:
+        return None, precision, 0.0, notes + [f"impossible date {raw!r} (before birth, after today or invalid)"]
+    p = 1.0
+    if len(cands) > 1:
+        notes.append(f"century ambiguous: {[c.isoformat() for c in cands]}")
+        p = 0.5
+    dt = max(cands)
+    if expiry and (em := re.fullmatch(r"\s*(\d{1,2})[./](\d{4})\s*", expiry)):
+        if dt > date(int(em.group(2)), int(em.group(1)), 28):
+            notes.append(f"date after sticker expiry {expiry}: date or expiry misread?")
+            p *= 0.5
+    if precision != DatePrecision.day:
+        p *= 0.8
+    return dt, precision, p, notes
+
+
+def finish(fc: FieldConfidence, p_check: float = 1.0, notes=(), force_review=False) -> FieldConfidence:
+    fc.p_check = round(p_check, 3)
+    fc.notes += list(notes)
+    fc.score = round((fc.p_model if fc.p_model is not None else 1.0) * p_check, 3)
+    fc.needs_review = force_review or fc.score < REVIEW_BELOW
+    return fc
+
+
+# Swiss cities seen in booklets -> canton. Only a hint: the pharmacy's canton is what counts.
+CITY_CANTON = {"zürich": "ZH", "zurich": "ZH", "winterthur": "ZH", "bern": "BE", "biel": "BE", "thun": "BE",
+               "neuchâtel": "NE", "neuchatel": "NE", "la chaux-de-fonds": "NE", "brig": "VS", "sion": "VS",
+               "sierre": "VS", "visp": "VS", "lausanne": "VD", "vevey": "VD", "montreux": "VD", "genève": "GE",
+               "geneve": "GE", "basel": "BS", "luzern": "LU", "st. gallen": "SG", "fribourg": "FR",
+               "lugano": "TI", "bellinzona": "TI", "chur": "GR", "aarau": "AG", "zug": "ZG", "solothurn": "SO"}
+
+
+def build_patient(pt: dict, path: tuple, tc: TokenConfidence) -> Patient:
+    conf = {}
+    dob_raw = pt.get("date_of_birth")
+    dob, prec, p, notes = parse_date(dob_raw, None)
+    if dob and prec != DatePrecision.day:
+        dob = None
+    conf["date_of_birth"] = finish(tc.field(path + ("date_of_birth",)), p, notes, prec != DatePrecision.day)
+    sex_raw = (pt.get("sex") or "").strip().lower()
+    sex = Sex.female if sex_raw in {"w", "f", "weiblich", "féminin", "femme"} else \
+        Sex.male if sex_raw in {"m", "männlich", "masculin", "homme"} else Sex.unknown
+    conf["sex"] = finish(tc.field(path + ("sex",)), 1.0 if sex != Sex.unknown else 0.0,
+                         [] if sex != Sex.unknown else [f"sex not recognised: {sex_raw!r}"])
+    pc = pt.get("postcode_city") or ""
+    m = re.search(r"\b(\d{4})\s+(.+)", pc)
+    postcode, city = (m.group(1), m.group(2).strip()) if m else (None, pc.strip() or None)
+    canton = CITY_CANTON.get((city or "").lower())
+    conf["postcode_city"] = finish(tc.field(path + ("postcode_city",)), 1.0 if canton else 0.5,
+                                   [] if canton else ["canton not derived: confirm"], not canton)
+    for k in ("last_name", "first_name"):
+        missing = not (pt.get(k) or "").strip()
+        conf[k] = finish(tc.field(path + (k,)), 0.0 if missing else 1.0,
+                         ["not read: fill in by hand"] if missing else [])
+    conf["allergies"] = finish(tc.field(path + ("allergies",)))
+    if dob is None:
+        conf["date_of_birth"].notes.append("date of birth missing: age and date checks impossible")
+        conf["date_of_birth"].needs_review = True
+    return Patient(last_name=pt.get("last_name"), first_name=pt.get("first_name"),
+                   date_of_birth_raw=dob_raw, date_of_birth=dob, sex=sex, postcode=postcode,
+                   city=city, canton=canton, allergies_raw=pt.get("allergies"), confidence=conf)
+
+
+def clean_optional(v: str | None) -> str | None:
+    """'?', '', '-' for an optional field mean 'not there', not 'unreadable'."""
+    if v is None or v.strip() in {"", "?", "-", "--", "n/a", "null"}:
+        return None
+    return v.strip()
+
+
+def build_entry(row: dict, page_no: int, row_no: int, section: Section, path: tuple,
+                tc: TokenConfidence, dob: date | None) -> Entry:
+    row = dict(row)
+    for k in ("lot", "sticker_expiry", "dose_note"):
+        row[k] = clean_optional(row.get(k))
+    if row["lot"]:
+        row["lot"] = re.sub(r"^(lot|ch\.?-?b\.?|ch\.)\s*:?\s*", "", row["lot"], flags=re.I) or None
+    flags: set[Flag] = set()
+    conf: dict[str, FieldConfidence] = {}
+    date_raw, vac_raw = row.get("date_as_written"), row.get("vaccine_as_written")
+    expiry = row.get("sticker_expiry")
+
+    dt, prec, p, notes = parse_date(date_raw, dob, expiry)
+    if dob is None:
+        notes.append("no date of birth: dates not checked against birth")
+    conf["date"] = finish(tc.field(path + ("date_as_written",)), p, notes, prec != DatePrecision.day)
+    if prec == DatePrecision.year:
+        flags.add(Flag.year_only)
+
+    m = match(vac_raw, section.value)
+    alias_bits = (m.matched or "").lower()
+    keep = (lambda tok: (x := re.sub(r"[^0-9a-zà-ÿ]", "", tok.lower())) != "" and x in alias_bits) \
+        if m.matched else None
+    conf["vaccine"] = finish(tc.field(path + ("vaccine_as_written",), keep), m.score,
+                             [f"lookup: {m.method}"] + m.notes, m.method in {"fuzzy", "none"})
+    if m.method == "none":
+        flags.add(Flag.unknown_product)
+    if any(n.startswith("section_mismatch") for n in m.notes):
+        flags.add(Flag.section_mismatch)
+        conf["vaccine"].needs_review = True
+
+    for key, field in [("source", "source"), ("lot", "lot"), ("expiry", "sticker_expiry"),
+                       ("dose_note", "dose_note"), ("stamp", "stamp")]:
+        conf[key] = finish(tc.field(path + (field,)))
+
+    text = f"{vac_raw or ''} {row.get('dose_note') or ''}"
+    if row.get("illegible") or "?" in (date_raw or "") + (vac_raw or ""):
+        flags.add(Flag.illegible)
+    if re.search(r"lt\.?\s*pat|laut pat|selon (le )?patient|sec\. paziente", text, re.I):
+        flags.add(Flag.patient_reported)
+    if re.search(r"recopi|übertrag|kopie|copia", text, re.I):
+        flags.add(Flag.copied_entry)
+    if row.get("stamp") in {"signature_only", "none"}:
+        flags.add(Flag.no_stamp)
+    if row.get("dose_note") or re.search(r"\b\d\s*/\s*\d\b|1re|2e|\b\d\.\s*$", text):
+        flags.add(Flag.dose_number_noted)
+    if flags & {Flag.illegible, Flag.patient_reported, Flag.copied_entry}:
+        for k in ("date", "vaccine"):
+            conf[k].needs_review = True
+
+    src = row.get("source") or "handwritten"
+    return Entry(page=page_no, row=row_no, section=section, date_raw=date_raw, date_iso=dt,
+                 date_precision=prec, source=Source(src), vaccine_raw=vac_raw, product=m.product,
+                 vaccine_code=m.code, lot=row.get("lot"), expiry_raw=expiry,
+                 dose_note=row.get("dose_note"), stamp=row.get("stamp"),
+                 flags=sorted(flags, key=lambda f: f.value), confidence=conf)
+
+
+def section_of(title: str) -> Section:
+    for pat, sec in SECTIONS:
+        if re.search(pat, title or "", re.I):
+            return sec
+    return Section.other
+
+
+def extract(images: list[str], booklet_id: str, model: str) -> Booklet:
+    pages_out, patient = [], None
+    for img in images:
+        t = time.time()
+        content, tokens = call_model(img, model)
+        tc = TokenConfidence(content, tokens)
+        data = json.loads(content)
+        print(f"  {Path(img).name}: {time.time() - t:.0f}s, token probabilities "
+              f"{'ok' if tc.ok else 'MISSING'}")
+        for pi, pg in enumerate(data.get("pages", [])):
+            if pg.get("patient") and any(pg["patient"].values()) and patient is None:
+                patient = build_patient(pg["patient"], ("pages", pi, "patient"), tc)
+            pages_out.append((pg, pi, tc, Path(img).name))
+
+    patient = patient or Patient()
+    entries, fallback_page = [], 0
+    for pg, pi, tc, img in pages_out:
+        fallback_page += 1
+        page_no = pg.get("page_number") or fallback_page
+        sec = section_of(pg.get("section_title", ""))
+        for ri, row in enumerate(pg.get("rows", [])):
+            entries.append(build_entry(row, page_no, ri + 1, sec, ("pages", pi, "rows", ri), tc,
+                                       patient.date_of_birth))
+    text = " ".join(pg.get("section_title", "") for pg, *_ in pages_out).lower()
+    lang = "fr" if re.search(r"rougeole|tétanos|autres|grippe saisonni|données", text) else "de"
+    return Booklet(booklet_id=booklet_id, language=lang, patient=patient, entries=entries)
+
+
+def write_csv(b: Booklet, path: Path):
+    cols = ["booklet_id", "page", "row", "section", "date_raw", "date_iso", "date_precision",
+            "date_score", "date_alternatives", "vaccine_raw", "vaccine_code", "product",
+            "vaccine_score", "source", "lot", "lot_score", "expiry_raw", "dose_note", "stamp",
+            "flags", "needs_review", "notes"]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        for e in b.entries:
+            c = e.confidence
+            w.writerow(dict(
+                booklet_id=b.booklet_id, page=e.page, row=e.row, section=e.section.value,
+                date_raw=e.date_raw, date_iso=e.date_iso, date_precision=e.date_precision.value,
+                date_score=c["date"].score,
+                date_alternatives=" ".join(f"{a.text}:{a.p}" for a in c["date"].alternatives),
+                vaccine_raw=e.vaccine_raw, vaccine_code=e.vaccine_code, product=e.product,
+                vaccine_score=c["vaccine"].score, source=e.source.value, lot=e.lot,
+                lot_score=c["lot"].score, expiry_raw=e.expiry_raw, dose_note=e.dose_note,
+                stamp=e.stamp, flags=";".join(f.value for f in e.flags),
+                needs_review=any(x.needs_review for x in c.values()),
+                notes=" | ".join(n for x in c.values() for n in x.notes)))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("images", nargs="+", help="photos of one booklet, personal-data page first")
+    ap.add_argument("--id", required=True)
+    ap.add_argument("--model", default=MODEL)
+    ap.add_argument("--out", default="data/outputs")
+    a = ap.parse_args()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    print(f"{a.id}: {len(a.images)} photo(s) with {a.model}")
+    b = extract(a.images, a.id, a.model)
+    (out / f"{a.id}.json").write_text(b.model_dump_json(indent=2), encoding="utf-8")
+    write_csv(b, out / f"{a.id}.csv")
+    p = b.patient
+    print(f"  patient: {p.first_name} {p.last_name}, {p.sex.value}, born {p.date_of_birth} "
+          f"(age {p.age_years}), {p.city} -> {p.canton}")
+    review = sum(any(x.needs_review for x in e.confidence.values()) for e in b.entries)
+    print(f"  {len(b.entries)} rows, {review} need review -> {out / (a.id + '.csv')}")
+
+
+if __name__ == "__main__":
+    main()
