@@ -14,9 +14,18 @@ import { DEMO_CASES, needsConfirmation, type DemoCase, type Sex } from './demo'
 import { LANGS, hasTemplate, t, type Lang } from './i18n'
 import { CANTONS, VACCINES } from './lib/constants'
 import { TODAY } from './lib/light'
+import { fillFromPerson, validAge } from './lib/person'
 import { freshSession, type BookletRow, type Decision, type Screen, type Session } from './types'
 
 const restartTimer = () => ({ timerStart: performance.now(), timerStop: null })
+
+/** Sex is only used for the pregnancy question: male -> 'no'; otherwise asked, unless already answered. */
+function withSex(facts: Session['facts'], sex: Sex, answered: string[]): Session['facts'] {
+  const out = { ...facts }
+  if (sex === 'm') out.pregnant = 'no'
+  else if (!answered.includes('pregnant')) delete out.pregnant
+  return out
+}
 
 const rowsFrom = (entries: HistoryEntry[], autoConfirm = false): BookletRow[] => entries.map((entry) => ({
   entry,
@@ -26,13 +35,18 @@ const rowsFrom = (entries: HistoryEntry[], autoConfirm = false): BookletRow[] =>
 /** A demo case as a fresh session: its canton, language, facts and booklet. */
 function demoStart(c: DemoCase, skip: boolean): { session: Session; screen: Screen } {
   const rows = rowsFrom(c.booklet, skip)
+  // With a booklet, age and sex come from its first page (as the reader would return them).
+  const entry = c.person
+    ? fillFromPerson({ age: '', sex: 'x', vaccines: c.vaccines, error: false }, c.person, TODAY)
+    : { age: String(c.age), sex: c.sex, vaccines: c.vaccines, error: false }
   return {
     session: {
       ...freshSession(),
       demo: c.id,
-      entry: { age: String(c.age), sex: c.sex, vaccines: c.vaccines, error: false },
-      facts: { has_record: c.hasRecord, ...(c.sex === 'm' ? { pregnant: 'no' } : {}) },
+      entry,
+      facts: withSex({ has_record: c.hasRecord }, entry.sex, []),
       rows,
+      person: c.person,
       hasBooklet: rows.length > 0,
       autoNo: skip,
       ...restartTimer(),
@@ -142,22 +156,33 @@ export default function App() {
   }
 
   const submitEntry = (booklet: boolean) => {
-    const age = Number(s.entry.age)
-    if (s.entry.age === '' || !Number.isInteger(age) || age < 0 || age > 130) {
+    // With a booklet, age and sex may come from it: they can be typed in after the scan.
+    if ((!booklet || s.entry.age !== '') && !validAge(s.entry.age)) {
       patch({ entry: { ...s.entry, error: true } })
       return
     }
-    // Sex is only used for the pregnancy question; booklet = documentation present (D03 p.3).
-    const facts = { ...s.facts, has_record: booklet ? 'yes' : 'no' } as Session['facts']
-    if (s.entry.sex === 'm') facts.pregnant = 'no'
-    else if (!s.answered.includes('pregnant')) delete facts.pregnant
-    patch({ facts, hasBooklet: booklet })
+    // booklet = documentation present (D03 p.3)
+    patch({ facts: withSex({ ...s.facts, has_record: booklet ? 'yes' : 'no' }, s.entry.sex, s.answered), hasBooklet: booklet })
     setScreen(booklet ? 'booklet' : 'questions')
   }
 
   const upload = async (files: File[]) => {
-    const entries = await readBooklet(files)
-    setS((prev) => ({ ...prev, rows: [...prev.rows, ...rowsFrom(entries)] }))
+    const { person, entries } = await readBooklet(files)
+    setS((prev) => ({
+      ...prev,
+      rows: [...prev.rows, ...rowsFrom(entries)],
+      person: person ?? prev.person,
+      entry: fillFromPerson(prev.entry, person, TODAY),
+    }))
+  }
+
+  const bookletDone = () => {
+    if (!validAge(s.entry.age)) {
+      patch({ entry: { ...s.entry, error: true } })
+      return
+    }
+    patch({ facts: withSex(s.facts, s.entry.sex, s.answered) })
+    setScreen('questions')
   }
   const decide = (i: number, d: Decision) => setS((prev) => ({
     ...prev, rows: prev.rows.map((r, j) => (j === i ? { ...r, decision: d } : r)),
@@ -183,8 +208,8 @@ export default function App() {
   } else if (screen === 'entry') {
     body = <EntryScreen T={T} entry={s.entry} onChange={(entry) => patch({ entry })} onSubmit={submitEntry} />
   } else if (screen === 'booklet') {
-    body = <BookletScreen T={T} rows={s.rows} uploadEnabled={!USE_MOCK && !s.demo} onUpload={upload} onDecide={decide}
-      onDone={() => setScreen('questions')} />
+    body = <BookletScreen T={T} rows={s.rows} entry={s.entry} person={s.person} uploadEnabled={!USE_MOCK && !s.demo}
+      onEntry={(entry) => patch({ entry })} onUpload={upload} onDecide={decide} onDone={bookletDone} />
   } else if (screen === 'questions') {
     body = <QuestionScreen T={T} fact={fresh?.next_questions[0] ?? null} number={s.answered.length + 1} onAnswer={answer} />
   } else if (screen === 'patient' && patientAnswer) {

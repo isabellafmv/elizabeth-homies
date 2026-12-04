@@ -186,5 +186,12 @@
   "booklet_confidence": "Lesesicherheit {pct} %",
   "ui_low_confidence": "Kantonsangabe unsicher",
   "ui_api_error": "Die Regel-API antwortet nicht. Läuft sie (uvicorn api.main:app)?",
-  "ui_loading": "Wird berechnet …"
+  "ui_loading": "Wird berechnet …",
+  "entry_age_hint_booklet": "Mit Impfausweis kann das Feld leer bleiben: Alter und Geschlecht werden, wenn möglich, aus dem Ausweis gelesen und sonst nach dem Scan eingegeben.",
+  "booklet_person_title": "Personalien",
+  "booklet_person_read": "aus dem Ausweis gelesen",
+  "booklet_person_birth": "Geburtsdatum {date} → {age} Jahre",
+  "booklet_person_unsure": "Unsicher gelesen («{text}»): Alter und Geschlecht bitte von Hand eingeben.",
+  "booklet_person_missing": "Nicht aus dem Ausweis gelesen: Alter und Geschlecht bitte von Hand eingeben.",
+  "booklet_age_needed": "Bitte zuerst das Alter eingeben (0–130 Jahre)."
 }

@@ -294,3 +294,11 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .sources li.mock-quote { color: var(--muted); border-style: dashed; }
 .version { font-size: 0.78rem; color: var(--muted); margin-top: 18px; }
 #app > .error { background: var(--red-soft); border: 1px solid #efb9b4; border-radius: 12px; padding: 8px 12px; }
+/* ---- Personal details read from the booklet ------------------------------- */
+fieldset.person { background: #faf9fb; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px 14px; margin: 6px 0 16px; }
+fieldset.person legend { padding: 0 6px; }
+.person-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.person-row input[type="number"] { font: inherit; font-family: var(--mono); font-size: 1.2rem; width: 100px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.person-row input[aria-invalid="true"] { border-color: var(--red); }
+.warn-text { color: #6b4b00; background: var(--amber-soft); border-radius: 8px; padding: 6px 10px; }
+.sr-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

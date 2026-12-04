@@ -3,6 +3,7 @@
 // typed-in case; in mock mode (npm run dev:mock) api/mock.ts answers them.
 import type { HistoryEntry, Vaccine, YesNoUnknown } from './api/contracts'
 import type { Lang } from './i18n'
+import type { BookletPerson } from './lib/person'
 
 export type DemoId = 'gsk' | 'rochat' | 'morand'
 export type Sex = 'f' | 'm' | 'x'
@@ -17,6 +18,7 @@ export interface DemoCase {
   vaccines: Vaccine[] // requested; empty = all eight
   hasRecord: YesNoUnknown
   booklet: HistoryEntry[] // as the booklet reader would return it
+  person: BookletPerson | null // "Données personnelles" as read from page 1; pre-fills age and sex
 }
 
 // Low-confidence entries (< 0.8) must be confirmed by the pharmacist (reader/README.md).
@@ -38,11 +40,13 @@ const B5_MORAND: HistoryEntry[] = [
 
 export const DEMO_CASES: DemoCase[] = [
   { id: 'gsk', titleKey: 'case_gsk', canton: 'ZH', lang: 'de', age: 55, sex: 'x',
-    vaccines: ['influenza', 'herpes_zoster'], hasRecord: 'yes', booklet: [] },
+    vaccines: ['influenza', 'herpes_zoster'], hasRecord: 'yes', booklet: [], person: null },
   { id: 'rochat', titleKey: 'case_rochat', canton: 'NE', lang: 'fr', age: 67, sex: 'm',
-    vaccines: [], hasRecord: 'yes', booklet: B2_ROCHAT },
+    vaccines: [], hasRecord: 'yes', booklet: B2_ROCHAT,
+    person: { birth_date: '1959-08-02', sex: 'm', confidence: 0.95, raw_text: 'Date de naissance 02.08.1959 · Sexe m' } },
   { id: 'morand', titleKey: 'case_morand', canton: 'VD', lang: 'fr', age: 19, sex: 'f',
-    vaccines: ['meningococcal'], hasRecord: 'yes', booklet: B5_MORAND },
+    vaccines: ['meningococcal'], hasRecord: 'yes', booklet: B5_MORAND,
+    person: { birth_date: '2007-09-30', sex: 'f', confidence: 0.95, raw_text: 'Date de naissance 30.09.2007 · Sexe F' } },
 ]
 
 /** Booklet entries the pharmacist has to confirm or reject (same threshold as the engine). */

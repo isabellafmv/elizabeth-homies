@@ -1,6 +1,7 @@
 // The only place the web app talks to the backend. Nothing is cached or stored:
 // no localStorage, no cookies with patient data.
 import type { DemoId } from '../demo'
+import type { BookletRead } from '../lib/person'
 import type { EvaluateRequest, EvaluateResponse, HistoryEntry } from './contracts'
 import { mockEvaluate } from './mock'
 
@@ -20,10 +21,12 @@ export async function evaluate(req: EvaluateRequest, demo: DemoId | null = null)
   return r.json()
 }
 
-export async function readBooklet(pages: File[]): Promise<HistoryEntry[]> {
+/** Today the API returns a bare list; the proposed shape adds the person (lib/person.ts). Both work. */
+export async function readBooklet(pages: File[]): Promise<BookletRead> {
   const form = new FormData()
   pages.forEach((p) => form.append('pages', p))
   const r = await fetch('/api/read-booklet', { method: 'POST', body: form })
   if (!r.ok) throw new Error(`read-booklet failed: ${r.status}`)
-  return r.json()
+  const body: HistoryEntry[] | BookletRead = await r.json()
+  return Array.isArray(body) ? { person: null, entries: body } : body
 }

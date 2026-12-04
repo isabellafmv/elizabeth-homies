@@ -186,5 +186,12 @@
   "booklet_confidence": "Affidabilità di lettura {pct} %",
   "ui_low_confidence": "Dato cantonale incerto",
   "ui_api_error": "L'API delle regole non risponde. È avviata (uvicorn api.main:app)?",
-  "ui_loading": "Calcolo in corso …"
+  "ui_loading": "Calcolo in corso …",
+  "entry_age_hint_booklet": "Con il libretto il campo può restare vuoto: età e sesso vengono letti dal libretto se possibile, altrimenti inseriti dopo la scansione.",
+  "booklet_person_title": "Dati personali",
+  "booklet_person_read": "letto dal libretto",
+  "booklet_person_birth": "Data di nascita {date} → {age} anni",
+  "booklet_person_unsure": "Lettura incerta («{text}»): inserire età e sesso a mano.",
+  "booklet_person_missing": "Non letto dal libretto: inserire età e sesso a mano.",
+  "booklet_age_needed": "Inserire prima l’età (0–130 anni)."
 }

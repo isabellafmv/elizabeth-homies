@@ -65,6 +65,7 @@ export function EntryScreen({ T, entry, onChange, onSubmit }: EntryProps) {
             <span className="muted">{T('entry_age_unit')}</span>
           </div>
           {entry.error && <p className="error" id="age-error" role="alert">{T('entry_age_invalid')}</p>}
+          <p className="hint">{T('entry_age_hint_booklet')}</p>
         </div>
 
         <fieldset>

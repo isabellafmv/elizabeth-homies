@@ -186,5 +186,12 @@
   "booklet_confidence": "Fiabilité de lecture {pct} %",
   "ui_low_confidence": "Donnée cantonale incertaine",
   "ui_api_error": "L’API des règles ne répond pas. Est-elle lancée (uvicorn api.main:app) ?",
-  "ui_loading": "Calcul en cours …"
+  "ui_loading": "Calcul en cours …",
+  "entry_age_hint_booklet": "Avec un carnet, le champ peut rester vide : l’âge et le sexe sont lus dans le carnet si possible, sinon saisis après la lecture.",
+  "booklet_person_title": "Données personnelles",
+  "booklet_person_read": "lu dans le carnet",
+  "booklet_person_birth": "Date de naissance {date} → {age} ans",
+  "booklet_person_unsure": "Lecture incertaine (« {text} ») : merci de saisir l’âge et le sexe à la main.",
+  "booklet_person_missing": "Pas lu dans le carnet : merci de saisir l’âge et le sexe à la main.",
+  "booklet_age_needed": "Merci de saisir d’abord l’âge (0–130 ans)."
 }

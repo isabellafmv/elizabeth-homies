@@ -1,5 +1,6 @@
 import type { HistoryEntry, PatientFacts, Vaccine } from './api/contracts'
 import type { DemoId, Sex } from './demo'
+import type { BookletPerson } from './lib/person'
 
 export type Screen = 'setup' | 'start' | 'entry' | 'booklet' | 'questions' | 'results' | 'patient'
 
@@ -19,6 +20,7 @@ export interface Session {
   facts: Omit<PatientFacts, 'age' | 'history'> // yes/no answers, incl. has_record
   answered: string[] // facts answered on the question screen, in order (for "Your answers")
   rows: BookletRow[]
+  person: BookletPerson | null // personal data read from the booklet, if any
   hasBooklet: boolean
   timerStart: number | null
   timerStop: number | null
@@ -35,6 +37,7 @@ export const freshSession = (): Session => ({
   facts: {},
   answered: [],
   rows: [],
+  person: null,
   hasBooklet: false,
   timerStart: null,
   timerStop: null,

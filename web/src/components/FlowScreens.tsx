@@ -1,19 +1,57 @@
 // Booklet check and the counter questions.
 import { useState } from 'react'
+import type { Sex } from '../demo'
 import { formatDate } from '../i18n'
-import type { BookletRow, Decision, T } from '../types'
+import { TODAY } from '../lib/light'
+import { ageAt, isCertain, type BookletPerson } from '../lib/person'
+import type { BookletRow, Decision, EntryForm, T } from '../types'
 import { HARD_STOPS } from '../types'
 
 interface BookletProps {
   T: T
   rows: BookletRow[]
+  entry: EntryForm
+  person: BookletPerson | null
   uploadEnabled: boolean
+  onEntry: (e: EntryForm) => void
   onUpload: (files: File[]) => Promise<void>
   onDecide: (index: number, d: Decision) => void
   onDone: () => void
 }
 
-export function BookletScreen({ T, rows, uploadEnabled, onUpload, onDecide, onDone }: BookletProps) {
+/** Age and sex: read from the booklet's first page if certain, otherwise typed in here. */
+function PersonFields({ T, entry, person, onEntry }: { T: T; entry: EntryForm; person: BookletPerson | null; onEntry: (e: EntryForm) => void }) {
+  const certain = person !== null && isCertain(person)
+  return (
+    <fieldset className="person">
+      <legend>{T('booklet_person_title')}</legend>
+      {certain && person?.birth_date && (
+        <p className="note"><span className="tag ok">{T('booklet_person_read')}</span>{' '}
+          {T('booklet_person_birth', { date: person.birth_date, age: ageAt(person.birth_date, TODAY) })}</p>
+      )}
+      {person && !certain && <p className="note warn-text">{T('booklet_person_unsure', { text: person.raw_text ?? '' })}</p>}
+      {!person && <p className="hint">{T('booklet_person_missing')}</p>}
+      <div className="person-row">
+        <div className="inline">
+          <label htmlFor="booklet-age" className="sr-label">{T('entry_age')}</label>
+          <input id="booklet-age" type="number" inputMode="numeric" min={0} max={130} value={entry.age}
+            aria-invalid={entry.error} aria-describedby="booklet-age-error"
+            onChange={(e) => onEntry({ ...entry, age: e.target.value, error: false })} />
+          <span className="muted">{T('entry_age_unit')}</span>
+        </div>
+        <div className="segmented" role="group" aria-label={T('entry_sex')}>
+          {(['f', 'm', 'x'] as Sex[]).map((s) => (
+            <button key={s} type="button" className={s === entry.sex ? 'active' : ''} aria-pressed={s === entry.sex}
+              onClick={() => onEntry({ ...entry, sex: s })}>{T(`sex_${s}`)}</button>
+          ))}
+        </div>
+      </div>
+      {entry.error && <p className="error" id="booklet-age-error" role="alert">{T('booklet_age_needed')}</p>}
+    </fieldset>
+  )
+}
+
+export function BookletScreen({ T, rows, entry, person, uploadEnabled, onEntry, onUpload, onDecide, onDone }: BookletProps) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const open = rows.filter((r) => r.decision === 'pending').length
@@ -43,6 +81,7 @@ export function BookletScreen({ T, rows, uploadEnabled, onUpload, onDecide, onDo
         <p className="hint">{busy ? T('booklet_reading') : T(uploadEnabled ? 'booklet_upload_hint_api' : 'booklet_upload_hint')}</p>
         {failed && <p className="error" role="alert">{T('booklet_read_error')}</p>}
       </div>
+      <PersonFields T={T} entry={entry} person={person} onEntry={onEntry} />
       <p>{T('booklet_hint')}</p>
       {rows.length === 0 && <p className="hint">{T('booklet_empty')}</p>}
       <table className="entries">

@@ -186,5 +186,12 @@
   "booklet_confidence": "Reading confidence {pct} %",
   "ui_low_confidence": "Canton data uncertain",
   "ui_api_error": "The rules API isn't answering. Is it running (uvicorn api.main:app)?",
-  "ui_loading": "Calculating …"
+  "ui_loading": "Calculating …",
+  "entry_age_hint_booklet": "With a booklet this can stay empty: age and sex are read from the booklet if possible, otherwise entered after the scan.",
+  "booklet_person_title": "Personal details",
+  "booklet_person_read": "read from the booklet",
+  "booklet_person_birth": "Date of birth {date} → {age} years",
+  "booklet_person_unsure": "Uncertain read (“{text}”): please enter age and sex by hand.",
+  "booklet_person_missing": "Not read from the booklet: please enter age and sex by hand.",
+  "booklet_age_needed": "Please enter the age first (0–130 years)."
 }
