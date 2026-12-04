@@ -2,7 +2,7 @@
 imports here, so tests and scripts can call it directly."""
 from __future__ import annotations
 
-from cantons.lookup import permission
+from cantons.lookup import assess
 from contracts.models import EvaluateRequest, EvaluateResponse, Vaccine, VaccineAnswer
 from engine.config import RULES_VERSION, TODAY
 from engine.evaluate import evaluate_vaccine
@@ -15,7 +15,13 @@ QUESTION_ORDER = ["age", "pregnant", "immunodeficiency", "has_record", "chronic_
 
 def answer_for(req: EvaluateRequest, v: Vaccine) -> VaccineAnswer:
     a = evaluate_vaccine(v, req.facts, req.today or TODAY)
-    a.canton = permission(req.profile.canton, v, req.facts)
+    # The canton is the PHARMACY's (profile), never the patient's.
+    cv = assess(req.profile.canton, v, req.facts)
+    a.canton = cv.result
+    a.reasons += cv.reasons
+    a.citations += [cv.result.citation, *cv.citations]
+    a.missing_facts = sorted(set(a.missing_facts) | set(cv.missing_facts))
+    a.rule_ids += cv.rule_ids
     # Never say 'yes' while a hard-stop question (pregnancy, immunity, record) is open.
     a.may_vaccinate_here = (
         a.status in ("due", "catch_up", "booster_due")

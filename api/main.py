@@ -4,7 +4,7 @@ Run: uvicorn api.main:app --reload
 """
 from __future__ import annotations
 
-from fastapi import FastAPI, UploadFile
+from fastapi import FastAPI, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from api import service
@@ -14,6 +14,14 @@ from reader.registry import get_reader
 
 app = FastAPI(title="Vaccine Navigator", version=RULES_VERSION)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def no_store(request: Request, call_next):
+    """Answers contain patient facts: no browser or proxy may cache them (api/PRIVACY.md)."""
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.get("/health")

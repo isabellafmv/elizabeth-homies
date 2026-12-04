@@ -38,6 +38,7 @@ def main(pack: Path) -> None:
             "canton_name": r["Canton name"],
             "vaccine": r["Vaccine"],
             "permission": PERMISSION[raw],
+            "permission_raw": raw,  # verbatim cell, quoted in citations
             "min_age": int(r["Min. age"]) if r["Min. age"] else None,
             "prescription": r["Prescription needed"],
             "note": r["Vaccine-specific note"],
@@ -48,6 +49,7 @@ def main(pack: Path) -> None:
             "source_date": r["Source date"],
             "general_conditions": c["General conditions"],
             "second_check": c["Second check"],
+            "canton_status": c["Status"],
             # Weaker evidence than a current cantonal text: show a 'check with the canton' hint.
             "low_confidence": any(
                 flag in (r["Status"] or "")
@@ -58,8 +60,15 @@ def main(pack: Path) -> None:
             or "prevails" in (r["Vaccine-specific note"] or ""),
         }
     national = sheet_dicts(wb["National_2027"])
+    # Canton-level cells, kept verbatim so flags can quote them (cantons/flags.yaml).
+    canton_cells = {
+        k: {"general_conditions": c["General conditions"], "second_check": c["Second check"],
+            "source": c["Source"], "source_url": c["Source URL"], "source_date": c["Source date"],
+            "status": c["Status"]}
+        for k, c in cantons.items()
+    }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"rules": rules, "national_2027": national}, ensure_ascii=False, indent=1))
+    OUT.write_text(json.dumps({"rules": rules, "cantons": canton_cells, "national_2027": national}, ensure_ascii=False, indent=1))
     print(f"{len(rules)} canton|vaccine rows -> {OUT}")
 
 

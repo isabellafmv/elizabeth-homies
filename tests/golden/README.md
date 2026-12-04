@@ -27,12 +27,13 @@ Target: 20 to 30 cases by H2. ✓ = file exists.
 | Live vaccine → medical order | National_2027 | WP1 |
 | Catch-up of basic dT/polio → medical order | National_2027 | WP1 |
 | RSV 75+: recommended but not covered | D05 | WP1 |
-| Pneumococcal ZH vs NE: different permission | T01 | WP2 |
-| NE shingles min. age / conflict with pharmaSuisse shown | T01 | WP2 |
-| GR dTpa follow-up only: first dose → not here | T01 | WP2 |
-| GR dTpa follow-up only: dose in booklet → allowed | T01 | WP2 |
-| GL 2020 text → low confidence | T01 | WP2 |
-| AI / JU pharmaSuisse only → low confidence | T01 | WP2 |
-| GE pre-2027 prescription text → low confidence | T01 | WP2 |
+| ✓ Pneumococcal ZH vs NE: different permission | T01 | WP2 |
+| ✓ NE shingles min. age / conflict with pharmaSuisse shown | T01 | WP2 |
+| ✓ GR dTpa follow-up only: first dose → not here | T01 | WP2 |
+| ✓ GR dTpa follow-up only: dose in booklet → allowed | T01 | WP2 |
+| ✓ GR dTpa follow-up only: unclear booklet entry → uncertain | T01 | WP2 |
+| ✓ GL 2020 text → low confidence | T01 | WP2 |
+| ✓ AI / JU pharmaSuisse only → low confidence | T01 | WP2 |
+| ✓ GE pre-2027 prescription text → low confidence | T01 | WP2 |
 | Flu + shingles same visit → co-administration answer | D01 | WP1 |
 | Same answer in DE and FR (template ids identical) | — | WP4 |

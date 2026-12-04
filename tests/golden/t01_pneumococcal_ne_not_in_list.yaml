@@ -1,0 +1,12 @@
+description: Demo pair with ZH. Pharmacy in Neuchâtel -> not on the cantonal list, although pharmaSuisse shows it as allowed. Cantonal text prevails; both sources cited.
+source: T01 row NE|Pneumococcal; D04 p.1
+request:
+  profile: {canton: NE}
+  facts: {age: 40, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  pneumococcal:
+    canton.permission: not_in_list
+    may_vaccinate_here: false
+    canton.low_confidence: true
+    reasons.template: {contains: canton_conflict_ps_allows}
+    citations.doc_id: {contains: D04}

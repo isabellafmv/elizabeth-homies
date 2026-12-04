@@ -20,9 +20,10 @@ def _reasons(node) -> set[str]:
 
 def emitted_templates() -> set[str]:
     found = set()
-    for f in (ROOT / "engine" / "rules").glob("*.yaml"):
+    for f in [*(ROOT / "engine" / "rules").glob("*.yaml"), *(ROOT / "cantons").glob("*.yaml")]:
         found |= _reasons(yaml.safe_load(f.read_text()))
-    found |= set(re.findall(r'template="(\w+)"', (ROOT / "engine" / "evaluate.py").read_text()))
+    for f in ("engine/evaluate.py", "cantons/lookup.py", "api/service.py"):
+        found |= set(re.findall(r'template="(\w+)"', (ROOT / f).read_text()))
     return found
 
 

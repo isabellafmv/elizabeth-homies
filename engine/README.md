@@ -27,6 +27,12 @@ catch-up of basic dT/polio), then co-administration.
 4. Add golden cases in `tests/golden/` (see its README for the target list).
 5. `pytest -q`.
 
+## Two kinds of "why" per rule
+Every `reason:` id gets two texts in `web/src/i18n/{de,fr}.json`:
+- `<id>`: for the pharmacist, short and precise ("Gürtelrose-Impfung empfohlen ab 65 Jahren (2 Dosen, Abstand 2 Monate).").
+- `pt_<id>`: for the patient, plain language, one or two sentences on why it matters ("Ab 65 steigt das Risiko für Gürtelrose und langanhaltende Nervenschmerzen. Zwei Impfungen schützen gut.").
+Both are fixed text written by the team from the source documents, never generated. The patient text may only say what the cited source supports.
+
 ## Things the current engine can't express yet (extend `evaluate.py` when needed)
 - Boosters by age at the dose (dT: every 20 years 25–64, every 10 from 65) → `booster_due`.
 - Seasonal vaccines (influenza, COVID-19): "this season" instead of a dose count.

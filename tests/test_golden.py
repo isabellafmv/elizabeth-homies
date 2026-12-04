@@ -1,5 +1,9 @@
 """Golden cases: input facts + expected answer, one YAML file per case.
-Only the fields listed under 'expect' are checked, so cases stay short."""
+Only the fields listed under 'expect' are checked, so cases stay short.
+
+Paths are dotted (`canton.permission`); a path through a list maps over it, so
+`reasons.template` is the list of template ids. `{contains: x}` checks that a
+list holds x, `{excludes: x}` that it does not."""
 from pathlib import Path
 
 import pytest
@@ -21,5 +25,11 @@ def test_golden(path):
         for field, value in expected.items():
             actual = got
             for part in field.split("."):
-                actual = actual[part]
-            assert actual == value, f"{path.stem} {vaccine}.{field}: expected {value!r}, got {actual!r}"
+                actual = [x[part] for x in actual] if isinstance(actual, list) else actual[part]
+            where = f"{path.stem} {vaccine}.{field}"
+            if isinstance(value, dict) and "contains" in value:
+                assert value["contains"] in actual, f"{where}: {value['contains']!r} not in {actual!r}"
+            elif isinstance(value, dict) and "excludes" in value:
+                assert value["excludes"] not in actual, f"{where}: {value['excludes']!r} in {actual!r}"
+            else:
+                assert actual == value, f"{where}: expected {value!r}, got {actual!r}"

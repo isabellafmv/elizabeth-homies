@@ -1,0 +1,16 @@
+description: GR follow-up only and the only earlier dTpa entry is a low-confidence read -> uncertain, ask the pharmacist to confirm. Never guess.
+source: T01 row GR|Diphtheria-tetanus-pertussis booster (± polio)
+request:
+  profile: {canton: GR}
+  facts:
+    age: 40
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: dtp, date: "2015-03-04", dose_no: 1, confidence: 0.5}
+expect:
+  dtp:
+    canton.permission: uncertain
+    may_vaccinate_here: false
+    reasons.template: {contains: canton_follow_up_history_unclear}
