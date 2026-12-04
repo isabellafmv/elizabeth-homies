@@ -124,6 +124,11 @@ legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
 .segmented, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .segmented button.active, .chips button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
+.answers-panel { background: var(--card); border: 1px dashed var(--accent); border-radius: var(--radius); padding: 14px 16px; margin: 16px 0; }
+.answers-panel ul { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.answers-panel li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.answers-panel .segmented button { padding: 4px 14px; }
+
 @media (max-width: 600px) {
   .answers { flex-direction: column; }
   .entries td:nth-child(3) { display: none; }

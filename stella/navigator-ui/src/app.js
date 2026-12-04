@@ -280,7 +280,9 @@ function bookletScreen() {
                 ? h('div.actions', {},
                     h('button.ok', { onclick: () => decide(e.id, true) }, T('booklet_confirm')),
                     h('button', { onclick: () => decide(e.id, false) }, T('booklet_reject')))
-                : h('span', { class: e.confirmed ? 'tag ok' : 'tag no' }, T(e.confirmed ? 'booklet_confirmed' : 'booklet_rejected'))))))),
+                : h('div.actions', {},
+                    h('span', { class: e.confirmed ? 'tag ok' : 'tag no' }, T(e.confirmed ? 'booklet_confirmed' : 'booklet_rejected')),
+                    h('button.link', { onclick: () => decide(e.id, null) }, T('booklet_undo')))))))),
     h('div.footer', {},
       open ? h('span.muted', {}, T('booklet_todo', { n: open })) : h('span'),
       h('button.primary', { disabled: open > 0, onclick: () => set({ screen: 'questions' }) }, T('booklet_done'))));
@@ -347,6 +349,41 @@ function reminderButton(r) {
   }, T('reminder_download'));
 }
 
+// Changing a fact restarts the clock: the timer then shows how fast the
+// updated answer came (the jury's "change one fact" test).
+const restartTimer = () => ({ timerStart: performance.now(), timerStop: null });
+
+function changeAnswer(id, value) {
+  if (state.answers[id] === value) return;
+  // Back through the questions screen: if the change opens a question that was
+  // skipped before (e.g. a hard stop flipped to "no"), it is asked now;
+  // otherwise set() goes straight back to the result.
+  set({ answers: { ...state.answers, [id]: value }, screen: 'questions', ...restartTimer() });
+}
+
+function answersPanel() {
+  const ids = Object.keys(state.answers);
+  const canEditBooklet = state.history.some((e) => e.confidence !== 'certain');
+  const isManual = state.caseId === 'manual';
+  if (!ids.length && !canEditBooklet && !isManual) return null;
+
+  return h('section.answers-panel', {},
+    h('h3', {}, T('answers_title')),
+    ids.length > 0 && h('p.hint', {}, T('answers_hint')),
+    h('ul', {},
+      ids.map((id) => h('li', {},
+        h('span', {}, T(id)),
+        h('div.segmented', { role: 'group' },
+          [true, false].map((v) => h('button', {
+            class: state.answers[id] === v ? 'active' : '',
+            'aria-pressed': state.answers[id] === v,
+            onclick: () => changeAnswer(id, v),
+          }, T(v ? 'yes' : 'no'))))))),
+    h('div.actions', {},
+      canEditBooklet && h('button', { onclick: () => set({ screen: 'booklet', ...restartTimer() }) }, T('change_booklet')),
+      isManual && h('button', { onclick: () => set({ screen: 'entry', ...restartTimer() }) }, T('change_entry'))));
+}
+
 function resultsScreen() {
   const res = runEngine();
   const results = [...res.results].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
@@ -363,7 +400,8 @@ function resultsScreen() {
     active.map(resultCard),
     idle.length > 0 && h('details.idle', {},
       h('summary', {}, `${txt('nothing_to_do')} (${idle.length})`),
-      idle.map(resultCard)));
+      idle.map(resultCard)),
+    answersPanel());
 }
 
 function patientScreen() {

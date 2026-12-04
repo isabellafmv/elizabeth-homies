@@ -184,6 +184,13 @@ const de = {
   calc_canton_follow_up_only: 'Kanton {canton}: nur Folgedosen',
   calc_canton_min_age: 'Mindestalter im Kanton: {minAge} Jahre',
   calc_engine_pending: 'Empfehlung und Kostenübernahme: noch nicht berechnet',
+
+  // --- change answers ---------------------------------------------------------
+  answers_title: 'Ihre Antworten',
+  answers_hint: 'Antwort ändern: Das Ergebnis wird sofort neu berechnet.',
+  change_booklet: 'Ausweis-Einträge ändern',
+  change_entry: 'Eingabe ändern',
+  booklet_undo: 'ändern',
 };
 
 const fr = {
@@ -356,6 +363,12 @@ const fr = {
   calc_canton_follow_up_only: 'Canton {canton} : doses de suivi uniquement',
   calc_canton_min_age: 'Âge minimal dans le canton : {minAge} ans',
   calc_engine_pending: 'Recommandation et prise en charge : pas encore calculées',
+
+  answers_title: 'Vos réponses',
+  answers_hint: 'Modifier une réponse : le résultat est recalculé immédiatement.',
+  change_booklet: 'Modifier les inscriptions du carnet',
+  change_entry: 'Modifier la saisie',
+  booklet_undo: 'modifier',
 };
 
 export const LANGS = { de, fr };

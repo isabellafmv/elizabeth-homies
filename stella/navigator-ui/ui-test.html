@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Navigator click-through test</title>
+  <style>body { font: 14px system-ui; padding: 16px; } .fail { color: #c4372f; } .pass { color: #1e8a4c; } iframe { width: 900px; height: 600px; border: 1px solid #ccc; }</style>
+</head>
+<body>
+  <h1>Navigator click-through test</h1>
+  <p>Clicks through the demo flows in the frame below, like the presenter would, and checks what appears.</p>
+  <pre id="out">running…</pre>
+  <iframe id="f" title="app under test"></iframe>
+  <script type="module">
+    const frame = document.getElementById('f');
+    const log = [];
+    let failed = 0;
+    const check = (ok, msg) => { log.push(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) failed++; };
+
+    const load = (query) => new Promise((resolve) => {
+      frame.onload = () => setTimeout(resolve, 50);
+      frame.src = `index.html${query}&t=${Date.now()}`;
+    });
+    const doc = () => frame.contentDocument;
+    const buttons = (root = doc()) => [...root.querySelectorAll('button')];
+    function click(label, root) {
+      const b = buttons(root).find((x) => x.textContent.trim() === label && !x.disabled);
+      if (!b) throw new Error(`no enabled button "${label}"`);
+      b.click();
+    }
+    const card = (name) => [...doc().querySelectorAll('article.result')].find((a) => a.querySelector('h3').textContent === name);
+    const status = (name) => card(name)?.querySelector('.status').textContent;
+    const answerRow = (questionStart) =>
+      [...doc().querySelectorAll('.answers-panel li')].find((li) => li.textContent.startsWith(questionStart));
+
+    try {
+      // Case 1: GSK example, change answers on the result page.
+      await load('?case=gsk&lang=de');
+      click('Nein'); click('Nein');
+      check(status('Grippe (Influenza)') === 'Möglich, mit Hinweis', 'gsk: flu amber after Nein/Nein');
+      check(doc().querySelectorAll('.answers-panel li').length === 2, 'gsk: answers panel lists 2 answers');
+
+      click('Ja', answerRow('Chronische'));
+      check(status('Grippe (Influenza)') === 'Heute hier möglich', 'gsk: chronic illness → flu green');
+      check(doc().getElementById('timer').textContent.includes('Antwortzeit'), 'gsk: timer shown after change');
+
+      click('Ja', answerRow('Liegt eine Immunschwäche'));
+      check(!!doc().querySelector('.referral'), 'gsk: immunodeficiency → referral banner');
+      check(status('Gürtelrose (Herpes zoster)') === 'Ärztin/Arzt nötig', 'gsk: shingles red after referral');
+
+      click('Nein', answerRow('Liegt eine Immunschwäche'));
+      check(!doc().querySelector('.referral'), 'gsk: back to Nein → referral gone');
+      check(status('Grippe (Influenza)') === 'Heute hier möglich', 'gsk: earlier answer kept (flu still green)');
+
+      // Case 2: Rochat, change a booklet decision after the result.
+      await load('?case=rochat&lang=fr');
+      click('Correct'); click('Correct');
+      click('Voir le résultat');
+      click('Non'); click('Non');
+      check(status('Diphtérie-tétanos-coqueluche (± polio)') === 'Possible ici aujourd’hui', 'rochat: dT green');
+
+      click('Modifier les inscriptions du carnet');
+      const row1977 = [...doc().querySelectorAll('table.entries tr')].find((tr) => tr.textContent.includes('1977'));
+      click('modifier', row1977);
+      click('Rejeter', row1977.isConnected ? row1977 : [...doc().querySelectorAll('table.entries tr')].find((tr) => tr.textContent.includes('1977')));
+      click('Voir le résultat');
+      check(status('Diphtérie-tétanos-coqueluche (± polio)') === 'Médecin nécessaire', 'rochat: 1977 rejected → dT red, no questions asked again');
+
+      click('DE');
+      check(status('Diphtherie-Tetanus-Pertussis (± Polio)') === 'Ärztin/Arzt nötig', 'rochat: same result in German');
+
+      // Manual entry: change the typed-in data.
+      await load('?case=manual&canton=NE&age=60&sex=m&want=herpes_zoster&skip=1');
+      check(status('Gürtelrose (Herpes zoster)') === 'Ärztin/Arzt nötig', 'manual: NE shingles at 60 → red (min age 65)');
+      click('Eingabe ändern');
+      const age = doc().getElementById('age');
+      age.value = '66'; age.dispatchEvent(new Event('input'));
+      click('Nein');
+      check(status('Gürtelrose (Herpes zoster)') === 'Möglich, mit Hinweis', 'manual: age changed to 66 → amber');
+    } catch (e) {
+      check(false, `exception: ${e.message}`);
+    }
+
+    const out = document.getElementById('out');
+    out.className = failed ? 'fail' : 'pass';
+    out.textContent = `${failed ? `FAIL: ${failed} check(s) failed` : 'PASS: all click-through checks'}\n\n${log.join('\n')}`;
+  </script>
+</body>
+</html>

@@ -22,6 +22,7 @@ Then open <http://localhost:8000>.
 | `/?case=gsk` | Starts the GSK example directly (also `rochat`, `morand`) |
 | `/?case=rochat&skip=1&lang=de` | Jumps to the result: confirms all entries, answers every question "no" |
 | `/test.html` | Self-test: every case × every answer, contract fields, DE/FR templates. Must say **PASS**. |
+| `/ui-test.html` | Click-through test: runs the demo flows in a frame, including changing answers. Must say **PASS**. |
 
 ## Files
 
@@ -33,7 +34,8 @@ Then open <http://localhost:8000>.
 | `src/engine/mock-engine.js` | Mock `evaluate(request) → response`: the three demo cases, plus typed-in cases (canton permission and national hard stops only) |
 | `src/engine/canton-rules.js` | Generated from the canton Excel by `../scripts/export_cantonal_rules.py`. Don't edit by hand. |
 | `src/ics.js` | Calendar file for the next dose, built on the device |
-| `test.html` | Self-test |
+| `test.html` | Self-test of the engine responses and templates |
+| `ui-test.html` | Click-through test of the screens |
 
 ## Connecting the real engine
 
