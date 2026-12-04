@@ -1,0 +1,17 @@
+description: Booklet B2 (Rochat, born 02.08.1959, NE). Shingles dose 1 on 15.10.2026 -> dose 2 from 15.12.2026. NE allows shingles in pharmacies from 65.
+source: B2_Rochat_p1-2.jpg, B2_Rochat_p3-4.jpg; D01 p.15; cantonal table NE
+request:
+  profile: {canton: NE}
+  facts:
+    age: 67
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: herpes_zoster, product: Shingrix, date: "2026-10-15", dose_no: 1, confidence: 0.98}
+expect:
+  herpes_zoster:
+    status: not_due
+    next_date: "2026-12-15"
+    coverage: covered
+    canton.permission: allowed

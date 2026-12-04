@@ -1,0 +1,125 @@
+"""Shared data contracts. Every work package codes against these shapes.
+
+Change them only together (they are the interface between WP1-WP4). The web app
+gets TypeScript types generated from the API's OpenAPI schema, so a change here
+reaches the frontend with `npm run gen:types`.
+"""
+from __future__ import annotations
+
+import datetime as dt
+from enum import Enum
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+YesNoUnknown = Literal["yes", "no", "unknown"]
+
+# The eight case vaccines. Names match the cantonal table's 'Vaccine' column
+# via VACCINE_TABLE_NAMES, so engine and canton layer use one list.
+class Vaccine(str, Enum):
+    influenza = "influenza"
+    covid19 = "covid19"
+    tbe = "tbe"
+    herpes_zoster = "herpes_zoster"
+    dtp = "dtp"
+    pneumococcal = "pneumococcal"
+    meningococcal = "meningococcal"
+    rsv = "rsv"
+
+
+VACCINE_TABLE_NAMES = {
+    Vaccine.influenza: "Influenza",
+    Vaccine.covid19: "COVID-19",
+    Vaccine.tbe: "TBE (FSME)",
+    Vaccine.herpes_zoster: "Herpes zoster (shingles)",
+    Vaccine.dtp: "Diphtheria-tetanus-pertussis booster (± polio)",
+    Vaccine.pneumococcal: "Pneumococcal",
+    Vaccine.meningococcal: "Meningococcal",
+    Vaccine.rsv: "RSV",
+}
+
+
+class PharmacyProfile(BaseModel):
+    """Set once per branch. The canton is where the PHARMACY is, not the patient."""
+    canton: str = Field(pattern=r"^[A-Z]{2}$")
+    branch_name: str = ""
+    language: Literal["de", "fr", "it", "en"] = "de"
+
+
+class HistoryEntry(BaseModel):
+    vaccine: Vaccine | None = None  # None = could not be identified -> 'info_missing'
+    product: str | None = None      # as read; shown as evidence, never recommended
+    date: dt.date | None = None        # None = unreadable
+    dose_no: int | None = None
+    origin: Literal["booklet", "stated"] = "booklet"
+    confidence: float = Field(default=1.0, ge=0, le=1)
+    confirmed: bool = False          # pharmacist confirmed a low-confidence read
+    raw_text: str | None = None      # what the reader saw, for the confirm screen
+
+
+class PatientFacts(BaseModel):
+    """Everything the rules may use. Nothing here is persisted."""
+    age: int | None = Field(default=None, ge=0, le=130)
+    has_record: YesNoUnknown = "unknown"          # booklet or other documentation present
+    pregnant: YesNoUnknown = "unknown"
+    immunodeficiency: YesNoUnknown = "unknown"    # incl. immunosuppressive therapy
+    chronic_illness: YesNoUnknown = "unknown"
+    acute_illness_today: YesNoUnknown = "unknown"
+    previous_severe_reaction: YesNoUnknown = "unknown"
+    recent_injury: YesNoUnknown = "unknown"
+    history: list[HistoryEntry] = []
+
+
+class Citation(BaseModel):
+    doc_id: str            # D01..D05 or T01 (cantonal table), see 04_Sources_metadata
+    page: int | None = None
+    quote: str             # verbatim passage; tests check it exists on that page
+    version: str | None = None
+    url: str | None = None
+    title: str | None = None
+
+
+class Text(BaseModel):
+    """Never free text: a template id plus parameters, rendered per language in web/i18n."""
+    template: str
+    params: dict[str, str | int | float | None] = {}
+
+
+Status = Literal["due", "not_due", "booster_due", "catch_up", "info_missing", "doctor_needed"]
+Coverage = Literal["covered", "not_covered", "medical_order", "unknown"]
+CantonPermission = Literal["allowed", "not_in_list", "follow_up_only", "below_min_age", "uncertain"]
+
+
+class CantonResult(BaseModel):
+    permission: CantonPermission
+    canton: str
+    low_confidence: bool = False
+    conflict_note: str | None = None
+    citation: Citation
+
+
+class VaccineAnswer(BaseModel):
+    vaccine: Vaccine
+    status: Status
+    next_date: dt.date | None = None
+    coverage: Coverage = "unknown"
+    canton: CantonResult | None = None
+    may_vaccinate_here: bool = False   # final verdict for the result card
+    reasons: list[Text] = []
+    calculation: list[Text] = []       # 'Show calculation' steps
+    citations: list[Citation] = []
+    missing_facts: list[str] = []      # facts still needed -> the questions to ask
+    rule_ids: list[str] = []           # which rules fired (audit, no patient data)
+
+
+class EvaluateRequest(BaseModel):
+    profile: PharmacyProfile
+    facts: PatientFacts
+    vaccines: list[Vaccine] | None = None   # None = all eight
+    today: dt.date | None = None               # defaults to config TODAY (05.12.2026 for the hack)
+
+
+class EvaluateResponse(BaseModel):
+    answers: list[VaccineAnswer]
+    next_questions: list[str]               # fact names, most decisive first
+    rules_version: str

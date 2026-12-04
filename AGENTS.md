@@ -1,0 +1,57 @@
+# Agent guide: Trusted Vaccine Navigator
+
+Read this first, then the README in the folder of your work package.
+Hackathon "today" is **2026-12-05** (`engine/config.py: TODAY`).
+
+## What we build
+A counter tool for Swiss pharmacists: for each of 8 vaccines, is it due, may
+THIS pharmacy give it (its canton), is it covered (OKP), and why, with the
+verbatim source passage. Full plan: `context/` (if present) and the README.
+
+## Hard rules (judging is 70% accuracy + safety)
+1. **No language model decides anything.** Every status, date, coverage and
+   permission comes from explicit rules in YAML or Python. A model may only read
+   booklet images (WP3).
+2. **Every rule cites a verbatim quote** `{doc_id, page, quote}`. `tests/test_quotes.py`
+   checks it is really on that PDF page. Never paraphrase a quote. Never invent one.
+3. **Unknown → ask, never guess.** Missing facts go to `missing_facts`; unreadable
+   booklet fields stay `null` with low confidence.
+4. **No free text in answers.** Reasons and calculation steps are template ids +
+   params, rendered from `web/src/i18n/{de,fr}.json`. Add every new id to BOTH files.
+5. **Nothing about the patient is stored or logged.** No database, no files, no
+   localStorage, no patient data in logs. Images stay in memory.
+6. **Vaccine level only, never brands** in recommendations. Products appear only as
+   evidence read from a booklet.
+7. **The canton is the pharmacy's** (`PharmacyProfile.canton`), not the patient's.
+8. **The data pack is never committed** (`data/raw/`, `data/generated/`, *.pdf,
+   *.xlsx, *.jpg, *.pptx are gitignored). Don't change that.
+
+## Map (one owner per folder; stay in yours)
+| Folder | Owner | Start at |
+|---|---|---|
+| `contracts/` | all | `contracts/README.md` (change only with team agreement) |
+| `engine/` | WP1 rules | `engine/README.md` |
+| `cantons/`, `sources/`, `api/`, `scripts/` | WP2 canton layer + API | `cantons/README.md` |
+| `reader/` | WP3 booklet reader | `reader/README.md` |
+| `web/` | WP4 interface | `web/README.md` |
+| `tests/golden/` | all | `tests/golden/README.md` |
+
+The seams between packages: WP1 `engine.evaluate.evaluate_vaccine()` (medical +
+OKP, never looks at the canton) and WP2 `cantons.lookup.permission()` meet only in
+`api/service.py`. WP3 produces `list[HistoryEntry]`. WP4 only calls `web/src/api/client.ts`.
+
+## Commands
+```bash
+source .venv/bin/activate          # setup: see README "Getting started"
+python scripts/extract_sources.py data/raw/GSK_Data_Pack   # once, needs poppler
+python scripts/build_cantons.py   data/raw/GSK_Data_Pack   # once
+pytest -q                          # must stay green before you hand work back
+uvicorn api.main:app --reload      # API on :8000
+cd web && npm run dev:mock         # UI without API;  npm run build && npm run lint
+```
+
+## Definition of done for any change
+- `pytest -q` green (with data generated), and `npm run build && npm run lint` if you touched `web/`.
+- A golden case in `tests/golden/` for every new rule or behaviour.
+- Contracts unchanged, or changed together with every user of them.
+- Don't commit or push unless your human asks.

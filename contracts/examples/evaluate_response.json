@@ -1,0 +1,58 @@
+{
+  "answers": [
+    {
+      "vaccine": "influenza",
+      "status": "due",
+      "next_date": "2026-12-05",
+      "coverage": "not_covered",
+      "canton": {
+        "permission": "allowed",
+        "canton": "ZH",
+        "low_confidence": false,
+        "conflict_note": null,
+        "citation": { "doc_id": "T01", "page": null, "quote": "MOCK: cantonal table row ZH|Influenza", "version": null, "url": null, "title": null }
+      },
+      "may_vaccinate_here": true,
+      "reasons": [{ "template": "flu_seasonal_mock", "params": {} }],
+      "calculation": [
+        { "template": "calc_doses_found", "params": { "n": 0, "needed": 1 } },
+        { "template": "calc_start_now", "params": { "date": "2026-12-05" } }
+      ],
+      "citations": [
+        { "doc_id": "D01", "page": null, "quote": "MOCK: placeholder until WP1 writes influenza.yaml", "version": null, "url": null, "title": "Schweizerischer Impfplan 2026" }
+      ],
+      "missing_facts": [],
+      "rule_ids": ["flu.mock"]
+    },
+    {
+      "vaccine": "herpes_zoster",
+      "status": "not_due",
+      "next_date": null,
+      "coverage": "unknown",
+      "canton": {
+        "permission": "allowed",
+        "canton": "ZH",
+        "low_confidence": false,
+        "conflict_note": null,
+        "citation": { "doc_id": "T01", "page": null, "quote": "MOCK: cantonal table row ZH|Herpes zoster (shingles)", "version": null, "url": null, "title": null }
+      },
+      "may_vaccinate_here": false,
+      "reasons": [{ "template": "hz_not_recommended_under65", "params": {} }],
+      "calculation": [],
+      "citations": [
+        {
+          "doc_id": "D01",
+          "page": 15,
+          "quote": "Immunkompetente Personen im Alter von 65 Jahren und älter: 2 Dosen des adjuvantierten Subunit-Impfstoffs (Shingrix®) zu den Zeitpunkten 0 und 2 Monate.",
+          "version": null,
+          "url": null,
+          "title": "Schweizerischer Impfplan 2026"
+        }
+      ],
+      "missing_facts": [],
+      "rule_ids": ["hz.under65"]
+    }
+  ],
+  "next_questions": [],
+  "rules_version": "2026-12-05.dev"
+}

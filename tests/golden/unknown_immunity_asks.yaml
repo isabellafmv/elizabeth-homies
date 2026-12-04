@@ -1,0 +1,6 @@
+description: Facts missing -> the engine asks instead of guessing.
+request:
+  profile: {canton: ZH}
+  facts: {age: 70}
+expect:
+  herpes_zoster: {status: due, missing_facts: [has_record, immunodeficiency, pregnant], may_vaccinate_here: false}

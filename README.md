@@ -1,27 +1,95 @@
 # elizabeth-homies
 
-Hackathon project.
+Hackathon project: **Trusted Vaccine Navigator** (GSK case, START Hack League Zürich 2026).
 
 ## About
 
-_What this project does and the problem it solves._
+From 1 January 2027 Swiss pharmacists can give Art. 12a KLV vaccinations without a
+prescription, but each canton decides what its pharmacies may give. The navigator
+answers at the counter in under 30 seconds: due or not, allowed in this pharmacy
+or doctor needed, covered or not, and why, with the exact source passage.
+
+**Principles:** every decision is an explicit rule with a verbatim source; no
+language model decides anything; nothing about the patient is stored; the canton
+is the pharmacy's, not the patient's. *Every answer has a receipt.*
 
 ## Team
 
-- _Name — role_
+- _Name — role (WP1 rules / WP2 cantons + API / WP3 booklet reader / WP4 interface + pitch)_
 
 ## Getting started
 
 ```bash
 git clone https://github.com/isabellafmv/elizabeth-homies.git
 cd elizabeth-homies
-```
 
-_Add install and run instructions here once the stack is chosen._
+# 1. Data pack (never committed): copy GSK_Data_Pack/ into data/raw/
+#    Needs Python 3.11+, Node 22, and poppler (brew install poppler).
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+(cd web && npm install)
+
+# 2. Derived data: data/generated/sources.json + cantons.json
+python scripts/extract_sources.py data/raw/GSK_Data_Pack
+python scripts/build_cantons.py   data/raw/GSK_Data_Pack
+
+# 3. Test (golden + quote tests skip until step 2 has run)
+pytest -q
+
+# 4. Run
+uvicorn api.main:app --reload      # http://localhost:8000/docs
+cd web && npm run dev              # http://localhost:5173 (proxies /api to :8000)
+cd web && npm run dev:mock         # UI on a hand-written answer, no API needed
+cd web && npm run gen:types        # TS types from the running API
+```
 
 ## Tech stack
 
-_TBD_
+Python (FastAPI + Pydantic, stateless, no database) and TypeScript (React + Vite).
+Rules are YAML, one file per vaccine. DE/FR text from fixed templates.
+
+## Layout and owners
+
+| Folder | What | Owner |
+|---|---|---|
+| `contracts/` | Shared data shapes (Pydantic) + one JSON example each in `examples/`. Change only together. | all |
+| `engine/` | Medical + insurance rules. `rules/*.yaml`, one file per vaccine; `_hard_stops.yaml` first; `_coadministration.yaml`. | WP1 |
+| `cantons/` | Pharmacy canton permission, min. age, follow-up-only, conflict/confidence flags. | WP2 |
+| `sources/` | Source text per page; enriches citations; quote check. | WP2 |
+| `api/` | `service.py` merges WP1 + WP2; `main.py` is the stateless HTTP layer (`/evaluate`, `/read-booklet`). | WP2 |
+| `reader/` | Booklet reader interface, adapters (`mock`, `hosted`, `local`), `normalize.py`, product/page maps, `ground_truth/`. | WP3 |
+| `web/` | Counter UI, result card, Show calculation, DE/FR templates, patient PDF/QR. | WP4 |
+| `tests/golden/` | One YAML per case: request + expected answer. Target list in its README. | all |
+| `scripts/` | Data pack → `data/generated/*.json`. | WP2 |
+| `context/` | Planning notes. | — |
+
+## Where each work package starts
+
+Agents (and humans): read `CLAUDE.md` (same as `AGENTS.md`) first, then the README in your package's folder.
+
+- **WP1 rules:** copy `engine/rules/herpes_zoster.yaml` to `influenza.yaml` (then COVID-19, dT(pa), TBE, pneumococcal, meningococcal, RSV). Add the reason ids to `web/src/i18n/de.json` and `fr.json` and a golden case per rule. `pytest -q` checks quotes, templates and goldens.
+- **WP2 cantons + API:** `cantons/lookup.py` (conflict resolver, GR follow-up logic, confidence flags), `sources/store.py`, `api/service.py`. Ticking off the WP2 rows in `tests/golden/README.md` is the done check.
+- **WP3 reader:** transcribe `reader/ground_truth/B1…B5.yaml` first, then build `reader/adapters/hosted.py` and `local.py`. Shared clean-up goes in `reader/normalize.py`. `READER=mock|hosted|local` picks the adapter for `/read-booklet`.
+- **WP4 interface:** `npm run dev:mock` works today on `contracts/examples/evaluate_response.json`. Build the counter flow in `web/src/`; all text through `t()`.
+
+## Writing a rule (WP1)
+
+Indications are checked top to bottom; the first rule whose conditions are all
+true wins; if a condition's fact is unknown the engine stops and returns it in
+`missing_facts` (the UI asks it). Every rule lists citation ids; every citation is
+`{doc_id, page, quote}` and `tests/test_quotes.py` fails if the quote isn't on
+that page of the PDF. Reason texts are template ids (e.g. `hz_recommended_65`)
+rendered from `web/src/i18n/{de,fr}.json`; `tests/test_i18n.py` fails if a
+language is missing one.
+
+## Status
+
+Working end to end for **herpes zoster** (indication, hard stops, OKP coverage,
+2-dose schedule with Show calculation steps, canton permission incl. NE min. age 65).
+The other seven vaccines return "I don't know" until their rule files exist.
+
+Note for WP1 from the booklets: B2 Rochat's last dT was 07.09.2004 at age 45, so
+the 20-year booster was due in 2024 (D01: 25–64 every 20 years, from 65 every 10).
 
 ## Demo
 

@@ -1,0 +1,45 @@
+# Herpes zoster (shingles). Worked example for the rule format: copy it for the
+# other seven vaccines. Indications are checked top to bottom; the first rule
+# whose conditions are all true wins. A rule with an unknown fact stops the
+# search and asks for that fact (never guesses).
+vaccine: herpes_zoster
+
+indications:
+  - id: hz.age65
+    when: [{fact: age, gte: 65}]
+    outcome: recommended
+    reason: hz_recommended_65
+    citations: [d01_hz_65]
+  # 50-64 with immunodeficiency is recommended (D01 p.24) but is caught earlier by
+  # the immunodeficiency hard stop: doctor needed.
+  - id: hz.under65
+    when: [{fact: age, lt: 65}]
+    outcome: not_recommended
+    reason: hz_not_recommended_under65
+    citations: [d01_hz_65, d01_hz_risk50]
+
+schedule:
+  doses: 2
+  # interval before dose n+1, in months, with its source
+  intervals_months: [2]
+  citation: d01_hz_65
+
+coverage:
+  - id: hz.okp
+    when: [{fact: age, gte: 65}]
+    outcome: covered
+    citations: [d02_hz_65]
+
+citations:
+  d01_hz_65:
+    doc_id: D01
+    page: 15
+    quote: "Immunkompetente Personen im Alter von 65 Jahren und älter: 2 Dosen des adjuvantierten Subunit-Impfstoffs (Shingrix®) zu den Zeitpunkten 0 und 2 Monate."
+  d01_hz_risk50:
+    doc_id: D01
+    page: 24
+    quote: "Personen im Alter von ≥ 50 Jahren mit einer aktuellen oder zukünftigen (insbesondere zellulären) Immunschwäche"
+  d02_hz_65:
+    doc_id: D02
+    page: 19
+    quote: "Personen ab 65 Jahren 2 Dosen im Abstand von 2 Monaten"

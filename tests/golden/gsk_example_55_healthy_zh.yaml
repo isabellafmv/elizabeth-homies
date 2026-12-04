@@ -1,0 +1,7 @@
+description: GSK slide example. 55, healthy, Zürich, asks for shingles. Not recommended under 65 if immunocompetent.
+source: GSK deck slide 10; D01 p.15
+request:
+  profile: {canton: ZH}
+  facts: {age: 55, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  herpes_zoster: {status: not_due, may_vaccinate_here: false}
