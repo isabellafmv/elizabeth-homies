@@ -31,3 +31,6 @@ venv/
 
 # Logs
 *.log
+
+# Office lock files
+~$*
