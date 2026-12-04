@@ -1,0 +1,134 @@
+// The result page (cards, referral banner, "Your answers") and the patient "Why?" screen.
+import { useState } from 'react'
+import type { Citation, EvaluateResponse, Vaccine, VaccineAnswer } from '../api/contracts'
+import { LIGHT_ORDER, lightOf } from '../lib/light'
+import { reminderFor } from '../lib/reminder'
+import type { Session, T } from '../types'
+import { ResultCard, SourceList } from './ResultCard'
+
+interface ResultsProps {
+  T: T
+  res: EvaluateResponse
+  session: Session
+  hasPatientText: (a: VaccineAnswer) => boolean
+  onPatient: (v: Vaccine) => void
+  onChangeAnswer: (fact: string, value: 'yes' | 'no') => void
+  onChangeBooklet: (() => void) | null
+  onChangeEntry: (() => void) | null
+}
+
+export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onChangeAnswer, onChangeBooklet, onChangeEntry }: ResultsProps) {
+  const [open, setOpen] = useState<Set<Vaccine>>(new Set())
+  const toggle = (v: Vaccine) => setOpen((s) => {
+    const n = new Set(s)
+    if (n.has(v)) n.delete(v)
+    else n.add(v)
+    return n
+  })
+
+  const requested = new Set(session.entry.vaccines)
+  const cards = res.answers
+    .map((a) => ({ a, light: lightOf(a, requested.has(a.vaccine)) }))
+    .sort((x, y) => LIGHT_ORDER[x.light] - LIGHT_ORDER[y.light])
+  // Vaccines with nothing to do are folded away, unless the patient asked for them.
+  const shown = cards.filter((c) => c.light !== 'grey' || requested.has(c.a.vaccine))
+  const idle = cards.filter((c) => !shown.includes(c))
+
+  // A hard stop applies to the whole visit: say so once, at the top.
+  const stops = new Map<string, Citation[]>()
+  for (const a of res.answers) {
+    for (const r of a.reasons ?? []) if (r.template.startsWith('stop_')) stops.set(r.template, a.citations ?? [])
+  }
+
+  const card = ({ a, light }: { a: VaccineAnswer; light: ReturnType<typeof lightOf> }) => (
+    <ResultCard key={a.vaccine} T={T} answer={a} light={light} open={open.has(a.vaccine)} onToggle={() => toggle(a.vaccine)}
+      onPatient={hasPatientText(a) ? () => onPatient(a.vaccine) : null} onReminder={reminderFor(T, a)} />
+  )
+
+  return (
+    <section>
+      <h2>{T('results_title')}</h2>
+      {!session.hasBooklet && <p className="hint">{T('results_no_booklet')}</p>}
+      {[...stops].map(([template, cites]) => (
+        <div className="referral" key={template} role="alert">
+          <strong>{T('referral_title')}</strong> – {T(template)}
+          <SourceList T={T} citations={cites} />
+        </div>
+      ))}
+      {shown.map(card)}
+      {idle.length > 0 && (
+        <details className="idle">
+          <summary>{T('nothing_to_do')} ({idle.length})</summary>
+          {idle.map(card)}
+        </details>
+      )}
+      <AnswersPanel T={T} session={session} onChange={onChangeAnswer} onChangeBooklet={onChangeBooklet} onChangeEntry={onChangeEntry} />
+      <p className="version">{T('ui_rules_version')}: {res.rules_version}</p>
+    </section>
+  )
+}
+
+interface PanelProps {
+  T: T
+  session: Session
+  onChange: (fact: string, value: 'yes' | 'no') => void
+  onChangeBooklet: (() => void) | null
+  onChangeEntry: (() => void) | null
+}
+
+/** The jury's "change one fact": one click, new answer, new timer. */
+function AnswersPanel({ T, session, onChange, onChangeBooklet, onChangeEntry }: PanelProps) {
+  const facts = session.facts as Record<string, string | undefined>
+  if (!session.answered.length && !onChangeBooklet && !onChangeEntry) return null
+  return (
+    <section className="answers-panel">
+      <h3>{T('answers_title')}</h3>
+      {session.answered.length > 0 && <p className="hint">{T('answers_hint')}</p>}
+      <ul>
+        {session.answered.map((f) => (
+          <li key={f}>
+            <span>{T(`fact_${f}`)}</span>
+            <div className="segmented" role="group">
+              {(['yes', 'no'] as const).map((v) => (
+                <button key={v} type="button" className={facts[f] === v ? 'active' : ''} aria-pressed={facts[f] === v}
+                  onClick={() => onChange(f, v)}>{T(v)}</button>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="actions">
+        {onChangeBooklet && <button type="button" onClick={onChangeBooklet}>{T('change_booklet')}</button>}
+        {onChangeEntry && <button type="button" onClick={onChangeEntry}>{T('change_entry')}</button>}
+      </div>
+    </section>
+  )
+}
+
+export function PatientScreen({ T, answer: a, onBack }: { T: T; answer: VaccineAnswer; onBack: () => void }) {
+  const reason = a.reasons?.[0]
+  const reminder = reminderFor(T, a)
+  return (
+    <section className="card patient">
+      <button type="button" className="link" onClick={onBack}>← {T('patient_back')}</button>
+      <h2>{T('patient_title')}</h2>
+      <h3>{T(`vaccine_${a.vaccine}`)}</h3>
+      {reason && <p className="big">{T(`pt_${reason.template}`, reason.params)}</p>}
+      <h4>{T('patient_side_effects')}</h4>
+      <p className="missing">{T('pt_side_effects_todo')}</p>
+      {reminder && a.next_date && (
+        <div className="reminder">
+          <h4>{T('reminder')}</h4>
+          <p>{T('ui_next_date', { date: a.next_date })}</p>
+          <button type="button" onClick={reminder}>{T('reminder_download')}</button>
+          <p className="muted">{T('reminder_qr_todo')}</p>
+        </div>
+      )}
+      <p className="disclaimer">{T('patient_disclaimer')}</p>
+      <details>
+        <summary>{T('sources')}</summary>
+        <SourceList T={T} citations={a.citations ?? []} />
+      </details>
+    </section>
+  )
+}

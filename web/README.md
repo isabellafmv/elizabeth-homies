@@ -1,0 +1,69 @@
+# web/ — WP4: interface, patient explainer, pitch
+
+**Goal:** a pharmacist gets a clear answer in under 30 seconds, and the patient understands why.
+React + Vite + TypeScript. Start with `npm run dev:mock` (no API needed).
+
+```bash
+npm install
+npm run dev:mock    # UI with the three demo cases on mock answers, no API needed (works on Windows too)
+npm run dev         # real API via the /api proxy (start `uvicorn api.main:app --reload` first)
+npm run gen:types   # src/api/openapi.ts from the running API
+npm run check:i18n  # every template in DE, FR, EN and IT
+npm run build && npm run lint
+```
+
+## The flow
+
+Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo case → booklet check → questions → result → patient "Why?".
+
+| Step | What happens |
+|---|---|
+| Booklet check | Entries with confidence < 0.8, no vaccine or no date must be confirmed or rejected; the reader's `raw_text` is shown. Rejected entries are not sent. Photo upload calls `/read-booklet` (off in mock mode). |
+| Questions | Only the facts in `next_questions`, one at a time, hard stops first (red tag). When the list is empty the result shows at once and the timer stops. |
+| Result | One card per vaccine, sorted red → green → amber → grey. Grey ones the patient didn't ask for are folded away. A hard stop shows once as a referral banner with its source. |
+| Show calculation | The `calculation` steps, then every citation as a verbatim quote with document, page, title and version. `MOCK` placeholders are marked as such. |
+| Your answers | Change any answer on the result page: one click, new answer, timer restarts (the jury's "change one fact"). |
+| Patient "Why?" | Plain-language text `pt_<reason template>`, a calendar file (.ics) for the next dose. |
+
+**Traffic light** (`src/lib/light.ts`, the only place it's decided):
+
+| Light | When |
+|---|---|
+| red | `doctor_needed`, or due/booster/catch-up but the canton doesn't allow it here |
+| green | `may_vaccinate_here` and `coverage: covered` |
+| amber | possible here with a catch (not covered, coverage or canton unclear), `info_missing`, a next dose later, or not recommended but requested and allowed here (patient pays) |
+| grey | nothing to do |
+
+## Files
+
+| File | What it is |
+|---|---|
+| `src/App.tsx` | Session state and the flow |
+| `src/components/` | Header + timer, setup/start/entry, booklet + questions, result card, result page, patient screen |
+| `src/api/client.ts` | The only place that calls the backend |
+| `src/api/contracts.ts` | Mirrors `contracts/models.py` by hand; switch to the generated `openapi.ts` once the shapes settle |
+| `src/api/mock.ts` | Mock answers for the three demo cases, in the contract's shape (mock mode only) |
+| `src/demo.ts` | The three demo cases (GSK example, B2 Rochat, B5 Morand) |
+| `src/lib/light.ts` | Engine answer → traffic light |
+| `src/i18n/{de,fr,en,it}.json` | All visible text, via `t(lang, template, params)`. No free text from any model. |
+| `public/assets/` | Helix background (`scripts/make_helix_svg.py`) and the molecule mark |
+
+## Rehearsal links (`npm run dev:mock`)
+
+| Link | Does |
+|---|---|
+| `/?case=rochat` | Starts a demo case (`gsk`, `rochat`, `morand`) |
+| `/?case=rochat&skip=1&lang=de` | Straight to the result: confirms all entries, answers every question "no" |
+| `/?canton=NE&case=manual&age=62&want=herpes_zoster,rsv` | Entry form, pre-filled |
+
+## Rules this folder keeps
+
+- **Text:** all visible text comes from the i18n files. When the engine adds a template id, add it to `de.json` and `fr.json` (`tests/test_i18n.py` checks); EN/IT too (`npm run check:i18n`).
+- **No storage:** nothing about the patient is stored. React state only, no localStorage; even the canton is set per session (or `?canton=ZH`). "Clear session" resets it.
+- **Patient text:** each reason template gets a `pt_<template>` text. If there's none, the patient button doesn't show.
+
+## Still to do
+
+- [ ] Patient screen: side effects from the official product information (marked `TODO source`)
+- [ ] QR code for the reminder (bonus); the .ics download works
+- [ ] Switch `contracts.ts` to the generated types once the API runs

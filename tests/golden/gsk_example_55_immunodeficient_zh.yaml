@@ -1,0 +1,7 @@
+description: Same person, immunodeficient. Recommended from 50, but a doctor must order it.
+source: D01 p.24; D03 p.3
+request:
+  profile: {canton: ZH}
+  facts: {age: 55, has_record: "yes", pregnant: "no", immunodeficiency: "yes"}
+expect:
+  herpes_zoster: {status: doctor_needed, coverage: medical_order, may_vaccinate_here: false}

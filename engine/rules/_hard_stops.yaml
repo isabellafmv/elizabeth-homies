@@ -1,0 +1,29 @@
+# Checked before any vaccine rule. A match means: a doctor is needed for OKP
+# coverage, whatever the vaccine. Source: BAG commentary on the KLV change (D03).
+hard_stops:
+  - id: stop.pregnancy
+    when: [{fact: pregnant, eq: "yes"}]
+    reason: stop_pregnancy
+    citations: [d03_pregnancy]
+  - id: stop.immunodeficiency
+    when: [{fact: immunodeficiency, eq: "yes"}]
+    reason: stop_immunodeficiency
+    citations: [d03_immunodeficiency]
+  - id: stop.no_record
+    when: [{fact: has_record, eq: "no"}]
+    reason: stop_unknown_status
+    citations: [d03_unknown_status]
+
+citations:
+  d03_pregnancy:
+    doc_id: D03
+    page: 4
+    quote: "Im Hinblick auf die Kohärenz der Versorgung sollen Impfungen bei Schwangeren ärztlich angeordnet werden."
+  d03_immunodeficiency:
+    doc_id: D03
+    page: 3
+    quote: "Versicherte mit Immunschwäche (z.B. angeborene Immundefekte oder bei Krankheiten wie Leukämie, Lymphom, oder HIV oder bei immunsuppressiven Therapien wie Chemotherapie)."
+  d03_unknown_status:
+    doc_id: D03
+    page: 3
+    quote: "Versicherte mit unbekanntem Impfstatus: wenn kein Impfausweis oder sonstige Dokumentation vorliegt, benötigt es eine medizinische Abklärung"

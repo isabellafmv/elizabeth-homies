@@ -1,0 +1,32 @@
+{
+  "age": 67,
+  "has_record": "yes",
+  "pregnant": "no",
+  "immunodeficiency": "no",
+  "chronic_illness": "unknown",
+  "acute_illness_today": "no",
+  "previous_severe_reaction": "no",
+  "recent_injury": "no",
+  "history": [
+    {
+      "vaccine": "herpes_zoster",
+      "product": "Shingrix",
+      "date": "2026-10-15",
+      "dose_no": 1,
+      "origin": "booklet",
+      "confidence": 0.98,
+      "confirmed": false,
+      "raw_text": "Shingrix 15.10.2026"
+    },
+    {
+      "vaccine": null,
+      "product": null,
+      "date": null,
+      "dose_no": null,
+      "origin": "booklet",
+      "confidence": 0.3,
+      "confirmed": false,
+      "raw_text": "illegible entry, influenza page, row 3"
+    }
+  ]
+}

@@ -1,41 +1,21 @@
 # elizabeth-homies
 
-Our entry for the **GSK × START Hack League Zurich 2026** (4–6 December 2026), case *The Trusted Vaccine Navigator*.
+Hackathon project: **Trusted Vaccine Navigator** (GSK case, START Hack League Zürich 2026).
 
 ## About
 
-From **1 January 2027**, qualified pharmacists in Switzerland can give the vaccinations listed in Art. 12a KLV to people aged 16 and over, paid by basic health insurance (OKP) and without a medical order. Some cases still need a doctor's order, and each canton decides which vaccines its pharmacies may give. For a pharmacy team at the counter, that adds up to a lot of rules to check quickly and correctly.
+From 1 January 2027 Swiss pharmacists can give Art. 12a KLV vaccinations without a
+prescription, but each canton decides what its pharmacies may give. The navigator
+answers at the counter in under 30 seconds: due or not, allowed in this pharmacy
+or doctor needed, covered or not, and why, with the exact source passage.
 
-We're building an assistant that helps the pharmacy team answer three questions for each person:
-
-1. **What does this person need?** It reads the vaccination booklet and checks it against the Swiss vaccination plan to show which vaccines are due, using 5 December 2026 as "today".
-2. **What may this pharmacy do in this canton?** It applies the cantonal rules and the federal rules that apply from 1 January 2027.
-3. **When must they refer to a doctor?** For example: immunodeficiency, pregnancy, live vaccines, post-exposure cases or an unknown vaccination status.
-
-It must cover these 8 vaccines: influenza, COVID-19, tick-borne encephalitis (FSME/TBE), herpes zoster, the diphtheria-tetanus-pertussis booster (± polio), pneumococcal, meningococcal and RSV. Other vaccines in the booklets are a bonus.
-
-### Design principles
-
-These come from the case rules.
-
-- **Cite every recommendation.** Each answer points to the official document and page behind it.
-- **Don't guess.** If a booklet entry can't be read with certainty, the assistant says so.
-- **Support the pharmacist, don't replace them.** The assistant gives no medical advice, and the final decision stays with the pharmacist or doctor.
-- **The official documents win.** If our logic or a model's answer disagrees with them, the documents are right.
-- **Use fictional data only.** Never put real personal or health data into the tool.
+**Principles:** every decision is an explicit rule with a verbatim source; no
+language model decides anything; nothing about the patient is stored; the canton
+is the pharmacy's, not the patient's. *Every answer has a receipt.*
 
 ## Data
 
 The GSK data pack for the *Trusted Vaccine Navigator* case is in [`GSK Data/`](GSK%20Data/). For readable Markdown versions of the official PDFs, with page markers for citations, start at [`GSK Data/markdown/README.md`](GSK%20Data/markdown/README.md). The pack is team-internal, so don't share it outside this repo.
-
-| Path | What it is |
-|---|---|
-| [`GSK Data/Official Docs/`](GSK%20Data/Official%20Docs/) | Source PDFs: the Swiss vaccination plan 2026, the KLV Art. 12a reference document, the BAG commentary on the KLV changes, the pharmaSuisse canton overview and the BAG RSV bulletin |
-| [`GSK Data/markdown/`](GSK%20Data/markdown/) | Markdown versions of those PDFs, with `<!-- page N -->` markers |
-| `GSK Data/02_Cantonal_table.xlsx` | 8 vaccines × 26 cantons: allowed in pharmacies, minimum age, conditions and source. Use this first for canton rules. |
-| `GSK Data/03_Vaccination_booklets/` | Photos of 5 fictional booklets (B1–B5) from ZH, NE, BE, VS and VD. Two of them are in French. |
-| `GSK Data/05_GSK_PRESENTATION.pptx` | GSK's case presentation |
-| [`scripts/pdf_to_markdown.py`](scripts/pdf_to_markdown.py) | Regenerates the Markdown from the PDFs |
 
 ## For AI agents (Claude Code, Copilot, Cursor, …)
 
@@ -49,44 +29,81 @@ To save tokens, **read the Markdown versions in [`GSK Data/markdown/`](GSK%20Dat
 
 ## Team
 
-- Dominik Götz — _role_
-- Isabella — _role_
-- Lilly — _role_
-- Stella Morger — _role_
-
-Each of us works on our own branch (`Dominik`, `isabella`, `Lilly`, `stella`) and merges into `main`.
-
-## Work packages
-
-All four connect through one data contract: [`stella/CONTRACT.md`](stella/CONTRACT.md).
-
-| WP | What it answers | README |
-|---|---|---|
-| WP1 Recommendations | What does this person need, and from when? | [WP1_RECOMMENDATIONS.md](WP1_RECOMMENDATIONS.md) |
-| WP2 Pharmacy rules | May this pharmacy give it, who pays, when to refer? | [WP2_PHARMACY_RULES.md](WP2_PHARMACY_RULES.md) |
-| WP3 Booklet reader | What's in the paper booklet, and what's uncertain? | [WP3_BOOKLET_READER.md](WP3_BOOKLET_READER.md) |
-| WP4 Interface, patient explainer, pitch | How does the pharmacist get the answer in under 30 seconds? | [stella/navigator-ui/README.md](stella/navigator-ui/README.md) |
+- _Name — role (WP1 rules / WP2 cantons + API / WP3 booklet reader / WP4 interface + pitch)_
 
 ## Getting started
 
 ```bash
 git clone https://github.com/isabellafmv/elizabeth-homies.git
 cd elizabeth-homies
+
+# 1. Data pack (never committed): copy GSK_Data_Pack/ into data/raw/
+#    Needs Python 3.11+, Node 22, and poppler (brew install poppler).
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+(cd web && npm install)
+
+# 2. Derived data: data/generated/sources.json + cantons.json
+python scripts/extract_sources.py data/raw/GSK_Data_Pack
+python scripts/build_cantons.py   data/raw/GSK_Data_Pack
+
+# 3. Test (golden + quote tests skip until step 2 has run)
+pytest -q
+
+# 4. Run
+uvicorn api.main:app --reload      # http://localhost:8000/docs
+cd web && npm run dev              # http://localhost:5173 (proxies /api to :8000)
+cd web && npm run dev:mock         # UI on a hand-written answer, no API needed
+cd web && npm run gen:types        # TS types from the running API
 ```
-
-To regenerate the Markdown versions of the data pack (Python 3):
-
-```bash
-pip install pymupdf4llm
-python scripts/pdf_to_markdown.py
-```
-
-_Add install and run instructions for the app once the stack is chosen._
 
 ## Tech stack
 
-- **Data preparation:** Python with [pymupdf4llm](https://pypi.org/project/pymupdf4llm/) to convert the PDFs to Markdown
-- **App:** _TBD_
+Python (FastAPI + Pydantic, stateless, no database) and TypeScript (React + Vite).
+Rules are YAML, one file per vaccine. DE/FR text from fixed templates.
+
+## Layout and owners
+
+| Folder | What | Owner |
+|---|---|---|
+| `contracts/` | Shared data shapes (Pydantic) + one JSON example each in `examples/`. Change only together. | all |
+| `engine/` | Medical + insurance rules. `rules/*.yaml`, one file per vaccine; `_hard_stops.yaml` first; `_coadministration.yaml`. | WP1 |
+| `cantons/` | Pharmacy canton permission, min. age, follow-up-only, conflict/confidence flags. | WP2 |
+| `sources/` | Source text per page; enriches citations; quote check. | WP2 |
+| `api/` | `service.py` merges WP1 + WP2; `main.py` is the stateless HTTP layer (`/evaluate`, `/read-booklet`). | WP2 |
+| `reader/` | Booklet reader interface, adapters (`mock`, `hosted`, `local`), `normalize.py`, product/page maps, `ground_truth/`. | WP3 |
+| `web/` | Counter UI, result card, Show calculation, DE/FR templates, patient PDF/QR. | WP4 |
+| `tests/golden/` | One YAML per case: request + expected answer. Target list in its README. | all |
+| `scripts/` | Data pack → `data/generated/*.json`. | WP2 |
+| `context/` | Planning notes. | — |
+
+## Where each work package starts
+
+Agents (and humans): read `CLAUDE.md` (same as `AGENTS.md`) first, then the README in your package's folder.
+
+- **WP1 rules:** copy `engine/rules/herpes_zoster.yaml` to `influenza.yaml` (then COVID-19, dT(pa), TBE, pneumococcal, meningococcal, RSV). Add the reason ids to `web/src/i18n/de.json` and `fr.json` and a golden case per rule. `pytest -q` checks quotes, templates and goldens.
+- **WP2 cantons + API:** `cantons/lookup.py` (conflict resolver, GR follow-up logic, confidence flags), `sources/store.py`, `api/service.py`. Ticking off the WP2 rows in `tests/golden/README.md` is the done check.
+- **WP3 reader:** transcribe `reader/ground_truth/B1…B5.yaml` first, then build `reader/adapters/hosted.py` and `local.py`. Shared clean-up goes in `reader/normalize.py`. `READER=mock|hosted|local` picks the adapter for `/read-booklet`.
+- **WP4 interface:** `npm run dev:mock` works today on `contracts/examples/evaluate_response.json`. Build the counter flow in `web/src/`; all text through `t()`.
+
+## Writing a rule (WP1)
+
+Indications are checked top to bottom; the first rule whose conditions are all
+true wins; if a condition's fact is unknown the engine stops and returns it in
+`missing_facts` (the UI asks it). Every rule lists citation ids; every citation is
+`{doc_id, page, quote}` and `tests/test_quotes.py` fails if the quote isn't on
+that page of the PDF. Reason texts are template ids (e.g. `hz_recommended_65`)
+rendered from `web/src/i18n/{de,fr}.json`; `tests/test_i18n.py` fails if a
+language is missing one.
+
+## Status
+
+Working end to end for **herpes zoster** (indication, hard stops, OKP coverage,
+2-dose schedule with Show calculation steps, canton permission incl. NE min. age 65).
+The other seven vaccines return "I don't know" until their rule files exist.
+
+Note for WP1 from the booklets: B2 Rochat's last dT was 07.09.2004 at age 45, so
+the 20-year booster was due in 2024 (D01: 25–64 every 20 years, from 65 every 10).
 
 ## Demo
 

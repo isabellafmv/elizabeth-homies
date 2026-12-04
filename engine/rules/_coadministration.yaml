@@ -1,0 +1,15 @@
+# WP1: which vaccines may be given at the same visit. One entry per pair, each
+# with a source. A pair that is not listed means: "I don't know, check the
+# product information" (never assume yes).
+#
+# Format (fill from D01; example shape only, not a real rule yet):
+#   pairs:
+#     - id: coadmin.influenza+herpes_zoster
+#       vaccines: [influenza, herpes_zoster]
+#       outcome: same_visit_ok        # same_visit_ok | interval_needed | unknown
+#       min_interval_days: null
+#       reason: coadmin_flu_hz
+#       citations: [d01_coadmin_flu_hz]
+pairs: []
+
+citations: {}

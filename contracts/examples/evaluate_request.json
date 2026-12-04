@@ -1,0 +1,6 @@
+{
+  "profile": { "canton": "ZH", "branch_name": "Demo-Apotheke Zürich HB", "language": "de" },
+  "facts": { "age": 55, "has_record": "yes", "pregnant": "no", "immunodeficiency": "no", "history": [] },
+  "vaccines": ["influenza", "herpes_zoster"],
+  "today": "2026-12-05"
+}

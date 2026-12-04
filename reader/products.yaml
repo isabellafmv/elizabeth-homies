@@ -1,0 +1,33 @@
+# Product name as written in booklets -> vaccine. Used ONLY to identify what was
+# given; the app never recommends a product. Names seen in booklets B1-B5; extend.
+# vaccine: null = outside the eight case vaccines (listed as 'other', bonus).
+products:
+  "Vaxigrip Tetra": influenza
+  "Vaxigrip": influenza
+  "Efluelda": influenza
+  "Spikevax": covid19
+  "Comirnaty": covid19
+  "Shingrix": herpes_zoster
+  "Zostavax": herpes_zoster   # live vaccine: matters for interval rules
+  "FSME-Immun": tbe
+  "Encepur": tbe
+  "Td-pur": dtp
+  "Td": dtp
+  "Menveo": meningococcal
+  "Bexsero": meningococcal
+  "MMR-II": null
+  "Priorix": null
+  "Gardasil 9": null
+  "Engerix-B": null
+
+# Booklet page headings -> vaccine. A product that doesn't match its page
+# (e.g. a COVID vaccine written on the influenza page) must be flagged.
+page_headings:
+  "Grippe": influenza
+  "Influenza": influenza
+  "Frühsommer-Meningoenzephalitis": tbe
+  "FSME": tbe
+  "Diphtérie": dtp
+  "Diphtherie": dtp
+  "Autres vaccinations": null
+  "Andere Impfungen": null

@@ -1,0 +1,23 @@
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+GENERATED = ROOT / "data" / "generated"
+# Tests that need the (never committed) data pack are skipped, not failed, when
+# data/generated is empty, so CI and fresh clones still run the rest.
+NEEDS = {
+    "test_golden.py": "cantons.json",
+    "test_quotes.py": "sources.json",
+}
+
+
+def pytest_collection_modifyitems(config, items):
+    for item in items:
+        needed = NEEDS.get(item.path.name)
+        if needed and not (GENERATED / needed).exists():
+            item.add_marker(pytest.mark.skip(
+                reason=f"data/generated/{needed} missing: put the data pack in data/raw and run `make data`"))

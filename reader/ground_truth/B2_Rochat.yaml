@@ -1,0 +1,6 @@
+# PARTIAL starter: WP3 completes the full transcription of B2_Rochat_p1-2/p3-4.
+booklet: B2_Rochat
+canton: NE
+born: 1959-08-02
+entries:
+  - {vaccine: herpes_zoster, product: Shingrix, date: "2026-10-15", dose_no: 1, origin: booklet, confidence: 1.0, raw_text: "Shingrix 15.10.2026"}

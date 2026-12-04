@@ -1,0 +1,43 @@
+import type { HistoryEntry, PatientFacts, Vaccine } from './api/contracts'
+import type { DemoId, Sex } from './demo'
+
+export type Screen = 'setup' | 'start' | 'entry' | 'booklet' | 'questions' | 'results' | 'patient'
+
+/** Render a template in the current language. */
+export type T = (template: string, params?: Record<string, unknown>) => string
+
+export type Decision = 'certain' | 'pending' | 'confirmed' | 'rejected'
+export interface BookletRow { entry: HistoryEntry; decision: Decision }
+
+export interface EntryForm { age: string; sex: Sex; vaccines: Vaccine[]; error: boolean }
+
+/** Everything about the current patient. Lives in React state only; "clear session" drops it. */
+export interface Session {
+  demo: DemoId | null
+  manual: boolean
+  entry: EntryForm
+  facts: Omit<PatientFacts, 'age' | 'history'> // yes/no answers, incl. has_record
+  answered: string[] // facts answered on the question screen, in order (for "Your answers")
+  rows: BookletRow[]
+  hasBooklet: boolean
+  timerStart: number | null
+  timerStop: number | null
+  patient: Vaccine | null
+  autoNo: boolean // rehearsal shortcut (?skip=1): answer every question "no"
+}
+
+export const HARD_STOPS = ['pregnant', 'immunodeficiency', 'has_record']
+
+export const freshSession = (): Session => ({
+  demo: null,
+  manual: false,
+  entry: { age: '', sex: 'x', vaccines: [], error: false },
+  facts: {},
+  answered: [],
+  rows: [],
+  hasBooklet: false,
+  timerStart: null,
+  timerStop: null,
+  patient: null,
+  autoNo: false,
+})

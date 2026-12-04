@@ -1,3 +1,14 @@
+# GSK data pack: stays inside the team. Never commit it or anything derived from it.
+data/raw/*
+!data/raw/.gitkeep
+data/generated/*
+!data/generated/.gitkeep
+*.pdf
+*.xlsx
+*.jpg
+*.pptx
+*.zip
+
 # OS
 .DS_Store
 Thumbs.db
