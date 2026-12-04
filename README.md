@@ -56,6 +56,17 @@ To save tokens, **read the Markdown versions in [`GSK Data/markdown/`](GSK%20Dat
 
 Each of us works on our own branch (`Dominik`, `isabella`, `Lilly`, `stella`) and merges into `main`.
 
+## Work packages
+
+All four connect through one data contract: [`stella/CONTRACT.md`](stella/CONTRACT.md).
+
+| WP | What it answers | README |
+|---|---|---|
+| WP1 Recommendations | What does this person need, and from when? | [WP1_RECOMMENDATIONS.md](WP1_RECOMMENDATIONS.md) |
+| WP2 Pharmacy rules | May this pharmacy give it, who pays, when to refer? | [WP2_PHARMACY_RULES.md](WP2_PHARMACY_RULES.md) |
+| WP3 Booklet reader | What's in the paper booklet, and what's uncertain? | [WP3_BOOKLET_READER.md](WP3_BOOKLET_READER.md) |
+| WP4 Interface, patient explainer, pitch | How does the pharmacist get the answer in under 30 seconds? | [stella/navigator-ui/README.md](stella/navigator-ui/README.md) |
+
 ## Getting started
 
 ```bash
