@@ -113,6 +113,17 @@ label { display: block; font-weight: 600; margin-bottom: 6px; }
 .reminder { background: #eef4ff; border-radius: var(--radius); padding: 12px; margin: 12px 0; }
 .disclaimer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 16px; }
 
+h3.spaced { margin-top: 24px; }
+.entry form { display: grid; gap: 16px; }
+.entry input[type="number"] { font: inherit; font-size: 1.4rem; width: 120px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.entry input[aria-invalid="true"] { border-color: var(--red); }
+.inline { display: flex; align-items: center; gap: 8px; }
+.error { color: var(--red); font-weight: 600; }
+fieldset { border: none; padding: 0; margin: 0; }
+legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.segmented, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.segmented button.active, .chips button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
 @media (max-width: 600px) {
   .answers { flex-direction: column; }
   .entries td:nth-child(3) { display: none; }

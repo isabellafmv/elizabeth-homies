@@ -1,7 +1,7 @@
 // Vaccine Navigator – WP4 interface.
 // Swap this import for the real engine once it implements CONTRACT.md.
 import { evaluate, CASES } from './engine/mock-engine.js';
-import { TODAY, CANTONS, DOCS, STATUS_ORDER } from './contract.js';
+import { TODAY, CANTONS, DOCS, STATUS_ORDER, VACCINES } from './contract.js';
 import { tr, missingKeys, formatDate } from './i18n.js';
 import { buildIcs, downloadIcs } from './ics.js';
 
@@ -27,6 +27,8 @@ function freshSession({ lang, canton }) {
     timerStop: null,
     openCalc: new Set(),
     patientVaccine: null,
+    // Counter entry form; caseId 'manual' uses it instead of a demo case.
+    entry: { age: '', sex: 'x', requested: [], booklet: false, error: false },
   };
 }
 
@@ -79,7 +81,23 @@ function currentCase() {
   return CASES.find((c) => c.id === state.caseId);
 }
 
+function hasBooklet() {
+  return state.caseId === 'manual' ? state.entry.booklet : Boolean(currentCase().booklet);
+}
+
 function runEngine() {
+  if (state.caseId === 'manual') {
+    const e = state.entry;
+    return evaluate({
+      today: TODAY,
+      canton: state.canton,
+      person: { age: Number(e.age), sex: e.sex === 'x' ? null : e.sex },
+      requested: e.requested,
+      booklet: e.booklet,
+      answers: state.answers,
+      history: state.history,
+    });
+  }
   const c = currentCase();
   return evaluate({
     _mockCase: c.id,
@@ -148,7 +166,8 @@ function setupScreen() {
 function startScreen() {
   return h('section.card', {},
     h('h2', {}, T('start_title')),
-    h('h3', {}, T('start_demo')),
+    h('button.primary.big', { onclick: startManual }, T('start_manual')),
+    h('h3.spaced', {}, T('start_demo')),
     h('ul.cases', {},
       CASES.map((c) => h('li', {},
         h('button.case', { onclick: () => startCase(c) },
@@ -171,6 +190,69 @@ function startCase(c) {
   });
 }
 
+function startManual() {
+  // The clock starts when the pharmacist starts typing the case.
+  set({
+    ...freshSession({ lang: state.lang, canton: state.canton }),
+    caseId: 'manual',
+    screen: 'entry',
+    timerStart: performance.now(),
+  });
+}
+
+function entryScreen() {
+  const e = state.entry;
+  // Typing updates the state without re-rendering, so the field keeps focus.
+  const setAge = (ev) => { e.age = ev.target.value; };
+  const toggle = (v) => set({
+    entry: { ...e, requested: e.requested.includes(v) ? e.requested.filter((x) => x !== v) : [...e.requested, v] },
+  });
+  const submit = (booklet) => {
+    const age = Number(e.age);
+    if (e.age === '' || !Number.isInteger(age) || age < 0 || age > 120) {
+      set({ entry: { ...e, error: true } });
+      return;
+    }
+    set({ entry: { ...e, booklet, error: false }, history: [], screen: booklet ? 'booklet' : 'questions' });
+  };
+
+  return h('section.card.entry', {},
+    h('h2', {}, T('entry_title')),
+    h('form', { onsubmit: (ev) => { ev.preventDefault(); submit(false); } },
+      h('label', { for: 'age' }, T('entry_age')),
+      h('div.inline', {},
+        h('input', {
+          id: 'age', type: 'number', inputmode: 'numeric', min: 0, max: 120, value: e.age,
+          autofocus: true, oninput: setAge, 'aria-invalid': e.error, 'aria-describedby': 'age-error',
+        }),
+        h('span.muted', {}, T('entry_age_unit'))),
+      e.error && h('p.error', { id: 'age-error', role: 'alert' }, T('entry_age_invalid')),
+
+      h('fieldset', {},
+        h('legend', {}, T('entry_sex')),
+        h('div.segmented', {},
+          ['f', 'm', 'x'].map((s) => h('button', {
+            type: 'button', class: s === e.sex ? 'active' : '', 'aria-pressed': s === e.sex,
+            onclick: () => set({ entry: { ...e, sex: s } }),
+          }, T(`sex_${s}`)))),
+        h('p.hint', {}, T('entry_sex_hint'))),
+
+      h('fieldset', {},
+        h('legend', {}, T('entry_requested')),
+        h('div.chips', {},
+          VACCINES.map((v) => h('button', {
+            type: 'button', class: e.requested.includes(v) ? 'active' : '', 'aria-pressed': e.requested.includes(v),
+            onclick: () => toggle(v),
+          }, T(`v_${v}`)))),
+        h('p.hint', {}, T('entry_requested_hint'))),
+
+      h('fieldset', {},
+        h('legend', {}, T('entry_booklet')),
+        h('div.answers', {},
+          h('button.big', { type: 'button', onclick: () => submit(true) }, T('entry_booklet_yes')),
+          h('button.big.primary', { type: 'submit' }, T('entry_booklet_no'))))));
+}
+
 function bookletScreen() {
   const open = state.history.filter((e) => e.confirmed === null).length;
   const decide = (id, value) => set({
@@ -183,6 +265,7 @@ function bookletScreen() {
       h('label.button', {}, T('booklet_upload'), h('input', { type: 'file', accept: 'image/*', capture: 'environment', disabled: true })),
       h('p.hint', {}, T('booklet_upload_hint'))),
     h('p', {}, T('booklet_hint')),
+    !state.history.length && h('p.hint', {}, T('booklet_empty')),
     h('table.entries', {},
       h('tbody', {},
         state.history.map((e) => h('tr', { class: e.confidence !== 'certain' ? 'uncertain' : '' },
@@ -241,7 +324,7 @@ function resultCard(r) {
         h('span.status', {}, T(`status_${r.status}`))),
       h('p.why', {}, r.why ? T(r.why) : ''),
       h('div.facts', {},
-        h('span.fact', {}, T(`action_${r.action}`, { date: r.dueDate })),
+        r.action !== 'none' && h('span.fact', {}, T(`action_${r.action}`, { date: r.dueDate })),
         h('span.fact', {}, T(`pharmacy_${r.pharmacy}`)),
         h('span.fact', {}, T(`coverage_${r.coverage}`))),
       h('div.actions', {},
@@ -272,7 +355,8 @@ function resultsScreen() {
 
   return h('section', {},
     h('h2', {}, T('results_title')),
-    !currentCase().booklet && h('p.hint', {}, T('results_no_booklet')),
+    !hasBooklet() && (state.caseId !== 'manual' || state.entry.requested.length > 0) &&
+      h('p.hint', {}, T('results_no_booklet')),
     res.referral && h('div.referral', {},
       h('strong', {}, T('referral_title')), ' – ', T(res.referral.why),
       sourceList(res.referral.sources)),
@@ -306,6 +390,7 @@ function patientScreen() {
 const SCREENS = {
   setup: setupScreen,
   start: startScreen,
+  entry: entryScreen,
   booklet: bookletScreen,
   questions: questionsScreen,
   results: resultsScreen,
@@ -334,9 +419,27 @@ if (missing.length) console.warn('Templates missing in DE or FR:', missing);
 // Rehearsal shortcuts: ?case=rochat starts a demo case directly; add &skip=1 to
 // confirm every booklet entry and answer every question "no" (for screenshots
 // and tests), and &lang=de|fr to force the language.
+// ?case=manual opens the entry screen; with &age=62&canton=BE&want=herpes_zoster,rsv
+// (+ &skip=1) it fills the form and runs it.
 const params = new URLSearchParams(location.search);
 const deepLink = CASES.find((c) => c.id === params.get('case'));
-if (deepLink) {
+if (params.get('case') === 'manual') {
+  if (CANTONS.includes(params.get('canton'))) state.canton = params.get('canton');
+  if (params.get('lang') in { de: 1, fr: 1 }) state.lang = params.get('lang');
+  startManual();
+  if (params.has('age')) {
+    state.entry = {
+      ...state.entry,
+      age: params.get('age'),
+      sex: ['f', 'm'].includes(params.get('sex')) ? params.get('sex') : 'x',
+      requested: (params.get('want') || '').split(',').filter((v) => VACCINES.includes(v)),
+    };
+  }
+  if (params.get('skip') === '1') {
+    set({ screen: 'questions' });
+    while (state.screen === 'questions') set({ answers: { ...state.answers, [runEngine().questions[0].id]: false } });
+  }
+} else if (deepLink) {
   startCase(deepLink);
   if (params.get('lang') in { de: 1, fr: 1 }) state.lang = params.get('lang');
   if (params.get('skip') === '1') {

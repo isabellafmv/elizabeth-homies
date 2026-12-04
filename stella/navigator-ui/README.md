@@ -2,7 +2,7 @@
 
 The pharmacist interface: canton setup, booklet check, counter questions, result cards, "Show calculation" with sources, patient explainer and a calendar reminder, in German and French.
 
-**Right now it runs on mock data** ([`src/engine/mock-engine.js`](src/engine/mock-engine.js)) for the three demo cases. The data format is defined in [`../CONTRACT.md`](../CONTRACT.md).
+**Right now it runs on mock data** ([`src/engine/mock-engine.js`](src/engine/mock-engine.js)). The three demo cases are fully worked out. For a typed-in case, the mock only checks what can be looked up directly: whether the canton allows the vaccine in pharmacies (and from what age), and the national hard stops (under 16, pregnancy, immunodeficiency, unknown vaccination status). Recommendation and insurance coverage show as "not computed yet" until the real engine is connected. The data format is defined in [`../CONTRACT.md`](../CONTRACT.md).
 
 ## Run it
 
@@ -17,7 +17,8 @@ Then open <http://localhost:8000>.
 
 | Link | What it does |
 |---|---|
-| `/` | Normal flow: pick the canton, then a demo case |
+| `/` | Normal flow: pick the canton, then **New consultation** (typed in) or a demo case |
+| `/?case=manual&canton=NE&age=62&want=herpes_zoster,rsv` | Entry screen, pre-filled (add `&skip=1` to jump to the result) |
 | `/?case=gsk` | Starts the GSK example directly (also `rochat`, `morand`) |
 | `/?case=rochat&skip=1&lang=de` | Jumps to the result: confirms all entries, answers every question "no" |
 | `/test.html` | Self-test: every case × every answer, contract fields, DE/FR templates. Must say **PASS**. |
@@ -29,7 +30,8 @@ Then open <http://localhost:8000>.
 | `src/app.js` | Screens and flow |
 | `src/i18n.js` | All DE/FR text. The engine returns keys; only this file turns them into words. |
 | `src/contract.js` | Shared ids: vaccines, cantons, source documents |
-| `src/engine/mock-engine.js` | Mock `evaluate(request) → response` for the three demo cases |
+| `src/engine/mock-engine.js` | Mock `evaluate(request) → response`: the three demo cases, plus typed-in cases (canton permission and national hard stops only) |
+| `src/engine/canton-rules.js` | Generated from the canton Excel by `../scripts/export_cantonal_rules.py`. Don't edit by hand. |
 | `src/ics.js` | Calendar file for the next dose, built on the device |
 | `test.html` | Self-test |
 
@@ -49,5 +51,4 @@ Patient data lives only in memory. It's gone after **Clear session** or a page r
 - [ ] Patient screen: side effects from the official product information (marked `TODO source`)
 - [ ] QR code for the reminder (bonus); the .ics download already works
 - [ ] EN/IT templates (bonus)
-- [ ] A screen for questions without a booklet (age and request entered by hand)
 - [ ] Pitch deck and demo script

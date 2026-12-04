@@ -6,6 +6,9 @@
 // pages). The real engine must compute these, not copy them. To switch, replace
 // the import in app.js with the real engine; nothing else should change.
 
+import { CANTON_RULES } from './canton-rules.js';
+import { VACCINES as VACCINE_IDS } from '../contract.js';
+
 const RULE_NAME = {
   influenza: 'Influenza',
   covid19: 'COVID-19',
@@ -62,6 +65,7 @@ const Q = {
   pregnant: { id: 'q_pregnant', key: 'q_pregnant', hardStop: true, affects: ['*'] },
   fluRisk: { id: 'q_flu_risk', key: 'q_flu_risk', hardStop: false, affects: ['influenza'] },
   rsvRisk: { id: 'q_rsv_risk', key: 'q_rsv_risk', hardStop: false, affects: ['rsv'] },
+  statusUnknown: { id: 'q_status_unknown', key: 'q_status_unknown', hardStop: true, affects: ['*'] },
 };
 
 // ---------------------------------------------------------------------------
@@ -327,11 +331,75 @@ const morand = {
 
 export const CASES = [gsk, rochat, morand];
 
+// ---------------------------------------------------------------------------
+// Manual entry (counter screen): any canton, age and request.
+// Only checks what is pure lookup in the data pack: the cantonal permission
+// and minimum age (02_Cantonal_table.xlsx, sheet Rules) and the national hard
+// stops (sheet National_2027; KLV commentary §2.1). Recommendation and OKP
+// coverage are left to the real engine and shown as "not computed yet".
+// ---------------------------------------------------------------------------
+const NATIONAL_MIN_AGE = { doc: 'CANTON', ref: 'National_2027: Minimum age' };
+
+function evaluateManual(request) {
+  const { canton, person, answers = {} } = request;
+  const age = person.age;
+  const vaccines = request.requested.length ? request.requested : VACCINE_IDS;
+
+  const questions = [
+    person.sex !== 'm' && Q.pregnant,
+    Q.immuno,
+    !request.booklet && Q.statusUnknown,
+  ].filter(Boolean);
+
+  const results = vaccines.map((v) => {
+    const rule = CANTON_RULES[canton][v];
+    const src = [{ doc: 'CANTON', ref: rule.ref }];
+    const calc = [t('calc_age', { age }), t(`calc_canton_${rule.permission}`, { canton })];
+
+    if (rule.permission === 'not_in_list') {
+      return result(v, {
+        status: 'red', action: 'refer_doctor', pharmacy: 'not_in_list', doctorNeeded: true, coverage: 'unknown',
+        why: t('canton_not_in_list', { canton }), calculation: calc, sources: src,
+      });
+    }
+    if (rule.minAge && age < rule.minAge) {
+      return result(v, {
+        status: 'red', action: 'refer_doctor', pharmacy: rule.permission, doctorNeeded: true, coverage: 'unknown',
+        why: t('canton_under_min_age', { canton, minAge: rule.minAge }),
+        calculation: [...calc, t('calc_canton_min_age', { minAge: rule.minAge })], sources: src,
+      });
+    }
+    return result(v, {
+      status: 'amber', action: 'none', pharmacy: rule.permission, coverage: 'unknown',
+      why: t(rule.permission === 'follow_up_only' ? 'canton_follow_up_only' : 'engine_pending'),
+      calculation: [...calc, t('calc_engine_pending')], sources: src,
+    });
+  });
+
+  // Under 16: no pharmacy vaccination anywhere, no questions needed.
+  if (age < 16) {
+    return {
+      questions: [],
+      referral: { why: t('ref_under16'), sources: [NATIONAL_MIN_AGE] },
+      results: referAll(results, {}),
+    };
+  }
+
+  const hit = questions.find((q) => answers[q.id] === true);
+  return {
+    questions: hit ? [] : questions.filter((q) => !(q.id in answers)),
+    referral: hit ? { why: t(`ref_${hit.id.slice(2)}`), sources: [MED_ORDER, cantonGeneral(canton)] } : null,
+    results: hit ? referAll(results, {}) : results,
+  };
+}
+
 /**
  * evaluate(request) → response, as in CONTRACT.md.
- * Mock only: request._mockCase picks the demo case.
+ * Mock only: request._mockCase picks a demo case; without it the request is
+ * treated as a manual entry from the counter screen.
  */
 export function evaluate(request) {
+  if (!request._mockCase) return evaluateManual(request);
   const c = CASES.find((x) => x.id === request._mockCase);
   const answers = request.answers || {};
   const history = request.history || [];
