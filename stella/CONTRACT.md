@@ -6,7 +6,7 @@ This file defines the data the interface sends to the rules engine and what it g
 
 ## Three rules behind the design
 
-1. **The engine returns keys, not sentences.** Every explanation is a `{ key, params }` pair, and the interface turns it into German or French from fixed templates. This makes DE and FR give **identical** results, which the jury tests, and keeps the AI model out of the final wording.
+1. **The engine returns keys, not sentences.** Every explanation is a `{ key, params }` pair, and the interface turns it into German, French, English or Italian from fixed templates. This makes every language give **identical** results, which the jury tests, and keeps the AI model out of the final wording.
 2. **Every result carries its sources.** Each result has `sources` with document + page, as the case rules require.
 3. **The engine tells the interface which questions are still open.** The interface asks only the questions that can still change an answer, hard stops first.
 
@@ -113,7 +113,7 @@ The booklet reader **must not guess**. Anything it can't read with certainty is 
 
 Page numbers are the PDF pages, the same as the `<!-- page N -->` markers in the Markdown.
 
-**Text keys:** every `key` the engine returns needs a German and a French template in [`navigator-ui/src/i18n.js`](navigator-ui/src/i18n.js). If the engine adds a key, add both templates in the same PR. The interface shows any missing template in red so it can't slip through.
+**Text keys:** every `key` the engine returns needs a template in all four languages: German and French in [`navigator-ui/src/i18n.js`](navigator-ui/src/i18n.js), English and Italian in [`navigator-ui/src/lang/`](navigator-ui/src/lang/). If the engine adds a key, add all four in the same PR (a draft German text is enough to start; `test.html` lists what's missing). The interface shows any missing template in red so it can't slip through.
 
 ## Canton table as code
 

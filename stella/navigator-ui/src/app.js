@@ -2,7 +2,7 @@
 // Swap this import for the real engine once it implements CONTRACT.md.
 import { evaluate, CASES } from './engine/mock-engine.js';
 import { TODAY, CANTONS, DOCS, STATUS_ORDER, VACCINES } from './contract.js';
-import { tr, missingKeys, formatDate } from './i18n.js';
+import { tr, missingKeys, formatDate, LANG_CODES } from './i18n.js';
 import { buildIcs, downloadIcs } from './ics.js';
 
 const USING_MOCK = true;
@@ -13,7 +13,7 @@ const PHARMACY_KEY = 'navigator.pharmacy'; // pharmacy settings only, never pati
 // or page reload.
 // ---------------------------------------------------------------------------
 const saved = JSON.parse(localStorage.getItem(PHARMACY_KEY) || '{}');
-let state = freshSession({ lang: saved.lang || 'de', canton: saved.canton || null });
+let state = freshSession({ lang: LANG_CODES.includes(saved.lang) ? saved.lang : 'de', canton: saved.canton || null });
 
 function freshSession({ lang, canton }) {
   return {
@@ -124,7 +124,7 @@ function header() {
         `${txt('canton_label')}: ${state.canton}`),
       h('span.chip.muted', {}, `${txt('today_label')}: ${formatDate(TODAY)}`),
       h('div.lang', { role: 'group' },
-        ['de', 'fr'].map((l) => h('button', {
+        LANG_CODES.map((l) => h('button', {
           class: l === state.lang ? 'active' : '',
           'aria-pressed': l === state.lang,
           onclick: () => { state.lang = l; savePharmacy(); render(); },
@@ -436,6 +436,7 @@ const SCREENS = {
 };
 
 function render() {
+  document.documentElement.lang = state.lang;
   const root = document.getElementById('app');
   root.replaceChildren(
     header(),
@@ -463,7 +464,7 @@ const params = new URLSearchParams(location.search);
 const deepLink = CASES.find((c) => c.id === params.get('case'));
 if (params.get('case') === 'manual') {
   if (CANTONS.includes(params.get('canton'))) state.canton = params.get('canton');
-  if (params.get('lang') in { de: 1, fr: 1 }) state.lang = params.get('lang');
+  if (LANG_CODES.includes(params.get('lang'))) state.lang = params.get('lang');
   startManual();
   if (params.has('age')) {
     state.entry = {
@@ -479,7 +480,7 @@ if (params.get('case') === 'manual') {
   }
 } else if (deepLink) {
   startCase(deepLink);
-  if (params.get('lang') in { de: 1, fr: 1 }) state.lang = params.get('lang');
+  if (LANG_CODES.includes(params.get('lang'))) state.lang = params.get('lang');
   if (params.get('skip') === '1') {
     set({ history: state.history.map((e) => ({ ...e, confirmed: e.confirmed ?? true })), screen: 'questions' });
     while (state.screen === 'questions') set({ answers: { ...state.answers, [runEngine().questions[0].id]: false } });

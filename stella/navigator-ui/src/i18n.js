@@ -1,5 +1,9 @@
-// Fixed DE/FR templates. The engine returns { key, params }; only this file
-// turns them into words, so both languages always give the same result.
+// Fixed DE/FR templates (EN and IT in ./lang/). The engine returns
+// { key, params }; only these files turn them into words, so every language
+// always gives the same result.
+import en from './lang/en.js';
+import it from './lang/it.js';
+
 // Placeholders: {name}. A {date} in ISO form (2026-12-15) is shown as 15.12.2026.
 //
 // Patient texts marked "TODO source" still need a passage from the official
@@ -371,7 +375,9 @@ const fr = {
   booklet_undo: 'modifier',
 };
 
-export const LANGS = { de, fr };
+// DE and FR are required by the case; EN and IT are the bonus languages.
+export const LANGS = { de, fr, en, it };
+export const LANG_CODES = Object.keys(LANGS);
 
 /** 2026-12-15 → 15.12.2026 (same format in DE and FR). */
 export function formatDate(iso) {
@@ -395,8 +401,8 @@ export function tr(lang, keyOrObj, params = {}) {
   return { missing: false, text: template.replace(/\{(\w+)\}/g, (_, k) => (k in p ? formatParam(p[k]) : `{${k}}`)) };
 }
 
-/** Every key must exist in both languages. Returns the keys missing in either. */
+/** Every key must exist in every language. Returns "lang:key" for each gap. */
 export function missingKeys() {
-  const all = new Set([...Object.keys(de), ...Object.keys(fr)]);
-  return [...all].filter((k) => !(k in de) || !(k in fr));
+  const all = new Set(Object.values(LANGS).flatMap((l) => Object.keys(l)));
+  return LANG_CODES.flatMap((code) => [...all].filter((k) => !(k in LANGS[code])).map((k) => `${code}:${k}`));
 }

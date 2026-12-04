@@ -12,14 +12,14 @@
   <script type="module">
     import { evaluate, CASES } from './src/engine/mock-engine.js';
     import { VACCINES, DOCS, TODAY, CANTONS } from './src/contract.js';
-    import { tr, missingKeys } from './src/i18n.js';
+    import { tr, missingKeys, LANG_CODES } from './src/i18n.js';
 
     const errors = [];
     const lines = [];
     const fail = (msg) => errors.push(msg);
 
     // 1. Both languages have the same keys.
-    for (const k of missingKeys()) fail(`template only in one language: ${k}`);
+    for (const k of missingKeys()) fail(`template missing: ${k}`);
 
     const STATUSES = ['green', 'amber', 'red', 'grey'];
     const ACTIONS = ['give_today', 'give_from', 'self_pay_possible', 'refer_doctor', 'none'];
@@ -28,7 +28,7 @@
 
     function checkText(where, obj) {
       if (!obj) return;
-      for (const lang of ['de', 'fr']) {
+      for (const lang of LANG_CODES) {
         const r = tr(lang, obj);
         if (r.missing) fail(`${where}: missing ${lang} template "${obj.key}"`);
         else if (/\{\w+\}/.test(r.text)) fail(`${where}: unfilled placeholder in ${lang}: ${r.text}`);

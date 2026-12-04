@@ -85,7 +85,7 @@ The jury uses its own cases, then changes one fact. **No restart needed:** scrol
 
 | Jury changes… | What to do | What happens |
 |---|---|---|
-| **The language** | Click **DE / FR** on any screen | Same result, other language |
+| **The language** | Click **DE / FR / EN / IT** on any screen | Same result, other language. English and Italian are the brief's bonus languages: show one if there's time. |
 | **"The patient is immunocompromised"** (case 1) | *Ihre Antworten* → *Immunschwäche* → **Ja** | Red banner **An Ärztin/Arzt überweisen** "Immunschwäche: Impfung nur mit ärztlicher Anordnung." Shingles: "Ab 50 mit Immunschwäche empfohlen – braucht ärztliche Anordnung." Click **Nein** again to go back. |
 | **"The patient has a chronic illness"** (case 1) | *Ihre Antworten* → *Chronische Erkrankung* → **Ja** | Flu turns 🟢 "Risikogruppe: empfohlen und von der Grundversicherung bezahlt." |
 | **"The 1977 entry isn't valid"** (case 2) | **Modifier les inscriptions du carnet** → 1977 row → **modifier** → **Rejeter** → **Voir le résultat** | dT turns 🔴 "Moins de 3 doses documentées : le rattrapage nécessite une prescription médicale." The questions aren't asked again. |
