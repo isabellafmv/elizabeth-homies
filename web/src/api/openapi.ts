@@ -640,6 +640,16 @@ export interface components {
              */
             answers?: components["schemas"]["VaccineAnswer"][];
             example_facts?: components["schemas"]["PatientFacts"] | null;
+            /**
+             * Risk Rows
+             * @default []
+             */
+            risk_rows?: components["schemas"]["RiskRowOut"][];
+            /**
+             * Risk Sources
+             * @default []
+             */
+            risk_sources?: components["schemas"]["Citation"][];
         };
         /** RedactionOut */
         RedactionOut: {
@@ -649,6 +659,24 @@ export interface components {
             start: number;
             /** End */
             end: number;
+        };
+        /**
+         * RiskRowOut
+         * @description One row of Impfplan Tabelle 5 (assistant/risk_table.yaml): a condition and the vaccinations
+         *     the table says to consider for it. The condition is shown as `citation.quote`, verbatim.
+         */
+        RiskRowOut: {
+            /** Id */
+            id: string;
+            /** Vaccines */
+            vaccines: string[];
+            /**
+             * Stage
+             * @default []
+             */
+            stage?: string[];
+            citation: components["schemas"]["Citation"];
+            footnote?: components["schemas"]["Citation"] | null;
         };
         /** SearchRequest */
         SearchRequest: {

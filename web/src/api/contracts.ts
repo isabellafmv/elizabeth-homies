@@ -41,4 +41,6 @@ export type Layer = S['LayerOut']
 export type PrepareResponse = S['PrepareResponse']
 export type AskResponse = S['AskResponse']
 export type SummaryPart = S['SummaryPart']
+/** One row of Impfplan Tabelle 5 in an assistant answer (assistant/risk_table.yaml). */
+export type RiskRow = S['RiskRowOut']
 export type SearchResponse = S['SearchResponse']

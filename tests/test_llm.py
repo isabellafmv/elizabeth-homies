@@ -290,7 +290,7 @@ def test_search_round_sends_only_new_passages_numbered_on(openrouter):
                              f"Die Evidenz deutet auf eine Schutzwirkung der RSV-Impfungen über mindestens 3 Jahre hin [P{nxt}]."])
     res, _ = ask()
     first = service._passages(service._query(QUESTION), service.FIRST_K)
-    found = service._passages("RSV Schutzwirkung Jahre", 3)
+    found = service._passages("RSV Schutzwirkung Jahre", service.SEARCH_K)
     new = [c for c in found if c not in first]
     assert new and len(fake.calls) == 2
     second = fake.calls[1]["body"]
@@ -312,7 +312,9 @@ def test_at_most_three_rounds(openrouter):
     assert len(fake.calls) == llm.MAX_ROUNDS == 3
     assert fake.calls[2]["body"]["messages"][-1]["content"].endswith(
         "No more searches: answer from the passages, or with GENERAL: (rule 7), or reply NO_ANSWER.")
-    assert res.summary is None and res.citations and res.summary_note is None
+    # No answer after three rounds: the passages, and a written "I can't say it reliably".
+    assert res.summary is None and res.citations
+    assert res.summary_note.template == "assistant_no_answer_written"
 
 
 def test_no_passage_at_first_the_model_may_search(openrouter):
@@ -752,3 +754,90 @@ def test_no_time_left_means_no_translation_call(openrouter):
     assert llm.to_german(FR_QUESTION, timeout=llm.MIN_CALL_S - 0.1) is None
     assert llm.translate(CHECKED_DE, "fr", timeout=0.0) is None
     assert not fake.calls
+
+
+# --- every question gets a written sentence (tests/assistant_pharmacist_questions.yaml) ----
+
+def _pharmacist_questions():
+    import yaml
+    from pathlib import Path
+    return yaml.safe_load((Path(__file__).parent / "assistant_pharmacist_questions.yaml").read_text())["questions"]
+
+
+@pytest.mark.parametrize("reply", ["NO_ANSWER", "[P1]", "SEARCH: Impfung", "Zudem gilt das [P1].",
+                                   "GENERAL: Shingrix® ist für alle gut."])
+def test_every_pharmacist_question_gets_a_written_answer(openrouter, reply):
+    # Whatever the model replies (nothing, a bare citation, endless searching, a fragment, a brand),
+    # the pharmacist reads a sentence: the rules' message, a checked answer, or a fixed note.
+    openrouter(reply=reply)
+    for q in _pharmacist_questions():
+        prep = service.prepare(PrepareRequest(question=q, canton="VD"))
+        if prep.route == "rules":
+            assert prep.message.template, q
+            continue
+        res = service.ask(AskRequest(outgoing_text=prep.outgoing_text, token=prep.token))
+        assert res.summary or res.summary_note or res.answer.template == "assistant_needs_context", q
+
+
+@pytest.mark.parametrize("q", ["Welche offizielle Quelle belegt diese Impfempfehlung?",
+                               "Von welchem Datum ist die verwendete Empfehlung?",
+                               "Welcher Abstand ist nach einer Immunglobulingabe vor diesem Impfstoff erforderlich?"])
+def test_a_question_pointing_at_nothing_asks_back_and_sends_nothing(openrouter, q):
+    fake = openrouter(reply=GOOD)
+    res, _ = ask(q, canton="VD")
+    # Asked about "dieser Impfung", the model had answered about Mpox: no call at all.
+    assert not fake.calls and res.answer.template == "assistant_needs_context" and not res.citations
+
+
+def test_a_follow_up_pointing_back_may_use_the_chat(openrouter):
+    fake = openrouter(reply=GOOD)
+    ask("Welche Quelle belegt diese Empfehlung?", canton="VD", previous=["Wird die RSV-Impfung vergütet?"])
+    assert fake.calls  # the earlier question says what "diese" is
+
+
+@pytest.mark.parametrize("q", ["Der Impfstoff lag ausserhalb des Kühlschranks. Was nun?",
+                               "Es wurde ein abgelaufener Impfstoff verabreicht. Welche Schritte sind erforderlich?",
+                               "Es wurde nur ein Teil der vorgesehenen Dosis injiziert. Muss die Impfung wiederholt werden?"])
+def test_product_handling_points_to_the_product_information_without_a_model(openrouter, q):
+    fake = openrouter(reply="GENERAL: Bis 25 °C während 72 Stunden ist das unproblematisch.")
+    res, _ = ask(q, canton="VD")
+    assert not fake.calls and res.summary is None
+    assert res.summary_note.template == "assistant_see_product_info"
+
+
+def test_fever_is_not_product_information():
+    assert not service.PRODUCT_INFO.search(service.fold("Darf man bei erhöhter Temperatur impfen?"))
+
+
+def test_a_fragment_or_a_sentence_leaning_on_a_dropped_one_is_not_shown():
+    p = [Citation(doc_id="D01", page=1, quote="Altersangaben werden so definiert. Die Impfung ist ab 65 Jahren empfohlen.")]
+    assert service.check_summary("Altersangaben“ [P1].", p)[0] is None
+    text, _ = service.check_summary("Dies gilt für die Impfung ab 65 Jahren [P1].", p)
+    assert text is None
+
+
+def test_a_sentence_in_french_is_not_a_german_answer():
+    p = [Citation(doc_id="P17", page=1, quote="La prise en charge dépend de la liste des spécialités.")]
+    assert service.check_summary("La prise en charge dépend de la liste des spécialités [P1].", p)[0] is None
+    assert service.german("Die Kosten des Impfstoffs trägt die OKP [P1].")
+
+
+def test_german_wins_a_language_tie():
+    # "Quelle" is German (source) and French (which): the question stays German, so does the answer.
+    assert service.question_language("Belegt die Quelle die Kostenübernahme?") == "de"
+    assert service.question_language("Quelle est la dose?") == "fr"
+
+
+@pytest.mark.parametrize("q", ["Ist die Antwort ausdrücklich im Dokument enthalten?",
+                               "Belegt die Quelle die Kostenübernahme oder lediglich die Empfehlung?",
+                               "Kannst du mir die relevante Passage aus dem Dokument zeigen?"])
+def test_a_question_about_an_answer_not_yet_given_asks_back(openrouter, q):
+    fake = openrouter(reply=GOOD)
+    res, _ = ask(q, canton="VD")
+    assert not fake.calls and res.answer.template == "assistant_needs_context"
+
+
+def test_asking_which_vaccine_sends_no_background():
+    p = service.prepare(PrepareRequest(question="Unter welchen Voraussetzungen übernimmt die Grundversicherung "
+                                                "die Kosten dieser Impfung?", canton="VD"))
+    assert p.message.template == "assistant_rules_which_vaccine" and not p.token and not p.outgoing_text

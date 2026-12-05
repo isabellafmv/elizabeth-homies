@@ -55,6 +55,17 @@ class LayerOut(BaseModel):
     hits: int = 0                # placeholders this layer added
 
 
+class RiskRowOut(BaseModel):
+    """One row of Impfplan Tabelle 5 (assistant/risk_table.yaml): a condition and the vaccinations
+    the table says to consider for it. The condition is shown as `citation.quote`, verbatim."""
+    id: str                      # row id, e.g. "chronic_liver"
+    vaccines: list[str]          # table columns, vaccine level: influenza covid19 pneumococcal rsv
+                                 # pertussis meningococcal herpes_zoster hepatitis_a hepatitis_b
+    stage: list[str] = []        # of `vaccines`: marked "×*" (Krankheitsstadium beachten)
+    citation: Citation           # the row's name on the page (D01 p.33/34)
+    footnote: Citation | None = None   # e.g. "1) 12 Monate nach Lebertransplantation"
+
+
 class PrepareResponse(BaseModel):
     route: Literal["rules", "model"]
     topic: str | None = None     # rule topic when route == "rules"
@@ -75,6 +86,11 @@ class PrepareResponse(BaseModel):
     # `answers` were computed for (age, sex, no documented vaccinations), not the session's patient.
     # The UI evaluates the cards again with these and never writes an answer into the session.
     example_facts: PatientFacts | None = None
+    # topic == "risk_table" (and "overview" when the question names a condition): the rows of
+    # Impfplan Tabelle 5 the question names, from assistant/risk_table.yaml. Never a model.
+    risk_rows: list[RiskRowOut] = []
+    risk_sources: list[Citation] = []  # the table's title and its remarks (age and stage vary;
+                                       # basic and complementary vaccinations apply too)
 
 
 class AskRequest(BaseModel):

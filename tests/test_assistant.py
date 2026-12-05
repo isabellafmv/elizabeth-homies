@@ -280,3 +280,114 @@ def test_overview_questions_and_their_age(q, age):
 ])
 def test_not_an_overview(q):
     assert route(q).topic != "overview"
+
+
+@pytest.mark.parametrize("q", [
+    "Welche Impfungen sind bei fehlender oder eingeschränkter Milzfunktion empfohlen?",
+    "Welche Impfungen sollten vor Beginn einer immunsuppressiven Therapie geprüft werden?",
+    "Eine Person beginnt eine Tätigkeit im Gesundheitswesen. Welchen Impfschutz sollte sie nachweisen?",
+    "Welche Impfungen sollten enge Kontaktpersonen eines Neugeborenen prüfen?",
+    "Welche unerwünschten Impferscheinungen muss ich an Swissmedic melden?",
+    "Welche Impfempfehlungen haben sich gegenüber der vorherigen Ausgabe geändert?",
+])
+def test_conditions_jobs_and_reporting_go_to_the_documents_not_the_overview(q):
+    # These had been asked "Für welches Alter?": the documents (or Impfplan Tabelle 5 for a
+    # condition) answer them, the eight cards for an age don't.
+    assert route(q).topic != "overview"
+
+
+def test_overview_keeps_a_plain_chronic_illness():
+    # "mit Diabetes": the eight cards for 65, which say what depends on a chronic illness.
+    q = "Eine 65-jährige Person mit Diabetes kommt zur Impfberatung. Welche Impfungen sollte ich prüfen?"
+    assert route(q).topic == "overview"
+
+
+def test_rule_question_without_a_vaccine_asks_which_one():
+    r = client.post("/api/assistant/prepare", json={
+        "question": "Darf ich diese Impfung in meinem Kanton ohne Verschreibung durchführen?", "canton": "VD"}).json()
+    assert r["route"] == "rules" and r["message"]["template"] == "assistant_rules_which_vaccine"
+    r = client.post("/api/assistant/prepare", json={
+        "question": "Grippe", "previous": ["Darf ich diese Impfung in meinem Kanton ohne Verschreibung durchführen?"],
+        "canton": "VD"}).json()
+    assert [a["vaccine"] for a in r["answers"]] == ["influenza"]
+
+
+def test_switching_manufacturer_is_a_knowledge_question():
+    assert route("Darf ich innerhalb dieser Impfserie den Hersteller wechseln?").route == "model"
+
+
+# --- Impfplan Tabelle 5: "Welche Impfungen bei …?" from the table, never a model --------
+
+def _rows(q):
+    r = client.post("/api/assistant/prepare", json={"question": q, "canton": "VD"}).json()
+    return r, {x["id"]: x["vaccines"] for x in r["risk_rows"]}
+
+
+@pytest.mark.parametrize("q, expected", [
+    # Read from the PDF pages 33-34 (D01); these are the rows the counter questions failed on.
+    ("Welche Impfungen sollte ich bei einer Person mit chronischer Lebererkrankung prüfen?",
+     {"chronic_liver": ["influenza", "hepatitis_a", "hepatitis_b"],
+      "cirrhosis": ["influenza", "covid19", "pneumococcal", "hepatitis_a", "hepatitis_b"]}),
+    ("Welche Impfungen sind bei fehlender oder eingeschränkter Milzfunktion empfohlen?",
+     {"asplenia": ["influenza", "pneumococcal", "meningococcal"]}),
+    ("Welche Impfempfehlungen gelten für eine Person mit chronischer Niereninsuffizienz?",
+     {"renal_insufficiency": ["influenza", "covid19", "pneumococcal", "herpes_zoster"]}),
+    ("Welche Impfungen bei Leberzirrhose?",
+     {"cirrhosis": ["influenza", "covid19", "pneumococcal", "hepatitis_a", "hepatitis_b"]}),
+    ("Quels vaccins pour un patient avec une BPCO ?",
+     {"copd": ["influenza", "covid19", "pneumococcal", "herpes_zoster"]}),
+])
+def test_condition_questions_are_answered_from_table_5(q, expected):
+    r, rows = _rows(q)
+    assert (r["route"], r["topic"]) == ("rules", "risk_table") and not r["token"]  # nothing is sent
+    assert rows == expected
+    assert r["message"]["template"] == "assistant_risk_table"
+    # Every row shows its condition verbatim with page, and the table's remarks come along.
+    assert all(x["citation"]["doc_id"] == "D01" and x["citation"]["page"] in (33, 34) for x in r["risk_rows"])
+    assert {c["page"] for c in r["risk_sources"]} == {33}
+
+
+def test_table_5_marks_the_stage_and_the_footnote():
+    _, _ = _rows("Welche Impfungen bei COPD?")
+    r, _ = _rows("Welche Impfungen bei COPD?")
+    assert r["risk_rows"][0]["stage"] == ["covid19", "pneumococcal", "herpes_zoster"]
+    r, rows = _rows("Welche Impfungen nach einer Lebertransplantation?")
+    assert list(rows) == ["sot_recipient"]
+    assert r["risk_rows"][0]["footnote"]["quote"] == "1) 12 Monate nach Lebertransplantation"
+
+
+def test_table_5_rows_are_consistent():
+    from assistant import risk_table
+    rows = risk_table.rows()
+    assert len(rows) == 30 and len({r.id for r in rows}) == 30
+    for r in rows:
+        assert r.vaccines and set(r.stage) <= set(r.vaccines)
+        assert not {"rsv", "pertussis"} & set(r.vaccines)  # empty columns in part a (PDF p.33-34)
+
+
+@pytest.mark.parametrize("q", [
+    "Welche Vorgaben gelten für Lebendimpfstoffe bei immunsupprimierten Personen?",  # a product rule
+    "Ein Patient nimmt Immunsuppressiva. Welche Angaben zur Therapie brauche ich für die Impfberatung?",
+    "Welche Pneumokokken-Impfung wird bei Asplenie empfohlen?",  # one vaccine named: the documents
+    "Welche Impfungen sind während einer Schwangerschaft empfohlen?",  # part b: documents, with timing
+])
+def test_not_a_table_5_question(q):
+    assert route(q).topic != "risk_table"
+
+
+def test_age_and_condition_get_the_cards_and_the_row():
+    r = client.post("/api/assistant/prepare", json={
+        "question": "Eine 65-jährige Person mit Diabetes kommt zur Impfberatung. Welche Impfungen sollte ich prüfen?",
+        "canton": "VD"}).json()
+    assert r["topic"] == "overview" and len(r["answers"]) == 8
+    assert [x["id"] for x in r["risk_rows"]] == ["diabetes"]
+
+
+def test_table_5_follow_up_and_unknown_condition():
+    first = "Welche Impfungen bei chronischer Lebererkrankung?"
+    r = client.post("/api/assistant/prepare", json={"question": "und bei Asplenie?", "previous": [first],
+                                                    "canton": "VD"}).json()
+    assert r["topic"] == "risk_table" and [x["id"] for x in r["risk_rows"]] == ["asplenia"]
+    r = client.post("/api/assistant/prepare", json={"question": "und sonst?", "previous": [first],
+                                                    "canton": "VD"}).json()
+    assert r["message"]["template"] == "assistant_risk_table_which_condition" and r["risk_rows"] == []

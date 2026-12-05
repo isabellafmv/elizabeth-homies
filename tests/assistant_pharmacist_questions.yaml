@@ -1,0 +1,107 @@
+# 100 questions pharmacists ask at the counter (team list, 05.12.2026), in five groups of 20:
+# patient situations, vaccines and intervals, safety and errors, recommendations and rules,
+# sources and validity. Many name no vaccine or point at "this vaccine / this person".
+# tests/test_llm.py: whatever the model replies, every one gets a written sentence (an answer,
+# a rules message, or a fixed note such as "Das kann ich leider nicht sicher sagen").
+# Nothing here is sent anywhere in the tests: the model is a fake.
+questions:
+- Eine 65-jährige Person mit Diabetes kommt zur Impfberatung. Welche Impfungen sollte ich gemäss Schweizer Impfplan prüfen?
+- Welche Impfungen sind während einer Schwangerschaft empfohlen und zu welchem Zeitpunkt?
+- Welche Impfstoffe sind während der Schwangerschaft kontraindiziert?
+- Eine Patientin plant eine Schwangerschaft. Welche Impfungen sollte sie vorher prüfen lassen?
+- Welche Impfungen können während der Stillzeit verabreicht werden?
+- Ein Patient nimmt Immunsuppressiva. Welche Angaben zur Therapie brauche ich für die Impfberatung?
+- Welche Impfungen sollten vor Beginn einer immunsuppressiven Therapie geprüft werden?
+- Welche Vorgaben gelten für Lebendimpfstoffe bei immunsupprimierten Personen?
+- Kann eine Person mit einer leichten Erkältung heute geimpft werden?
+- Bei welchen akuten Beschwerden sollte eine Impfung verschoben werden?
+- Welche Impfempfehlungen gelten für eine Person mit chronischer Niereninsuffizienz?
+- Welche Impfungen sollte ich bei einer Person mit chronischer Lebererkrankung prüfen?
+- Welche Impfungen sind bei fehlender oder eingeschränkter Milzfunktion empfohlen?
+- Welche Impfungen sind für eine Person mit chronischer Herz- oder Lungenerkrankung relevant?
+- Eine Person beginnt eine Tätigkeit im Gesundheitswesen. Welchen Impfschutz sollte sie nachweisen?
+- Welche Impfungen sollten enge Kontaktpersonen eines Neugeborenen prüfen?
+- Eine erwachsene Person hat keinen Impfausweis. Wie soll ich ihren Impfbedarf abklären?
+- Wie berücksichtige ich eine bereits durchgemachte Erkrankung bei der Impfberatung?
+- Welche Angaben zu Alter, Vorerkrankungen, Medikamenten und früheren Impfungen fehlen für diese Empfehlung?
+- Bei welchen Befunden muss ich die Person vor einer Impfung zur ärztlichen Abklärung weiterleiten?
+- Welche Wirkstoffe beziehungsweise Antigene enthält dieser ausländische Impfstoff, und welcher in der Schweiz zugelassene Impfstoff ist damit vergleichbar?
+- Kann ich eine im Ausland begonnene Impfserie mit einem in der Schweiz verfügbaren Impfstoff fortsetzen?
+- Darf ich innerhalb dieser Impfserie den Hersteller wechseln?
+- Welches Impfschema gilt für diesen Impfstoff in dieser Altersgruppe?
+- Welcher Mindestabstand gilt zwischen der ersten und zweiten Dosis?
+- Welcher Mindestabstand gilt zwischen der zweiten und dritten Dosis?
+- Eine Impfdosis wurde mehrere Jahre verspätet gegeben. Wie wird die Serie fortgesetzt?
+- Eine Dosis wurde vor dem vorgesehenen Mindestabstand verabreicht. Kann sie angerechnet werden?
+- 'Falls eine zu früh verabreichte Dosis wiederholt werden muss: Welcher Abstand ist einzuhalten?'
+- Können diese beiden Impfstoffe am selben Tag verabreicht werden?
+- Welcher Abstand ist zwischen zwei Lebendimpfstoffen erforderlich, wenn sie nicht gleichzeitig gegeben werden?
+- Muss zwischen einem Lebendimpfstoff und einem Totimpfstoff ein Abstand eingehalten werden?
+- Kann ich nach einem monovalenten Impfstoff mit einem Kombinationsimpfstoff weiterimpfen?
+- Wie werden frühere Dosen eines Kombinationsimpfstoffs auf die einzelnen Impfserien angerechnet?
+- Welche altersabhängige Dosierung oder Formulierung ist für diese Person vorgesehen?
+- Die Person hat während der Impfserie eine Altersgrenze überschritten. Welches Schema gilt für die weiteren Dosen?
+- Gibt es für diesen Impfstoff ein zugelassenes beschleunigtes Impfschema?
+- Welche Auffrischungen sind nach einem beschleunigten Impfschema vorgesehen?
+- Welcher Abstand ist nach einer Immunglobulingabe oder Bluttransfusion vor diesem Impfstoff erforderlich?
+- Der bisher verwendete Impfstoff ist nicht verfügbar. Welche Alternative ist gemäss offiziellen Empfehlungen oder Fachinformation möglich?
+- Eine Person berichtet von einer allergischen Reaktion nach der letzten Impfung. Welche Angaben muss ich vor einer weiteren Dosis erheben?
+- Welche Bestandteile dieses Impfstoffs sind bei der angegebenen Allergie relevant?
+- Welche früheren Impfreaktionen gelten als Kontraindikation für eine weitere Dosis?
+- Welche Wechselwirkungen nennt die Fachinformation für diesen Impfstoff und die vorliegende Medikamentenliste?
+- Eine Person nimmt Antikoagulanzien. Welche Vorgaben gelten für die intramuskuläre Impfung?
+- Welche Vorsichtsmassnahmen gelten bei einer bekannten Blutungsneigung?
+- Es wurde versehentlich der falsche Impfstoff verabreicht. Welche offiziellen Handlungsempfehlungen gibt es dazu?
+- Es wurde eine höhere als die vorgesehene Dosis verabreicht. Wie ist weiter vorzugehen?
+- Es wurde nur ein Teil der vorgesehenen Dosis injiziert. Muss die Impfung wiederholt werden?
+- Es wurde versehentlich die Kinderformulierung bei einer erwachsenen Person verwendet. Wie ist die Dosis zu beurteilen?
+- Der Impfstoff wurde über einen anderen als den vorgesehenen Applikationsweg verabreicht. Was ist zu beachten?
+- Es wurde ein abgelaufener Impfstoff verabreicht. Welche Schritte sind erforderlich?
+- Der Impfstoff lag ausserhalb des Kühlschranks. Welche Angaben zu Temperatur und Dauer brauche ich zur Beurteilung?
+- Der Impfstoff könnte eingefroren gewesen sein. Welche Vorgaben enthält die Fachinformation?
+- Wie lange darf dieser Impfstoff nach dem Öffnen oder Rekonstituieren verwendet werden?
+- Der Impfstoff wurde mit einem falschen Lösungsmittel zubereitet. Welche Schritte sind vor beziehungsweise nach einer Verabreichung erforderlich?
+- Welche Symptome nach einer Impfung erfordern sofortige Notfallmassnahmen?
+- Welche Vorgaben gelten für die Beobachtung nach der Impfung, insbesondere bei früheren Reaktionen?
+- Welche unerwünschten Impferscheinungen muss ich an Swissmedic melden und über welchen Meldeweg?
+- Wie muss ich einen Impffehler und die anschliessenden Massnahmen dokumentieren?
+- Welche Impfungen empfiehlt der aktuelle Schweizer Impfplan für diese Altersgruppe?
+- Welche Impfempfehlungen haben sich gegenüber der vorherigen Ausgabe geändert?
+- Ist diese Impfung als Basisimpfung, ergänzende Impfung oder Impfung für eine Risikogruppe empfohlen?
+- Welche Kriterien muss eine Person erfüllen, damit diese risikobasierte Empfehlung auf sie zutrifft?
+- Welche aktuellen saisonalen Empfehlungen gelten für die Grippeimpfung?
+- Welche aktuellen Empfehlungen gelten für die COVID-19-Impfung bei dieser Person?
+- Welche offiziellen Empfehlungen gelten für die FSME-Impfung am Wohn- oder Aufenthaltsort dieser Person?
+- Darf ich diese konkrete Impfung in meinem Kanton ohne ärztliche Verschreibung durchführen?
+- Ab welchem Alter darf ich diese Impfung in meinem Kanton verabreichen?
+- Welche kantonalen Einschränkungen gelten bei Schwangerschaft, Immunschwäche oder Autoimmunerkrankungen?
+- Welche Regeln gelten in meinem Kanton für Lebendimpfstoffe und Off-Label-Anwendungen?
+- Ändert eine ärztliche Verschreibung, ob ich diese Person in der Apotheke impfen darf?
+- Welche persönliche Bewilligung und welche Qualifikationen benötige ich für diese Impfung?
+- Welche Teile der Impfdurchführung darf ich in meinem Kanton an entsprechend qualifiziertes Personal übertragen?
+- Welche kantonalen Anforderungen gelten für die Aufklärung und Einwilligung?
+- Unter welchen Voraussetzungen übernimmt die Grundversicherung die Kosten dieser Impfung?
+- Unterscheiden sich die Bedingungen der Kostenübernahme für den Impfstoff und seine Verabreichung?
+- Welche Bedeutung hat eine ärztliche Verschreibung für die Kostenübernahme in der Apotheke?
+- Welche Regelungen zu Franchise und Selbstbehalt gelten für diese Impfung zum geplanten Impftermin?
+- Ist die Kostenübernahme dieser Impfung an die Teilnahme an einem kantonalen Impfprogramm gebunden?
+- Welche offizielle Quelle belegt diese Impfempfehlung?
+- Auf welcher Seite und in welchem Abschnitt steht die betreffende Aussage?
+- Kannst du mir die relevante Passage aus dem Dokument zeigen?
+- Von welchem Datum ist die verwendete Empfehlung?
+- Ist dies die aktuellste veröffentlichte Version des Dokuments?
+- Gibt es zu dieser Version eine Korrektur oder einen Nachtrag?
+- Ab welchem Datum gilt die genannte Regelung?
+- Gilt diese Aussage schweizweit oder nur in einem bestimmten Kanton?
+- Stammt die Aussage vom BAG, der EKIF, Swissmedic oder einer kantonalen Behörde?
+- Handelt es sich um eine medizinische Empfehlung, eine Zulassungsvorgabe oder eine rechtliche Bestimmung?
+- Ist die genannte Anwendung sowohl empfohlen als auch gemäss Fachinformation zugelassen?
+- Belegt die Quelle die Kostenübernahme oder lediglich die medizinische Empfehlung?
+- Welche Fussnoten oder Ausnahmen schränken diese Tabellenangabe ein?
+- Deckt die zitierte Passage genau das Alter und die Risikofaktoren dieser Person ab?
+- Ist die Antwort ausdrücklich im Dokument enthalten oder aus mehreren Angaben abgeleitet?
+- Welche Angaben meiner Frage lassen sich mit den verfügbaren offiziellen Dokumenten nicht beantworten?
+- Gibt es widersprüchliche Angaben zwischen dem kantonalen Merkblatt und der geltenden Verordnung?
+- Gibt es Unterschiede zwischen dem Schweizer Impfplan und der Fachinformation dieses Impfstoffs?
+- Welche Quelle belegt konkret die genannte Dosis, den Abstand und die Anzahl erforderlicher Impfungen?
+- Kannst du die Antwort mit Dokumenttitel, Herausgeber, Versionsdatum, Fundstelle und offiziellem Link ausgeben?
