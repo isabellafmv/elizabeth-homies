@@ -41,8 +41,12 @@ the step changes.
 A small green snake, a nod to the pharmacy snake. It sits at the bottom right
 and walks the pharmacist through the four steps.
 
-- Flat green, round head, big eyes behind round glasses, pink cheeks, a small
-  smile. The neck widens softly into the head; the tail thins out and ends round.
+- Round head, big eyes behind round glasses, pink cheeks, a small smile.
+- Sits on a round coil: one continuous snake from the tail round the back of the
+  coil, round the front and up the neck. What lies behind is darker, what lies in
+  front is light, with a soft gradient between, so the body reads at a glance.
+  The neck rises straight into the head; the tail comes out behind the neck and
+  ends round.
 - Hops on every step, tilts its head towards its hint, blinks now and then.
   Happy eyes on the result.
 - The hint bubble sits above Hygi and names the step. "ausblenden" makes Hygi
@@ -84,14 +88,17 @@ questions about vaccines", it: "Domande generali sui vaccini").
 The colour blobs (blurred gradients in blue, pink and yellow) appear on the start
 page next to the headline, and on every following page in the right margin,
 behind the white cards. They move to a new place with each step. They are never
-under text.
+under text. On the result, the patient view and the patient sheet they are only
+blue and paler: there, colour means status.
 
 ## Type
 
-- **Instrument Serif** for big headings only (the rotating vaccine name on the
-  start page, page titles).
-- **IBM Plex Sans** for everything you read.
-- **IBM Plex Mono** for figures that must line up: dates, confidence, timer.
+- **Instrument Serif** for big headings only: the rotating vaccine name on the
+  start page and every page title (Neue Beratung, Impfausweis prüfen, the
+  questions, Ergebnis, the patient sheet, the question panel).
+- **IBM Plex Sans** for everything you read, figures aligned (tabular).
+- **IBM Plex Mono** only where figures must stand in a column: the answer time,
+  the dates in the booklet table, the years on the timeline axis.
 - All fonts are bundled locally: the app works offline and loads nothing from
   third parties.
 
