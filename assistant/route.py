@@ -71,6 +71,52 @@ COMBINE = re.compile(r"\b(mit|und|plus|beide|beiden|kombinier\w*|with|and|both|c
                      r"les deux|con|e|entrambi|insieme)\b")
 
 
+# "Was muss eine 65-jährige Frau für Impfungen haben?", "Welche Impfungen sind generell nötig?":
+# a list over the eight vaccines. Answered by the rules for every vaccine (service._overview),
+# never by a model: a model's list leaves vaccines out. Asks which vaccines, with a need word or
+# an age; travel and pregnancy go to the documents (the eight cards don't cover a journey, and
+# pregnancy is a fact the rules need from the session).
+OVERVIEW_ASK = re.compile(r"\b(welche\w*|was fur|which|what|quel\w*|quali|quale)\b.*"
+                          r"\b(impf\w*|vaccin\w*|shots?|immuni[sz]\w*)|"
+                          r"\bwas\b.*\bfur\s+(impf\w*|vaccin\w*)")  # "Was muss sie für Impfungen haben?"
+OVERVIEW_NEED = re.compile(r"\b(generell|allgemein\w*|notwendig\w*|notig\w*|braucht|brauche\w*|muss|mussen|"
+                           r"empfohlen\w*|sollte\w*|haben|need\w*|recommend\w*|should|must|required|"
+                           r"besoin|recommand\w*|necessaire\w*|faut|doit|doivent|"
+                           r"servono|serve|necessar\w*|consigliat\w*|raccomandat\w*|deve|devono)\b")
+OVERVIEW_NOT = re.compile(r"\b(reise\w*|travel\w*|voyage\w*|viaggi\w*|ausland|schwanger\w*|pregnan\w*|"
+                          r"enceinte|grossesse|incinta|gravidanza|still\w*|allaitement|breastfeed\w*)")
+# An age in years, as typed: "65 jährige", "65-Jährige", "ab 65", "65 ans", "65-year-old", "di 65 anni";
+# a follow-up may be the bare number ("65", "65 Jahre"). Read locally, never sent.
+AGE = re.compile(r"\b(\d{1,3})\s*-?\s*(jahrig\w*|jahre?n?\b|j\.|ans?\b|years?\b|yrs?\b|anni\b|anno\b)|"
+                 r"\b(?:ab|uber|mit|over|from|aged?|des|a partir de|dai|da)\s+(\d{1,3})\b|^\s*(\d{1,3})\s*\??\s*$")
+SEX_F = re.compile(r"\b(frau|frauen|patientin|seniorin|woman|women|female|femme|femmes|patiente|donna|donne|"
+                   r"paziente donna|signora)\b")
+SEX_M = re.compile(r"\b(mann|manner|herr|patient|senior|men|male|homme|hommes|uomo|uomini|signore)\b")
+MAX_AGE = 120
+
+
+def age_in(question: str) -> int | None:
+    """The age in years a question names, if any (0-120)."""
+    m = AGE.search(fold(question))
+    if not m:
+        return None
+    age = int(next(g for g in m.groups() if g and g.isdigit()))
+    return age if age <= MAX_AGE else None
+
+
+def sex_in(question: str) -> str:
+    q = fold(question)
+    if SEX_F.search(q):
+        return "f"
+    return "m" if SEX_M.search(q) else "unknown"
+
+
+def overview(question: str) -> bool:
+    q = fold(question)
+    return bool(OVERVIEW_ASK.search(q) and (OVERVIEW_NEED.search(q) or age_in(question) is not None)
+                and not OVERVIEW_NOT.search(q))
+
+
 @dataclass(frozen=True)
 class Route:
     route: str               # "rules" | "model"
@@ -96,6 +142,9 @@ def route(question: str) -> Route:
         if len(vs) >= 2 and COMBINE.search(fold(question)):
             return Route("rules", "coadministration", vs)
         topic = rule_topic(question)
+        # "Welche Impfungen braucht sie?" reads as 'due' without a vaccine: the overview of all eight.
+        if not vs and topic in (None, "due", "schedule") and overview(question):
+            return Route("rules", "overview", vs)
         if topic:
             return Route("rules", topic, vs)
     return Route("model", None, vs)
@@ -119,4 +168,7 @@ def route_in_chat(question: str, previous: list[str]) -> Route:
             vs = list(dict.fromkeys(last.vaccines + vs))
             return Route("rules", "coadministration", vs) if len(vs) >= 2 else Route("model", None, vs)
         return Route("rules", last.topic, vs)
+    if r.route == "model" and last.topic == "overview" and age_in(question) is not None and not vaccines_in(question):
+        # The answer to "Für welches Alter?" ("65", "für eine 70-Jährige"), however it is phrased.
+        return Route("rules", "overview", [])
     return Route(r.route, r.topic, vs)

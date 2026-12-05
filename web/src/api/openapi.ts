@@ -605,6 +605,7 @@ export interface components {
              * @default []
              */
             answers?: components["schemas"]["VaccineAnswer"][];
+            example_facts?: components["schemas"]["PatientFacts"] | null;
         };
         /** RedactionOut */
         RedactionOut: {

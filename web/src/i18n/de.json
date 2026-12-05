@@ -714,5 +714,9 @@
   "pt_section_benefit": "Schützt vor",
   "pt_rsv_side_effects": "Am häufigsten sind vorübergehende Schmerzen, Rötung oder Schwellung an der Einstichstelle, gefolgt von Müdigkeit, Kopf-, Muskel- und Gelenkschmerzen (bei 10 bis 34 von 100), meist leicht. Sehr selten wurde eine Nervenerkrankung (Guillain-Barré-Syndrom) als mögliche Nebenwirkung festgestellt.",
   "pt_cost_medical_order": "Die Grundversicherung übernimmt die Kosten nur mit ärztlicher Verordnung.",
-  "sheet_now": "Wann: jetzt"
+  "sheet_now": "Wann: jetzt",
+  "assistant_rules_overview": "Welche Impfungen empfohlen sind, entscheiden die Regeln: Kanton der Apotheke festlegen, dann die Ergebniskarten ansehen.",
+  "assistant_overview_need_age": "Welche Impfungen empfohlen sind, hängt vom Alter ab. Für welches Alter? Zum Beispiel «65».",
+  "assistant_overview_example": "Übersicht aus den Regeln für eine Person von {age} Jahren, gerechnet ohne dokumentierte Impfungen (nichts wurde gesendet). Für eine Patientin oder einen Patienten den Impfausweis erfassen: dann gelten die Karten für sie oder ihn.",
+  "assistant_overview_depends": "Hängt ausserdem ab von: {facts}."
 }

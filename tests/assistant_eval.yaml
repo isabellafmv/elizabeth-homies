@@ -10,6 +10,12 @@
 questions:
   # --- rule questions: answered by the engine and the canton layer, never sent ---------------
   - {q: "Kann ich Grippe mit Covid impfen?", route: rules, topic: coadministration}
+  - {q: "Was muss eine 65 jährige Frau für Impfungen haben?", route: rules, topic: overview}
+  - {q: "Welche Impfungen sind alle notwendig generell?", route: rules, topic: overview}
+  - {q: "Welche Impfungen braucht man ab 65?", route: rules, topic: overview}
+  - {q: "Which vaccines does a 65-year-old woman need?", route: rules, topic: overview}
+  - {q: "Quels vaccins faut-il pour une femme de 65 ans ?", route: rules, topic: overview}
+  - {q: "Quali vaccini servono a una donna di 65 anni?", route: rules, topic: overview}
   - {q: "kann ich influenze mit covid impfen", route: rules, topic: coadministration}
   - {q: "Was kann ich zusammen impfen?", route: rules, topic: coadministration}
   - {q: "Grippe und Gürtelrose am selben Tag?", route: rules, topic: coadministration}

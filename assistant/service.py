@@ -25,13 +25,13 @@ from assistant.models import (
     AskRequest, AskResponse, LayerOut, PrepareRequest, PrepareResponse, RedactionOut, SearchRequest,
     SearchResponse,
 )
-from assistant.route import VACCINE_WORDS, route_in_chat, rule_topic, vaccines_in
+from assistant.route import VACCINE_WORDS, age_in, overview, route_in_chat, rule_topic, sex_in, vaccines_in
 from assistant.scrub import lots_from_history, scrub
 from engine.coadmin import notes_for, sourced_pairs
 from assistant.search import fold, search as bm25
 from assistant.search import index as search_index
 from api.service import answer_for
-from contracts.models import Citation, EvaluateRequest, Text, Vaccine
+from contracts.models import Citation, EvaluateRequest, PatientFacts, Text, Vaccine
 from sources.store import enrich
 
 QUESTION = llm.QUESTION
@@ -155,6 +155,10 @@ def scrub_layers(question: str, req: PrepareRequest) -> tuple[str, list[LayerOut
 
 def prepare(req: PrepareRequest) -> PrepareResponse:
     r = route_in_chat(req.question, req.previous[-llm.MAX_EARLIER:])
+    if r.topic == "overview":
+        # A list over the eight vaccines: the rules only, nothing is sent (a model's list
+        # leaves vaccines out, and nothing it adds may stand beside the cards unchecked).
+        return _overview(r, req)
     if r.route == "rules":
         # Decided by the engine and the canton layer, never a model: same-visit questions from
         # the co-administration rules, the others from the engine for the vaccines named.
@@ -177,6 +181,39 @@ def _rules_answer(r, req: PrepareRequest) -> PrepareResponse:
     template = "assistant_rules_answer" if answers else f"assistant_rules_{r.topic}"
     return PrepareResponse(route="rules", topic=r.topic, vaccines=r.vaccines,
                            message=Text(template=template), answers=answers)
+
+
+def _overview(r, req: PrepareRequest) -> PrepareResponse:
+    """Which vaccines, for an age or for the session's patient: the engine's card for each of
+    the eight (or the vaccines a follow-up names). An age in the question (or, for a follow-up,
+    in the last earlier question that has one) is an example person: that age, no documented
+    vaccinations, every other fact unknown, so the cards say what it depends on. Without an age
+    and without a patient in the session: ask for the age (rule 3, never guess)."""
+    # A question of its own ("Welche Impfungen braucht sie?") stands alone: it means the session's
+    # patient. Only a follow-up ("und Covid?", "65") takes the age from the earlier questions.
+    asked = [req.question] if overview(req.question) else [req.question, *reversed(req.previous)]
+    age = next((a for q in asked if (a := age_in(q)) is not None), None)
+    sex = next((s for q in asked if (s := sex_in(q)) != "unknown"), "unknown")
+    patient = req.facts.birth_date is not None or req.facts.age is not None
+    out = PrepareResponse(route="rules", topic="overview", vaccines=r.vaccines,
+                          message=Text(template="assistant_rules_overview"))
+    if not req.canton:
+        return out
+    if age is None and not patient:
+        out.message = Text(template="assistant_overview_need_age")
+        return out
+    facts = req.facts
+    if age is not None:
+        facts = PatientFacts(age=age, sex=sex, has_record="yes")
+        out.example_facts = facts
+        out.message = Text(template="assistant_overview_example", params={"age": age})
+    else:
+        out.message = Text(template="assistant_rules_answer")
+    er = EvaluateRequest(profile={"canton": req.canton}, facts=facts, today=req.today)
+    out.answers = [answer_for(er, v) for v in (r.vaccines or list(Vaccine))]
+    for a in out.answers:
+        a.citations = [enrich(c) for c in a.citations]
+    return out
 
 
 def _outgoing(req: PrepareRequest, r) -> PrepareResponse:

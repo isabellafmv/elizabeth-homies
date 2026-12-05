@@ -49,6 +49,14 @@ For the pharmacist's extra questions at the counter.
    returns the result card (`answers`) of each vaccine named, for the session's patient at
    this pharmacy (no vaccine named or no canton: "see the result card"). The model may add
    the background from the documents (e.g. the flu season), never the verdict.
+   **Which vaccines at all** ("Was muss eine 65-jährige Frau für Impfungen haben?", "Welche
+   Impfungen sind generell notwendig?", in DE/FR/EN/IT; `route.overview`, topic `overview`): no
+   model, nothing sent (a model's 3-sentence list left vaccines out). An age in the question → the
+   engine's card for each of the eight for an example person of that age with no documented
+   vaccinations (`example_facts`; the UI evaluates the cards with these and asks nothing into the
+   session, it lists what they depend on). No age, patient in the session → that patient's eight
+   cards. Neither → "Für welches Alter?"; a follow-up ("65", "und Covid?", "und für einen
+   30-jährigen Mann?") continues it. Travel and pregnancy questions stay with the documents.
 2. **No patient context is sent.** An earlier version added a coarse context line (age band,
    canton, dose counts) to the outgoing text. It is gone: the outgoing text is only the scrubbed
    question line, so the preview shows exactly what leaves. (`scrub.coarse_context` remains,
