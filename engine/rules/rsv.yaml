@@ -23,6 +23,7 @@ indications:
     outcome: not_recommended
     reason: rsv_not_recommended_no_risk
     citations: [d05_rsv_75]
+    due_from_age: 75   # recommended for everyone from this age (same source)
   - id: rsv.high_risk_65
     when: [{fact: age, gte: 65}, {fact: age, lt: 75}, {fact: rsv_high_risk, eq: "yes"}]
     outcome: recommended
@@ -33,6 +34,7 @@ indications:
     outcome: not_recommended
     reason: rsv_not_recommended_no_risk
     citations: [d05_rsv_65_74]
+    due_from_age: 75   # recommended for everyone from this age (same source)
   - id: rsv.very_high_risk
     when: [{fact: age, gte: 18}, {fact: age, lt: 65}, {fact: rsv_very_high_risk, eq: "yes"}]
     outcome: recommended
@@ -43,6 +45,7 @@ indications:
     outcome: not_recommended
     reason: rsv_not_recommended_no_risk
     citations: [d05_rsv_18_64]
+    due_from_age: 75   # recommended for everyone from this age (same source)
 
 coverage:
   # Recommended is not covered: say so with the source.

@@ -5,7 +5,9 @@ Needs poppler's `pdftotext` on PATH (brew install poppler / apt install poppler-
 Writes OUT_DIR/sources.json (default data/generated; gitignored: derived from the data pack).
 scripts/update_data.py calls build() with data/staging instead.
 
-Which rows of 04_Sources_metadata.xlsx are documents: every row whose file is a PDF,
+The metadata is the pack's 04_Sources_metadata.xlsx plus sources/extra/sources_extra.yaml
+(official public documents added for the patient information, P01…; PDFs next to the YAML).
+Which rows of the metadata are documents: every row whose file is a PDF,
 except the cantonal table (T…) and the booklets (B…). A new row is a new doc id.
 Which are public (searchable, may go to a model): column 'Public' (yes/no) if the
 sheet has it, otherwise the D-prefix rule (D = official document). T and B never.
@@ -18,6 +20,7 @@ import sys
 from pathlib import Path
 
 import openpyxl
+import yaml
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +30,7 @@ from engine.config import GENERATED  # noqa: E402
 from sources.store import NEVER_PUBLIC  # noqa: E402
 
 OUT = GENERATED / "sources.json"
+EXTRA = ROOT / "sources" / "extra" / "sources_extra.yaml"  # official documents added to the pack
 YES, NO = {"yes", "ja", "oui", "true", "1", "x"}, {"no", "nein", "non", "false", "0"}
 
 
@@ -76,7 +80,30 @@ FALLBACK = {
 }
 
 
+def extra_rows(path: Path | None = None) -> list[dict]:
+    """Rows of sources/extra/sources_extra.yaml: official public documents added to the
+    pack's metadata (patient information, P01…). Same columns as the sheet; their PDFs sit
+    next to the YAML, so 'Folder' is that absolute folder and 'Extra' marks the row."""
+    path = path or EXTRA
+    if not path.exists():
+        return []
+    rows = (yaml.safe_load(path.read_text()) or {}).get("rows") or []
+    return [{**r, "ID": str(r["ID"]), "Folder": str(path.parent), "Extra": True} for r in rows]
+
+
 def metadata(pack: Path) -> list[dict]:
+    """The pack's 04_Sources_metadata.xlsx rows, then the extra rows (sources_extra.yaml).
+    An extra row may not reuse an ID of the pack."""
+    rows = _pack_metadata(pack)
+    ids = {str(r.get("ID")) for r in rows}
+    extra = extra_rows()
+    clash = sorted(r["ID"] for r in extra if r["ID"] in ids)
+    if clash:
+        raise ValueError(f"sources_extra.yaml reuses IDs of the pack's metadata: {clash}")
+    return rows + extra
+
+
+def _pack_metadata(pack: Path) -> list[dict]:
     xlsx = pack / "04_Sources_metadata.xlsx"
     if xlsx.exists():
         rows = list(openpyxl.load_workbook(xlsx, data_only=True)["Sources"].iter_rows(values_only=True))

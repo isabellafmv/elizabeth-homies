@@ -9,6 +9,7 @@ from engine.config import RULES_VERSION, TODAY
 from engine.evaluate import NEEDED, evaluate_vaccine, postponed
 from engine.facts import resolve
 from engine.plan import upcoming
+from engine.patient_info import patient_info
 from sources.store import data_version, enrich
 
 # Order in which to ask for missing facts: hard stops first, then follow-ups that
@@ -41,6 +42,9 @@ def answer_for(req: EvaluateRequest, v: Vaccine) -> VaccineAnswer:
         and not postponed(a)
     )
     a.citations = _unique(a.citations)
+    # Patient sheet text (benefit, side effects): per vaccine, never per patient.
+    a.patient_info = [p.model_copy(update={"citations": [enrich(c) for c in p.citations]})
+                      for p in patient_info(v)]
     if a.coverage_note:
         a.coverage_note.citations = _unique(a.coverage_note.citations)
     return a

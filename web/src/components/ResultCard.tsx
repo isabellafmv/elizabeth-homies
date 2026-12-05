@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Citation, HistoryEntry, VaccineAnswer } from '../api/contracts'
 import { formatDate } from '../i18n'
 import { MIN_READ_CONFIDENCE } from '../lib/constants'
@@ -6,6 +6,8 @@ import { TODAY, type Light } from '../lib/light'
 import { mergeReasons } from '../lib/reasons'
 import { YES_NO_FACTS, type T } from '../types'
 import { YesNoQuestion } from './FlowScreens'
+import { hasPatientInfo } from '../lib/patientInfo'
+import { PatientInfoSections } from './PatientInfo'
 
 interface Props {
   T: T
@@ -82,6 +84,9 @@ export function ResultCard({ T, answer: a, light, history, figure, versions, ope
   const reasons = mergeReasons(a.reasons ?? [])
   const id = `detail-${a.vaccine}`
   const missing = a.missing_facts ?? []
+  // "Patient info": the same sections as the patient sheet, opened in the card.
+  const [info, setInfo] = useState(false)
+  const withInfo = hasPatientInfo(a)
   const coverageCites = a.coverage_note?.citations ?? []
   const shown = new Set((a.citations ?? []).map((c) => `${c.doc_id}|${c.page}|${c.quote}`))
   const extraCoverage = coverageCites.filter((c) => !shown.has(`${c.doc_id}|${c.page}|${c.quote}`))
@@ -126,10 +131,20 @@ export function ResultCard({ T, answer: a, light, history, figure, versions, ope
               </div>
             )}
             {a.canton?.conflict_note && <p className="notice">{a.canton.conflict_note}</p>}
-            {(onPatient || onReminder) && (
+            {(onPatient || onReminder || withInfo) && (
               <div className="actions">
                 {onPatient && <button type="button" onClick={onPatient}>{T('patient_why')}</button>}
                 {onReminder && <button type="button" onClick={onReminder}>{T('reminder_download')}</button>}
+                {withInfo && (
+                  <button type="button" className="link pt-info-link" aria-expanded={info} aria-controls={`${id}-pt`}
+                    onClick={() => setInfo((x) => !x)}>{T('pt_info_link')}</button>
+                )}
+              </div>
+            )}
+            {withInfo && info && (
+              <div className="pt-inline" id={`${id}-pt`}>
+                <h4>{T('pt_info_title')}</h4>
+                <PatientInfoSections T={T} answer={a} />
               </div>
             )}
           </div>

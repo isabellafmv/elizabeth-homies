@@ -25,7 +25,7 @@ Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo 
 | Result | One summary sentence ("Today possible here: … Later: … from …. Doctor needed: …"), then the co-administration line when ≥ 2 vaccines are given today (source behind a tap), then the cards grouped under Vaccinate today / Later / Doctor needed / Clarify first / Nothing to do (`lib/light.ts: groupOf`, `lib/summary.ts`). Grey ones the patient didn't ask for are folded. Each card has three chips, icon + words: Due? · Allowed here? (with the low-confidence hint) · Covered? (`coverage_note`). An open fact is asked right in the card. A hard stop shows once as a referral banner with its source. |
 | Show calculation | The `calculation` steps, then every citation as a verbatim quote with document, page, title and version. |
 | Your answers | Change any answer on the result page: one click, new answer, timer restarts (the jury's "change one fact"). |
-| Patient "Why?" | Plain-language text `pt_<reason template>`, a calendar file (.ics) and a calendar QR for the next dose. |
+| Patient "Why?" | Plain-language text `pt_<reason template>`, the patient info sections (below), a calendar file (.ics) and a calendar QR for the next dose. |
 | Patient sheet | "Patient sheet" on the result page: see the section below. |
 
 **Traffic light** (`src/lib/light.ts`, the only place it's decided):
@@ -146,9 +146,11 @@ Built: `src/components/PatientSheet.tsx`. Everything is made in the browser; not
   doesn't fit after the groups it starts on a new page. The same timeline, compact (no QR), is on the result page.
 - **Phone scan (5 Dec 2026):** iPhone 14 Pro camera: scans, and the calendar entry is correct. Android: the first version (without DTEND) showed 15.12 until 01.01.1970; fixed by always sending DTEND; rescanned on Android: correct. The QR text also decodes byte-exact with an independent decoder (jsQR).
 
+- **Patient info** (`src/components/PatientInfo.tsx`): per vaccine three short sections, *Protects against* (`pt_<v>_benefit`), *What to expect* (`pt_<v>_side_effects` + `pt_general_safety` + "ask your pharmacist") and *Cost* on every vaccine (`lib/patientInfo.ts: costSection`): the patient's coverage today with its D02/D03 source; else, when the engine says a vaccine is recommended only from an age (`due_from_age` in the rule), what OKP pays then; else the general KLV Art. 12a rule (D02 p.2). Covered adds "no deductible, usual co-payment" (D02 p.2). The sheet shows one "when" line: the status ("Jetzt fällig"), the next dose date, or "Fällig ab 65 Jahren" / the date with a birth date, instead of "Heute nicht fällig". Each has its source (title, page, version) under it; a section without a source is not shown. Same text on the sheet, the "Why?" view and the pharmacist's "Patient info" link on each card. Print: compact sizes, a vaccine never splits.
+
 ## Still to do
 
-- [ ] Patient screen: side effects from the official product information (marked `TODO source`)
+- [x] Patient info: protects against / what to expect / cost, sourced (`engine/rules/_patient_info.yaml`)
 - [x] QR code for the reminder (calendar event in the QR, patient sheet)
 - [x] Scan the QR with an iPhone camera (iPhone 14 Pro)
 - [x] Scan the QR with an Android camera (after the DTEND fix)

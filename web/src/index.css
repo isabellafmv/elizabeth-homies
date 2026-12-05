@@ -592,6 +592,17 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
   .sheet { padding: 20px; }
   .sheet-item { flex-direction: column; }
 }
+/* Patient information (components/PatientInfo.tsx): Protects against · What to expect · Cost,
+   each with its source. On the sheet, the "Why?" view and inline on the pharmacist's card. */
+.pt-info { margin: 8px 0 4px; }
+.pt-section { margin: 8px 0 0; }
+.pt-section h4 { font-size: 0.95rem; margin: 0 0 2px; }
+.pt-section p { margin: 2px 0; max-width: 72ch; }
+.pt-section .sheet-source { margin-top: 2px; }
+.pt-ask { font-weight: 600; }
+.pt-info-link { font-size: 0.85rem; }
+.pt-inline { border-left: 3px solid var(--rule-strong); padding: 4px 0 4px 12px; margin: 10px 0; }
+.pt-inline > h4 { margin: 0; }
 
 /* ---- Patient sheet: print / "Save as PDF" ----------------------------------- */
 /* A4, black on white, no app chrome; a vaccine never splits across two pages. */
@@ -611,6 +622,11 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
   .sheet-source, .sheet-foot, .sheet-qr figcaption { color: #000; }
   .sheet-foot { break-inside: avoid; page-break-inside: avoid; }
   .sheet-qr svg { width: 5cm; height: 5cm; }
+  /* Three short sections per vaccine: compact so a vaccine still fits on a page. */
+  .pt-section { margin-top: 4pt; }
+  .pt-section h4 { font-size: 10.5pt; }
+  .pt-section p { font-size: 10pt; line-height: 1.3; margin: 1pt 0; max-width: none; }
+  .pt-section .sheet-source { font-size: 8.5pt; }
   .sheet-copy + .sheet-copy { border-top: 0; margin-top: 0; padding-top: 0; break-before: page; page-break-before: always; }
 }
 

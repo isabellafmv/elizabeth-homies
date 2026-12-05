@@ -1,0 +1,308 @@
+# Patient information per vaccine: what it protects against (benefit) and what to
+# expect after it (side effects), plus one general sentence on vaccine safety.
+# Shown on the patient sheet and the patient "Why?" view (VaccineAnswer.patient_info).
+# It decides nothing: it is fixed text, not a rule.
+#
+# Each entry: a template id (text in web/src/i18n/{de,fr,en,it}.json, written by the
+# team from the cited passages, never generated) and the ids of its citations below.
+# Every citation is checked verbatim on its page by tests/test_quotes.py and covered by
+# the update check (assistant/update_check.py) like any rule.
+# Sources: D01 (Impfplan) and D05 (RSV bulletin) from the data pack; P01–P09 are the
+# BAG/EKIF recommendation documents in sources/extra/sources_extra.yaml.
+# A vaccine without an official source for a section has no entry for it, and that
+# section does not show (no fallback text). All eight have both sections today.
+# Text rules: plain language, 1–2 sentences, only what the source says (frequencies
+# only where the source gives them), no product names, no advice to take or skip the
+# vaccine (the sheet says "your pharmacist decides with you").
+
+# Cost, the same for every vaccine (D02 p.2): what OKP pays at all, and that a covered
+# vaccination has no deductible. The patient's own coverage comes from the vaccine rules
+# (VaccineAnswer.coverage); the web shows these only next to it (components/PatientInfo.tsx).
+cost:
+  rule: {id: pt.cost.rule, template: pt_cost_rule, citations: [d02_only_klv]}
+  franchise: {id: pt.cost.franchise, template: pt_cost_franchise, citations: [d02_franchise]}
+
+general:
+  id: pt.general_safety
+  template: pt_general_safety
+  citations: [d01_uie_general]
+
+vaccines:
+  influenza:
+    benefit:
+      id: pt.influenza.benefit
+      template: pt_influenza_benefit
+      citations: [d01_flu_risk65, p01_flu_prevention]
+    side_effects:
+      id: pt.influenza.side_effects
+      template: pt_influenza_side_effects
+      citations: [p01_flu_local, p01_flu_general, p01_flu_allergic]
+  covid19:
+    benefit:
+      id: pt.covid19.benefit
+      template: pt_covid19_benefit
+      citations: [d01_covid_goal]
+    side_effects:
+      id: pt.covid19.side_effects
+      template: pt_covid19_side_effects
+      citations: [p02_covid_no_increase, p02_covid_myocarditis, p02_covid_risk_factors, p02_covid_single_dose]
+  dtp:
+    benefit:
+      id: pt.dtp.benefit
+      template: pt_dtp_benefit
+      citations: [p04_tetanus, p04_diphtheria, p03_pertussis_goal]
+    side_effects:
+      id: pt.dtp.side_effects
+      template: pt_dtp_side_effects
+      citations: [p03_dtpa_local, p03_dtpa_swelling, p03_dtpa_systemic, p04_dt_same_profile]
+  tbe:
+    benefit:
+      id: pt.tbe.benefit
+      template: pt_tbe_benefit
+      citations: [p05_tbe_ticks, p05_tbe_cns, d01_tbe_area]
+    side_effects:
+      id: pt.tbe.side_effects
+      template: pt_tbe_side_effects
+      citations: [p05_tbe_safe, p05_tbe_pain, p05_tbe_common, p05_tbe_fever]
+  herpes_zoster:
+    benefit:
+      id: pt.herpes_zoster.benefit
+      template: pt_herpes_zoster_benefit
+      citations: [p06_hz_rash, p06_hz_phn, d01_hz_benefit65]
+    side_effects:
+      id: pt.herpes_zoster.side_effects
+      template: pt_herpes_zoster_side_effects
+      citations: [p06_hz_local, p06_hz_mild, p06_hz_pain_share, p06_hz_general]
+  pneumococcal:
+    benefit:
+      id: pt.pneumococcal.benefit
+      template: pt_pneumococcal_benefit
+      citations: [d01_pcv_goal, p07_pcv_disease]
+    side_effects:
+      id: pt.pneumococcal.side_effects
+      template: pt_pneumococcal_side_effects
+      citations: [p07_pcv_pain, p07_pcv_myalgia]
+  meningococcal:
+    benefit:
+      id: pt.meningococcal.benefit
+      template: pt_meningococcal_benefit
+      citations: [p08_men_disease, p08_men_course]
+    side_effects:
+      id: pt.meningococcal.side_effects
+      template: pt_meningococcal_side_effects
+      citations: [p08_men_acwy, p08_men_b]
+  rsv:
+    benefit:
+      id: pt.rsv.benefit
+      template: pt_rsv_benefit
+      citations: [d05_rsv_adults, p09_rsv_goal]
+    side_effects:
+      id: pt.rsv.side_effects
+      template: pt_rsv_side_effects
+      citations: [p09_rsv_local, p09_rsv_systemic, p09_rsv_gbs]
+
+citations:
+  d02_only_klv:
+    doc_id: D02
+    page: 2
+    quote: "Es erfolgt keine Kostenübernahme für andere Impfungen oder Impfindikationen ausserhalb der Regelung von Artikel 12a KLV."
+  d02_franchise:
+    doc_id: D02
+    page: 2
+    quote: "Seit dem 1. Januar 2026 sind die Impfungen nach Artikel 12a KLV und die dazugehörige Beratung von der Franchise befreit. Der Selbstbehalt für die Versicherten bleibt unverändert."
+  d01_uie_general:
+    doc_id: D01
+    page: 43
+    quote: "Alle empfohlenen Impfungen sind sicher und wirksam. Entzündliche Lokalreaktionen werden jedoch häufig beobachtet. Schwere Komplikationen sind dagegen äusserst selten. Der Nutzen verhinderter Krankheiten und deren Komplikationen übertrifft die mit den Impfungen verbundenen Risiken in jedem Fall um ein Vielfaches."
+
+  # Influenza
+  d01_flu_risk65:
+    doc_id: D01
+    page: 15
+    quote: "Personen im Alter ≥ 65 Jahre haben ein erhöhtes Risiko für einen schweren Verlauf."
+  p01_flu_prevention:
+    doc_id: P01
+    page: 1
+    quote: "Das wichtigste Mittel zur Prävention der Erkrankung und insbesondere ihrer Komplikationen ist die Grippeimpfung."
+  p01_flu_local:
+    doc_id: P01
+    page: 1
+    quote: "Die häufigste UIE ist bei 10 bis 40% der Geimpften eine leichte lokale Reaktion an der Einstichstelle, die nach wenigen Stunden bis 2 Tagen ohne Therapie abklingt."
+  p01_flu_general:
+    doc_id: P01
+    page: 1
+    quote: "Leichtere Allgemeinsymptome wie Fieber, Unwohlsein, Muskel-, Gelenk- und Kopfschmerzen sowie andere grippale Symptome sind bei etwa 5% bis 10% der Geimpften zu beobachten."
+  p01_flu_allergic:
+    doc_id: P01
+    page: 1
+    quote: "Schwere Reaktionen allergischer Art, wie Angioödem, Asthma oder Anaphylaxie, sind sehr selten (<1/10 000)"
+
+  # COVID-19
+  d01_covid_goal:
+    doc_id: D01
+    page: 16
+    quote: "Impfziel ist der individuelle Schutz von Personen im Alter ≥ 65 Jahre vor einem altersbedingt erhöhtem Risiko für einen schweren Verlauf einer SARS-CoV2-Infektion."
+  p02_covid_no_increase:
+    doc_id: P02
+    page: 8
+    quote: "In Beobachtungsstudien wurde für variantenangepasste Impfstoffe, die in den letzten Jahren in der Schweiz zur Verfügung standen, keine Zunahme der Rate unerwünschter Impferscheinungen bei Erwachsenen beobachtet"
+  p02_covid_myocarditis:
+    doc_id: P02
+    page: 8
+    quote: "Durch Überwachungssysteme nach Markteinführung der mRNA-Impfstoffe ab Ende 2020 wurde ein erhöhtes Risiko für das Auftreten von Myo-/Perikarditiden nach einer der ersten drei mRNA-Impfstoffdosen identifiziert"
+  p02_covid_risk_factors:
+    doc_id: P02
+    page: 8
+    quote: "Als Risikofaktoren wurde männliches Geschlecht, junges Alter (12–29 Jahre)"
+  p02_covid_single_dose:
+    doc_id: P02
+    page: 8
+    quote: "konnte gezeigt werden, dass eine Einzeldosis das Myokarditis-Risiko bei Erwachsenen nicht erhöht."
+
+  # dT(pa)
+  p04_tetanus:
+    doc_id: P04
+    page: 1
+    quote: "zu schweren Muskelkrämpfen bei der mimischen Gesichtsmuskulatur, Rumpfmuskulatur sowie Arme und Beine führt."
+  p04_diphtheria:
+    doc_id: P04
+    page: 3
+    quote: "Membranen in der Kehle und den Tonsillen auf, welche die Atemwege verschliessen können und dadurch lebensbedrohlich werden."
+  p03_pertussis_goal:
+    doc_id: P03
+    page: 1
+    quote: "Das Hauptziel ist der Schutz von Säuglingen vor einer Erkrankung und deren Komplikationen."
+  p03_dtpa_local:
+    doc_id: P03
+    page: 2
+    quote: "Die häufigsten UIE bei Jugendlichen und Erwachsenen nach einer Impfung mit dTpa sind ebenfalls lokal an der Einstichstelle zu beobachten wie Schmerzen, Rötungen und Schwellungen."
+  p03_dtpa_swelling:
+    doc_id: P03
+    page: 2
+    quote: "Starke Schwellungen der geimpften Extremität sind selten (< 1 / 1000)."
+  p03_dtpa_systemic:
+    doc_id: P03
+    page: 2
+    quote: "Als systemische UIE werden häufig Kopfschmerzen und Müdigkeit"
+  p04_dt_same_profile:
+    doc_id: P04
+    page: 7
+    quote: "Im Vergleich mit konventionellen dT-Impfstoffen unterscheidet sich das Nebenwirkungsprofil der Kombinationsimpfstoffe mit Pertussiskomponente nicht signifikant"
+
+  # TBE
+  p05_tbe_ticks:
+    doc_id: P05
+    page: 5
+    quote: "Das durch Zecken übertragene FSME-Virus gehört zur Familie der Flaviviren."
+  p05_tbe_cns:
+    doc_id: P05
+    page: 5
+    quote: "eine zweite Phase, die durch eine Schädigung des zentralen Nervensystems (ZNS) gekennzeichnet ist."
+  d01_tbe_area:
+    doc_id: D01
+    page: 22
+    quote: "Die ganze Schweiz, mit Ausnahme des Kantons Tessin, gilt als FSME-Risikogebiet"
+  p05_tbe_safe:
+    doc_id: P05
+    page: 10
+    quote: "Nebenwirkungen sind selten und beide Impfstoffe gelten als sicher."
+  p05_tbe_pain:
+    doc_id: P05
+    page: 10
+    quote: "Die häufigste Nebenwirkung bei Erwachsenen sind Schmerzen an der Injektionsstelle (≥1 / 10)."
+  p05_tbe_common:
+    doc_id: P05
+    page: 10
+    quote: "Andere häufige unerwünschte Ereignisse sind Kopfschmerzen, Müdigkeit, Myalgien und Arthralgien (< 1:10 bis 1:100)."
+  p05_tbe_fever:
+    doc_id: P05
+    page: 10
+    quote: "Fieber tritt gelegentlich auf (≥ 1:1000 bis < 1:100)."
+
+  # Herpes zoster
+  p06_hz_rash:
+    doc_id: P06
+    page: 2
+    quote: "Herpes zoster äussert sich als Hautausschlag mit Bläschen, der typischerweise einseitig und auf ein einziges Dermatom (Hautsegment) begrenzt ist und in der Regel von einem Brennen oder Schmerzen begleitet wird."
+  p06_hz_phn:
+    doc_id: P06
+    page: 2
+    quote: "Bei der PHN können die neuralgischen Schmerzen mehrere Wochen, Monate oder sogar Jahre nach dem Abklingen des Ausschlags fortbestehen."
+  d01_hz_benefit65:
+    doc_id: D01
+    page: 15
+    quote: "Immunkompetente Personen ab dem Alter von 65 Jahren profitieren von der Impfung gegen Herpes Zoster, da in dieser Altersgruppe die Häufigkeit und der Schweregrad von Herpes-Zoster-Erkrankungen sowie deren Komplikationen erhöht ist"
+  p06_hz_local:
+    doc_id: P06
+    page: 5
+    quote: "Die lokale Reaktogenität ist höher, und Schmerzen an der Injektionsstelle sind häufiger als bei den meisten anderen Impfstoffen."
+  p06_hz_mild:
+    doc_id: P06
+    page: 5
+    quote: "UIE waren im Allgemeinen leicht bis mittelschwer und vorübergehend."
+  p06_hz_pain_share:
+    doc_id: P06
+    page: 5
+    quote: "Schmerzen waren das häufigste lokale Symptom (83%), gefolgt von Rötungen (29%) und Schwellungen (15%)"
+  p06_hz_general:
+    doc_id: P06
+    page: 5
+    quote: "Müdigkeit (48%) war das häufigste allgemeine Symptom, gefolgt von Muskelschmerzen (41%), Kopfschmerzen (37%) und Fieber (17%)"
+
+  # Pneumococcal
+  d01_pcv_goal:
+    doc_id: D01
+    page: 15
+    quote: "Impfziel der altersabhängigen ergänzenden Impfung ist der individuelle Schutz vor IPE und vor ambulant erworbenen Pneumokokken-Pneumonien."
+  p07_pcv_disease:
+    doc_id: P07
+    page: 1
+    quote: "Invasive Pneumokokken-Erkrankungen und Pneumokokken-Pneumonien sind schwere Erkrankungen, welche im Erwachsenenalter insbesondere Personen mit definierten Risikoerkrankungen und ältere Personen betreffen."
+  p07_pcv_pain:
+    doc_id: P07
+    page: 8
+    quote: "Nach Gabe von beiden Impfstoffen waren Schmerzen an der Injektionsstelle die häufigste gemeldete lokale Reaktion bei ≥ 60-Jährigen (zwischen 50–60 % in beiden Studien)."
+  p07_pcv_myalgia:
+    doc_id: P07
+    page: 8
+    quote: "Am häufigsten wurden Myalgien von PCV20- sowie PCV13-Geimpften gemeldet (43,2 % versus 36,5 %)."
+
+  # Meningococcal
+  p08_men_disease:
+    doc_id: P08
+    page: 1
+    quote: "Invasive Meningokokken-Erkrankungen sind schwerwiegende Krankheitszustände, die in kürzester Zeit lebensbedrohlich werden können"
+  p08_men_course:
+    doc_id: P08
+    page: 1
+    quote: "Schwere Verläufe gehen häufig mit Septikämie oder Meningitis einher"
+  p08_men_acwy:
+    doc_id: P08
+    page: 3
+    quote: "weisen auf eine allgemein gute Verträglichkeit von MCV-ACWY in allen Altersgruppen hin, mit meist milden lokalen Reaktionen an der Einstichstelle"
+  p08_men_b:
+    doc_id: P08
+    page: 2
+    quote: "Lokale wie auch systemische Nebenwirkungen sind mild bis moderat, in der Regel kurz andauernd und betreffen vor allem Säuglinge."
+
+  # RSV
+  d05_rsv_adults:
+    doc_id: D05
+    page: 1
+    quote: "RSV-Impfungen für Erwachsene ab 75 Jahren, für (nicht-schwangere) Erwachsene ab 18 Jahren mit sehr hohem, und ab 65 Jahren mit hohem Risiko für schwere RSV-Erkrankungen."
+  p09_rsv_goal:
+    doc_id: P09
+    page: 4
+    quote: "Schwere RSV-Erkrankungen und RSV-bedingte Hospitalisationen bei Säuglingen, bei älteren Erwachsenen sowie bei weiteren Personen mit hohem RSV-Komplikationsrisiko zu verhindern"
+  p09_rsv_local:
+    doc_id: P09
+    page: 35
+    quote: "Die am häufigsten beobachteten UIE bei allen drei Impfstoffen waren lokale Reaktionen wie vorübergehend Schmerz, Rötungen oder Schwellungen an der Injektionsstelle"
+  p09_rsv_systemic:
+    doc_id: P09
+    page: 35
+    quote: "gefolgt von Müdigkeit, Kopfschmerzen, Myalgie und Arthralgie (zwischen 10% und 34%). Sie waren meist leicht"
+  p09_rsv_gbs:
+    doc_id: P09
+    page: 36
+    quote: "Für die Impfung bei Erwachsenen im Spätherbst wurde Guillain-Barré-Syndrom (GBS) als sehr seltene, potenzielle UIE identifiziert."

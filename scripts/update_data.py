@@ -13,6 +13,8 @@ Build (never touches data/generated):
   data/staging/markdown/                    Markdown of each new PDF (needs pymupdf4llm)
   data/staging/inputs/<repo path>           the new source files, installed on promote
   data/staging/VERSION.json, BUILD.json, REPORT.md
+The metadata is the pack's sheet plus sources/extra/sources_extra.yaml (P01…, PDFs next to it;
+a new P-document PDF is installed there on promote).
 A new PDF needs a new 'Date / version' in 04_Sources_metadata.xlsx (or --version);
 a changed text under an unchanged version is refused. A new row in the metadata is a
 new document. Exit code: 0 nothing affected, 1 review needed, 2 build error.
@@ -53,6 +55,7 @@ PACK_FOLDER_IN_REPO = "GSK Data"          # committed copy of the pack (Markdown
 PDF_FOLDER_IN_REPO = "GSK Data/Official Docs"
 FIXTURES_IN_REPO = "web/src/api/fixtures"
 MARKDOWN_IN_REPO = "GSK Data/markdown"
+EXTRA_FOLDER_IN_REPO = "sources/extra"    # official documents added to the pack (sources_extra.yaml)
 BUILD_FILES = {"BUILD.json", "REPORT.md", "REVIEWED.txt", "VERSION.json"}  # written per build
 INITIALS = re.compile(r"^[A-Za-z]{2,4}$")
 # Answer fields compared for the golden cases (decisions, not the wording of citations).
@@ -365,7 +368,8 @@ def stage(paths: Paths | None = None, *, pack: Path | None = None, pdfs: dict[st
     doc_rows = {str(m["ID"]): m for m in extract_sources.document_rows(rows)}
     for doc_id, p in pdfs.items():
         if doc_id not in doc_rows:
-            raise BuildError(f"{doc_id} is not a document row of 04_Sources_metadata.xlsx: add a row "
+            raise BuildError(f"{doc_id} is not a document row of 04_Sources_metadata.xlsx or "
+                             f"{EXTRA_FOLDER_IN_REPO}/sources_extra.yaml: add a row "
                              "(ID, Folder, File name, Title, Date / version, Source URL, Public) first")
         if not p.is_file():
             raise BuildError(f"{doc_id}: file not found: {p}")
@@ -442,6 +446,12 @@ def stage(paths: Paths | None = None, *, pack: Path | None = None, pdfs: dict[st
         for doc_id in changed_docs:
             row = doc_rows[doc_id]
             src = pdfs.get(doc_id) or pack / row["Folder"] / row["File name"]
+            if row.get("Extra"):  # sources/extra (not the pack): the PDF lives next to its YAML row
+                _stage_input(paths, src, f"{EXTRA_FOLDER_IN_REPO}/{row['File name']}")
+                if doc_id in versions:
+                    notes.append(f"{doc_id}: also write 'Date / version: {versions[doc_id]}' into "
+                                 f"{EXTRA_FOLDER_IN_REPO}/sources_extra.yaml (kept for make data)")
+                continue
             _stage_input(paths, src, f"{pack_rel}/{row['Folder']}/{row['File name']}")
             _stage_input(paths, src, f"{PDF_FOLDER_IN_REPO}/{row['File name']}")
             if markdown and importlib.util.find_spec("pymupdf4llm"):

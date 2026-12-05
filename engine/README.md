@@ -7,6 +7,8 @@ no model, no canton logic (that is WP2).
 ## Files
 - `rules/<vaccine>.yaml` — one per vaccine (name = `Vaccine` enum value). `herpes_zoster.yaml` is the worked example.
 - `rules/_hard_stops.yaml` — checked before every vaccine. `effect: doctor_needed` (default) stops the answer; `effect: postpone` (acute illness) keeps it but not today. `ask:` says when an unknown fact is asked (`always`, `when_indicated` = only if a dose would be given, `never`).
+- `rules/_patient_info.yaml` — patient sheet text per vaccine (benefit, side effects) and the general OKP passages (cost) with verbatim sources; decides nothing (`engine/patient_info.py`).
+- `due_from_age: N` on a `not_recommended` indication: recommended for everyone from age N (same source). The answer then gets reason `due_from_age` (+ the date with a birth date) and what OKP pays at that age (`coverage_from_age_*`, from the coverage rules). Status stays `not_due`, `next_date` empty.
 - `rules/_coverage.yaml` — `coverage_note` per answer: the coverage as a template sentence + the deciding rule's passages (covered also cites D02 p.2, no deductible). No rule applies or a fact is unknown → `unknown`, never guessed.
 - `rules/_coadministration.yaml` — same-visit pairs with their source (format in the file).
 - `coadmin.py` — same-visit answer for every pair of vaccines due now.

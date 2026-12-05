@@ -1,0 +1,19 @@
+description: >
+  Not recommended yet only because of the age → the answer says from when (age, and the date
+  with a birth date) and what OKP pays then. Nothing is due today; next_date stays empty.
+  Shingles and pneumococcal from 65, covered then; COVID-19 from 65, covered then; RSV from 75,
+  not covered then.
+source: D01 p.15, p.16, p.26; D02 p.19, p.10; D05 p.6; D02 p.21
+request:
+  profile: {canton: ZH}
+  facts: {birth_date: "1971-03-05", has_record: "yes", pregnant: "no", immunodeficiency: "no",
+          chronic_illness: "no", pcv_risk_condition: "no", rsv_very_high_risk: "no"}
+  vaccines: [herpes_zoster, pneumococcal, covid19, rsv]
+expect:
+  herpes_zoster: {status: not_due, next_date: null, coverage: unknown,
+                  reasons.template: {contains: coverage_from_age_covered},
+                  calculation.params.date: {contains: "2036-03-05"}, rule_ids: {contains: hz.okp}}
+  pneumococcal: {status: not_due, reasons.template: {contains: coverage_from_age_covered}}
+  covid19: {status: not_due, reasons.template: {contains: due_from_age}}
+  rsv: {status: not_due, reasons.template: {contains: coverage_from_age_not_covered},
+        calculation.params.date: {contains: "2046-03-05"}}

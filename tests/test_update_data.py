@@ -60,6 +60,12 @@ META_ROWS = [
 ]
 
 
+@pytest.fixture(autouse=True)
+def no_extra_sources(tmp_path, monkeypatch):
+    """The fixture pack stands alone: the repo's sources/extra rows (P01…) are not read."""
+    monkeypatch.setattr(ud.extract_sources, "EXTRA", tmp_path / "extra" / "sources_extra.yaml")
+
+
 @pytest.fixture
 def repo(tmp_path):
     """A tmp 'repo' with a pack and live data built from it."""
@@ -285,3 +291,52 @@ def test_fetch_reports_changed_pdfs_and_never_fetches_the_table(repo, tmp_path):
     assert res["D91"]["status"] == "CHANGED" and res["D91"]["path"].read_bytes() == b"%PDF-1.7 new"
     assert res["D92"]["status"].startswith("not a PDF")
     assert "T01" not in res and all("example.org" in u for u in asked)
+
+
+# --- 6. documents added outside the pack (sources/extra/sources_extra.yaml) --------------------
+
+def _extra(tmp_path, version="v1", text="Schmerzen an der Einstichstelle sind häufig."):
+    folder = tmp_path / "extra"
+    folder.mkdir(exist_ok=True)
+    (folder / "p91.pdf").write_text("Seite eins.\f" + text)
+    (folder / "sources_extra.yaml").write_text(
+        "rows:\n  - {ID: P91, Public: \"yes\", File name: p91.pdf, Title: Testblatt, "
+        f"Publisher / author: BAG, Date / version: {version}, Source URL: \"https://example.org/p91.pdf\"}}\n")
+    return folder
+
+
+def test_extra_rows_join_the_metadata_and_go_through_the_build(repo, tmp_path):
+    folder = _extra(tmp_path)
+    meta = {m["ID"]: m for m in ud.extract_sources.metadata(repo.pack)}
+    assert meta["P91"]["Extra"] and meta["P91"]["Folder"] == str(folder) and "D91" in meta
+    assert stage(repo) == 1                                         # a new document: review it
+    staged = json.loads((repo.staging / "sources.json").read_text())
+    assert staged["P91"]["public"] and staged["P91"]["pages"][1]["text"].startswith("Schmerzen")
+    build = json.loads((repo.staging / "BUILD.json").read_text())
+    assert "doc:P91" in {i["key"] for i in build["items"]}
+    assert (repo.staging / "inputs" / "sources" / "extra" / "p91.pdf").exists()   # installed there
+    assert not (repo.staging / "inputs" / "GSK Data").exists()                    # not into the pack
+
+
+def test_extra_rows_may_not_reuse_a_pack_id(repo, tmp_path):
+    folder = _extra(tmp_path)
+    (folder / "sources_extra.yaml").write_text(
+        (folder / "sources_extra.yaml").read_text().replace("P91", "D91"))
+    with pytest.raises(ValueError, match="D91"):
+        ud.extract_sources.metadata(repo.pack)
+
+
+def test_update_check_finds_a_patient_info_quote_on_a_changed_p_page():
+    """A new version of a P-document whose cited page changed lists the patient-info rule."""
+    from assistant.update_check import compare
+    p = next(c for c in cited_passages() if c.file == "_patient_info.yaml" and c.doc_id == "P06")
+
+    def mine(findings):
+        return [f for f in findings if (f.passage.file, f.passage.cite_id) == (p.file, p.cite_id)]
+
+    old = {"P06": {"pages": [{"page": p.page, "text": p.quote}]}}
+    found = mine(compare(old, {"P06": {"pages": [{"page": p.page, "text": p.quote + " Neuer Satz."}]}}))
+    assert [f.change for f in found] == ["page_changed"]
+    assert found[0].passage.rule_ids == ["pt.herpes_zoster.benefit"]  # p06_hz_rash
+    gone = mine(compare(old, {"P06": {"pages": [{"page": p.page, "text": "Anderer Text."}]}}))
+    assert [f.change for f in gone] == ["quote_missing"]
