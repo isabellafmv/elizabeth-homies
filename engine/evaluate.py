@@ -517,11 +517,11 @@ def _injury(a: VaccineAnswer, rules: dict, doses: list[HistoryEntry], patient: P
     if not needed:
         a.reasons.append(Text(template=inj["no_booster"]["reason"]))
         return
-    a.status, a.next_date = "booster_due", today
-    a.reasons.append(Text(template=inj["booster"]["reason"]))
-    # D02 lists the injury booster 'nach ärztlicher Anordnung'; D03 lets pharmacists
-    # give it without an order after complete basic immunisation. Show both, don't pick.
-    a.coverage = "unknown"
-    a.reasons.append(Text(template=inj["coverage"]["reason"]))
-    a.reasons += [Text(template=o["reason"]) for o in inj["coverage"]["options"]]
-    a.citations += citations(rules, inj["coverage"]["citations"])
+    # Booster needed. The sources disagree on whether the pharmacy may give it at OKP
+    # cost (D02 p.4 vs D03 p.4): resolved to the safe side, refer to a doctor, and
+    # tell the pharmacist that D03 says otherwise.
+    ref = inj["refer"]
+    a.status, a.coverage, a.next_date = "doctor_needed", "medical_order", today
+    a.reasons += [Text(template=inj["booster"]["reason"]), Text(template=ref["reason"]),
+                  Text(template=ref["note"])]
+    a.citations += citations(rules, ref["citations"])
