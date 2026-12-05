@@ -50,14 +50,20 @@ make data          # = python scripts/make_data.py data/raw/GSK_Data_Pack
 #    GSK Data/markdown/*.md        readable copies with page markers (pymupdf4llm)
 #    web/src/api/fixtures/*.json   engine answers for mock mode (also: make fixtures)
 
-# 3. Test (golden + quote tests skip until step 2 has run)
-pytest -q
+# 3. Test (golden, quote and fixture tests skip until step 2 has run)
+pytest -q                          # or: make check (adds web build, lint, i18n)
 
-# 4. Run
-uvicorn api.main:app --reload      # http://localhost:8000/docs
-cd web && npm run dev              # http://localhost:5173 (proxies /api to :8000)
-cd web && npm run dev:mock         # UI on a hand-written answer, no API needed
-cd web && npm run gen:types        # TS types from the running API
+# 4. Run: one process. The API is under /api, the built UI at /.
+(cd web && npm run build) && uvicorn api.main:app     # http://localhost:8000, API docs at /docs
+
+#    Development, with hot reload on both sides (same-origin through the Vite proxy):
+uvicorn api.main:app --reload      # API on :8000
+cd web && npm run dev              # http://localhost:5173, proxies /api/* to :8000
+cd web && npm run dev:mock         # UI without the API: engine answers recorded for the 3 demo cases
+cd web && npm run gen:types        # web/src/api/openapi.ts from the API schema (no server needed)
+
+#    No CORS is needed in either mode. A UI hosted elsewhere must be allowed
+#    explicitly: CORS_ORIGINS=https://ui.example.org uvicorn api.main:app
 ```
 
 ## Tech stack
