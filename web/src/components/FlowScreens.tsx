@@ -1,5 +1,7 @@
 // The consultation: booklet scan (1), questions while it is read (2), details and booklet check (3).
 import { useState } from 'react'
+import { cameraAvailable } from '../lib/capture'
+import { CameraCapture } from './CameraCapture'
 import type { Vaccine } from '../api/contracts'
 import type { Sex } from '../demo'
 import { formatDate } from '../i18n'
@@ -50,6 +52,15 @@ export function ScanScreen({ T, uploadEnabled, onScan, onNo }: {
   onScan: (files: File[]) => void
   onNo: () => void
 }) {
+  const [camera, setCamera] = useState(false)
+  if (camera) {
+    return (
+      <section className="card">
+        <h2>{T('entry_booklet')}</h2>
+        <CameraCapture T={T} onDone={(files) => { setCamera(false); onScan(files) }} onCancel={() => setCamera(false)} />
+      </section>
+    )
+  }
   return (
     <section className="card">
       <h2>{T('entry_booklet')}</h2>
@@ -61,6 +72,9 @@ export function ScanScreen({ T, uploadEnabled, onScan, onNo }: {
               onChange={(e) => { if (e.target.files?.length) onScan([...e.target.files]) }} />
           </label>
         ) : <button type="button" className="big" onClick={() => onScan([])}>{T('entry_booklet_yes')}</button>}
+        {uploadEnabled && cameraAvailable() && (
+          <button type="button" className="big" onClick={() => setCamera(true)}>{T('camera_open')}</button>
+        )}
         <button type="button" className="big primary" onClick={onNo}>{T('entry_booklet_no')}</button>
       </div>
       <p className="hint">{T(uploadEnabled ? 'booklet_upload_order_hint' : 'booklet_upload_hint')}</p>
