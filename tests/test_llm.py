@@ -234,16 +234,17 @@ FR = "En 2026 et jusqu'à nouvel ordre, les vaccins VRS ne sont pas remboursés 
 
 
 def test_translation_of_the_checked_german_answer_is_shown(openrouter, monkeypatch):
-    """Call 1: the German answer, checked against the passages. Call 2: its translation, which
-    receives only that German text, and is shown because it matches sentence by sentence."""
+    """Call 1: the question in German. Call 2: the German answer, checked against the passages.
+    Call 3: its translation, which receives only that German text, and is shown because it
+    matches sentence by sentence."""
     monkeypatch.setattr(service, "question_language", lambda q: "fr")
-    fake = openrouter(reply=[CHECKED_DE, FR])
+    fake = openrouter(reply=[QUESTION, CHECKED_DE, FR])
     res, _ = ask()
     assert res.summary == FR and res.summary_note is None
-    second = fake.calls[1]["body"]["messages"]
-    assert second == [{"role": "system", "content": llm.TRANSLATE_PROMPT.format(language="French")},
-                      {"role": "user", "content": CHECKED_DE}]
-    assert fake.calls[1]["body"]["provider"]["zdr"] is True
+    third = fake.calls[2]["body"]["messages"]
+    assert third == [{"role": "system", "content": llm.TRANSLATE_PROMPT.format(language="French")},
+                     {"role": "user", "content": CHECKED_DE}]
+    assert fake.calls[2]["body"]["provider"]["zdr"] is True
 
 
 @pytest.mark.parametrize("translation", [
@@ -255,7 +256,7 @@ def test_translation_of_the_checked_german_answer_is_shown(openrouter, monkeypat
 ])
 def test_mismatching_translation_shows_the_checked_german(openrouter, monkeypatch, translation):
     monkeypatch.setattr(service, "question_language", lambda q: "fr")
-    openrouter(reply=[CHECKED_DE, translation])
+    openrouter(reply=[QUESTION, CHECKED_DE, translation])
     res, _ = ask()
     assert res.summary == CHECKED_DE and res.summary_note.template == "assistant_summary_in_german"
 
@@ -666,3 +667,33 @@ def test_rsv_pregnancy_sentence_naming_the_antibodies_stays():
     text = ("Der RSV-Impfstoff soll allen Schwangeren zwischen der 32+0 und 36+0 SSW angeboten werden, "
             "sofern das Neugeborene keine mAB erhält [P1].")
     assert service.on_topic(text, [p], vaccines_in(q), q) == text
+
+
+FR_QUESTION = "Pourquoi la vaccination contre le VRS n'est-elle pas remboursée ?"
+
+
+def test_a_french_question_takes_the_german_path(openrouter):
+    """Call 1 gets only the (scrubbed) French question and returns it in German; the answer is
+    then searched and asked in German, exactly as for a German question, and translated back."""
+    fake = openrouter(reply=[QUESTION, CHECKED_DE, FR])
+    res, _ = ask(FR_QUESTION)
+    assert fake.calls[0]["body"]["messages"] == [
+        {"role": "system", "content": llm.TO_GERMAN_PROMPT}, {"role": "user", "content": FR_QUESTION}]
+    assert fake.calls[1]["body"]["messages"][1]["content"].startswith(service.QUESTION + QUESTION)
+    assert res.summary == FR
+
+
+@pytest.mark.parametrize("reply", [
+    "",                                                     # failed call
+    "Warum wird [NAME] die RSV-Impfung nicht vergütet?",    # a placeholder added
+    "Question: Warum?",                                     # a protocol line
+    "x" * 500,                                              # too long
+])
+def test_a_doubtful_question_translation_keeps_the_question_as_asked(openrouter, reply):
+    openrouter(reply=[reply])
+    assert service._in_german(FR_QUESTION) == FR_QUESTION
+
+
+def test_a_german_question_is_not_translated(openrouter):
+    fake = openrouter(reply=[CHECKED_DE])
+    assert service._in_german(QUESTION) == QUESTION and not fake.calls

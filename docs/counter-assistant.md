@@ -148,7 +148,10 @@ For the pharmacist's extra questions at the counter.
      that vaccine (`service.on_topic`): a sentence true for another vaccine is dropped. They can't be checked
      against a source, hence the label.
    - **Language:** the model answers in German, the documents' language, so the check above
-     can compare words. For a question in French, English or Italian a second call
+     can compare words. A question in French, English or Italian is first put into German
+     (`llm.to_german`: gets only the scrubbed question already shown as sent; kept as asked if
+     the reply is not one plain line or changes a placeholder) and then takes exactly the German
+     path (search, answer, checks), so it gets the same answer as in German. A last call
      (`llm.translate`) gets ONLY the checked German summary and translates it; the translation is
      shown only if it has the same sentences, citations and numbers and no rule wording
      (`service.translation_matches`), else the German is shown with `assistant_summary_in_german`.

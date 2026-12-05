@@ -56,7 +56,8 @@ function demoStart(c: DemoCase, skip: boolean): { session: Session; screen: Scre
 // Rehearsal shortcuts: ?case=gsk|rochat|morand starts a demo case; &skip=1 confirms
 // every booklet entry and answers every question "no" (screenshots, tests).
 // ?canton=NE&case=manual&age=62&sex=f&want=herpes_zoster,rsv fills the entry form. &lang= sets the language.
-// &sheet=1 (with skip=1) opens the patient sheet; &branch= sets the pharmacy branch name printed on it.
+// &sheet=1 (with skip=1) opens the patient sheet; &branch= sets the pharmacy branch name printed on it;
+// &sheetlangs=de,fr prints it in those languages, one page each (components/PatientSheet.tsx).
 function fromUrl(): { lang: Lang; canton: string | null; branch: string; screen: Screen; session: Session } {
   const params = new URLSearchParams(location.search)
   const branch = params.get('branch') ?? ''
