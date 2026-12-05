@@ -1,0 +1,233 @@
+{
+  "booklet_id": "X3",
+  "language": "de",
+  "patient": {
+    "last_name": null,
+    "first_name": null,
+    "date_of_birth_raw": null,
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {},
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 1,
+      "section": "other",
+      "date_raw": "27.12.202",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "COMIRNATY® Ch.-B.: EJ6796",
+      "product": "Comirnaty",
+      "vaccine_code": "COVID-19",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.978,
+          "weakest": "1",
+          "alternatives": [
+            {
+              "text": " ",
+              "p": 0.022
+            }
+          ],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "date format not recognised: '27.12.202'",
+            "no date of birth: dates not checked against birth",
+            "low-resolution photo (720x404 px): check the date in the booklet or take a closer photo"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.997,
+          "weakest": "N",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.997,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.562,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "COM",
+              "p": 0.07
+            },
+            {
+              "text": "St",
+              "p": 0.068
+            },
+            {
+              "text": "lot",
+              "p": 0.033
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.562,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.606,
+          "weakest": "none",
+          "alternatives": [
+            {
+              "text": "signature",
+              "p": 0.353
+            },
+            {
+              "text": "stamp",
+              "p": 0.04
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.606,
+          "needs_review": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 2,
+      "section": "other",
+      "date_raw": "19.1.202",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [
+        "19.01.2021 (second reading)"
+      ],
+      "source": "sticker",
+      "vaccine_raw": "COMIRNATY® Ch.-B.: EM0477",
+      "product": "Comirnaty",
+      "vaccine_code": "COVID-19",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.981,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "date format not recognised: '19.1.202'",
+            "no date of birth: dates not checked against birth",
+            "second reading '19.1.2021' = 19.01.2021: check the photo",
+            "low-resolution photo (720x404 px): check the date in the booklet or take a closer photo"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "COM",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.999,
+          "weakest": "none",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+booklet_id,page,row,section,date_raw,date_iso,date_precision,date_score,date_alternatives,date_other_readings,vaccine_raw,vaccine_code,product,vaccine_score,source,lot,lot_score,expiry_raw,dose_note,stamp,flags,needs_review,notes
+B5,2,1,other,30.11.07,2007-11-30,day,0.996,,,Infanrix hexa® DTPa-IPV-Hib-HBV,DTPa-IPV-Hib-HBV,Infanrix hexa,0.999,sticker,A21CA376A,1.0,05.2009,,stamp,,True,second reading agrees | lookup: exact
+B5,2,2,other,31.01.08,2008-01-31,day,0.999,,,Infanrix hexa® DTPa-IPV-Hib-HBV,DTPa-IPV-Hib-HBV,Infanrix hexa,1.0,sticker,A21CA376A,1.0,05.2009,,stamp,,False,second reading agrees | lookup: exact
+B5,2,3,other,28.03.08,2008-03-28,day,1.0,,,Infanrix hexa® DTPa-IPV-Hib-HBV,DTPa-IPV-Hib-HBV,Infanrix hexa,1.0,sticker,A21CA412B,1.0,08.2009,,stamp,,False,second reading agrees | lookup: exact
+B5,2,4,other,15.10.08,2008-10-15,day,1.0,,,Infanrix hexa® DTPa-IPV-Hib-HBV,DTPa-IPV-Hib-HBV,Infanrix hexa,1.0,sticker,A21CA458A,1.0,12.2009,,stamp,,False,second reading agrees | lookup: exact
+B5,2,5,other,12.10.11,2011-10-12,day,1.0,,,Infanrix DTPa-IPV,DTPa-IPV,Infanrix DTPa-IPV,1.0,sticker,AC14B102AA,1.0,03.2013,,stamp,,False,second reading agrees | lookup: exact
+B5,2,6,other,04.06.19,2019-06-04,day,1.0,,,Boostrix® dTpa,dTpa,Boostrix,0.973,sticker,AC37B781AD,1.0,02.2021,,stamp,,False,second reading agrees | lookup: exact
+B5,3,1,mmr,02.10.08,2008-10-02,day,1.0,,,"Priorix®
+ROR
+Lot: A69CB540A",MMR,Priorix,1.0,sticker,,1.0,,,stamp,,True,second reading agrees | lookup: exact
+B5,3,2,mmr,08.01.09,2009-01-08,day,1.0,,,"Priorix®
+ROR
+Lot: A69CB566C",MMR,Priorix,1.0,sticker,,1.0,,,stamp,,False,second reading agrees | lookup: exact
+B5,4,1,other,04.06.19,2019-06-04,day,1.0,,,"Menveo®
+Méningocoques ACWY
+Lot: M18036",MenACWY,Menveo,0.699,sticker,,1.0,,,stamp,,True,second reading agrees | lookup: exact
+B5,4,2,other,04.06.19,2019-06-04,day,1.0,,,"Gardasil® 9
+HPV
+Lot: S014597",HPV9,Gardasil 9,1.0,sticker,,1.0,,,stamp,,False,second reading agrees | lookup: exact
+B5,4,3,other,10.12.19,2019-12-10,day,1.0,,,"Gardasil® 9
+HPV
+Lot: S016022",HPV9,Gardasil 9,1.0,sticker,,1.0,,,stamp,,False,second reading agrees | lookup: exact
+B5,4,4,other,10.12.19,2019-12-10,day,1.0,,,"Engerix®-B 20
+Hépatite B
+Lot: AHBVC421AF",HepB,Engerix-B,0.661,sticker,,1.0,,,stamp,,True,second reading agrees | lookup: exact
+B5,4,5,other,12.09.2026,2026-09-12,day,1.0,,,"Bexsero®
+Méningocoques B
+Lot: AB4K29",MenB,Bexsero,0.998,sticker,,1.0,,,stamp,,False,second reading agrees | lookup: exact

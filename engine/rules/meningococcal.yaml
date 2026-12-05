@@ -1,0 +1,132 @@
+# Meningococcal. At the pharmacy counter (16+), the routine case is the
+# adolescent catch-up up to the 20th birthday (D01 p.14, D02 p.12-13).
+# Under 16, pregnancy and immunodeficiency are caught first by the hard stops.
+#
+# Two series under one answer (schedule type 'multi'): ACWY and B. Each booklet
+# entry goes to a series by its product name (evidence only, never recommended);
+# an entry that matches neither makes the answer ask. Product names are the ones
+# the sources mention (D01 p.25-26) plus generic labels; extend when booklets
+# show others. The answer is 'due' if either series is due.
+# Not modelled: post-exposure after contact with a case (medical order, D03 p.4)
+# and travel/occupational indications (not covered by OKP).
+#
+# 'men_risk_condition' = one of D01 p.25 / D02 p.12 (complement deficiency or
+# complement inhibitors such as eculizumab, asplenia, ...).
+vaccine: meningococcal
+
+indications:
+  - id: men.adolescent
+    when: [{fact: age, lte: 19}]
+    outcome: recommended
+    reason: men_recommended_adolescent
+    citations: [d01_men_until20]
+  - id: men.no_chronic
+    when: [{fact: age, gte: 20}, {fact: chronic_illness, eq: "no"}]
+    outcome: not_recommended
+    reason: men_not_recommended_adult
+    citations: [d01_men_until20, d01_men_risk]
+  - id: men.risk
+    when: [{fact: age, gte: 20}, {fact: men_risk_condition, eq: "yes"}]
+    outcome: recommended
+    reason: men_recommended_risk
+    citations: [d01_men_risk, d01_menb_off_label_25]
+    # Risk groups: 2 doses of each, then a booster every 5 years (D01 p.26).
+    schedule:
+      type: multi
+      series:
+        - header: calc_series_men_acwy
+          products: &acwy [Menveo, Menquadfi, MCV-ACWY, MenACWY]
+          doses: 2
+          # 'mind. 1-2 Monaten': the later bound, so no dose is too early.
+          intervals_months: [2]
+          booster_every_years: 5
+          citation: d01_men_acwy_risk
+          booster_citation: d01_men_acwy_risk_booster
+        - header: calc_series_men_b
+          products: &menb [Bexsero, 4CMenB, MenB]
+          doses: 2
+          intervals_months: [2]
+          booster_every_years: 5
+          citation: d01_menb_risk
+          booster_citation: d01_menb_risk_booster
+  - id: men.no_risk
+    when: [{fact: age, gte: 20}, {fact: men_risk_condition, eq: "no"}]
+    outcome: not_recommended
+    reason: men_not_recommended_adult
+    citations: [d01_men_until20, d01_men_risk]
+
+coverage:
+  - id: men.okp_adolescent
+    when: [{fact: age, lte: 19}]
+    outcome: covered
+    citations: [d02_men_adolescent, d02_menb_adolescent]
+  - id: men.okp_risk
+    when: [{fact: men_risk_condition, eq: "yes"}]
+    outcome: covered
+    citations: [d02_men_risk, d02_menb_risk]
+
+# Default: adolescent catch-up until the 20th birthday.
+schedule:
+  type: multi
+  series:
+    - header: calc_series_men_acwy
+      products: *acwy
+      doses: 1
+      intervals_months: []
+      citation: d02_men_adolescent
+    - header: calc_series_men_b
+      products: *menb
+      doses: 2
+      # 'Minimalintervall 1 Monat' (D01 p.14)
+      intervals_months: [1]
+      citation: d01_menb_adolescent
+
+citations:
+  d01_men_until20:
+    doc_id: D01
+    page: 14
+    quote: "verabreicht und bis zum 20. Geburtstag nachgeholt werden"
+  d01_men_risk:
+    doc_id: D01
+    page: 25
+    quote: "werden ab dem Alter von 2 Monaten für Personen mit medizinischen Risikofaktoren einer invasiven Erkrankung (IME) oder mit einem erhöhten Expositionsrisiko empfohlen"
+  d02_men_adolescent:
+    doc_id: D02
+    page: 12
+    quote: "Jugendliche 11-19 Jahre 1 Dosis"
+  d02_men_risk:
+    doc_id: D02
+    page: 12
+    quote: "Personen ab 2 Monaten aufgrund der folgenden Indikationen:"
+  d01_menb_adolescent:
+    doc_id: D01
+    page: 14
+    quote: "2 Dosen 4CMenB (Minimalintervall 1 Monat)."
+  d01_men_acwy_risk:
+    doc_id: D01
+    page: 26
+    quote: "2 Dosen im Abstand von mind. 1– 2 Monaten"
+  d01_men_acwy_risk_booster:
+    doc_id: D01
+    page: 26
+    quote: "Auffrischung alle 5 Jahre bei fortbestehendem Risiko"
+  d01_menb_risk:
+    doc_id: D01
+    page: 26
+    quote: "2 Dosen im Abstand von 2 Monaten (minimal 1 Monat)"
+  d01_menb_risk_booster:
+    doc_id: D01
+    page: 26
+    quote: "Auffrischung alle 5 Jahre bei fortbestehendem bzw. erneutem Risiko"
+  d01_menb_off_label_25:
+    doc_id: D01
+    page: 25
+    quote: "Der MenB-Impfstoff wird für Risikopersonen ab dem Alter von 25 Jahren ausserhalb der Zulassung empfohlen."
+  d02_menb_adolescent:
+    doc_id: D02
+    page: 13
+    quote: "Jugendliche 11–19 Jahre 2 Dosen"
+  d02_menb_risk:
+    doc_id: D02
+    page: 13
+    quote: "Personen ab 2 Monaten aufgrund einer der folgenden Indikationen:"

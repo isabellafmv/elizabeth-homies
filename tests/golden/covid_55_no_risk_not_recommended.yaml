@@ -1,0 +1,7 @@
+description: 55 without risk factors -> COVID-19 not recommended.
+source: D01 p.16, p.29
+request:
+  profile: {canton: ZH}
+  facts: {age: 55, has_record: "yes", pregnant: "no", immunodeficiency: "no", chronic_illness: "no"}
+expect:
+  covid19: {status: not_due, may_vaccinate_here: false}

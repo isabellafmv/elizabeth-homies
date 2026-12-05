@@ -1,0 +1,16 @@
+description: dT given at 59/60 -> 20-year interval still applies after 65 (next 2030), not 10.
+source: D01 p.15 (dose before 65 -> 20 years)
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    recent_injury: "no"
+    history:
+      - {vaccine: dtp, date: "1965-05-01"}
+      - {vaccine: dtp, date: "1990-03-01"}
+      - {vaccine: dtp, date: "2016-02-01"}
+expect:
+  dtp: {status: not_due, next_date: "2036-02-01"}

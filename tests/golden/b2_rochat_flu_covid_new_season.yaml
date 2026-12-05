@@ -12,5 +12,5 @@ request:
       - {vaccine: influenza, date: "2025-11-03", confidence: 0.95}
       - {vaccine: covid19, date: "2025-11-03", confidence: 0.95, confirmed: true}
 expect:
-  influenza: {status: due, coverage: covered, calculation.template: {contains: calc_flu_new_season}}
-  covid19: {status: due, coverage: covered, calculation.template: {contains: calc_new_season}}
+  influenza: {status: due, coverage: covered, calculation.template: {contains: calc_no_season_dose}}
+  covid19: {status: due, coverage: covered, calculation.template: {contains: calc_no_season_dose}}

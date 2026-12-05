@@ -1,21 +1,32 @@
-# Which vaccines may be given at the same visit. One entry per pair, each with a
-# verbatim source. A pair that is NOT listed answers "I don't know, check the
-# product information" (coadmin_unknown), never "yes".
-#   outcome: same_visit_ok | interval_needed
+# WP1: which vaccines may be given at the same visit. One entry per pair, each
+# with a source. A pair that is not listed gets outcome 'unknown' with
+# coadmin_unknown: "I don't know, check the product information" (never a yes).
+#
+# Only pairs that a source names explicitly are listed. D01 p.43 also says that
+# inactivated vaccines need no interval between them; that general rule is
+# cited on the flu+shingles pair but not used to fill in other pairs.
+#
+# Used by engine/coadmin.py: EvaluateResponse.coadministration lists the pairs
+# whose vaccines are both due now.
+#
+#   outcome: same_visit_ok | interval_needed   (unlisted pair -> unknown, coadmin_unknown)
 pairs:
   - id: coadmin.influenza+herpes_zoster
     vaccines: [influenza, herpes_zoster]
     outcome: same_visit_ok
+    min_interval_days: null
     reason: coadmin_flu_hz
     citations: [d01_coadmin_hz, d01_coadmin_inactivated]
   - id: coadmin.rsv+influenza
     vaccines: [rsv, influenza]
     outcome: same_visit_ok
+    min_interval_days: null
     reason: coadmin_rsv_flu_covid
     citations: [d05_coadmin_rsv]
   - id: coadmin.rsv+covid19
     vaccines: [rsv, covid19]
     outcome: same_visit_ok
+    min_interval_days: null
     reason: coadmin_rsv_flu_covid
     citations: [d05_coadmin_rsv]
 
@@ -27,7 +38,7 @@ citations:
   d01_coadmin_inactivated:
     doc_id: D01
     page: 43
-    quote: "Bei inaktivierten Impfstoffen oder sequentieller Gabe von inaktivierten und Lebendimpfstoffen ist ein solcher Abstand nicht nötig, falls ein Intervall gewünscht ist, kann es beliebig gewählt werden."
+    quote: "Bei inaktivierten Impfstoffen oder sequentieller Gabe von inaktivierten und Lebendimpfstoffen ist ein solcher Abstand nicht nötig"
   d05_coadmin_rsv:
     doc_id: D05
     page: 7

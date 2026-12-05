@@ -1,0 +1,8 @@
+description: No booklet or other documentation -> unknown status -> medical assessment.
+source: D03 p.3
+request:
+  profile: {canton: ZH}
+  facts: {age: 50, has_record: "no", pregnant: "no", immunodeficiency: "no"}
+expect:
+  dtp: {status: doctor_needed, coverage: medical_order, may_vaccinate_here: false}
+  influenza: {status: doctor_needed}

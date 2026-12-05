@@ -1,0 +1,56 @@
+{
+  "id": "booklet_13",
+  "person_name": "Camila Silva",
+  "date_of_birth": "1999-10-30",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "Rabies",
+      "brand": "Rabipur",
+      "lot_number": "AH5052A",
+      "date": "2022-06-01",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A",
+      "brand": "Havrix 1440",
+      "lot_number": "AH5052A",
+      "date": "2022-06-01",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Rabies",
+      "brand": "Rabipur",
+      "lot_number": "AH5065B",
+      "date": "2022-06-08",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Rabies",
+      "brand": "Rabipur",
+      "lot_number": "AH5078C",
+      "date": "2022-06-22",
+      "dose": "3",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Typhoid",
+      "brand": "Typhim Vi",
+      "lot_number": "AH5052A",
+      "date": "2022-06-22",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A",
+      "brand": "Havrix 1440",
+      "lot_number": "AH5065B",
+      "date": "2022-12-07",
+      "dose": "2",
+      "legibility": "clear"
+    }
+  ]
+}

@@ -22,5 +22,10 @@ Key decisions encoded here:
   `web/src/lib/constants.ts`, checked by `tests/test_contracts.py`).
 - `Citation.doc_id` uses ids from `04_Sources_metadata.xlsx` (D01–D05) and `T01` for the cantonal table.
 
-Open points to settle at H0 (see thread): plan says `okp` vs code `coverage`;
-`risk_conditions[]` vs `chronic_illness`; TBE exposure fact not yet modelled.
+Settled (WP1, Dec 2026, both WP1 branches combined): follow-up facts in `PatientFacts`
+(`tbe_exposure`, `pcv_risk_condition`, `men_risk_condition`, `rsv_high_risk`,
+`rsv_very_high_risk`, `wound_clean_superficial`), asked only when a rule needs them;
+`acute_illness_today` and `previous_severe_reaction` drive hard stops; `EvaluateResponse.coadministration`
+(one `CoadminNote` per pair of vaccines due now; unlisted pair → `unknown`).
+`web/src/api/contracts.ts` only names the generated types; run `npm run gen:types` after a change.
+Still open: plan says `okp` vs code `coverage`.

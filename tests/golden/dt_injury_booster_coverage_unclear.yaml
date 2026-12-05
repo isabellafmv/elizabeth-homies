@@ -1,0 +1,16 @@
+description: Injury, 40 years old, complete basic immunisation, last dT 2001 (> 20 years) -> booster now whatever the wound. Coverage shown as unknown because D02 says 'nach ärztlicher Anordnung' and D03 allows pharmacists.
+source: D01 p.42; D02 p.4; D03 p.4; National_2027
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 40
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    recent_injury: "yes"
+    history:
+      - {vaccine: dtp, date: "1987-01-01"}
+      - {vaccine: dtp, date: "1991-01-01"}
+      - {vaccine: dtp, date: "2001-06-01"}
+expect:
+  dtp: {status: booster_due, coverage: unknown, next_date: "2026-12-05"}

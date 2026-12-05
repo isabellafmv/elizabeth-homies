@@ -24,6 +24,10 @@ schedule:
   # interval before dose n+1, in months, with its source
   intervals_months: [2]
   citation: d01_hz_65
+  # A dose of the old live vaccine is not a dose of this series: the 2-dose
+  # scheme applies to people who had Zostavax too (d01_hz_after_zostavax).
+  # Not modelled yet: minimum 2 months between a Zostavax dose and dose 1.
+  ignore_products: [Zostavax]
 
 coverage:
   - id: hz.okp
@@ -36,6 +40,10 @@ citations:
     doc_id: D01
     page: 15
     quote: "Immunkompetente Personen im Alter von 65 Jahren und älter: 2 Dosen des adjuvantierten Subunit-Impfstoffs (Shingrix®) zu den Zeitpunkten 0 und 2 Monate."
+  d01_hz_after_zostavax:
+    doc_id: D01
+    page: 15
+    quote: "Dies gilt auch für Personen, die zuvor den attenuierten Lebendimpfstoff (Zostavax®) erhalten haben."
   d01_hz_risk50:
     doc_id: D01
     page: 24

@@ -1,0 +1,15 @@
+description: 70, only Zostavax (live, 2015) in the booklet -> does not count; Shingrix series starts now.
+source: D01 p.15
+request:
+  profile: {canton: ZH}
+  facts:
+    previous_severe_reaction: "no"
+    acute_illness_today: "no"
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: herpes_zoster, product: Zostavax, date: "2015-03-01"}
+expect:
+  herpes_zoster: {status: due, coverage: covered, may_vaccinate_here: true}

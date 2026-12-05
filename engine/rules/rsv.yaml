@@ -1,58 +1,86 @@
-# RSV (adults). Recommended from 75 and for risk groups, but NOT covered by OKP
-# (D05 p.1): coverage differs from the recommendation. Risk groups (D05 Table 3)
-# are confirmed by the pharmacist against the cited list.
+# RSV for adults. Recommended but NOT covered by OKP for non-pregnant adults
+# (D02 p.21, D05 p.11). Pregnancy is caught first by the hard stops (the maternal
+# vaccination at 32-36 weeks is covered but needs a medical order, D03 p.4).
+#
+# 'rsv_high_risk' (65-74) and 'rsv_very_high_risk' (18-64) = D05 Tabelle 3,
+# right and left column, asked only when chronic_illness is yes.
 vaccine: rsv
 
 indications:
-  - id: rsv.75
+  - id: rsv.age75
     when: [{fact: age, gte: 75}]
     outcome: recommended
     reason: rsv_recommended_75
-    citations: [d05_rsv_75]
-  - id: rsv.risk
-    when: [{fact: age, gte: 18}, {fact: chronic_illness, eq: "yes"}]
-    outcome: check_risk_list
-    reason: rsv_check_risk_list
-    citations: [d05_rsv_65_high, d05_rsv_18_very_high]
-  - id: rsv.no_risk
+    citations: [d05_rsv_75, d05_rsv_single_dose]
+  # Adult recommendations start at 18 (D05 p.6).
+  - id: rsv.under18
+    when: [{fact: age, lt: 18}]
+    outcome: not_recommended
+    reason: rsv_not_recommended_no_risk
+    citations: [d05_rsv_18_64]
+  - id: rsv.no_chronic
     when: [{fact: age, lt: 75}, {fact: chronic_illness, eq: "no"}]
     outcome: not_recommended
     reason: rsv_not_recommended_no_risk
-    citations: [d05_rsv_overview]
+    citations: [d05_rsv_75]
+  - id: rsv.high_risk_65
+    when: [{fact: age, gte: 65}, {fact: age, lt: 75}, {fact: rsv_high_risk, eq: "yes"}]
+    outcome: recommended
+    reason: rsv_recommended_high_risk
+    citations: [d05_rsv_65_74, d05_rsv_single_dose]
+  - id: rsv.not_high_risk_65
+    when: [{fact: age, gte: 65}, {fact: age, lt: 75}, {fact: rsv_high_risk, eq: "no"}]
+    outcome: not_recommended
+    reason: rsv_not_recommended_no_risk
+    citations: [d05_rsv_65_74]
+  - id: rsv.very_high_risk
+    when: [{fact: age, gte: 18}, {fact: age, lt: 65}, {fact: rsv_very_high_risk, eq: "yes"}]
+    outcome: recommended
+    reason: rsv_recommended_very_high_risk
+    citations: [d05_rsv_18_64, d05_rsv_single_dose]
+  - id: rsv.not_very_high_risk
+    when: [{fact: age, lt: 65}, {fact: rsv_very_high_risk, eq: "no"}]
+    outcome: not_recommended
+    reason: rsv_not_recommended_no_risk
+    citations: [d05_rsv_18_64]
+
+coverage:
+  # Recommended is not covered: say so with the source.
+  - id: rsv.not_covered_adults
+    when: [{fact: age, gte: 16}]
+    outcome: not_covered
+    reason: rsv_not_covered
+    citations: [d02_rsv_not_covered, d05_rsv_not_reimbursed]
 
 schedule:
   type: series
+  # One dose; whether and when a booster is needed is still being evaluated (D05 p.6).
   doses: 1
+  intervals_months: []
   citation: d05_rsv_single_dose
 
-coverage:
-  - id: rsv.okp.none
-    when: []
-    outcome: not_covered
-    citations: [d05_rsv_not_covered]
-
 citations:
-  d05_rsv_overview:
-    doc_id: D05
-    page: 1
-    quote: "RSV-Impfungen für Erwachsene ab 75 Jahren, für (nicht-schwangere) Erwachsene ab 18 Jahren mit sehr hohem, und ab 65 Jahren mit hohem Risiko für schwere RSV-Erkrankungen."
   d05_rsv_75:
     doc_id: D05
     page: 6
-    quote: "1. Als ergänzende Impfung für alle Personen ab 75 Jahren."
-  d05_rsv_65_high:
+    quote: "Als ergänzende Impfung für alle Personen ab 75 Jahren."
+  d05_rsv_65_74:
     doc_id: D05
     page: 6
-    quote: "2. Als Risikogruppenimpfung für Personen zwischen 65 und 74 Jahren mit einem hohen Risiko für eine schwere RSV-Erkrankung. Dazu gehören: siehe Tabelle 3 (rechte Spalte)."
-  d05_rsv_18_very_high:
+    quote: "Als Risikogruppenimpfung für Personen zwischen 65 und 74 Jahren mit einem hohen Risiko für eine schwere RSV-Erkrankung."
+  d05_rsv_18_64:
     doc_id: D05
     page: 6
-    quote: "3. Als Risikogruppenimpfung für Patientinnen und Patienten im Alter von 18 bis 64 Jahren mit einem sehr hohen Risiko für eine schwere RSV-Erkrankung. Dazu gehören: siehe Tabelle 3 (linke Spalte)."
+    quote: "Als Risikogruppenimpfung für Patientinnen und Patienten im Alter von 18 bis 64 Jahren mit einem sehr hohen Risiko für eine schwere RSV-Erkrankung."
   d05_rsv_single_dose:
     doc_id: D05
     page: 6
-    quote: "Eine einzelne Dosis mit einem zugelassenen Impfstoff gegen RSV, präferentiell vor oder zu Beginn einer RSV-Welle."
-  d05_rsv_not_covered:
+    quote: "Gemäss aktuellem Wissenstand ist eine Dosis mindestens 3 Jahre wirksam."
+  d05_rsv_not_reimbursed:
     doc_id: D05
-    page: 1
-    quote: "Für RSV-Impfungen für (nicht-schwangere) Erwachsene besteht aktuell keine Kostenübernahme durch die Grundversicherung."
+    page: 11
+    quote: "Per 2026 und bis auf weiteres nicht vergütet sind die RSV-Impfungen für nicht-schwangere Personen."
+  d02_rsv_not_covered:
+    doc_id: D02
+    page: 21
+    quote: "Keine Kostenübernahme der RSV-Impfung für erwachsene Personen - unabhängig vom Alter und von Risikofaktoren - ausser für schwangere Personen"

@@ -1,0 +1,13 @@
+description: 70, flu shot on 20.09.2026, before mid-October. The sources start the season in mid-October, so it does not count, and the answer tells the pharmacist to check the sticker.
+source: D01 p.15
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: influenza, date: "2026-09-20"}
+expect:
+  influenza: {status: due}
