@@ -520,5 +520,20 @@
   "camera_insecure": "Die Kamera ist nur über https oder localhost verfügbar. Bitte Fotos/PDF auswählen.",
   "camera_failed": "Die Kamera konnte nicht gestartet werden. Bitte Fotos/PDF auswählen.",
   "pharmacy_label": "Apotheke",
-  "pharmacy_add": "Name eingeben"
+  "pharmacy_add": "Name eingeben",
+  "reader_output_show": "Zeigen, was der Leser erkannt hat",
+  "reader_output_hide": "Ausblenden, was der Leser erkannt hat",
+  "reader_output_hint": "Die unveränderte Ausgabe des Bildlesers (KI) aus den Fotos, vor jeder Bestätigung oder Korrektur. Name und Adresse werden nicht übernommen.",
+  "reader_output_person": "Seite mit persönlichen Angaben",
+  "reader_output_no_person": "Keine persönlichen Angaben erkannt.",
+  "reader_output_rows": "Impfeinträge ({count})",
+  "reader_output_seen": "Gelesen",
+  "reader_output_birth": "Geburtsdatum",
+  "reader_output_sex": "Geschlecht",
+  "reader_output_conf": "Sicherheit",
+  "reader_output_flags": "Hinweise",
+  "reader_output_code": "Typ",
+  "reader_output_product": "Produkt (gelesen)",
+  "reader_output_date": "Datum",
+  "reader_output_dose": "Dosis"
 }
