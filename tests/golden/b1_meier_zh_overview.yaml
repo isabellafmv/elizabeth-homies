@@ -1,0 +1,41 @@
+description: Booklet B1 (Meier, born 14.03.1992, f, ZH). Last dT dose dTpa 22.05.2017 at 25 -> 20-year interval -> next 22.05.2037. TBE 3 doses, last 19.01.2016 -> booster every 10 years -> due if exposed. Flu on request (not covered under 65); COVID-19, shingles, pneumococcal, meningococcal and RSV not recommended at 34 without risk.
+source: B1_Meier_p1-2.jpg, B1_Meier_p3-4.jpg, B1_Meier_p5-6.jpg; D01 p.14-15, p.22
+request:
+  profile: {canton: ZH}
+  facts:
+    birth_date: "1992-03-14"
+    sex: f
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    previous_severe_reaction: "no"
+    acute_illness_today: "no"
+    recent_injury: "no"
+    chronic_illness: "no"
+    tbe_exposure: "yes"
+    history:
+      - {vaccine: dtp, product: DiTePer + Polio, date: "1992-06-16", confidence: 0.9}
+      - {vaccine: dtp, product: DiTePer + Polio, date: "1992-08-20", confidence: 0.9}
+      - {vaccine: dtp, product: DiTePer + Polio, date: "1992-10-22", confidence: 0.9}
+      - {vaccine: dtp, product: DTP-Polio, date: "1993-11-05", confidence: 0.9}
+      - {vaccine: dtp, product: DTPa-IPV, date: "1997-09-12", confidence: 0.9}
+      - {vaccine: dtp, product: dT, date: "2006-10-03", confidence: 0.95, vaccine_code: dT}
+      - {vaccine: dtp, product: Boostrix, date: "2017-05-22", confidence: 0.98, vaccine_code: dTpa}
+      - {vaccine: tbe, product: FSME-Immun, date: "2015-04-03", confidence: 0.9, confirmed: true}
+      - {vaccine: tbe, product: FSME-Immun, date: "2015-05-08", confidence: 0.98}
+      - {vaccine: tbe, product: FSME-Immun, date: "2016-01-19", confidence: 0.9}
+      - {vaccine: covid19, product: Comirnaty, date: "2021-06-12", confidence: 0.95}
+      - {vaccine: covid19, product: Comirnaty, date: "2021-07-10", confidence: 0.95}
+expect:
+  dtp:
+    status: not_due
+    next_date: "2037-05-22"
+    may_vaccinate_here: false
+    calculation: {contains: {template: calc_age_at_dose, params: {age: "25"}}}
+  tbe: {status: booster_due, next_date: "2026-12-05", coverage: covered, canton.permission: allowed, may_vaccinate_here: true}
+  influenza: {status: due, coverage: not_covered, may_vaccinate_here: true}
+  covid19: {status: not_due, reasons.template: {contains: covid_not_recommended}}
+  herpes_zoster: {status: not_due, reasons.template: {contains: hz_not_recommended_under65}}
+  pneumococcal: {status: not_due}
+  meningococcal: {status: not_due}
+  rsv: {status: not_due}

@@ -1,0 +1,19 @@
+description: Booklet B4 (Furrer, VS). The 1996 dT entry has a year only and is not confirmed -> ask before working out the booster.
+source: B4_Furrer_p1-2.jpg
+request:
+  profile: {canton: VS}
+  facts:
+    birth_date: "1981-01-23"
+    sex: m
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: dtp, date: "1981-04-03", confidence: 0.9}
+      - {vaccine: dtp, date: "1981-06-08", confidence: 0.9}
+      - {vaccine: dtp, date: "1981-08-10", confidence: 0.9}
+      - {vaccine: dtp, date: "1986-05-02", confidence: 0.9}
+      - {vaccine: dtp, raw_text: "1996 dT", date: null}
+      - {vaccine: dtp, date: "2006-09-14", confidence: 0.98, vaccine_code: dTpa-IPV}
+expect:
+  dtp: {status: info_missing, reasons.template: {contains: history_unclear}, may_vaccinate_here: false}
