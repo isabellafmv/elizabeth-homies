@@ -78,9 +78,9 @@ PROMPT = """This photo shows an open Swiss vaccination booklet (two pages, Germa
 Transcribe it exactly. The photo shows exactly two pages: return two page objects, the LEFT
 page first, then the RIGHT page. Each row belongs only to the page it is printed on: never
 copy a row to both pages. For each page give its own printed section title and every filled
-table row from top to bottom. Skip empty rows. The personal-data page (titled "Impfausweis",
-"Persönliche Angaben" or "Données personnelles": name, birth date, address) has no
-vaccination table: return it with rows: [].
+table row from top to bottom. Skip empty rows. Only the personal-data page (name, birth
+date, address fields, no Date column) has no vaccination table: return it with rows: [].
+A page with a Datum/Date column, stickers or crosses is a vaccination page, whatever its title.
 - date_as_written: the date in the Datum/Date column exactly as written. Do not reformat.
   If a date is struck through and a new date written next to it, give only the new date here.
 - vaccine_as_written: the vaccine or disease as written in the vaccine / "Impfung gegen" /
@@ -99,7 +99,14 @@ vaccination table: return it with rows: [].
   page with the date. Use [] if the booklet has no such columns.
 - If a field is not in the row at all (no lot, no dose note ...), use null.
 - If a character is there but cannot be read with certainty, write "?" in its place and
-  set illegible=true. Never guess a character.
+  set illegible=true. Never guess a character. If part of a date is cut off at the photo
+  edge or hidden, write "?" for each missing character: never complete a date.
+- Vaccination matrix ("Impfpass"): one row per vaccination runs across BOTH pages: date and
+  sticker on the left, then one column per disease (Tetanus, Diphtherie, Pertussis,
+  Haemophilus/Hib, Hepatitis B, Poliomyelitis, Masern, Mumps, Röteln ...) continuing on the
+  right page, stamp at the far right. Report each row ONCE, on the left page, and list in
+  ticked_columns the header of EVERY column with a cross in that row on both pages. A dash
+  (—) is not a cross.
 - Handwritten abbreviations are common, e.g. DiTePer, DiTe, DTPa, dT, Td, IPV, Polio, MMR,
   ROR, FSME. Copy them letter by letter."""
 
@@ -153,7 +160,9 @@ bottom. For each row give only:
 - date_struck_through: true if any text in the Date cell has a line drawn through it.
 - date_as_written: the date in the Datum/Date cell exactly as written ("?" for unreadable
   characters, "" if the cell is empty but the row has a vaccine). If a date is struck
-  through and a new date written next to it, give only the new date.
+  through and a new date written next to it, give only the new date. If part of a date is
+  cut off at the photo edge or hidden, write "?" for each missing character: never
+  complete a date.
 - vaccine_first_word: the first word of the vaccine cell
 Do not skip any filled row. Do not list empty rows. A page without a vaccination table
 (the personal-data page) has rows: []."""
@@ -695,11 +704,13 @@ def extract(paths: list[str | bytes], booklet_id: str, model: str = MODEL) -> Bo
         personal = PERSONAL_PAGE.search(title) is not None
         rows = [r for r in pg.get("rows", []) if not r.get("_copy")
                 and not is_noise(r, personal, patient.date_of_birth)]
-        # Same row twice on the same page (model copied it): keep it once.
+        # Same row twice on the same page (model copied it): keep it once. Not for dates with
+        # unreadable characters ("??.??.03"): three Hexavac doses in 2003 look alike there.
         uniq = []
         for r in rows:
-            k = (page_no, (r.get("date_as_written") or "").strip(), (r.get("vaccine_as_written") or "").strip().lower())
-            if k not in seen:
+            d = (r.get("date_as_written") or "").strip()
+            k = (page_no, d, (r.get("vaccine_as_written") or "").strip().lower(), _key(r.get("lot"), True))
+            if "?" in d or k not in seen:
                 seen.add(k)
                 uniq.append(r)
         rows = uniq
@@ -751,6 +762,14 @@ def _day(raw: str | None, dob: date | None, code: str | None) -> date | None:
     return d if prec == DatePrecision.day else None
 
 
+def unreadable_match(e: Entry, raw: str, word: str) -> bool:
+    """Same row, with unreadable characters in one of the dates ("??.??.03" vs "03.11.2003"):
+    the same last two digits and the same vaccine word."""
+    d1, d2 = _digits(e.date_raw), _digits(raw)
+    return bool(raw and word and "?" in raw + (e.date_raw or "") and len(d1) >= 2 and len(d2) >= 2
+                and d1[-2:] == d2[-2:] and word.lower()[:5] in (e.vaccine_raw or "").lower())
+
+
 def compare_dates(e: Entry, raw2: str, dob: date | None):
     """Second reading of the same date cell: disagreement -> review, never a silent pick."""
     c = e.confidence["date"]
@@ -764,6 +783,11 @@ def compare_dates(e: Entry, raw2: str, dob: date | None):
     elif d1:
         c.notes.append(f"second reading could not read a full date ({raw2!r}): check the photo")
         c.needs_review = True
+    elif d2 and "?" in (e.date_raw or ""):
+        # The first reading saw characters it could not read (or cut off at the photo edge);
+        # a full date from the second reading may be made up there: not offered as a choice.
+        c.notes.append(f"second reading gave a full date ({raw2!r}) where characters are unreadable: "
+                       f"not offered, check the booklet")
     elif d2:
         c.notes.append(f"second reading {raw2!r} = {d2:%d.%m.%Y}: check the photo")
         e.date_other_readings.append(f"{d2:%d.%m.%Y} (second reading)")
@@ -858,7 +882,8 @@ def date_pass(ph: Photo, photo: int, data: dict | None, photo_entries: list[Entr
             hit = next((e for e in unmatched if raw and (e.date_raw or "").strip() == raw), None) \
                 or next((e for e in unmatched if raw and _day(raw, dob, e.vaccine_code)
                          and _day(raw, dob, e.vaccine_code) == e.date_iso), None) \
-                or next((e for e in unmatched if raw and same_row_date(e.date_raw, raw, dob)), None)
+                or next((e for e in unmatched if raw and same_row_date(e.date_raw, raw, dob)), None) \
+                or next((e for e in unmatched if unreadable_match(e, raw, word)), None)
             if hit is None and not raw and word:
                 hit = next((e for e in unmatched if word.lower() in (e.vaccine_raw or "").lower()), None)
             if hit is not None:
@@ -876,8 +901,9 @@ def date_pass(ph: Photo, photo: int, data: dict | None, photo_entries: list[Entr
             # this photo and the same vaccine word (or none). The same vaccine twice on one day
             # is not a skipped row.
             if pi == 1 and raw and any(
-                    e.page == 2 * photo + 1 and same_row_date(e.date_raw, raw, dob)
-                    and (not word or word.lower() in (e.vaccine_raw or "").lower())
+                    e.page == 2 * photo + 1 and (
+                        (same_row_date(e.date_raw, raw, dob) and (not word or word.lower() in (e.vaccine_raw or "").lower()))
+                        or unreadable_match(e, raw, word))
                     for e in photo_entries):
                 continue
             if not DATE_LIKE.search(raw):

@@ -1,5 +1,6 @@
 // Vaccine Navigator, WP4: the counter flow.
-// setup (canton, once) -> start -> entry or demo case -> booklet check -> questions -> result -> patient.
+// setup (canton, once) -> start -> booklet? (photos read in the background) -> questions
+// -> details (age, sex, vaccines wanted, booklet check) -> questions it opened -> result -> patient.
 // The engine decides everything; this file only collects facts, asks what the
 // engine still needs (next_questions, hard stops first) and shows the answer.
 // Nothing about the patient is stored: React state only. "Clear session" drops it.
@@ -7,14 +8,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { USE_MOCK, evaluate, readBooklet } from './api/client'
 import type { EvaluateRequest, EvaluateResponse, HistoryEntry, PatientFacts, Vaccine } from './api/contracts'
 import { AssistantPanel } from './components/AssistantPanel'
-import { BookletScreen, QuestionScreen } from './components/FlowScreens'
+import { DetailsScreen, QuestionScreen, ScanScreen } from './components/FlowScreens'
 import { Header } from './components/Header'
 import { Companion } from './components/Companion'
 import { StepBar } from './components/StepBar'
 import { Transition } from './components/Transition'
 import { PatientSheet } from './components/PatientSheet'
 import { PatientScreen, ResultsScreen } from './components/ResultScreens'
-import { EntryScreen, SetupScreen, StartScreen } from './components/StartScreens'
+import { SetupScreen, StartScreen } from './components/StartScreens'
 import { DEMO_CASES, needsConfirmation, type DemoCase, type Sex } from './demo'
 import { LANGS, hasTemplate, t, type Lang } from './i18n'
 import { CANTONS, VACCINES } from './lib/constants'
@@ -48,7 +49,7 @@ function demoStart(c: DemoCase, skip: boolean): { session: Session; screen: Scre
       autoNo: skip,
       ...restartTimer(),
     },
-    screen: rows.length && !skip ? 'booklet' : 'questions',
+    screen: 'questions', // the booklet is already read: questions, then details
   }
 }
 
@@ -92,6 +93,8 @@ export default function App() {
   const [sessionNo, setSessionNo] = useState(0) // remounts the assistant panel on "Clear session"
   const screenRef = useRef(screen)
   useEffect(() => { screenRef.current = screen }, [screen])
+  const detailsRef = useRef(s.detailsDone)
+  useEffect(() => { detailsRef.current = s.detailsDone }, [s.detailsDone])
 
   const T = useCallback((k: string, p?: Record<string, unknown>) => t(lang, k, p), [lang])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
@@ -121,12 +124,17 @@ export default function App() {
     return { profile: { canton, language: lang }, facts, vaccines: s.entry.vaccines.length ? s.entry.vaccines : null, today: TODAY }
   }, [canton, lang, s.facts, s.entry, s.rows, s.person])
 
+  // While the booklet is read (20-60 s a photo), the questions are asked. Not while the
+  // details are typed (each key would re-ask the engine): only once they are confirmed.
+  const [reading, setReading] = useState(false)
+  const [readFailed, setReadFailed] = useState(false)
   const active = screen === 'questions' || screen === 'results' || screen === 'patient' || screen === 'sheet'
   // The language never changes the answer, so it isn't part of the key.
   const reqKey = active && request ? JSON.stringify({ ...request, profile: { canton } }) : null
 
-  // Ask the engine whenever a fact changes. When the answer arrives: ask the next
-  // open question, or, once nothing can change the answer, go straight to the result.
+  // Ask the engine whenever a fact changes. When the answer arrives: ask the next open
+  // yes/no question (age is typed in the details, not asked); with none left, the details
+  // step once, then the result.
   useEffect(() => {
     if (!reqKey || !request) return
     let cancelled = false
@@ -135,13 +143,17 @@ export default function App() {
         if (cancelled) return
         setRes({ key: reqKey, data })
         setError(null)
-        const next = data.next_questions[0]
+        const next = data.next_questions.find((f) => f !== 'age')
         if (next) {
           if (s.autoNo) answer(next, 'no')
           else if (screenRef.current !== 'questions') setScreen('questions')
         } else if (screenRef.current === 'questions') {
-          setScreen(s.autoSheet ? 'sheet' : 'results')
-          setS((prev) => ({ ...prev, timerStop: prev.timerStop ?? performance.now() }))
+          if (!detailsRef.current && !s.autoNo) {
+            setScreen('entry')
+          } else {
+            setScreen(s.autoSheet ? 'sheet' : 'results')
+            setS((prev) => ({ ...prev, timerStop: prev.timerStop ?? performance.now() }))
+          }
         }
       })
       .catch((e) => { if (!cancelled) setError(String(e)) })
@@ -154,54 +166,79 @@ export default function App() {
 
   // ---- actions ----------------------------------------------------------------
   const clear = () => {
-    setS(freshSession()); setRes(null); setError(null); setScreen(canton ? 'start' : 'setup')
+    setS(freshSession()); setRes(null); setError(null); setReadFailed(false); setScreen(canton ? 'start' : 'setup')
     setAssistantOpen(false); setSessionNo((n) => n + 1)
-  }
-
-  const startDemo = (c: DemoCase) => {
-    const start = demoStart(c, false)
-    setCanton(c.canton) // the demo was prepared for this pharmacy's canton
-    setLang(c.lang)
-    setS(start.session)
-    setScreen(start.screen)
   }
 
   const startManual = () => {
     setS({ ...freshSession(), manual: true, ...restartTimer() })
-    setScreen('entry')
+    setReadFailed(false)
+    setScreen('booklet')
   }
 
-  const submitEntry = (booklet: boolean) => {
-    // With a booklet, age and sex may come from it: they can be typed in after the scan.
-    if ((!booklet || s.entry.age !== '') && !validAge(s.entry.age)) {
-      patch({ entry: { ...s.entry, error: true } })
-      return
-    }
-    // booklet = documentation present (D03 p.3). Sex goes to the engine, which decides
-    // whether pregnancy is asked (engine/rules/_hard_stops.yaml).
-    patch({ facts: { ...s.facts, has_record: booklet ? 'yes' : 'no' }, hasBooklet: booklet })
-    setScreen(booklet ? 'booklet' : 'questions')
+  // Step 1. booklet = documentation present (D03 p.3). The photos are read in the background
+  // (not awaited): the questions start at once.
+  const scan = (files: File[]) => {
+    patch({ facts: { ...s.facts, has_record: 'yes' }, hasBooklet: true })
+    if (files.length) void upload(files)
+    setScreen('questions')
+  }
+  const noBooklet = () => {
+    patch({ facts: { ...s.facts, has_record: 'no' }, hasBooklet: false })
+    setScreen('questions')
   }
 
   const upload = async (files: File[]) => {
-    const { person, entries } = await readBooklet(files)
-    setS((prev) => ({
-      ...prev,
-      rows: [...prev.rows, ...rowsFrom(entries)],
-      person: person ?? prev.person,
-      entry: fillFromPerson(prev.entry, person, TODAY),
-    }))
+    setReading(true)
+    setReadFailed(false)
+    try {
+      const { person, entries } = await readBooklet(files)
+      setS((prev) => ({
+        ...prev,
+        rows: [...prev.rows, ...rowsFrom(entries)],
+        person: person ?? prev.person,
+        entry: fillFromPerson(prev.entry, person, TODAY),
+      }))
+    } catch {
+      setReadFailed(true) // the pharmacist enters the booklet by hand in the details
+    } finally {
+      setReading(false)
+    }
   }
 
-  const bookletDone = () => {
+  // Step 3 done: the engine is asked again; questions the age or the booklet opened come next.
+  const detailsDone = () => {
     if (!validAge(s.entry.age)) {
       patch({ entry: { ...s.entry, error: true } })
       return
     }
+    patch({ detailsDone: true })
     setScreen('questions')
   }
+  // Back to "open" also undoes a hand correction: the reader's values come back.
   const decide = (i: number, d: Decision) => setS((prev) => ({
-    ...prev, rows: prev.rows.map((r, j) => (j === i ? { ...r, decision: d } : r)),
+    ...prev,
+    rows: prev.rows.map((r, j) => (j !== i ? r
+      : d === 'pending' && r.original ? { entry: r.original, decision: needsConfirmation(r.original) ? 'pending' : 'certain' }
+        : { ...r, decision: d })),
+  }))
+
+  // The pharmacist typed date and vaccine from the booklet: the row counts as confirmed with
+  // those values. A changed vaccine drops the reader's exact type (vaccine_code): a rule
+  // that needs it asks instead of using a stale one.
+  const editRow = (i: number, fix: { date: string | null; vaccine: Vaccine | null }) => setS((prev) => ({
+    ...prev,
+    rows: prev.rows.map((r, j) => {
+      if (j !== i) return r
+      const original = r.original ?? r.entry
+      const sameVaccine = fix.vaccine === (original.vaccine ?? null)
+      return {
+        original,
+        decision: 'confirmed',
+        entry: { ...original, date: fix.date, vaccine: fix.vaccine, confirmed: true,
+          vaccine_code: sameVaccine ? original.vaccine_code : null, product: sameVaccine ? original.product : null },
+      }
+    }),
   }))
 
   const changeAnswer = (fact: string, value: 'yes' | 'no') => {
@@ -214,22 +251,25 @@ export default function App() {
 
   // ---- render -------------------------------------------------------------------
   const patientAnswer = fresh?.answers.find((a) => a.vaccine === s.patient)
-  const canEditBooklet = s.rows.some((r) => r.decision !== 'certain')
+  const canEditBooklet = s.rows.length > 0 // every row can be corrected, also the certain ones
 
   // A new step for the animations: every screen, and every new question.
   const step = screen === 'questions' ? `q${s.answered.length}` : screen
   let body: ReactNode
   if (screen === 'setup') {
-    body = <SetupScreen T={T} canton={canton} branch={branch} onBranch={setBranch} onCanton={(c) => { setCanton(c); setScreen('start') }} />
+    body = <SetupScreen T={T} canton={canton} branch={branch} onBranch={setBranch} onCanton={setCanton}
+      onDone={() => setScreen('start')} />
   } else if (screen === 'start') {
-    body = <StartScreen T={T} onManual={startManual} onDemo={startDemo} />
-  } else if (screen === 'entry') {
-    body = <EntryScreen T={T} entry={s.entry} onChange={(entry) => patch({ entry })} onSubmit={submitEntry} />
+    body = <StartScreen T={T} onManual={startManual} />
   } else if (screen === 'booklet') {
-    body = <BookletScreen T={T} rows={s.rows} entry={s.entry} person={s.person} uploadEnabled={!USE_MOCK && !s.demo}
-      onEntry={(entry) => patch({ entry })} onUpload={upload} onDecide={decide} onDone={bookletDone} />
+    body = <ScanScreen T={T} uploadEnabled={!USE_MOCK && !s.demo} onScan={scan} onNo={noBooklet} />
   } else if (screen === 'questions') {
-    body = <QuestionScreen T={T} fact={fresh?.next_questions[0] ?? null} number={s.answered.length + 1} onAnswer={answer} />
+    body = <QuestionScreen T={T} fact={fresh?.next_questions.find((f) => f !== 'age') ?? null} number={s.answered.length + 1}
+      reading={reading} onAnswer={answer} />
+  } else if (screen === 'entry') {
+    body = <DetailsScreen T={T} rows={s.rows} entry={s.entry} person={s.person} hasBooklet={s.hasBooklet}
+      reading={reading} readFailed={readFailed} onEntry={(entry) => patch({ entry })} onDecide={decide} onEdit={editRow}
+      onDone={detailsDone} />
   } else if (screen === 'patient' && patientAnswer) {
     body = <PatientScreen T={T} answer={patientAnswer} onBack={() => setScreen('results')} />
   } else if (screen === 'sheet' && fresh && canton) {
@@ -241,7 +281,7 @@ export default function App() {
       onPatient={(v) => { patch({ patient: v }); setScreen('patient') }}
       onSheet={() => setScreen('sheet')}
       onChangeAnswer={changeAnswer}
-      onChangeBooklet={canEditBooklet ? () => { patch(restartTimer()); setScreen('booklet') } : null}
+      onChangeBooklet={canEditBooklet ? () => { patch(restartTimer()); setScreen('entry') } : null}
       onChangeEntry={s.manual ? () => { patch(restartTimer()); setScreen('entry') } : null} />
   } else {
     body = <p className="muted">{T('ui_loading')}</p>
@@ -253,8 +293,8 @@ export default function App() {
       {screen !== 'start' && screen !== 'setup' && (
         <div className="ribbon page" aria-hidden="true"><span /><span /><span /></div>
       )}
-      <Header T={T} lang={lang} canton={canton} timerStart={s.timerStart} timerStop={s.timerStop}
-        onLang={setLang} onCanton={() => setScreen('setup')} onClear={clear} />
+      <Header T={T} lang={lang} canton={canton}
+        onLang={setLang} onCanton={() => setScreen('setup')} onClear={clear} onHome={clear} />
       {USE_MOCK && <p className="mock">{T('mock_badge')}</p>}
       {error && <p className="error" role="alert">{T('ui_api_error')} ({error})</p>}
       {canton && (assistantOpen

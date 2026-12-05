@@ -1,7 +1,7 @@
 // The four steps of a consultation as a slim bar; the line fills as you go.
 import type { Screen, T } from '../types'
 
-const STEPS = ['entry', 'booklet', 'questions', 'results'] as const
+const STEPS = ['booklet', 'questions', 'entry', 'results'] as const
 
 function indexOf(screen: Screen): number {
   if (screen === 'setup' || screen === 'start') return -1

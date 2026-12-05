@@ -93,13 +93,6 @@ button.chip b { text-decoration: underline; text-decoration-color: var(--rule-st
 .lang button.active { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
 .controls button.danger { font-size: 13px; }
 
-.timer { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
-.timer::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.timer.running::before { animation: pulse 1s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .25; } }
-.timer[data-level="ok"]::before { background: var(--green); }
-.timer[data-level="warn"] { color: var(--amber); }
-.timer[data-level="late"] { color: var(--red); }
 
 .mock { font: 11.5px var(--mono); letter-spacing: .02em; color: var(--amber); border: 1px dashed #d9b77a; background: var(--amber-soft); padding: 5px 10px; margin: 0 0 16px; }
 #app > .error { background: var(--red-soft); border-left: 3px solid var(--red); padding: 8px 12px; }
@@ -138,6 +131,8 @@ legend { font-weight: 500; margin-bottom: 8px; padding: 0; }
 
 /* ---- Booklet --------------------------------------------------------------------- */
 .upload { margin-bottom: 14px; }
+.row-editor { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin-top: 6px; }
+.row-editor label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .upload input { display: none; }
 .upload .button { display: inline-flex; gap: 8px; align-items: center; border-style: dashed; color: var(--ink-2); }
 fieldset.person { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 14px 0 16px; margin: 6px 0 18px; }
@@ -604,3 +599,18 @@ code, input[type="number"] {
 .assistant-answer .summary .high { color: var(--green, #1a7f37); }
 .assistant-answer .summary .mid { color: var(--amber, #b07800); }
 .assistant-answer .summary .low { color: var(--red, #c62828); }
+
+/* Safety questions while the booklet is read */
+.early { background: var(--accent-soft); border-radius: 20px; padding: 14px 20px 8px; margin: 4px 0 18px; }
+.early-title { margin: 0 0 6px; font-weight: 600; font-size: 14px; color: var(--accent); }
+.early ul { list-style: none; padding: 0; margin: 0; }
+.early li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(29, 63, 214, .14); font-size: 15px; }
+.early .segmented button { padding: 4px 16px; font-size: 14px; }
+
+/* The wordmark leads back to the start page */
+.wordmark .home { all: unset; cursor: pointer; display: block; }
+.wordmark .home:hover { color: var(--accent); }
+.wordmark .home:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+
+/* Hygi's chest spot: light, elongated, under the head */
+.belly { fill: #c4edd2; }
