@@ -1,0 +1,72 @@
+{
+  "id": "booklet_26",
+  "person_name": "Rafael Costa",
+  "date_of_birth": "1976-10-08",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "Hepatitis A/B",
+      "brand": "Twinrix Adult",
+      "lot_number": "AHX61655",
+      "date": "2023-01-16",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Hepatitis A/B",
+      "brand": "Twinrix Adult",
+      "lot_number": "AHX61674",
+      "date": "2023-02-20",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Rabies",
+      "brand": "Rabipur",
+      "lot_number": "RP61655",
+      "date": "2023-07-03",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Rabies",
+      "brand": "Rabipur",
+      "lot_number": "RP61674",
+      "date": "2023-07-10",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A/B",
+      "brand": "Twinrix Adult",
+      "lot_number": "AHX61693",
+      "date": "2023-07-24",
+      "dose": "3",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Rabies",
+      "brand": "Rabipur",
+      "lot_number": "RP61693",
+      "date": "2023-07-24",
+      "dose": "3",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Typhoid",
+      "brand": "Typhim Vi",
+      "lot_number": "T61655",
+      "date": "2023-07-24",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Yellow fever",
+      "brand": "Stamaril",
+      "lot_number": "ST61655",
+      "date": "2023-07-24",
+      "dose": "1",
+      "legibility": "hard"
+    }
+  ]
+}

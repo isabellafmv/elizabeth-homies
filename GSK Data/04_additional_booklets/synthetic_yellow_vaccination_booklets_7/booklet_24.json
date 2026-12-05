@@ -1,0 +1,32 @@
+{
+  "id": "booklet_24",
+  "person_name": "Ji-woo Park",
+  "date_of_birth": "1981-06-23",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "COVID-19",
+      "brand": "Comirnaty",
+      "lot_number": "FL61393",
+      "date": "2021-06-03",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "COVID-19",
+      "brand": "Comirnaty",
+      "lot_number": "FL61412",
+      "date": "2021-06-24",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "COVID-19",
+      "brand": "Comirnaty",
+      "lot_number": "FL61431",
+      "date": "2021-12-16",
+      "dose": "booster",
+      "legibility": "clear"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "booklet_25",
+  "person_name": "Ewa Zielinska",
+  "date_of_birth": "2009-04-12",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "R61524",
+      "date": "2025-05-19",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis B",
+      "brand": "Engerix-B 20",
+      "lot_number": "AHB61524",
+      "date": "2025-06-02",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis B",
+      "brand": "Engerix-B 20",
+      "lot_number": "AHB61543",
+      "date": "2025-07-07",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "R61543",
+      "date": "2025-07-21",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "R61562",
+      "date": "2025-11-24",
+      "dose": "3",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis B",
+      "brand": "Engerix-B 20",
+      "lot_number": "AHB61562",
+      "date": "2025-12-01",
+      "dose": "3",
+      "legibility": "clear"
+    }
+  ]
+}
