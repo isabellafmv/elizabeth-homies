@@ -299,7 +299,7 @@ def clean_optional(v: str | None) -> str | None:
     return v.strip()
 
 
-def build_entry(row: dict, page_no: int, row_no: int, section: Section, path: tuple,
+def build_entry(row: dict, photo: int, page_no: int, row_no: int, section: Section, path: tuple,
                 tc: TokenConfidence, dob: date | None) -> Entry:
     row = dict(row)
     for k in ("lot", "sticker_expiry", "dose_note"):
@@ -354,7 +354,7 @@ def build_entry(row: dict, page_no: int, row_no: int, section: Section, path: tu
             conf[k].needs_review = True
 
     src = row.get("source") or "handwritten"
-    return Entry(page=page_no, row=row_no, section=section, date_raw=date_raw, date_iso=dt,
+    return Entry(photo=photo, page=page_no, row=row_no, section=section, date_raw=date_raw, date_iso=dt,
                  date_precision=prec, date_other_readings=others, source=Source(src), vaccine_raw=vac_raw, product=m.product,
                  vaccine_code=m.code, lot=row.get("lot"), expiry_raw=expiry,
                  dose_note=row.get("dose_note"), stamp=row.get("stamp"),
@@ -406,7 +406,7 @@ def read_patient(images: list[str], model: str) -> Patient:
 def extract(images: list[str], booklet_id: str, model: str) -> Booklet:
     patient = read_patient(images, model)
     pages_out = []
-    for img in images:
+    for photo, img in enumerate(images):
         t = time.time()
         content, tokens = call_model(img, model)
         tc = TokenConfidence(content, tokens)
@@ -420,23 +420,21 @@ def extract(images: list[str], booklet_id: str, model: str) -> Booklet:
         print(f"  {Path(img).name}: {time.time() - t:.0f}s, token probabilities "
               f"{'ok' if tc.ok else 'MISSING'}")
         for pi, pg in enumerate(data.get("pages", [])):
-            pages_out.append((pg, pi, tc, Path(img).name))
+            pages_out.append((pg, pi, tc, photo))
 
-    entries, fallback_page, seen = [], 0, set()
-    for pg, pi, tc, img in pages_out:
-        fallback_page += 1
-        m = re.search(r"_p(\d+)-(\d+)", img)          # "B1_Meier_p1-2.jpg" -> pages 1, 2
-        start = int(m.group(1)) if m else None
-        # Left/right page numbers come from the file name ("_p1-2"); the model's own
-        # page_number is only a fallback.
-        page_no = (start + pi) if start else (pg.get("page_number") or fallback_page)
+    entries, seen = [], set()
+    for pg, pi, tc, photo in pages_out:
+        # Page numbers come from the upload order, never from file names (the API gets bare
+        # images): photo 1 = pages 1-2, photo 2 = pages 3-4, ... Left page first (pi = 0).
+        start = 2 * photo + 1
+        page_no = start + pi
         title = pg.get("section_title", "")
         sec = section_of(title)
         if PERSONAL_PAGE.search(title):
             # The personal-data page has no vaccination table. If the model filed rows under
             # its title, they belong to the facing page of the same photo.
             sec = Section.other
-            page_no = start + 1 if start else page_no
+            page_no = start + 1
         personal = PERSONAL_PAGE.search(title) is not None
         rows = [r for r in pg.get("rows", []) if not is_noise(r, personal, patient.date_of_birth)]
         # Same row twice on the same page (model copied it): keep it once.
@@ -448,7 +446,7 @@ def extract(images: list[str], booklet_id: str, model: str) -> Booklet:
                 uniq.append(r)
         rows = uniq
         for ri, row in enumerate(rows):
-            entries.append(build_entry(row, page_no, ri + 1, sec, ("pages", pi, "rows", pg["rows"].index(row)),
+            entries.append(build_entry(row, photo, page_no, ri + 1, sec, ("pages", pi, "rows", pg["rows"].index(row)),
                                        tc, patient.date_of_birth))
     text = " ".join(pg.get("section_title", "") for pg, *_ in pages_out).lower()
     lang = "fr" if re.search(r"rougeole|tétanos|autres|grippe saisonni|données", text) else "de"

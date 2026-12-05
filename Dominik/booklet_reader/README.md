@@ -46,6 +46,10 @@ python3 -m lookup.lookup "DiTePer + Polio" "Boostrix Polio" "Dukor.. 2x"
    sticker or handwritten, lot, sticker EXP, dose note, stamp. Unreadable characters → `?`.
 2. **Token probabilities** from the model give `p_model` per field: the probability of the
    least certain token in that value, plus the runner-up readings.
+   **Photo order:** pass the photos in upload order, the personal-data spread first (see
+   `docs/guided-scan.md`; the rest in any order). Page numbers come from that order, never
+   from file names: photo 1 = pages 1–2, photo 2 = pages 3–4, … Each row records its `photo`
+   index, so the confirm screen can show the right photo next to it.
 3. **Code, not the model**, does the rest: date parsing (two-digit years via date of birth,
    `?` → lower precision, never filled in), vaccine lookup, age, canton hint, flags, checks.
 
@@ -75,7 +79,7 @@ address), `allergies_raw`, `confidence{field → FieldConfidence}`.
 
 | Column | Example | Notes |
 |---|---|---|
-| `page`, `row` | 2, 4 | Printed page number; row from the top |
+| `photo`, `page`, `row` | 0, 2, 4 | Upload order (0-based); page = 2·photo+1 (left) or +2 (right); row from the top |
 | `section` | `dtp_polio` | Page heading: `dtp_polio, mmr, tbe, influenza, other` |
 | `date_raw` | `5.11.93` | Exactly as written |
 | `date_iso` | `1993-11-05` | First of month/year when less precise |

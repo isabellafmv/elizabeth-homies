@@ -107,7 +107,8 @@ class Patient(BaseModel):
 
 
 class Entry(BaseModel):
-    page: int
+    photo: int = 0                             # upload order, 0-based (photo 0 = pages 1-2)
+    page: int                                  # 2 * photo + 1 (left) or + 2 (right)
     row: int                                   # 1-based, top to bottom within the page
     section: Section
     date_raw: Optional[str] = None             # exactly as written, e.g. "5.11.93"

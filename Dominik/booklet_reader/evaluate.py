@@ -62,9 +62,17 @@ def main(ids):
         used = set()
         for er in exp_rows:
             same_page = [i for i, g in enumerate(got_rows) if g["page"] == int(er["page"]) and i not in used]
+            # Pair by date, then by date as written, then by vaccine; position only as a last
+            # resort, so one skipped row doesn't shift every row after it.
             pick = next((i for i in same_page if g_date(got_rows[i]) == er["date_iso"]), None)
             if pick is None:
-                pick = next((i for i in same_page if got_rows[i]["row"] == int(er["row"])), None)
+                pick = next((i for i in same_page if got_rows[i]["date_raw"] == er["date_raw"]), None)
+            if pick is None and er["vaccine_code"]:
+                pick = next((i for i in same_page if got_rows[i]["vaccine_code"] == er["vaccine_code"]
+                             and not any(got_rows[i]["date_iso"] == x["date_iso"] for x in exp_rows)), None)
+            if pick is None:
+                pick = next((i for i in same_page if got_rows[i]["row"] == int(er["row"])
+                             and not any(got_rows[i]["date_iso"] == x["date_iso"] for x in exp_rows)), None)
             where = f"{bid} p{er['page']} r{er['row']} ({er['date_raw']} {er['vaccine_raw']})"
             if pick is None:
                 stats["rows"]["missing"] += 1

@@ -35,7 +35,12 @@ def match_rows(got: list[dict], exp: list[dict]):
         cands = [i for i, g in enumerate(got) if g["page"] == int(er["page"]) and i not in used]
         pick = next((i for i in cands if got[i]["date_iso"] == er["date_iso"]), None)
         if pick is None:
-            pick = next((i for i in cands if got[i]["row"] == int(er["row"])), None)
+            pick = next((i for i in cands if got[i]["date_raw"] == er["date_raw"]), None)
+        taken = lambda i: any(got[i]["date_iso"] == x["date_iso"] for x in exp)  # belongs to another row
+        if pick is None and er["vaccine_code"]:
+            pick = next((i for i in cands if got[i]["vaccine_code"] == er["vaccine_code"] and not taken(i)), None)
+        if pick is None:
+            pick = next((i for i in cands if got[i]["row"] == int(er["row"]) and not taken(i)), None)
         if pick is not None:
             used.add(pick)
         pairs.append((got[pick] if pick is not None else None, er))
@@ -159,9 +164,8 @@ def main():
                     f'<small>{len(b["entries"])} rows · {n_review} check · '
                     f'<span class="{"bad" if n_wrong else "good"}">{n_wrong} off</span></small></button>')
         photos = []
-        for img in sorted(img_dir.glob(f"{bid}_*.jpg")):
-            m = re.search(r"_p(\d+)-(\d+)", img.stem)
-            pages = set(range(int(m.group(1)), int(m.group(2)) + 1)) if m else set()
+        for photo, img in enumerate(sorted(img_dir.glob(f"{bid}_*.jpg"))):
+            pages = {2 * photo + 1, 2 * photo + 2}     # same numbering as extract.py
             rows = [(g, e) for g, e in pairs if ((g or {}).get("page") or int((e or {}).get("page", 0))) in pages]
             rows.sort(key=lambda ge: (int((ge[0] or ge[1])["page"]), int((ge[0] or ge[1])["row"])))
             src = "data:image/jpeg;base64," + base64.b64encode(img.read_bytes()).decode()
