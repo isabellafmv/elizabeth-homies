@@ -1,0 +1,15 @@
+description: One booklet entry naming products of both meningococcal series ("Menveo + Bexsero") can't be assigned to one series. The engine asks instead of guessing (CLAUDE.md rule 3).
+source: engine/evaluate.py _multi; D01 p.14
+request:
+  profile: {canton: VD}
+  facts:
+    birth_date: "2007-09-30"
+    sex: f
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: meningococcal, product: Menveo + Bexsero, date: "2019-06-04", confidence: 0.95}
+  vaccines: [meningococcal]
+expect:
+  meningococcal: {status: info_missing, calculation.template: {contains: calc_product_unassigned}}

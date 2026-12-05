@@ -22,6 +22,8 @@ Every schedule step is a calc_* template, shown under 'Show calculation'.
 """
 from __future__ import annotations
 
+import re
+
 from datetime import date
 
 from contracts.models import HistoryEntry, PatientFacts, Text, Vaccine, VaccineAnswer
@@ -319,10 +321,17 @@ def _multi(a: VaccineAnswer, sched: dict, doses: list[HistoryEntry], today: date
     series = sched["series"]
     keys = {id(sub): {_product_key(p) for p in sub["products"]} for sub in series}
 
-    def belongs(h: HistoryEntry, sub: dict) -> bool:
+    def named(h: HistoryEntry, sub: dict) -> bool:
         # By product name, or by the vaccine code the booklet reader looked up (reader/
         # lookup table, not a model): 'Menevo' misread, but code MenACWY -> ACWY series.
-        return bool({_product_key(h.product), _product_key(h.vaccine_code)} & keys[id(sub)] - {""})
+        # A known name as a whole word is enough: 'Menveo ACWY', 'Bexsero (1/2)'.
+        found = {_product_key(h.product), _product_key(h.vaccine_code)} - {""}
+        return bool(found & keys[id(sub)]) or any(
+            re.search(rf"(?<![\w-]){re.escape(k)}(?![\w-])", f) for f in found for k in keys[id(sub)] if k)
+
+    def belongs(h: HistoryEntry, sub: dict) -> bool:
+        # Exactly one series: an entry naming products of two series ('Menveo + Bexsero') is unclear.
+        return named(h, sub) and sum(named(h, other) for other in series) == 1
 
     unassigned = [h for h in doses if not any(belongs(h, sub) for sub in series)]
     if unassigned:
