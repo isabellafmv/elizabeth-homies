@@ -1,4 +1,4 @@
-description: Same, but not a clean superficial wound -> > 10 years -> booster now; coverage unclear (sources conflict).
+description: Same, but not a clean superficial wound -> > 10 years -> booster needed -> refer to a doctor (sources conflict on coverage; safe side).
 source: D01 p.42; D02 p.4; D03 p.4
 request:
   profile: {canton: ZH}
@@ -14,4 +14,4 @@ request:
       - {vaccine: dtp, date: "1991-01-01"}
       - {vaccine: dtp, date: "2012-06-01"}
 expect:
-  dtp: {status: booster_due, coverage: unknown}
+  dtp: {status: doctor_needed, coverage: medical_order, reasons.template: {contains: dtp_injury_sources_differ}}
