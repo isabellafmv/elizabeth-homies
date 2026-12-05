@@ -145,13 +145,14 @@ def patient_html(p: dict, gp: dict | None) -> str:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--images", default=str(ROOT / "../../GSK Data/03_Vaccination_booklets"))
+    ap.add_argument("--extra-images", default=str(ROOT / "../../GSK Data/04_additional_booklets"))
     ap.add_argument("--outputs", default=str(ROOT / "data/outputs"))
     a = ap.parse_args()
     out_dir, img_dir = Path(a.outputs), Path(a.images)
     pats, gt = load_gt()
 
     tabs, sections = [], []
-    for jf in sorted(out_dir.glob("B*.json")):
+    for jf in sorted(out_dir.glob("[BX]*.json")):
         b = json.loads(jf.read_text(encoding="utf-8"))
         bid = b["booklet_id"]
         pairs = match_rows(b["entries"], gt.get(bid, []))
@@ -165,7 +166,9 @@ def main():
                     f'<small>{len(b["entries"])} rows · {n_review} check · '
                     f'<span class="{"bad" if n_wrong else "good"}">{n_wrong} off</span></small></button>')
         photos = []
-        for photo, img in enumerate(sorted(img_dir.glob(f"{bid}_*.jpg"))):
+        imgs = sorted(img_dir.glob(f"{bid}_*.jpg")) or \
+            [Path(a.extra_images) / n for n in dict.fromkeys(e["image"] for e in gt.get(bid, []))]
+        for photo, img in enumerate(imgs):
             pages = {2 * photo + 1, 2 * photo + 2}     # same numbering as extract.py
             rows = [(g, e) for g, e in pairs if ((g or {}).get("page") or int((e or {}).get("page", 0))) in pages]
             rows.sort(key=lambda ge: (int((ge[0] or ge[1])["page"]), int((ge[0] or ge[1])["row"])))

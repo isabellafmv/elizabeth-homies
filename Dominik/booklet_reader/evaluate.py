@@ -61,18 +61,13 @@ def main(ids):
         stats["rows"]["extracted"] += len(got_rows)
         used = set()
         for er in exp_rows:
-            same_page = [i for i, g in enumerate(got_rows) if g["page"] == int(er["page"]) and i not in used]
-            # Pair by date, then by date as written, then by vaccine; position only as a last
-            # resort, so one skipped row doesn't shift every row after it.
-            pick = next((i for i in same_page if g_date(got_rows[i]) == er["date_iso"]), None)
-            if pick is None:
-                pick = next((i for i in same_page if got_rows[i]["date_raw"] == er["date_raw"]), None)
-            if pick is None and er["vaccine_code"]:
-                pick = next((i for i in same_page if got_rows[i]["vaccine_code"] == er["vaccine_code"]
-                             and not any(got_rows[i]["date_iso"] == x["date_iso"] for x in exp_rows)), None)
-            if pick is None:
-                pick = next((i for i in same_page if got_rows[i]["row"] == int(er["row"])
-                             and not any(got_rows[i]["date_iso"] == x["date_iso"] for x in exp_rows)), None)
+            page = int(er["page"])
+            facing = page + 1 if page % 2 else page - 1      # other page of the same photo
+            pick = None
+            for p in (page, facing):
+                cands = [i for i, g in enumerate(got_rows) if g["page"] == p and i not in used]
+                if (pick := pair(er, cands, got_rows, exp_rows)) is not None:
+                    break
             where = f"{bid} p{er['page']} r{er['row']} ({er['date_raw']} {er['vaccine_raw']})"
             if pick is None:
                 stats["rows"]["missing"] += 1
@@ -99,6 +94,21 @@ def main(ids):
         caught = f"{s['caught']}/{s['wrong']}" if s["wrong"] else "-"
         fa = f"{s['false_alarm']}/{s['ok']}"
         print(f"{f:<10} {s['ok']:>4}/{s['n']:<4} {caught:>14} {fa:>14}")
+
+
+def pair(er, cands, got_rows, exp_rows):
+    """Pair by date, then by date as written, then by vaccine; position only as a last
+    resort, so one skipped row doesn't shift every row after it."""
+    pick = next((i for i in cands if g_date(got_rows[i]) == er["date_iso"]), None)
+    if pick is None:
+        pick = next((i for i in cands if got_rows[i]["date_raw"] == er["date_raw"]), None)
+    if pick is None and er["vaccine_code"]:
+        pick = next((i for i in cands if got_rows[i]["vaccine_code"] == er["vaccine_code"]
+                     and not any(got_rows[i]["date_iso"] == x["date_iso"] for x in exp_rows)), None)
+    if pick is None:
+        pick = next((i for i in cands if got_rows[i]["row"] == int(er["row"])
+                     and not any(got_rows[i]["date_iso"] == x["date_iso"] for x in exp_rows)), None)
+    return pick
 
 
 def g_date(g):
