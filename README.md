@@ -25,7 +25,7 @@ To save tokens, **read the Markdown versions in [`GSK Data/markdown/`](GSK%20Dat
 - Most files are small, but `BAG_Schweizerischer_Impfplan_2026_DE.md` is about 230 KB. Search it (`grep`) or read it in sections instead of loading it whole.
 - Cite sources by file name and the `<!-- page N -->` marker above the passage. That page number matches the PDF.
 - Open a PDF only to check a specific page: a garbled table, a figure (figures aren't in the Markdown), or a colour-coded cell.
-- If you change or add a PDF, regenerate the Markdown with `python scripts/pdf_to_markdown.py` (needs `pip install pymupdf4llm`).
+- If you change or add a PDF, regenerate everything derived from it with `make data` (see Getting started).
 
 ## Team
 
@@ -38,14 +38,17 @@ git clone https://github.com/isabellafmv/elizabeth-homies.git
 cd elizabeth-homies
 
 # 1. Data pack (never committed): copy GSK_Data_Pack/ into data/raw/
-#    Needs Python 3.11+, Node 22, and poppler (brew install poppler).
+#    Needs Python 3.11+, Node 22+, and poppler (brew install poppler / apt install poppler-utils).
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,data]"
 (cd web && npm install)
 
-# 2. Derived data: data/generated/sources.json + cantons.json
-python scripts/extract_sources.py data/raw/GSK_Data_Pack
-python scripts/build_cantons.py   data/raw/GSK_Data_Pack
+# 2. Everything derived from the pack, in one command (checks the tools first):
+make data          # = python scripts/make_data.py data/raw/GSK_Data_Pack
+#    data/generated/sources.json   text per PDF page; quotes are checked against it (poppler)
+#    data/generated/cantons.json   the cantonal table
+#    GSK Data/markdown/*.md        readable copies with page markers (pymupdf4llm)
+#    web/src/api/fixtures/*.json   engine answers for mock mode (also: make fixtures)
 
 # 3. Test (golden + quote tests skip until step 2 has run)
 pytest -q
