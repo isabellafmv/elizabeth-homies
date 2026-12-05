@@ -25,13 +25,13 @@ from assistant.models import (
     AskRequest, AskResponse, LayerOut, PrepareRequest, PrepareResponse, RedactionOut, SearchRequest,
     SearchResponse,
 )
-from assistant.route import VACCINE_WORDS, route_in_chat, rule_topic, vaccines_in
+from assistant.route import VACCINE_WORDS, age_in, overview, route_in_chat, rule_topic, sex_in, vaccines_in
 from assistant.scrub import lots_from_history, scrub
 from engine.coadmin import notes_for, sourced_pairs
 from assistant.search import fold, search as bm25
 from assistant.search import index as search_index
 from api.service import answer_for
-from contracts.models import Citation, EvaluateRequest, Text, Vaccine
+from contracts.models import Citation, EvaluateRequest, PatientFacts, Text, Vaccine
 from sources.store import enrich
 
 QUESTION = llm.QUESTION
@@ -155,6 +155,10 @@ def scrub_layers(question: str, req: PrepareRequest) -> tuple[str, list[LayerOut
 
 def prepare(req: PrepareRequest) -> PrepareResponse:
     r = route_in_chat(req.question, req.previous[-llm.MAX_EARLIER:])
+    if r.topic == "overview":
+        # A list over the eight vaccines: the rules only, nothing is sent (a model's list
+        # leaves vaccines out, and nothing it adds may stand beside the cards unchecked).
+        return _overview(r, req)
     if r.route == "rules":
         # Decided by the engine and the canton layer, never a model: same-visit questions from
         # the co-administration rules, the others from the engine for the vaccines named.
@@ -177,6 +181,39 @@ def _rules_answer(r, req: PrepareRequest) -> PrepareResponse:
     template = "assistant_rules_answer" if answers else f"assistant_rules_{r.topic}"
     return PrepareResponse(route="rules", topic=r.topic, vaccines=r.vaccines,
                            message=Text(template=template), answers=answers)
+
+
+def _overview(r, req: PrepareRequest) -> PrepareResponse:
+    """Which vaccines, for an age or for the session's patient: the engine's card for each of
+    the eight (or the vaccines a follow-up names). An age in the question (or, for a follow-up,
+    in the last earlier question that has one) is an example person: that age, no documented
+    vaccinations, every other fact unknown, so the cards say what it depends on. Without an age
+    and without a patient in the session: ask for the age (rule 3, never guess)."""
+    # A question of its own ("Welche Impfungen braucht sie?") stands alone: it means the session's
+    # patient. Only a follow-up ("und Covid?", "65") takes the age from the earlier questions.
+    asked = [req.question] if overview(req.question) else [req.question, *reversed(req.previous)]
+    age = next((a for q in asked if (a := age_in(q)) is not None), None)
+    sex = next((s for q in asked if (s := sex_in(q)) != "unknown"), "unknown")
+    patient = req.facts.birth_date is not None or req.facts.age is not None
+    out = PrepareResponse(route="rules", topic="overview", vaccines=r.vaccines,
+                          message=Text(template="assistant_rules_overview"))
+    if not req.canton:
+        return out
+    if age is None and not patient:
+        out.message = Text(template="assistant_overview_need_age")
+        return out
+    facts = req.facts
+    if age is not None:
+        facts = PatientFacts(age=age, sex=sex, has_record="yes")
+        out.example_facts = facts
+        out.message = Text(template="assistant_overview_example", params={"age": age})
+    else:
+        out.message = Text(template="assistant_rules_answer")
+    er = EvaluateRequest(profile={"canton": req.canton}, facts=facts, today=req.today)
+    out.answers = [answer_for(er, v) for v in (r.vaccines or list(Vaccine))]
+    for a in out.answers:
+        a.citations = [enrich(c) for c in a.citations]
+    return out
 
 
 def _outgoing(req: PrepareRequest, r) -> PrepareResponse:
@@ -226,12 +263,13 @@ EMERGENCY = re.compile(rf"\b(notfall\w*|emergency|urgence|emergenza|adrenalin\w*
                        rf"\b{_MANAGE}\b.*\b{_ACUTE}|\b{_ACUTE}.*\b{_MANAGE}\b")
 
 
-def _in_german(question: str) -> str:
+def _in_german(question: str, timeout: float | None = None) -> str:
     """The question in German (llm.to_german), or as asked if it is German, no model is set,
-    the translation failed or it changed the placeholders (nothing may be added or lost)."""
+    the translation failed or ran out of `timeout`, or it changed the placeholders (nothing may
+    be added or lost)."""
     if question_language(question) == "de" or EMERGENCY.search(fold(question)):
         return question
-    german = llm.to_german(question)
+    german = llm.to_german(question, timeout=timeout)
     if not german or sorted(PLACEHOLDER.findall(german)) != sorted(PLACEHOLDER.findall(question)):
         return question
     return german
@@ -245,7 +283,12 @@ def ask(req: AskRequest) -> AskResponse:
     earlier = [x.removeprefix(llm.EARLIER) for x in lines[1:]]
     # A question in French, English or Italian takes the German path (search, answer, checks)
     # and gets the same answer as in German; it is translated back at the end.
-    asked, outgoing = _in_german(question), req.outgoing_text
+    # One budget for everything sent to the model (llm.BUDGET_S): the question's translation
+    # (at most TO_GERMAN_MAX_S), the rounds, and BACK_RESERVE_S kept for the answer's translation.
+    deadline = llm.now() + llm.BUDGET_S
+    foreign = question_language(question) != "de"
+    asked = _in_german(question, timeout=min(llm.TO_GERMAN_MAX_S, deadline - llm.now()))
+    outgoing = req.outgoing_text
     if asked != question:
         outgoing = "\n".join([QUESTION + asked, *lines[1:]])
     # A follow-up that names no vaccine ("und bei Männern?") searches with the earlier questions.
@@ -259,7 +302,8 @@ def ask(req: AskRequest) -> AskResponse:
         out = _answer(cites)
         out.summary_note = Text(template="assistant_emergency")
         return out
-    res = llm.research(outgoing, cites, lambda terms: _passages(_query(terms), 3))
+    res = llm.research(outgoing, cites, lambda terms: _passages(_query(terms), 3),
+                       budget=deadline - llm.now() - (llm.BACK_RESERVE_S if foreign else 0.0))
     if res is None:  # no model configured: the passages are the answer, as before
         return _answer(cites)
     out = _answer(res.passages)
@@ -282,14 +326,14 @@ def ask(req: AskRequest) -> AskResponse:
             # Nothing the passages support and no vaccine named (how a vaccine works): the
             # model's general knowledge, labelled, with its (low) agreement with the passages
             # found, which are shown for checking.
-            return _general(body, question, res.model, res.passages)
+            return _general(body, question, res.model, res.passages, deadline)
     text, note = validate_summary(raw, res.passages), None
     text = without_brands(on_topic(text, res.passages, vaccines_in(topic_text), topic_text))
     german_text = text or ""
     if text and (lang := question_language(question)) != "de":
         # Checked in German (the documents' language), then translated; the translation must
         # match the checked German sentence by sentence, else the German is shown with a note.
-        translated = llm.translate(text, lang)
+        translated = llm.translate(text, lang, timeout=deadline - llm.now())
         if translation_matches(text, translated):
             text = " ".join(translated.split())
         else:
@@ -385,7 +429,8 @@ def on_topic(text: str | None, passages: list[Citation], vaccines: list, questio
     return " ".join(keep) or None
 
 
-def _general(text: str, question: str, model: str, passages: list[Citation] | None = None) -> AskResponse:
+def _general(text: str, question: str, model: str, passages: list[Citation] | None = None,
+             deadline: float | None = None) -> AskResponse:
     """The documents had no answer: the model's general knowledge, labelled, not sourced. Still
     checked: short, no citations, no brands, no rule wording (may/due/covered stay with the
     rules). Each sentence is scored against the best passage found; those passages are shown."""
@@ -395,7 +440,7 @@ def _general(text: str, question: str, model: str, passages: list[Citation] | No
     german, note = text, None
     passages = passages or []
     if (lang := question_language(question)) != "de":
-        translated = llm.translate(text, lang)
+        translated = llm.translate(text, lang, timeout=None if deadline is None else deadline - llm.now())
         if translated:  # the German has no citations: one in the translation is made up
             translated = CITE.sub("", translated)
         if translation_matches(text, translated):

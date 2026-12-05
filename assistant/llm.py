@@ -52,12 +52,16 @@ ALLOWED_HOSTS = {"openrouter.ai", "eu.openrouter.ai"}
 DEFAULT_MODEL = "mistralai/mistral-small-2603"
 DEFAULT_PROVIDER = "mistral"
 TIMEOUT_S = 8.0           # per request
-BUDGET_S = 18.0           # hard limit for all rounds together; + prepare's rewrite (8 s) < 30 s
+BUDGET_S = 18.0           # hard limit for everything ask() sends to the model: the question's
+                          # translation, all rounds, the answer's translation; + prepare's rewrite (8 s) < 30 s
 MIN_ROUND_S = 3.0         # don't start a round with less time than this left
 MAX_ROUNDS = 3            # model calls per question, searches included
 MAX_QUERY = 200           # characters of a model search request
 MAX_TOKENS = 200          # 3 cited sentences fit; fewer tokens, faster answer
 TRANSLATE_TIMEOUT_S = 8.0 # the separate translation call (only for questions not in German)
+TO_GERMAN_MAX_S = 4.0     # the question into German: one short line, must leave time for the answer
+BACK_RESERVE_S = 4.0      # of BUDGET_S, kept free for translating the answer back
+MIN_CALL_S = 1.5          # don't start a translation with less time than this left
 NO_ANSWER = "NO_ANSWER"
 GENERAL = "GENERAL:"     # an answer from the model's general knowledge, not from the passages
 QUESTION = "Question: "
@@ -173,14 +177,21 @@ def search_terms(text: str) -> str | None:
     return m.group(1).strip()[:MAX_QUERY] or None
 
 
+def now() -> float:
+    """The clock every budget is measured with (tests replace it)."""
+    return time.monotonic()
+
+
 def research(outgoing_text: str, passages: list[Citation], search: Callable[[str], list[Citation]],
-             transport: Transport | None = None, clock: Callable[[], float] = time.monotonic) -> Research | None:
+             transport: Transport | None = None, clock: Callable[[], float] | None = None,
+             budget: float | None = None) -> Research | None:
     """None when no model is configured (passages only, as before). Otherwise at most
-    MAX_ROUNDS model calls within BUDGET_S seconds in all; `search` runs locally. Never
+    MAX_ROUNDS model calls within `budget` seconds (default BUDGET_S) in all; `search` runs locally. Never
     raises: a failure or running out of time sets `failed` and keeps the passages found so far."""
     if configured() != "openrouter":
         return None
-    deadline = clock() + BUDGET_S
+    clock = clock or now
+    deadline = clock() + (BUDGET_S if budget is None else budget)
     sent = list(passages)
     out = Research(text=None, model="none", passages=sent)
     try:
@@ -221,11 +232,18 @@ Keep every citation such as [P1] exactly as it is, at the end of the same senten
 Keep every number. Add nothing, leave nothing out. Reply with the translation only."""
 
 
-def translate(german: str, lang: str, transport: Transport | None = None) -> str | None:
+def _translate_timeout(timeout: float | None) -> float | None:
+    """TRANSLATE_TIMEOUT_S, or less if less time is left; None if too little to start a call."""
+    t = TRANSLATE_TIMEOUT_S if timeout is None else min(timeout, TRANSLATE_TIMEOUT_S)
+    return t if t >= MIN_CALL_S else None
+
+
+def translate(german: str, lang: str, transport: Transport | None = None, timeout: float | None = None) -> str | None:
     """Translate an answer that ALREADY passed the checks (assistant/service.py) into the
     question's language. Sends only that German text: no question, no passages, nothing about
-    the patient. None on any failure; the caller then checks the translation against the German."""
-    if configured() != "openrouter" or lang not in LANGUAGES:
+    the patient. None on any failure or with too little time left (`timeout`: what the
+    question's budget still allows); the caller then checks the translation against the German."""
+    if configured() != "openrouter" or lang not in LANGUAGES or (limit := _translate_timeout(timeout)) is None:
         return None
     try:
         cfg = settings()
@@ -236,7 +254,7 @@ def translate(german: str, lang: str, transport: Transport | None = None) -> str
         messages = [{"role": "system", "content": TRANSLATE_PROMPT.format(language=LANGUAGES[lang])},
                     {"role": "user", "content": german}]
         return _call(transport or UrllibTransport(), cfg, headers,
-                     body(messages, cfg["model"], cfg["provider"]), TRANSLATE_TIMEOUT_S)[0]
+                     body(messages, cfg["model"], cfg["provider"]), limit)[0]
     except LLMUnavailable:
         return None
 
@@ -247,12 +265,13 @@ Add nothing, answer nothing. Reply with the German question only, on one line.""
 MAX_QUESTION_CHARS = 400
 
 
-def to_german(question: str, transport: Transport | None = None) -> str | None:
+def to_german(question: str, transport: Transport | None = None, timeout: float | None = None) -> str | None:
     """A French, English or Italian question in German, so it takes the same path as a German
     one (search, answer, checks) and gets the same answer. Sends only that question, already
     scrubbed and shown as sent: nothing new about the patient. None on any failure or on a
-    reply that is not one plain line; the caller then goes on with the original question."""
-    if configured() != "openrouter":
+    reply that is not one plain line, or with too little time left (`timeout`); the caller then
+    goes on with the original question."""
+    if configured() != "openrouter" or (limit := _translate_timeout(timeout)) is None:
         return None
     try:
         cfg = settings()
@@ -263,7 +282,7 @@ def to_german(question: str, transport: Transport | None = None) -> str | None:
         messages = [{"role": "system", "content": TO_GERMAN_PROMPT},
                     {"role": "user", "content": question}]
         text = _call(transport or UrllibTransport(), cfg, headers,
-                     body(messages, cfg["model"], cfg["provider"]), TRANSLATE_TIMEOUT_S)[0]
+                     body(messages, cfg["model"], cfg["provider"]), limit)[0]
     except LLMUnavailable:
         return None
     text = " ".join((text or "").split()).strip().strip('"')

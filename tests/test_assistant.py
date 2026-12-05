@@ -209,3 +209,74 @@ def test_earlier_questions_are_scrubbed_and_sent_as_context_only():
         assert secret not in out
     for red in r["redactions"]:  # positions point into the full outgoing text
         assert out[red["start"]] == "[" and out[red["end"] - 1] == "]"
+
+
+# --- "Welche Impfungen braucht ...?": the overview over all eight, from the rules ---------
+
+OVERVIEW_65 = "Was muss eine 65 jährige Frau für Impfungen haben?"
+
+
+def test_overview_for_an_age_lists_all_eight_from_the_rules_and_sends_nothing():
+    r = client.post("/api/assistant/prepare", json={"question": OVERVIEW_65, "canton": "VD"}).json()
+    assert (r["route"], r["topic"]) == ("rules", "overview")
+    assert r["message"] == {"template": "assistant_overview_example", "params": {"age": 65}}
+    assert not r["token"] and not r["outgoing_text"]  # no model, nothing leaves
+    assert r["example_facts"]["age"] == 65 and r["example_facts"]["sex"] == "f"
+    status = {a["vaccine"]: a["status"] for a in r["answers"]}
+    assert set(status) == {v.value for v in Vaccine}
+    # BAG plan for 65-year-olds: flu, Covid, shingles, pneumococcal (D01), each with its source.
+    for v in ("influenza", "covid19", "herpes_zoster", "pneumococcal"):
+        assert status[v] == "due"
+    assert all(a["citations"] for a in r["answers"] if a["status"] == "due")
+    # The same as the engine for that age: the cards are the rules' answers, not new ones.
+    card = client.post("/api/evaluate", json={"profile": {"canton": "VD"}, "facts": r["example_facts"]}).json()
+    assert status == {a["vaccine"]: a["status"] for a in card["answers"]}
+
+
+def test_overview_without_age_or_patient_asks_for_the_age_then_answers_the_follow_up():
+    q = "Welche Impfungen sind alle notwendig generell?"
+    r = client.post("/api/assistant/prepare", json={"question": q, "canton": "VD"}).json()
+    assert (r["route"], r["topic"], r["answers"]) == ("rules", "overview", [])
+    assert r["message"]["template"] == "assistant_overview_need_age" and not r["token"]
+    r = client.post("/api/assistant/prepare", json={"question": "65", "previous": [q], "canton": "VD"}).json()
+    assert r["topic"] == "overview" and r["example_facts"]["age"] == 65 and len(r["answers"]) == 8
+
+
+def test_overview_without_age_is_for_the_session_patient():
+    r = client.post("/api/assistant/prepare", json={
+        "question": "Welche Impfungen braucht er?", "canton": "NE", "facts": ROCHAT}).json()
+    assert r["topic"] == "overview" and r["example_facts"] is None and len(r["answers"]) == 8
+    assert r["message"]["template"] == "assistant_rules_answer"
+
+
+def test_overview_follow_ups_keep_the_age():
+    first = [OVERVIEW_65]
+    r = client.post("/api/assistant/prepare", json={"question": "und Covid?", "previous": first, "canton": "VD"}).json()
+    assert [a["vaccine"] for a in r["answers"]] == ["covid19"] and r["example_facts"]["age"] == 65
+    r = client.post("/api/assistant/prepare", json={
+        "question": "und für einen 30-jährigen Mann?", "previous": first, "canton": "VD"}).json()
+    assert r["example_facts"]["age"] == 30 and r["example_facts"]["sex"] == "m"
+    assert {a["vaccine"]: a["status"] for a in r["answers"]}["herpes_zoster"] == "not_due"
+
+
+@pytest.mark.parametrize("q, age", [
+    ("Was muss eine 65 jährige Frau für Impfungen haben?", 65),
+    ("Welche Impfungen braucht man ab 65?", 65),
+    ("Which vaccines does a 65-year-old woman need?", 65),
+    ("Quels vaccins faut-il pour une femme de 70 ans ?", 70),
+    ("Quali vaccini servono a una donna di 75 anni?", 75),
+    ("Welche Impfungen sind empfohlen?", None),
+])
+def test_overview_questions_and_their_age(q, age):
+    from assistant.route import age_in
+    assert (route(q).route, route(q).topic, age_in(q)) == ("rules", "overview", age)
+
+
+@pytest.mark.parametrize("q", [
+    "Welche Impfungen braucht man vor einer Reise nach Thailand?",  # travel: not the eight cards
+    "Welche Impfungen werden in der Schwangerschaft empfohlen?",    # pregnancy: a session fact
+    "Welche Pneumokokken-Impfung wird ab 65 empfohlen?",            # one vaccine named
+    "Wie wirken Impfungen?",
+])
+def test_not_an_overview(q):
+    assert route(q).topic != "overview"
