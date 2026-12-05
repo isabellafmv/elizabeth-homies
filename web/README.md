@@ -88,12 +88,13 @@ Built: `src/components/PatientSheet.tsx`. Everything is made in the browser; not
 - **Language:** starts in the UI language; the sheet has its own DE/FR/EN/IT switch (the pharmacist's screen stays as it is).
 - **Print / PDF:** "Print / save as PDF" calls `window.print()`; `@media print` in `src/index.css`: A4, black on white, no app chrome, a vaccine never split across two pages. No PDF library.
 - **QR per next dose:** holds the calendar event itself (VCALENDAR/VEVENT, date-only, title like "Shingles vaccine, dose 2", "Bring your vaccination booklet", reminder at 09:00 the day before), never a link. `uqr` (MIT, no dependencies, ~3.7 kB gzipped) draws it as SVG. Budget: 362 bytes = QR version 14, error correction M, printed at 4.5 cm (~0.55 mm a module); the description is dropped if a title would not fit (`tests/ics.test.ts` checks all 8 vaccines × 4 languages: 317–356 bytes, description kept). The dose number comes from the engine's `calc_last_dose` step; without it the title has no number. The .ics download stays.
-- **Phone scan: not yet tested on a real phone.** The QR text decodes byte-exact with an independent decoder (jsQR). Still to check: iPhone camera and Android camera offer "add to calendar" (iOS may want a bare VEVENT without the VCALENDAR wrapper).
+- **Phone scan (5 Dec 2026):** iPhone 14 Pro camera: scans and offers the calendar entry; the date looked right. **Android: not yet tested.** Not yet checked on a phone: the reminder the day before. The QR text also decodes byte-exact with an independent decoder (jsQR).
 
 ## Still to do
 
 - [ ] Patient screen: side effects from the official product information (marked `TODO source`)
 - [x] QR code for the reminder (calendar event in the QR, patient sheet)
-- [ ] Scan the QR with an iPhone and an Android camera (see Patient sheet)
+- [x] Scan the QR with an iPhone camera (iPhone 14 Pro)
+- [ ] Scan the QR with an Android camera; check the reminder the day before
 - [x] Switch `contracts.ts` to the generated types
 - [ ] Mock mode for Morand shows "rules not built" until `meningococcal.yaml` exists (then `make fixtures`)
