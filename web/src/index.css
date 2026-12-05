@@ -152,6 +152,16 @@ legend { font-weight: 500; margin-bottom: 8px; padding: 0; }
 .camera-thumbs .actions { display: flex; gap: 6px; align-items: center; }
 .camera-thumbs .actions button { padding: 3px 10px; font-size: 13px; }
 @media (max-width: 600px) { .camera-thumbs li { width: calc(50% - 6px); } }
+.reader-output { margin: 6px 0 12px; }
+.reader-output-panel { border: 1px solid var(--rule); background: var(--sheet); padding: 12px 14px; margin-top: 8px; }
+.reader-output-panel h4 { margin: 12px 0 6px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.reader-scroll { overflow-x: auto; }
+.reader-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.reader-table th, .reader-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.reader-table th { font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.reader-table q { font-family: var(--mono); quotes: "«" "»"; }
+.reader-table tr.low td { background: var(--amber-soft); }
+.reader-table code { display: inline-block; margin: 0 4px 2px 0; font-size: 12px; }
 fieldset.person { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 14px 0 16px; margin: 6px 0 18px; }
 fieldset.person legend { font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); float: left; width: 100%; margin-bottom: 8px; }
 .person-row { clear: both; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }

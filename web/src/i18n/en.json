@@ -520,5 +520,20 @@
   "camera_insecure": "The camera works only over https or localhost. Please choose photos/a PDF instead.",
   "camera_failed": "The camera could not start. Please choose photos/a PDF instead.",
   "pharmacy_label": "Pharmacy",
-  "pharmacy_add": "Enter name"
+  "pharmacy_add": "Enter name",
+  "reader_output_show": "Show what the reader read",
+  "reader_output_hide": "Hide what the reader read",
+  "reader_output_hint": "The reader's (AI) unedited output from the photos, before any confirmation or correction. Name and address are not kept.",
+  "reader_output_person": "Personal details page",
+  "reader_output_no_person": "No personal details read.",
+  "reader_output_rows": "Vaccination entries ({count})",
+  "reader_output_seen": "Read as",
+  "reader_output_birth": "Birth date",
+  "reader_output_sex": "Sex",
+  "reader_output_conf": "Confidence",
+  "reader_output_flags": "Flags",
+  "reader_output_code": "Type",
+  "reader_output_product": "Product (as read)",
+  "reader_output_date": "Date",
+  "reader_output_dose": "Dose"
 }

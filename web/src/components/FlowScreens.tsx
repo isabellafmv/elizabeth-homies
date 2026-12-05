@@ -1,6 +1,7 @@
 // The consultation: booklet scan (1), questions while it is read (2, the age among them if the
 // booklet doesn't give it), booklet check and details (3).
 import { useState } from 'react'
+import { ReaderOutput } from './ReaderOutput'
 import { cameraAvailable } from '../lib/capture'
 import { CameraCapture } from './CameraCapture'
 import type { Vaccine } from '../api/contracts'
@@ -166,6 +167,7 @@ export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, wai
           {readFailed && <p className="error" role="alert">{T('booklet_read_error')}</p>}
           {!reading && <p>{T('booklet_hint')}</p>}
           {!reading && rows.length === 0 && <p className="hint">{T('booklet_empty')}</p>}
+          {!reading && <ReaderOutput T={T} rows={rows} person={person} />}
           <table className="entries">
             <tbody>
               {rows.map(({ entry: e, decision, original }, i) => {

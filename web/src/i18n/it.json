@@ -520,5 +520,20 @@
   "camera_insecure": "La fotocamera funziona solo via https o localhost. Scegli foto/un PDF.",
   "camera_failed": "Impossibile avviare la fotocamera. Scegli foto/un PDF.",
   "pharmacy_label": "Farmacia",
-  "pharmacy_add": "Inserire il nome"
+  "pharmacy_add": "Inserire il nome",
+  "reader_output_show": "Mostra cosa ha letto il lettore",
+  "reader_output_hide": "Nascondi cosa ha letto il lettore",
+  "reader_output_hint": "L’output invariato del lettore di immagini (IA) dalle foto, prima di ogni conferma o correzione. Nome e indirizzo non vengono ripresi.",
+  "reader_output_person": "Pagina dei dati personali",
+  "reader_output_no_person": "Nessun dato personale letto.",
+  "reader_output_rows": "Voci di vaccinazione ({count})",
+  "reader_output_seen": "Letto",
+  "reader_output_birth": "Data di nascita",
+  "reader_output_sex": "Sesso",
+  "reader_output_conf": "Certezza",
+  "reader_output_flags": "Segnalazioni",
+  "reader_output_code": "Tipo",
+  "reader_output_product": "Prodotto (letto)",
+  "reader_output_date": "Data",
+  "reader_output_dose": "Dose"
 }
