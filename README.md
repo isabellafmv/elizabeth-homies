@@ -69,7 +69,9 @@ cd web && npm run gen:types        # web/src/api/openapi.ts from the API schema 
 ## Tech stack
 
 Python (FastAPI + Pydantic, stateless, no database) and TypeScript (React + Vite).
-Rules are YAML, one file per vaccine. DE/FR text from fixed templates.
+Rules are YAML, one file per vaccine; a schedule type picks a small Python handler.
+DE/FR/EN/IT text from fixed templates. One process in production: FastAPI serves the API
+under `/api` and the built UI at `/`.
 
 ## Where AI is used (and where not)
 
@@ -87,16 +89,16 @@ Details: [`docs/counter-assistant.md`](docs/counter-assistant.md). Pitch: *AI re
 | Folder | What | Owner |
 |---|---|---|
 | `contracts/` | Shared data shapes (Pydantic) + one JSON example each in `examples/`. Change only together. | all |
-| `engine/` | Medical + insurance rules. `rules/*.yaml`, one file per vaccine; `_hard_stops.yaml` first; `_coadministration.yaml`. | WP1 |
+| `engine/` | Medical + insurance rules. `rules/*.yaml`, one file per vaccine; `_hard_stops.yaml` first; `_coadministration.yaml`; schedule handlers in `schedules.py`. | WP1 |
 | `cantons/` | Pharmacy canton permission, min. age, follow-up-only, conflict/confidence flags. | WP2 |
 | `sources/` | Source text per page; enriches citations; quote check. | WP2 |
-| `api/` | `service.py` merges WP1 + WP2; `main.py` is the stateless HTTP layer (`/evaluate`, `/read-booklet`). | WP2 |
+| `api/` | `service.py` merges WP1 + WP2 (+ co-administration); `main.py` is the stateless HTTP layer under `/api` (`/api/evaluate`, `/api/read-booklet`, `/api/assistant/*`) and serves `web/dist` at `/`. | WP2 |
 | `reader/` | Booklet reader interface, adapters (`mock`, `hosted`, `local`), `normalize.py`, product/page maps, `ground_truth/`. | WP3 |
-| `web/` | Counter UI, result card, Show calculation, DE/FR templates, patient PDF/QR. | WP4 |
+| `web/` | Counter UI, result card, Show calculation, DE/FR/EN/IT templates, patient explainer. Types generated from the API; mock mode replays recorded engine answers. | WP4 |
 | `tests/golden/` | One YAML per case: request + expected answer. Target list in its README. | all |
-| `assistant/` | Document search, scrubber, routing for the counter assistant (to build). | WP2 |
+| `assistant/` | Document search, scrubber (layers 1–3), routing, update check for the counter assistant. | WP2 |
 | `docs/` | Design notes (`counter-assistant.md`). | all |
-| `scripts/` | Data pack → `data/generated/*.json`. | WP2 |
+| `scripts/` | `make_data.py` (data pack → `data/generated/*.json`, Markdown, fixtures), `dump_openapi.py`, `dump_demo_fixtures.py`. | WP2 |
 | `context/` | Planning notes. | — |
 
 ## Where each work package starts
@@ -104,29 +106,31 @@ Details: [`docs/counter-assistant.md`](docs/counter-assistant.md). Pitch: *AI re
 Agents (and humans): read `CLAUDE.md` (same as `AGENTS.md`) first, then the README in your package's folder.
 For an overview of all four packages, their owners and where they meet, see [`WORK_PACKAGES.md`](WORK_PACKAGES.md).
 
-- **WP1 rules:** copy `engine/rules/herpes_zoster.yaml` to `influenza.yaml` (then COVID-19, dT(pa), TBE, pneumococcal, meningococcal, RSV). Add the reason ids to `web/src/i18n/de.json` and `fr.json` and a golden case per rule. `pytest -q` checks quotes, templates and goldens.
+- **WP1 rules:** six vaccines are built; `tbe.yaml` and `meningococcal.yaml` are next (`engine/README.md`). Add reason ids to all four `web/src/i18n/*.json`, a golden case per rule, then `make fixtures`. `pytest -q` checks quotes, templates, goldens and fixtures.
 - **WP2 cantons + API:** `cantons/lookup.py` (conflict resolver, GR follow-up logic, confidence flags), `sources/store.py`, `api/service.py`. Ticking off the WP2 rows in `tests/golden/README.md` is the done check.
 - **WP3 reader:** transcribe `reader/ground_truth/B1…B5.yaml` first, then build `reader/adapters/hosted.py` and `local.py`. Shared clean-up goes in `reader/normalize.py`. `READER=mock|hosted|local` picks the adapter for `/read-booklet`.
-- **WP4 interface:** `npm run dev:mock` works today on `contracts/examples/evaluate_response.json`. Build the counter flow in `web/src/`; all text through `t()`.
+- **WP4 interface:** `npm run dev:mock` runs the three demo cases on answers recorded from the real engine (`web/src/api/fixtures/`). All text through `t()`; types from `npm run gen:types`.
 
 ## Writing a rule (WP1)
 
 Indications are checked top to bottom; the first rule whose conditions are all
 true wins; if a condition's fact is unknown the engine stops and returns it in
-`missing_facts` (the UI asks it). Every rule lists citation ids; every citation is
+`missing_facts` (the UI asks it). `schedule.type` picks how the next date is
+worked out: `series`, `booster_by_age` (dT: the age at the last dose sets the
+interval) or `seasonal` (influenza, COVID-19). Every rule lists citation ids; every citation is
 `{doc_id, page, quote}` and `tests/test_quotes.py` fails if the quote isn't on
 that page of the PDF. Reason texts are template ids (e.g. `hz_recommended_65`)
-rendered from `web/src/i18n/{de,fr}.json`; `tests/test_i18n.py` fails if a
-language is missing one.
+rendered from `web/src/i18n/{de,fr,en,it}.json`; `tests/test_i18n.py` fails if a
+language is missing one. Details: `engine/README.md`.
 
 ## Status
 
-Working end to end for **herpes zoster** (indication, hard stops, OKP coverage,
-2-dose schedule with Show calculation steps, canton permission incl. NE min. age 65).
-The other seven vaccines return "I don't know" until their rule files exist.
-
-Note for WP1 from the booklets: B2 Rochat's last dT was 07.09.2004 at age 45, so
-the 20-year booster was due in 2024 (D01: 25–64 every 20 years, from 65 every 10).
+Rules built for **herpes zoster, dT, influenza, COVID-19, RSV and pneumococcal**
+(indication, OKP coverage, schedule with Show calculation steps, canton permission),
+with hard stops (under 16, pregnancy, immunodeficiency, no record, anaphylaxis,
+acute illness → postpone) and co-administration (flu + shingles, RSV + flu/COVID-19).
+**TBE and meningococcal** still answer "I don't know" until their rule files exist.
+B2 Rochat's dT (last 07.09.2004 at 45) comes out overdue since 07.09.2024.
 
 ## Demo
 
