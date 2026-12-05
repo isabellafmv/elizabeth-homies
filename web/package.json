@@ -14,6 +14,11 @@
     "gen:types": "python ../scripts/dump_openapi.py ../data/generated/openapi.json && npx --yes openapi-typescript@7 ../data/generated/openapi.json -o src/api/openapi.ts --default-non-nullable false"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "gsap": "^3.15.1",
+    "motion": "^12.43.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "uqr": "^0.1.3"

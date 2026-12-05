@@ -2,6 +2,7 @@
 import type { Vaccine } from '../api/contracts'
 import { DEMO_CASES, type DemoCase, type Sex } from '../demo'
 import { CANTONS, VACCINES } from '../lib/constants'
+import RotatingText from './reactbits/RotatingText'
 import type { EntryForm, T } from '../types'
 
 
@@ -28,15 +29,24 @@ export function SetupScreen({ T, canton, branch, onBranch, onCanton }: SetupProp
 export function StartScreen({ T, onManual, onDemo }: { T: T; onManual: () => void; onDemo: (c: DemoCase) => void }) {
   return (
     <section className="card">
-      <h2>{T('start_title')}</h2>
-      <button type="button" className="primary big" onClick={onManual}>{T('start_manual')}</button>
+      <div className="hero">
+        <div className="ribbon" aria-hidden="true"><span /><span /><span /></div>
+        <p className="kicker">{T('start_kicker')}</p>
+        <h2 className="display">
+          <RotatingText texts={VACCINES.map((v) => T(`short_${v}`))} effect="blur" rotationInterval={2200}
+            splitBy="words" mainClassName="rotating" />
+        </h2>
+        <p className="lead2"><b>{T('start_lead')}</b> {T('start_lead_more')}</p>
+        <button type="button" className="primary big" onClick={onManual}>{T('start_manual')}</button>
+      </div>
       <h3 className="spaced">{T('start_demo')}</h3>
       <ul className="cases">
         {DEMO_CASES.map((c) => (
           <li key={c.id}>
             <button type="button" className="case" onClick={() => onDemo(c)}>
               <span className="case-canton">{c.canton}</span>
-              <span>{T(c.titleKey)}</span>
+              <span className="case-title">{T(c.titleKey)}</span>
+              <span className="case-go" aria-hidden="true">→</span>
             </button>
           </li>
         ))}

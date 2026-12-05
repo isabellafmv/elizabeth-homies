@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import type { Sex } from '../demo'
 import { formatDate } from '../i18n'
+import { MIN_READ_CONFIDENCE } from '../lib/constants'
 import { TODAY } from '../lib/light'
 import type { BookletPerson } from '../api/contracts'
 import { ageAt, isCertain } from '../lib/person'
@@ -96,7 +97,12 @@ export function BookletScreen({ T, rows, entry, person, uploadEnabled, onEntry, 
                 {e.dose_no ? ` · ${T('booklet_dose', { n: e.dose_no })}` : ''}
                 <br /><span className="muted">{e.product}</span>
               </td>
-              <td className="muted">{T('booklet_confidence', { pct: Math.round((e.confidence ?? 1) * 100) })}</td>
+              <td className="muted">
+                <span className={`gauge${(e.confidence ?? 1) < MIN_READ_CONFIDENCE ? ' low' : ''}`} aria-hidden="true">
+                  <i style={{ width: `${Math.round((e.confidence ?? 1) * 100)}%` }} />
+                </span>
+                {T('booklet_confidence', { pct: Math.round((e.confidence ?? 1) * 100) })}
+              </td>
               <td>
                 {e.raw_text && <p className="note">{T('booklet_seen', { text: e.raw_text })}</p>}
                 {(e.flags?.length ?? 0) > 0 && (

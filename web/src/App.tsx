@@ -9,6 +9,9 @@ import type { EvaluateRequest, EvaluateResponse, HistoryEntry, PatientFacts, Vac
 import { AssistantPanel } from './components/AssistantPanel'
 import { BookletScreen, QuestionScreen } from './components/FlowScreens'
 import { Header } from './components/Header'
+import { Companion } from './components/Companion'
+import { StepBar } from './components/StepBar'
+import { Transition } from './components/Transition'
 import { PatientSheet } from './components/PatientSheet'
 import { PatientScreen, ResultsScreen } from './components/ResultScreens'
 import { EntryScreen, SetupScreen, StartScreen } from './components/StartScreens'
@@ -92,6 +95,7 @@ export default function App() {
 
   const T = useCallback((k: string, p?: Record<string, unknown>) => t(lang, k, p), [lang])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
+  useEffect(() => { document.body.dataset.step = screen }, [screen])
 
   const patch = (p: Partial<Session>) => setS((prev) => ({ ...prev, ...p }))
 
@@ -212,6 +216,8 @@ export default function App() {
   const patientAnswer = fresh?.answers.find((a) => a.vaccine === s.patient)
   const canEditBooklet = s.rows.some((r) => r.decision !== 'certain')
 
+  // A new step for the animations: every screen, and every new question.
+  const step = screen === 'questions' ? `q${s.answered.length}` : screen
   let body: ReactNode
   if (screen === 'setup') {
     body = <SetupScreen T={T} canton={canton} branch={branch} onBranch={setBranch} onCanton={(c) => { setCanton(c); setScreen('start') }} />
@@ -242,7 +248,11 @@ export default function App() {
   }
 
   return (
-    <div id="app">
+    <div id="app" data-step={screen}>
+      {/* the colour blobs of the start page, in the margins of every following page (behind the cards) */}
+      {screen !== 'start' && screen !== 'setup' && (
+        <div className="ribbon page" aria-hidden="true"><span /><span /><span /></div>
+      )}
       <Header T={T} lang={lang} canton={canton} timerStart={s.timerStart} timerStop={s.timerStop}
         onLang={setLang} onCanton={() => setScreen('setup')} onClear={clear} />
       {USE_MOCK && <p className="mock">{T('mock_badge')}</p>}
@@ -252,8 +262,12 @@ export default function App() {
             known={{ dates: s.person?.birth_date ? [s.person.birth_date] : [] }} today={TODAY}
             onShowResults={fresh ? () => { setScreen('results'); setAssistantOpen(false) } : null}
             onAnswer={answer} onClose={() => setAssistantOpen(false)} />
-        : <button type="button" className="assistant-open" onClick={() => setAssistantOpen(true)}>{T('assistant_open')}</button>)}
-      <main>{body}</main>
+        : <button type="button" className="assistant-open" onClick={() => setAssistantOpen(true)}><img src="/favicon.svg" alt="" />{T('assistant_open')}</button>)}
+      <StepBar T={T} screen={screen} />
+      <main>
+        <Transition screen={screen} step={step}>{body}</Transition>
+      </main>
+      <Companion T={T} screen={screen} step={step} />
     </div>
   )
 }
