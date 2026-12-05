@@ -1,0 +1,126 @@
+alias,product,code,kind,note
+boostrix polio,Boostrix Polio,dTpa-IPV,brand,
+boostrix,Boostrix,dTpa,brand,
+adacel polio,Adacel Polio,dTpa-IPV,brand,
+adacel,Adacel,dTpa,brand,
+repevax,Repevax,dTpa-IPV,brand,
+revaxis,Revaxis,dT-IPV,brand,
+td-pur,Td-pur,dT,brand,
+td pur,Td-pur,dT,brand,
+ditanrix,Ditanrix,dT,brand,
+tetanol pur,Tetanol pur,T,brand,
+tetanol,Tetanol,T,brand,
+infanrix hexa,Infanrix hexa,DTPa-IPV-Hib-HBV,brand,
+infanrix-ipv+hib,Infanrix-IPV+Hib,DTPa-IPV-Hib,brand,
+infanrix dtpa-ipv,Infanrix DTPa-IPV,DTPa-IPV,brand,
+infanrix-ipv,Infanrix DTPa-IPV,DTPa-IPV,brand,
+infanrix,Infanrix,DTPa-IPV,brand,ambiguous family: check sticker for hexa / IPV+Hib
+hexyon,Hexyon,DTPa-IPV-Hib-HBV,brand,
+vaxelis,Vaxelis,DTPa-IPV-Hib-HBV,brand,
+pentavac,Pentavac,DTPa-IPV-Hib,brand,
+tetravac,Tetravac,DTPa-IPV,brand,
+encepur n kinder,Encepur N Kinder,TBE,brand,
+encepur n,Encepur N,TBE,brand,
+encepur,Encepur N,TBE,brand,
+fsme-immun,FSME-Immun,TBE,brand,
+fsme immun,FSME-Immun,TBE,brand,
+fsme,,TBE,generic,de
+tbe,,TBE,generic,en
+tbe vaccine,,TBE,generic,en
+encéphalite à tiques,,TBE,generic,fr
+encefalite da zecche,,TBE,generic,it
+efluelda,Efluelda,Influenza-HD,brand,
+fluzone high-dose,Fluzone High-Dose,Influenza-HD,brand,
+vaxigrip tetra,Vaxigrip Tetra,Influenza,brand,
+vaxigrip,Vaxigrip,Influenza,brand,
+influvac tetra,Influvac Tetra,Influenza,brand,
+influvac,Influvac,Influenza,brand,
+fluarix tetra,Fluarix Tetra,Influenza,brand,
+fluarix,Fluarix,Influenza,brand,
+flucelvax,Flucelvax,Influenza,brand,
+fluad,Fluad,Influenza-adj,brand,
+grippe hochdosis,,Influenza-HD,generic,de
+grippe,,Influenza,generic,de/fr
+grippe saisonnière,,Influenza,generic,fr
+influenza,,Influenza,generic,de/en/it
+comirnaty,Comirnaty,COVID-19,brand,
+spikevax,Spikevax,COVID-19,brand,
+nuvaxovid,Nuvaxovid,COVID-19,brand,
+covid-19,,COVID-19,generic,
+covid 19,,COVID-19,generic,
+covid,,COVID-19,generic,
+sars-cov-2,,COVID-19,generic,
+shingrix,Shingrix,HZ-recombinant,brand,
+zostavax,Zostavax,HZ-live,brand,live vaccine
+herpes zoster,,HZ-recombinant,generic,"de/en; assumes recombinant (non-live), confirm product"
+herpès zoster,,HZ-recombinant,generic,"fr; assumes recombinant (non-live), confirm product"
+zona,,HZ-recombinant,generic,"fr; assumes recombinant (non-live), confirm product"
+gürtelrose,,HZ-recombinant,generic,"de; assumes recombinant (non-live), confirm product"
+prevenar 13,Prevenar 13,PCV13,brand,
+prevenar 20,Prevenar 20,PCV20,brand,
+prevenar,Prevenar,PCV,brand,valency not stated
+vaxneuvance,Vaxneuvance,PCV15,brand,
+capvaxive,Capvaxive,PCV21,brand,
+pneumovax 23,Pneumovax 23,PPV23,brand,
+pneumovax,Pneumovax 23,PPV23,brand,
+ppv23,,PPV23,generic,
+pcv13,,PCV13,generic,
+pcv15,,PCV15,generic,
+pcv20,,PCV20,generic,
+pcv21,,PCV21,generic,
+pneumokokken,,PCV,generic,de; type not stated
+pneumocoques,,PCV,generic,fr; type not stated
+menveo,Menveo,MenACWY,brand,
+nimenrix,Nimenrix,MenACWY,brand,
+menquadfi,MenQuadfi,MenACWY,brand,
+mencevax acwy,Mencevax ACWY,MenACWY-PS,brand,
+mencevax,Mencevax ACWY,MenACWY-PS,brand,
+menjugate,Menjugate,MenC,brand,
+neisvac-c,NeisVac-C,MenC,brand,
+bexsero,Bexsero,MenB,brand,
+trumenba,Trumenba,MenB,brand,
+méningocoques b,,MenB,generic,fr
+meningokokken b,,MenB,generic,de
+méningocoques acwy,,MenACWY,generic,fr
+meningokokken acwy,,MenACWY,generic,de
+arexvy,Arexvy,RSV,brand,
+abrysvo,Abrysvo,RSV,brand,
+mresvia,mResvia,RSV,brand,
+beyfortus,Beyfortus,RSV-mAb,brand,antibody for infants
+rsv,,RSV,generic,
+vrs,,RSV,generic,fr
+engerix-b 20,Engerix-B 20,HepB,brand,
+engerix-b 10,Engerix-B 10,HepB,brand,
+engerix-b,Engerix-B,HepB,brand,
+engerix,Engerix-B,HepB,brand,
+hbvaxpro,HBVaxPro,HepB,brand,
+havrix,Havrix,HepA,brand,
+epaxal,Epaxal,HepA,brand,
+twinrix,Twinrix,HepA+B,brand,
+hepatitis b,,HepB,generic,de/en
+hépatite b,,HepB,generic,fr
+hepatitis a+b,,HepA+B,generic,
+hepatitis a,,HepA,generic,
+priorix-tetra,Priorix-Tetra,MMRV,brand,
+priorix,Priorix,MMR,brand,
+m-m-rvaxpro,M-M-RvaxPro,MMR,brand,
+proquad,ProQuad,MMRV,brand,
+mmr,,MMR,generic,de/en
+ror,,MMR,generic,fr/it
+varivax,Varivax,VZV,brand,
+varilrix,Varilrix,VZV,brand,
+gardasil 9,Gardasil 9,HPV9,brand,
+gardasil,Gardasil,HPV4,brand,
+cervarix,Cervarix,HPV2,brand,
+hpv,,HPV9,generic,valency not stated
+dukoral,Dukoral,Cholera-oral,brand,
+vivotif,Vivotif,Typhoid-oral,brand,live vaccine
+typhim vi,Typhim Vi,Typhoid-inj,brand,
+stamaril,Stamaril,YF,brand,live vaccine
+ixiaro,Ixiaro,JE,brand,
+rabipur,Rabipur,Rabies,brand,
+verorab,Verorab,Rabies,brand,
+act-hib,Act-HIB,Hib,brand,
+tetanus,,T,generic,de/en
+tétanos,,T,generic,fr
+tetano,,T,generic,it

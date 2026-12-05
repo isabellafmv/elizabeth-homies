@@ -17,6 +17,10 @@ is the pharmacy's, not the patient's. *Every answer has a receipt.*
 
 The GSK data pack for the *Trusted Vaccine Navigator* case is in [`GSK Data/`](GSK%20Data/). For readable Markdown versions of the official PDFs, with page markers for citations, start at [`GSK Data/markdown/README.md`](GSK%20Data/markdown/README.md). The pack is team-internal, so don't share it outside this repo.
 
+## Specs
+
+- **[docs/guided-scan.md](docs/guided-scan.md):** proposal for the booklet upload step (WP4): first double page fixed, the rest in any order with a checklist. Built on the existing `contracts/`.
+
 ## For AI agents (Claude Code, Copilot, Cursor, …)
 
 To save tokens, **read the Markdown versions in [`GSK Data/markdown/`](GSK%20Data/markdown/), not the PDFs.** A PDF loads as page images plus text, so it costs a lot more tokens than the same content as Markdown.
