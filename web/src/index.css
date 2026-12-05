@@ -326,6 +326,10 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
 .assistant-answer .summary { border-left: 3px solid var(--grey-soft); padding: 2px 0 2px 10px; margin: 8px 0; }
 .assistant-answer .summary .tag { background: var(--grey-soft); color: var(--muted); display: inline-block; margin: 0 0 4px; }
 .assistant-answer .summary .pref { padding: 0 2px; font-size: 0.9em; }
+.assistant-answer .summary.general { border-left-color: var(--amber, #c98a00); }
+.assistant-answer .summary.general .tag { background: var(--amber-soft, #fff3d6); color: inherit; }
+.assistant-answer details.sent { margin: 8px 0; font-size: 0.9em; }
+.assistant-answer details.sent summary { cursor: pointer; color: var(--muted); }
 .sources .pnum { font-weight: 600; color: var(--muted); }
 .sources li:focus { outline: 2px solid var(--muted); outline-offset: 2px; }
 .layers { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -387,3 +391,11 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
   .sheet-foot { break-inside: avoid; page-break-inside: avoid; }
   .sheet-qr svg { width: 5cm; height: 5cm; }
 }
+
+/* Assistant chat */
+.assistant .chat .turn { margin: 0 0 14px; }
+.assistant .chat .bubble { border-radius: 10px; padding: 8px 12px; margin: 4px 0; }
+.assistant .chat .bubble.you { background: var(--grey-soft); margin-left: 15%; white-space: pre-wrap; }
+.assistant .chat .bubble.assistant-reply { border: 1px solid var(--grey-soft); margin-right: 5%; }
+.assistant .chat .chat-question { background: var(--amber-soft, #fff3d6); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.assistant .chat .chat-input { position: sticky; bottom: 0; background: inherit; padding-top: 6px; }

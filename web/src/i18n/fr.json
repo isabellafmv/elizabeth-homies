@@ -379,5 +379,16 @@
   "booklet_flag_patient_reported": "selon le patient, non documenté",
   "booklet_flag_copied_entry": "entrée recopiée",
   "booklet_flag_year_only": "année seulement",
-  "booklet_flag_needs_review": "lecture incertaine : à vérifier"
+  "booklet_flag_needs_review": "lecture incertaine : à vérifier",
+  "assistant_rules_answer": "Réponse des règles pour ce patient dans cette pharmacie (rien n'a été envoyé) :",
+  "assistant_answer_general": "Aucun passage correspondant trouvé dans les documents officiels.",
+  "assistant_ai_general": "Connaissances générales de l'IA ({model}), non étayées par les sources officielles : à vérifier.",
+  "assistant_ask_button": "Demander",
+  "assistant_thinking": "Recherche de la réponse …",
+  "assistant_sent_title": "Ce qui a été envoyé (sans données du patient, {n} éléments retirés)",
+  "assistant_new_question": "Nouvelle question",
+  "assistant_needs_fact": "Il me manque encore une information :",
+  "assistant_fact_in_entry": "Encore ouvert, à saisir dans la saisie : {facts}.",
+  "assistant_follow_up_placeholder": "Question suivante, p. ex. « et le Covid ? »",
+  "assistant_clear_chat": "Effacer la conversation"
 }

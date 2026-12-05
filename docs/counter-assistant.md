@@ -44,9 +44,11 @@ which changed.
 For the pharmacist's extra questions at the counter.
 
 1. **Route rule questions to the rules.** "Can she get flu and shingles today?",
-   "When is dose 2?", "May I give it here?" → answered by the engine (schedule,
-   co-administration, canton), with sources. Only knowledge questions ("Why is RSV
-   not covered?") go to the model.
+   "When is dose 2?", "May I give it here?", "Kann ich ihr die Grippeimpfung geben?" →
+   answered by the engine (schedule, co-administration, canton), with sources: `prepare`
+   returns the result card (`answers`) of each vaccine named, for the session's patient at
+   this pharmacy (no vaccine named or no canton: "see the result card"). The model may add
+   the background from the documents (e.g. the flu season), never the verdict.
 2. **No patient context is sent.** An earlier version added a coarse context line (age band,
    canton, dose counts) to the outgoing text. It is gone: the outgoing text is only the scrubbed
    question line, so the preview shows exactly what leaves. (`scrub.coarse_context` remains,
@@ -68,11 +70,14 @@ For the pharmacist's extra questions at the counter.
      its output must still pass layers 1–2 again before the preview.
    - **Fail closed:** if a local model isn't running, fall back to layer 1 + preview and
      say so in the UI; never send text that skipped a configured layer.
-4. **Preview:** the UI shows "This is what leaves the pharmacy" (the exact outgoing
-   text) with a Send button. Nothing is sent without it.
-5. **Answer only from retrieved passages, with citations.** No passage found → "I don't
-   know, check the product information". Never answers "may I vaccinate";
-   points to the result card instead. The verbatim passages ARE the answer.
+4. **Sent at once, shown with the answer** (team decision 2026-12-05, replaces the Send
+   button): only the scrubbed question leaves, so the UI asks right away and shows "What was
+   sent (no patient data, n items removed)" under the answer, redactions highlighted. If a
+   privacy layer is down, there is no token and nothing is sent (fail closed).
+5. **Answer from retrieved passages, with citations, when the documents answer.** Otherwise
+   a general-knowledge answer, labelled "AI general knowledge, not backed by the official
+   sources: please check", without sources (step 6); if the model isn't sure, "I don't know".
+   Never answers "may I vaccinate": that is the result card (step 1).
    **Same-visit questions are answered by the rules right away** (`prepare`, nothing is sent):
    two or more vaccines named ("Grippe mit Covid", "flu and covid", "les deux") → one
    `CoadminNote` per pair from `engine/rules/_coadministration.yaml`: a pair a source names, else
@@ -93,15 +98,27 @@ For the pharmacist's extra questions at the counter.
      `/ask` answers within 30 s,
      `provider: {zdr: true, data_collection: "deny", only: ["mistral"], allow_fallbacks: false}`.
      **Not sent:** PatientFacts, history, session values, names, dates, the context line.
-   - **Prompt:** answer only from the passages; cite every sentence; at most 3 sentences; the
-     question's language; never whether this patient should/may/can be vaccinated, when, or
-     whether it's covered; search with `SEARCH:` while allowed, otherwise exactly `NO_ANSWER`.
+   - **Prompt:** if the passages answer, answer only from them and cite every sentence; at most
+     3 sentences, in German; never whether this patient should/may/can be vaccinated, when, or
+     whether it's covered (general facts behind it, as the documents state them, are fine);
+     search with `SEARCH:` while allowed; if the documents don't answer, `GENERAL: <answer>`
+     from reliable general medical knowledge, no citations, no invented figures; if unsure,
+     exactly `NO_ANSWER`.
    - **Validated deterministically** (`assistant/service.py: validate_summary`): dropped on
      `NO_ANSWER`, empty, a sentence without a citation, a citation id not sent, more than 3
      sentences, wording the router reads as a rule answer (permission, schedule, due, coverage,
      co-administration), or a sentence its cited passages don't support (`grounded()`): every
      number, also as a word ("zwei" = 2), must occur in the cited passages, and a German
-     sentence must share at least 60 % of its content words with them.
+     sentence must share at least 60 % of its content words with them. A sentence without a
+     citation or not supported is dropped and the checked sentences are kept (`ok_partial`); a
+     wrong citation id or rule wording anywhere drops the whole answer.
+   - **General answers** (`GENERAL:`, `service.check_general`): shown with
+     `summary_source: "general"` and no passages, only if at most 3 sentences / 600 characters,
+     no citations (it was given none that fit), no product or brand names (CLAUDE.md rule 6) and
+     no rule wording. A `GENERAL:` reply that does cite passages is checked as a documents answer.
+   - **On topic:** a question naming a vaccine keeps only sentences whose cited passages name
+     that vaccine (`service.on_topic`): a sentence true for another vaccine is dropped. They can't be checked
+     against a source, hence the label.
    - **Language:** the model answers in German, the documents' language, so the check above
      can compare words. For a question in French, English or Italian a second call
      (`llm.translate`) gets ONLY the checked German summary and translates it; the translation is
@@ -115,6 +132,16 @@ For the pharmacist's extra questions at the counter.
    - **Where it runs:** OpenRouter, ZDR enforced on every request. `openrouter.ai` (default) may
      route outside Europe; production sets `OPENROUTER_BASE_URL=https://eu.openrouter.ai/api/v1`
      (in-region EU/EEA, UK, CH; Business plan). No other host is accepted. No logs on our side.
+
+7. **Chat** (UI): questions and answers stay one after another in the panel (component state
+   only, never stored; "Clear session" empties it). `prepare` gets the chat's earlier questions
+   (`previous`): a question that names no vaccine takes the last one named ("und wie viele
+   Dosen?"), and a short follow-up of a rule question is the same rule question for its
+   vaccines ("und Covid?" after "Darf ich ihr Grippe geben?"). The model gets up to 3 earlier
+   questions as `Earlier question:` lines, scrubbed like the question, for context only; no
+   other line may leave (`llm.question_line`). A fact the rule answer still needs (e.g.
+   chronic illness) is asked in the chat with yes / no; the answer goes into the session, so
+   the cards in the chat and on the result screen are evaluated again.
 
 ## 4. API (proposal, WP2)
 - `POST /assistant/search {query}` → passages `{doc_id, page, quote, version}`.

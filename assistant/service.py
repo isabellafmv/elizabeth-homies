@@ -24,12 +24,13 @@ from assistant.models import (
     AskRequest, AskResponse, LayerOut, PrepareRequest, PrepareResponse, RedactionOut, SearchRequest,
     SearchResponse,
 )
-from assistant.route import route, rule_topic
+from assistant.route import VACCINE_WORDS, route_in_chat, rule_topic, vaccines_in
 from assistant.scrub import lots_from_history, scrub
 from engine.coadmin import notes_for, sourced_pairs
 from assistant.search import fold, search as bm25
 from assistant.search import index as search_index
-from contracts.models import Citation, Text
+from api.service import answer_for
+from contracts.models import Citation, EvaluateRequest, Text
 from sources.store import enrich
 
 QUESTION = llm.QUESTION
@@ -131,19 +132,46 @@ def scrub_layers(question: str, req: PrepareRequest) -> tuple[str, list[LayerOut
 
 
 def prepare(req: PrepareRequest) -> PrepareResponse:
-    r = route(req.question)
+    r = route_in_chat(req.question, req.previous[-llm.MAX_EARLIER:])
     if r.route == "rules":
-        # Decided by the engine and the canton layer: point to the result card. Same-visit
-        # questions are answered here too, from the co-administration rules (never a model).
-        if r.topic == "coadministration":
-            return _coadmin_answer(r)
-        return PrepareResponse(route="rules", topic=r.topic, vaccines=r.vaccines,
-                               message=Text(template=f"assistant_rules_{r.topic}"))
-    clean, layers = scrub_layers(req.question, req)
-    # Only the scrubbed question: no coarse context line. The preview is exactly what leaves.
-    text = QUESTION + clean
-    red = [RedactionOut(kind=m.group(0)[1:-1].split(" ")[0], start=m.start() + len(QUESTION),
-                        end=m.end() + len(QUESTION)) for m in PLACEHOLDER.finditer(clean)]
+        # Decided by the engine and the canton layer, never a model: same-visit questions from
+        # the co-administration rules, the others from the engine for the vaccines named.
+        out = _coadmin_answer(r) if r.topic == "coadministration" else _rules_answer(r, req)
+        # The documents may still explain the background (e.g. the flu season): the same
+        # scrubbed preview as a knowledge question, sent only on click. The model's summary
+        # is checked as always, and any rule-like sentence drops it (check_summary).
+        return out.model_copy(update=_outgoing(req, r).model_dump(
+            include={"outgoing_text", "redactions", "layers", "token"}))
+    return _outgoing(req, r)
+
+
+def _rules_answer(r, req: PrepareRequest) -> PrepareResponse:
+    answers = []
+    if r.vaccines and req.canton:
+        er = EvaluateRequest(profile={"canton": req.canton}, facts=req.facts, today=req.today)
+        answers = [answer_for(er, v) for v in r.vaccines]
+        for a in answers:
+            a.citations = [enrich(c) for c in a.citations]
+    template = "assistant_rules_answer" if answers else f"assistant_rules_{r.topic}"
+    return PrepareResponse(route="rules", topic=r.topic, vaccines=r.vaccines,
+                           message=Text(template=template), answers=answers)
+
+
+def _outgoing(req: PrepareRequest, r) -> PrepareResponse:
+    # Only the scrubbed question, and the chat's earlier questions scrubbed the same way, one
+    # per line: no context line, no facts. What is shown as sent is exactly what leaves.
+    lines = [(QUESTION, req.question)] + [(llm.EARLIER, q) for q in reversed(req.previous[-llm.MAX_EARLIER:])]
+    text, red, layers = "", [], []
+    for prefix, q in lines:
+        clean, ls = scrub_layers(" ".join(q.split()), req)
+        text += ("\n" if text else "") + prefix
+        start = len(text)
+        red += [RedactionOut(kind=m.group(0)[1:-1].split(" ")[0], start=m.start() + start,
+                             end=m.end() + start) for m in PLACEHOLDER.finditer(clean)]
+        text += clean
+        layers = layers or ls
+        if any(x.status == "unavailable" for x in ls):
+            layers = ls
     down = [x for x in layers if x.status == "unavailable"]
     if down:  # fail closed: show the preview, never allow sending it
         message = Text(template="assistant_layer_unavailable", params={"layer": down[0].layer})
@@ -169,20 +197,30 @@ def _coadmin_answer(r) -> PrepareResponse:
 def ask(req: AskRequest) -> AskResponse:
     if not hmac.compare_digest(sign(req.outgoing_text), req.token):
         raise NotPrepared
-    question = req.outgoing_text.split("\n", 1)[0].removeprefix(QUESTION)
-    r = route(question)
-    if r.route == "rules":  # defence in depth: never answer "may I vaccinate" from documents
-        return AskResponse(answer=Text(template=f"assistant_rules_{r.topic}"), citations=[])
-    cites = _passages(_query(question), 3)
+    lines = req.outgoing_text.split("\n")
+    question = lines[0].removeprefix(QUESTION)
+    earlier = [x.removeprefix(llm.EARLIER) for x in lines[1:]]
+    # A follow-up that names no vaccine ("und bei Männern?") searches with the earlier questions.
+    topic_text = question if vaccines_in(question) or not earlier else " ".join([question, *earlier])
+    # Rule questions may be sent too (background from the documents); the verdict itself
+    # comes only from the rules in prepare, and a rule-like summary is dropped below.
+    cites = _passages(_query(topic_text), 3)
     if llm.configured() == "openrouter":  # more context in round 1, so a second round is rarely needed
-        cites = _passages(_query(question), FIRST_K)
+        cites = _passages(_query(topic_text), FIRST_K)
     res = llm.research(req.outgoing_text, cites, lambda terms: _passages(_query(terms), 3))
     if res is None:  # no model configured: the passages are the answer, as before
         return _answer(cites)
     out = _answer(res.passages)
     if res.failed:
         out.summary_note = Text(template="assistant_summary_unavailable")
-    text, note = validate_summary(res.text or "", res.passages), None
+    raw = (res.text or "").strip()
+    if raw.startswith(llm.GENERAL):
+        body = raw.removeprefix(llm.GENERAL).strip()
+        if not CITE.search(body):
+            return _general(body, question, res.model)
+        raw = body  # labelled general but cites passages: a documents answer, checked as one
+    text, note = validate_summary(raw, res.passages), None
+    text = on_topic(text, res.passages, vaccines_in(topic_text))
     if text and (lang := question_language(question)) != "de":
         # Checked in German (the documents' language), then translated; the translation must
         # match the checked German sentence by sentence, else the German is shown with a note.
@@ -198,6 +236,63 @@ def ask(req: AskRequest) -> AskResponse:
         out.summary = CITE.sub(lambda m: f"[P{new_id[int(m.group(1))]}]", text)
         out.model, out.summary_note = res.model, note
     return out
+
+
+def on_topic(text: str | None, passages: list[Citation], vaccines: list) -> str | None:
+    """A question about a vaccine is answered only from passages about it: each sentence's
+    cited passages must name one of the vaccines the question names, else the sentence is
+    dropped ("2 months between doses" from a page on another vaccine is grounded, but wrong)."""
+    if not text or not vaccines:
+        return text
+    pats = [re.compile(VACCINE_WORDS[v]) for v in vaccines]
+    keep = [x for x in sentences(text)
+            if any(p.search(fold(passages[int(i) - 1].quote)) for i in CITE.findall(x) for p in pats)]
+    return " ".join(keep) or None
+
+
+def _general(text: str, question: str, model: str) -> AskResponse:
+    """The documents had no answer: the model's general knowledge, labelled, without sources.
+    Still checked: short, no citations, no rule wording (may/due/covered stay with the rules)."""
+    text, reason = check_general(text)
+    if not text:
+        return AskResponse(answer=Text(template="assistant_no_passage"), citations=[])
+    note = None
+    if (lang := question_language(question)) != "de":
+        translated = llm.translate(text, lang)
+        if translated:  # the German has no citations: one in the translation is made up
+            translated = CITE.sub("", translated)
+        if translation_matches(text, translated):
+            text = " ".join(translated.split())
+        else:
+            note = Text(template="assistant_summary_in_german")
+    return AskResponse(answer=Text(template="assistant_answer_general"), citations=[],
+                       summary=text, model=model, summary_source="general", summary_note=note)
+
+
+# Product names: a trademark sign, or a product the booklets commonly show.
+BRAND = re.compile(r"[®™]|\b(shingrix|zostavax|boostrix|revaxis|encepur|fsme-immun|comirnaty|spikevax|"
+                   r"nuvaxovid|abrysvo|arexvy|mresvia|prevenar|pneumovax|vaxneuvance|capvaxive|menveo|"
+                   r"nimenrix|bexsero|trumenba|efluelda|vaxigrip|fluarix|influvac|fluad|engerix|twinrix)\b",
+                   re.IGNORECASE)
+
+
+def check_general(text: str) -> tuple[str | None, str]:
+    """(answer or None, reason) for a GENERAL answer. Reasons: ok, empty, no_answer, too_long,
+    cited, brand, rule_like."""
+    text = " ".join((text or "").split())
+    if not text:
+        return None, "empty"
+    if llm.NO_ANSWER in text:
+        return None, "no_answer"
+    if len(sentences(text)) > MAX_SENTENCES or len(text) > 600:
+        return None, "too_long"
+    if CITE.search(text):  # sources it was not given: made up
+        return None, "cited"
+    if BRAND.search(text):  # vaccine level only, never brands (CLAUDE.md rule 6)
+        return None, "brand"
+    if rule_topic(text):
+        return None, "rule_like"
+    return text, "ok"
 
 
 def _query(text: str) -> str:
@@ -297,13 +392,23 @@ def _checked(text: str, passages: list[Citation]) -> tuple[list[str] | None, str
 
 def check_summary(text: str, passages: list[Citation]) -> tuple[str | None, str]:
     """(German summary or None, reason). Checked against the passages: citations, numbers,
-    content words, rule wording. Reasons: ok, no_answer, empty, too_long, uncited, bad_id,
-    ungrounded, rule_like."""
+    content words, rule wording. Reasons: ok, ok_partial (unsupported sentences dropped),
+    no_answer, empty, too_long, uncited, bad_id, ungrounded, rule_like."""
     text = " ".join((text or "").split())
     if not text or llm.NO_ANSWER in text:
         return None, "no_answer" if text else "empty"
     parts, reason = _checked(text, passages)
-    return (text, "ok") if parts else (None, reason)
+    if parts:
+        return text, "ok"
+    if reason in ("uncited", "ungrounded"):
+        # Keep the sentences that each pass every check on their own, drop the rest. A wrong
+        # passage id or rule wording anywhere drops the whole answer (the model went off-track).
+        whole = sentences(text)
+        if not any(_checked(x, passages)[1] in ("bad_id", "rule_like") for x in whole):
+            kept = [x for x in whole if _checked(x, passages)[0]]
+            if kept:
+                return " ".join(kept), "ok_partial"
+    return None, reason
 
 
 def translation_matches(german: str, translation: str | None) -> bool:

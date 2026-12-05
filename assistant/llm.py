@@ -59,20 +59,27 @@ MAX_QUERY = 200           # characters of a model search request
 MAX_TOKENS = 200          # 3 cited sentences fit; fewer tokens, faster answer
 TRANSLATE_TIMEOUT_S = 8.0 # the separate translation call (only for questions not in German)
 NO_ANSWER = "NO_ANSWER"
+GENERAL = "GENERAL:"     # an answer from the model's general knowledge, not from the passages
 QUESTION = "Question: "
+EARLIER = "Earlier question: "   # the chat's earlier questions, scrubbed, for follow-ups
+MAX_EARLIER = 3
 
-SYSTEM_PROMPT = f"""You answer a pharmacist's question from passages of official Swiss vaccination documents.
+SYSTEM_PROMPT = f"""You answer a pharmacist's question. You get passages of official Swiss vaccination documents.
+Lines starting with 'Earlier question:' are the pharmacist's earlier questions in this chat, for context only (e.g. 'und bei Männern?' refers to them). Answer the 'Question:' line.
 Rules:
-1. Answer only from the passages. Use no other knowledge.
-2. End every sentence with the citation of the passage it comes from, e.g. [P1] or [P1][P3]. Use only the passage ids given.
+1. If the passages answer the question, answer from them only, close to their wording.
+2. Then end every sentence with the citation of the passage it comes from, e.g. [P1] or [P1][P3]. Use only the passage ids given. Never add a sentence the passages do not say.
 3. At most 3 sentences.
-4. Write the answer in German, the language of the passages, staying close to their wording, whatever the language of the question. Never add a translation: that is done separately.
-5. Never say whether this patient should, may or can be vaccinated, when, or whether it is covered for them. That is decided elsewhere.
+4. Write the answer in German, whatever the language of the question. Never add a translation: that is done separately.
+5. Never say whether this patient should, may or can be vaccinated, when, or whether it is covered for them. That is decided elsewhere. You may still give the general facts behind such a question (e.g. the recommended vaccination period, who the recommendation is for), as the documents state them.
 6. If the passages do not answer the question and you may still search, reply exactly
 SEARCH: <search terms>
 on one line, with German search terms (the documents are in German). You get the passages found.
 You have {MAX_ROUNDS} turns in all, searches included.
-7. If the passages do not answer the question and you may not search any more, reply exactly NO_ANSWER and nothing else."""
+7. If the documents do not answer the question (after searching, or clearly off their topic, e.g. how a vaccine works), answer from reliable general medical knowledge: reply with
+GENERAL: <answer>
+in German, at most 3 sentences, without citations. Never invent figures, doses, dates or Swiss rules you are not sure of; rule 5 still applies. Name vaccines, never products or brands.
+8. Only if you do not know the answer reliably, reply exactly NO_ANSWER and nothing else."""
 SEARCH_RE = re.compile(r"^SEARCH:\s*(.+)$")
 
 
@@ -121,11 +128,12 @@ def settings() -> dict:
 
 
 def question_line(outgoing_text: str) -> str:
-    """Only the first line, and only if it is the question line: nothing else of the signed text leaves."""
-    line = outgoing_text.split("\n", 1)[0]
-    if not line.startswith(QUESTION):
+    """The question line, then the earlier questions of the chat (each scrubbed like it), and
+    nothing else of the signed text: any other line is refused."""
+    lines = outgoing_text.split("\n")
+    if not lines[0].startswith(QUESTION) or not all(x.startswith(EARLIER) for x in lines[1:]):
         raise LLMUnavailable("no_question_line")
-    return line
+    return "\n".join(lines[: 1 + MAX_EARLIER])
 
 
 def numbered(passages: list[Citation], start: int = 1) -> str:
@@ -139,7 +147,7 @@ def first_message(outgoing_text: str, passages: list[Citation]) -> str:
 def follow_up(new: list[Citation], start: int, last: bool) -> str:
     """The user turn after a SEARCH: only the new passages, numbered on from `start`."""
     found = f"Passages:\n{numbered(new, start)}" if new else "No new passages found."
-    return found + ("\n\nNo more searches: answer from the passages or reply NO_ANSWER." if last else "")
+    return found + ("\n\nNo more searches: answer from the passages, or with GENERAL: (rule 7), or reply NO_ANSWER." if last else "")
 
 
 def body(messages: list[dict], model: str, provider: str) -> dict:
