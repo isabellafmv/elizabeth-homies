@@ -121,7 +121,11 @@ For the pharmacist's extra questions at the counter.
      ("bei Anaphylaxie verschieben") is dangerous.
    - **RSV vaccination vs. infants' antibodies** (`service.rsv_adults`): an RSV question that is not
      about infants or antibodies does not stand on a passage only about the monoclonal antibodies
-     (ranked last, not counted as on topic), and a sentence about infants only is dropped.
+     (ranked last, not counted as on topic), and a sentence about infants only is dropped (one that
+     is also about pregnancy stays).
+   - **No product names** (`service.without_brands`, CLAUDE.md rule 6): a documents answer loses the
+     product names it took from its passages ("Subunit-Impfstoff (Shingrix®)" -> "Subunit-Impfstoff");
+     a sentence that would be left broken is dropped. The quoted passages stay verbatim.
    - **Sources first** (`service.cite_from`): an uncited answer (`GENERAL:`) is checked sentence by
      sentence against the passages sent; a sentence a passage supports gets that citation, the rest
      is dropped, and the result is a documents answer. **A question about one of the eight vaccines

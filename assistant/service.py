@@ -261,7 +261,7 @@ def ask(req: AskRequest) -> AskResponse:
             # (low) agreement with the passages found, which are shown for checking.
             return _general(body, question, res.model, res.passages)
     text, note = validate_summary(raw, res.passages), None
-    text = on_topic(text, res.passages, vaccines_in(topic_text), topic_text)
+    text = without_brands(on_topic(text, res.passages, vaccines_in(topic_text), topic_text))
     german_text = text or ""
     if text and (lang := question_language(question)) != "de":
         # Checked in German (the documents' language), then translated; the translation must
@@ -346,8 +346,8 @@ def on_topic(text: str | None, passages: list[Citation], vaccines: list, questio
     no_mab = rsv_adults(question, vaccines)
     keep = []
     for x in sentences(text):
-        if no_mab and (RSV_MAB.search(fold(x)) or (BABIES.search(fold(x)) and not ADULTS.search(fold(x)))):
-            continue
+        if no_mab and (RSV_MAB.search(fold(x)) or BABIES.search(fold(x))) and not ADULTS.search(fold(x)):
+            continue  # about the infants only ("… in der Schwangerschaft, sofern das Kind kein mAB erhält" stays)
         ids = [int(i) for i in CITE.findall(x)]
         on = [i for i in ids if any(p.search(fold(passages[i - 1].quote)) for p in pats)
               and not (no_mab and mab_only(passages[i - 1]))]
@@ -390,6 +390,29 @@ BRAND = re.compile(r"[®™]|\b(shingrix|zostavax|boostrix|revaxis|encepur|fsme-
                    r"nuvaxovid|abrysvo|arexvy|mresvia|prevenar|pneumovax|vaxneuvance|capvaxive|menveo|"
                    r"nimenrix|bexsero|trumenba|efluelda|vaxigrip|fluarix|influvac|fluad|engerix|twinrix)\b",
                    re.IGNORECASE)
+
+
+_BRAND_WORD = BRAND.pattern.replace(r"[®™]|", "", 1)
+
+
+def without_brands(text: str | None) -> str | None:
+    """Vaccine level only (CLAUDE.md rule 6): product names a documents answer took from its
+    passages are removed ("des Subunit-Impfstoffs (Shingrix®)" -> "des Subunit-Impfstoffs",
+    "des RSV-Impfstoffs Abrysvo®" -> "des RSV-Impfstoffs", "Abrysvo® soll …" -> "Der Impfstoff
+    soll …"); a sentence that still names a product is dropped rather than left broken. The
+    quoted passages stay verbatim (rule 2)."""
+    if not text:
+        return text
+    word = rf"(?:{_BRAND_WORD}|[\w-]+[®™])[®™]?"
+    keep = []
+    for x in sentences(text):
+        x = re.sub(rf"\s*\(\s*{word}(?:\s*(?:,|/|und|oder|and|or|et|ou|e|o)\s*{word})*\s*\)", "", x, flags=re.I)
+        x = re.sub(rf"\b((?:[\w-]*impfstoff|vaccin|vaccine|vaccino)\w*)\s+{word}", r"\1", x, flags=re.I)
+        x = re.sub(rf"^{word}(?=\s)", "Der Impfstoff", x, flags=re.I)
+        if BRAND.search(x):
+            continue
+        keep.append(re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"\s{2,}", " ", x)).strip())
+    return " ".join(keep) or None
 
 
 def check_general(text: str) -> tuple[str | None, str]:

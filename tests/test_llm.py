@@ -642,3 +642,27 @@ def test_rsv_vaccination_answer_drops_sentences_about_infants_only():
     assert service.on_topic(text, [adult], vaccines_in(q), q) is None
     text = "Die RSV-Impfung wird für Schwangere empfohlen [P1]."
     assert service.on_topic(text, [adult], vaccines_in(q), q) == text
+
+
+@pytest.mark.parametrize("text, shown", [
+    ("2 Dosen des adjuvantierten Subunit-Impfstoffs (Shingrix®) im Abstand von 2 Monaten [P1].",
+     "2 Dosen des adjuvantierten Subunit-Impfstoffs im Abstand von 2 Monaten [P1]."),
+    ("1 Einzeldosis des RSV-Impfstoffs Abrysvo® zwischen der 32+0 und 36+0 SSW [P1].",
+     "1 Einzeldosis des RSV-Impfstoffs zwischen der 32+0 und 36+0 SSW [P1]."),
+    ("Abrysvo® soll allen Schwangeren angeboten werden [P1].", "Der Impfstoff soll allen Schwangeren angeboten werden [P1]."),
+    ("Empfohlen ist Comirnaty oder Spikevax [P1]. Die Impfung erfolgt jährlich [P1].", "Die Impfung erfolgt jährlich [P1]."),
+    ("Empfohlen ist Comirnaty oder Spikevax [P1].", None),
+    ("Die Grippeimpfung wird empfohlen [P1].", "Die Grippeimpfung wird empfohlen [P1]."),
+])
+def test_documents_answer_names_no_product(text, shown):
+    assert service.without_brands(text) == shown
+
+
+def test_rsv_pregnancy_sentence_naming_the_antibodies_stays():
+    p = Citation(doc_id="D05", page=4, quote=(
+        "Der RSV-Impfstoff soll allen Schwangeren zwischen der 32+0 und 36+0 SSW angeboten werden, "
+        "sofern nicht vorgesehen ist, dass das Neugeborene mAB erhalten wird."))
+    q = "Wann soll eine Schwangere gegen RSV geimpft werden?"
+    text = ("Der RSV-Impfstoff soll allen Schwangeren zwischen der 32+0 und 36+0 SSW angeboten werden, "
+            "sofern das Neugeborene keine mAB erhält [P1].")
+    assert service.on_topic(text, [p], vaccines_in(q), q) == text
