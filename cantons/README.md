@@ -4,12 +4,14 @@
 with an exact source, merge WP1 + WP2 into `VaccineAnswer`, and keep the test runner green.
 
 ## Files
+- `scripts/make_data.py` (`make data`) runs everything below plus the Markdown copies and the mock fixtures, after checking the tools.
 - `scripts/build_cantons.py` → `data/generated/cantons.json` (208 rows keyed `CANTON|Vaccine name` + `national_2027`).
 - `scripts/extract_sources.py` → `data/generated/sources.json` (PDF text per page, needs poppler `pdftotext`).
+- `scripts/dump_openapi.py` → the API schema for `npm run gen:types`; `scripts/dump_demo_fixtures.py` → `web/src/api/fixtures/`.
 - `cantons/lookup.py` — `permission(canton, vaccine, facts) -> CantonResult`.
 - `sources/store.py` — `enrich()` adds title/version/url to citations; `quote_found()` backs `test_quotes.py`.
-- `api/service.py` — merges engine + canton, sets `may_vaccinate_here`, dedups citations, orders `next_questions`.
-- `api/main.py` — stateless FastAPI: `GET /health`, `POST /evaluate`, `POST /read-booklet`.
+- `api/service.py` — merges engine + canton, sets `may_vaccinate_here`, adds co-administration answers across the due vaccines, dedups citations, orders `next_questions`.
+- `api/main.py` — stateless FastAPI under `/api`: `GET /api/health`, `POST /api/evaluate`, `POST /api/read-booklet`, `/api/assistant/*`; serves `web/dist` at `/` when built. No CORS unless `CORS_ORIGINS` is set.
 
 ## How it decides (`cantons/lookup.py: assess()`)
 1. **Row lookup** in `cantons.json` by `CANTON|Vaccine` (the pharmacy's canton). No row → `uncertain`, low confidence.
@@ -27,7 +29,7 @@ with an exact source, merge WP1 + WP2 into `VaccineAnswer`, and keep the test ru
 5. **Minimum age**: below it → `below_min_age`; age unknown → `age` goes to `missing_facts`.
 
 `api/service.py` merges the verdict into the `VaccineAnswer`: reasons, citations (deduplicated), missing
-facts, `rule_ids`. `may_vaccinate_here` needs a due status, `allowed`, and no open question.
+facts, `rule_ids`. `may_vaccinate_here` needs a due status, `allowed`, no open question and no postpone stop (acute illness today).
 Low confidence does not block "yes"; it adds the "check with the cantonal pharmacist" reason.
 
 Citations from the table use `doc_id: T01`, no page; `sources.store.quote_found` checks that the quote sits
@@ -35,21 +37,21 @@ inside one table cell. `tests/test_cantons.py` checks every citation of all 208 
 
 Privacy: `api/PRIVACY.md` (no persistence, no patient data in logs, `Cache-Control: no-store`, Swiss hosting plan).
 
-After changing `scripts/build_cantons.py`, rebuild: `python scripts/build_cantons.py data/raw/GSK_Data_Pack`.
+After changing `scripts/build_cantons.py`, rebuild: `make data` (or just `python scripts/build_cantons.py data/raw/GSK_Data_Pack`, then `make fixtures`).
 
 ## Also owned by WP2: document search, update check, counter-assistant backend
 Design: `docs/counter-assistant.md`. Built (`assistant/`, endpoints in `api/assistant.py`):
 - `assistant/search.py`: BM25 over the public documents only (D01–D05, never the booklets or T01), page level,
   DE/FR/EN/IT question words mapped to the documents' German terms. Each hit is a verbatim slice of the page.
-  `POST /assistant/search {query}`.
+  `POST /api/assistant/search {query}`.
 - `assistant/scrub.py`: session values by exact match (names and their parts, dates in every typed format,
   lots, addresses), then patterns (dates, AHV, phone, e-mail, insurance/long numbers, addresses, names after a
   title, lot numbers), exact ages → age band. Coarse context: age band, pharmacy canton, vaccines with dose
   counts and "about N months ago". Tests: `tests/test_scrub.py` with the five booklets.
 - `assistant/route.py`: rule questions (permission, schedule, co-administration, due, coverage) never leave:
   they point to the result card. "Why …" and other knowledge questions go to the documents.
-  `POST /assistant/prepare` returns the exact `outgoing_text`, its redactions and an HMAC token;
-  `POST /assistant/ask` accepts only that text, unchanged, and answers with verbatim passages or
+  `POST /api/assistant/prepare` returns the exact `outgoing_text`, its redactions and an HMAC token;
+  `POST /api/assistant/ask` accepts only that text, unchanged, and answers with verbatim passages or
   "I don't know". **No model is wired in** (`summary` is always null, `model: "none"`).
 - Scrubber layers 2 and 3 (`assistant/detect.py`, `assistant/rewrite.py`), off by default:
   - **Layer 2, local detection model:** `pip install -e '.[pii]'`, `python scripts/fetch_models.py` once, then

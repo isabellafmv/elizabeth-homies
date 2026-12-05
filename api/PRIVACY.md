@@ -7,8 +7,8 @@ back a CyberSeal-style review. Every point refers to code or a test.
 
 | Data | Where it goes | How long |
 |---|---|---|
-| Patient facts (age, yes/no answers, history) | Body of `POST /evaluate`, held in memory | Until the response is sent |
-| Booklet photos | `POST /read-booklet`, held in memory as bytes | Deleted in a `finally` block when the request ends (`api/main.py`) |
+| Patient facts (age, yes/no answers, history) | Body of `POST /api/evaluate`, held in memory | Until the response is sent |
+| Booklet photos | `POST /api/read-booklet`, held in memory as bytes | Deleted in a `finally` block when the request ends (`api/main.py`) |
 | Answers | Response body only | Not stored. `Cache-Control: no-store` stops browsers and proxies from caching them |
 
 - **No database and no files.** The API has no state. Nothing is written to disk.
@@ -24,7 +24,7 @@ back a CyberSeal-style review. Every point refers to code or a test.
 - **The canton is the pharmacy's**, set in the branch profile. The patient's
   place of residence is never asked for.
 
-## Counter assistant (`/assistant/*`)
+## Counter assistant (`/api/assistant/*`)
 
 - **Rule questions never leave.** "May I vaccinate", "when is dose 2", "flu and shingles today",
   "is it covered for her" are routed to the result card (`assistant/route.py`).
@@ -37,7 +37,7 @@ back a CyberSeal-style review. Every point refers to code or a test.
   on the pharmacy's machine or network; in a central Swiss deployment it runs there instead.
 - **Layer 3 (local rewrite, optional)** may only use a model on localhost; its output is scrubbed again.
 - **Fail closed:** if a configured layer is not running, the preview says so and Send is blocked.
-- **Preview, then Send.** `/assistant/prepare` returns the exact outgoing text; `/assistant/ask` accepts only
+- **Preview, then Send.** `/api/assistant/prepare` returns the exact outgoing text; `/api/assistant/ask` accepts only
   that text unchanged (HMAC token), so nothing unscrubbed can be sent through it.
 - **No model today.** Answers are verbatim passages from the public documents. If a model is added, it must be
   zero-retention and hosted in CH/EU, and it receives only the outgoing text shown in the preview.

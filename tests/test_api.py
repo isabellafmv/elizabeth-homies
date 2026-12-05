@@ -7,17 +7,17 @@ client = TestClient(app)
 
 
 def test_health():
-    assert client.get("/health").json()["ok"] is True
+    assert client.get("/api/health").json()["ok"] is True
 
 
 def test_read_booklet_mock():
-    r = client.post("/read-booklet", files=[("pages", ("p1.jpg", b"fake", "image/jpeg"))])
+    r = client.post("/api/read-booklet", files=[("pages", ("p1.jpg", b"fake", "image/jpeg"))])
     assert r.status_code == 200
     assert r.json()[0]["vaccine"] == "herpes_zoster"
 
 
 def test_responses_are_never_cached():
-    assert client.get("/health").headers["cache-control"] == "no-store"
+    assert client.get("/api/health").headers["cache-control"] == "no-store"
 
 
 def test_api_code_has_no_logging_or_file_writes():
@@ -27,3 +27,25 @@ def test_api_code_has_no_logging_or_file_writes():
         src = f.read_text()
         for banned in ("import logging", "print(", "open(", "write_text(", "write_bytes("):
             assert banned not in src, f"{f.name} contains {banned!r}"
+
+
+def test_one_process_serves_the_built_web_app(tmp_path, monkeypatch):
+    """With web/dist present, / is the UI and the API stays under /api."""
+    import importlib
+
+    import api.main
+    (tmp_path / "index.html").write_text("<!doctype html><title>navigator</title>")
+    monkeypatch.setenv("WEB_DIST", str(tmp_path))
+    try:
+        one = TestClient(importlib.reload(api.main).app)
+        assert "navigator" in one.get("/").text
+        assert one.get("/api/health").json()["ok"] is True
+        assert one.get("/docs").status_code == 200
+    finally:
+        monkeypatch.delenv("WEB_DIST")
+        importlib.reload(api.main)
+
+
+def test_no_cors_by_default():
+    r = client.get("/api/health", headers={"Origin": "http://evil.example"})
+    assert "access-control-allow-origin" not in r.headers

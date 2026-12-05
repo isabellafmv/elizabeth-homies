@@ -14,6 +14,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx>=0.27"]
+# `make data` / scripts/make_data.py: the Markdown copies of the PDFs (also needs poppler's pdftotext)
+data = ["pymupdf4llm>=0.0.17"]
 # Layer 2 of the assistant's scrubber: local personal-data detection (docs/counter-assistant.md)
 pii = ["gliner>=0.2", "sentencepiece>=0.2", "tiktoken>=0.7", "protobuf>=4"]
 

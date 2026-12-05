@@ -1,10 +1,13 @@
 # Golden cases
 
 One YAML per case: `request` (an `EvaluateRequest`) and `expect` (only the
-fields you list are checked; dotted paths like `canton.permission` work).
+fields you list are checked; dotted paths like `canton.permission` work, a path
+through a list maps over it, `{contains: x}` / `{excludes: x}` check list membership).
+The whole request runs through `api.service.evaluate()`, as in the app, so
+co-administration answers are checked too.
 Name files `<source>_<what>.yaml`. Add a case for every rule you write.
 
-Target: 20 to 30 cases by H2. ✓ = file exists.
+✓ = file exists. 41 case files.
 
 | Case | Source | Owner |
 |---|---|---|
@@ -55,3 +58,6 @@ Target: 20 to 30 cases by H2. ✓ = file exists.
 | ✓ RSV 70 without chronic illness → not recommended | D05 p.6 | WP1 |
 | ✓ dTpa at 25 (due; too soon after last tetanus dose) | D01 p.14, D02 p.5 | WP1 |
 | ✓ Meningococcal ACWY + B: B missing, B dose 2, all done, unknown product asks | D01 p.14, D02 p.13 | WP1 |
+
+Mock mode replays these engine answers for the three demo cases: after changing a rule,
+run `python scripts/dump_demo_fixtures.py` (`tests/test_fixtures.py` fails until you do).
