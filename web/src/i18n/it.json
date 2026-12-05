@@ -364,5 +364,15 @@
   "event_alarm": "Promemoria vaccino",
   "assistant_ai_summary": "Riassunto IA dei passaggi qui sotto ({model}): verificare le fonti.",
   "assistant_summary_unavailable": "Riassunto non disponibile. I passaggi qui sotto sono la risposta.",
-  "assistant_go_to_passage": "Vai al passaggio {n}"
+  "assistant_go_to_passage": "Vai al passaggio {n}",
+  "booklet_upload_order_hint": "Prima la doppia pagina con i dati personali, poi le altre in qualsiasi ordine. Foto o scansione PDF. La lettura richiede circa mezzo minuto per foto.",
+  "booklet_flag_illegible": "parzialmente illeggibile",
+  "booklet_flag_possibly_skipped": "riga forse non letta",
+  "booklet_flag_implausible_date": "data non plausibile",
+  "booklet_flag_unknown_product": "vaccino non riconosciuto",
+  "booklet_flag_wrong_page": "sulla pagina di un altro vaccino",
+  "booklet_flag_patient_reported": "riferito dal paziente, non documentato",
+  "booklet_flag_copied_entry": "voce ricopiata",
+  "booklet_flag_year_only": "solo l’anno",
+  "booklet_flag_needs_review": "lettura incerta: da verificare"
 }

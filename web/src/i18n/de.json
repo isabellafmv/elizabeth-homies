@@ -364,5 +364,15 @@
   "event_alarm": "Impferinnerung",
   "assistant_ai_summary": "KI-Zusammenfassung der Passagen unten ({model}): Quellen prüfen.",
   "assistant_summary_unavailable": "Zusammenfassung nicht verfügbar. Die Passagen unten sind die Antwort.",
-  "assistant_go_to_passage": "Zu Passage {n}"
+  "assistant_go_to_passage": "Zu Passage {n}",
+  "booklet_upload_order_hint": "Zuerst die Doppelseite mit den persönlichen Angaben, dann die übrigen in beliebiger Reihenfolge. Fotos oder PDF-Scan. Das Lesen dauert etwa eine halbe Minute pro Foto.",
+  "booklet_flag_illegible": "teilweise unleserlich",
+  "booklet_flag_possibly_skipped": "Zeile evtl. nicht gelesen",
+  "booklet_flag_implausible_date": "Datum unplausibel",
+  "booklet_flag_unknown_product": "Impfstoff nicht erkannt",
+  "booklet_flag_wrong_page": "auf der Seite eines anderen Impfstoffs",
+  "booklet_flag_patient_reported": "laut Patient, nicht dokumentiert",
+  "booklet_flag_copied_entry": "übertragener Eintrag",
+  "booklet_flag_year_only": "nur Jahr angegeben",
+  "booklet_flag_needs_review": "Lesung unsicher: bitte prüfen"
 }

@@ -1,6 +1,6 @@
 import type { HistoryEntry, PatientFacts, Vaccine } from './api/contracts'
 import type { DemoId, Sex } from './demo'
-import type { BookletPerson } from './lib/person'
+import type { BookletPerson } from './api/contracts'
 
 export type Screen = 'setup' | 'start' | 'entry' | 'booklet' | 'questions' | 'results' | 'patient' | 'sheet'
 

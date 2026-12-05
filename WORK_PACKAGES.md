@@ -24,7 +24,7 @@ WP4 web ──EvaluateRequest──▶ api/service.py ──EvaluateResponse─�
 ```
 
 - WP1 and WP2 meet only in `api/service.py`.
-- WP3 returns `list[HistoryEntry]` through `/read-booklet`.
+- WP3 returns `BookletRead` (`{person, entries}`: birth date, sex, `list[HistoryEntry]`) through `/read-booklet`.
 - WP4 talks to the API only through `web/src/api/client.ts`.
 - The shapes are in `contracts/models.py`. Change them only together with every package that uses them.
 

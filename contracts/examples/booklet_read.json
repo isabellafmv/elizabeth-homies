@@ -1,0 +1,66 @@
+{
+  "person": {
+    "birth_date": "1959-08-02",
+    "sex": "m",
+    "confidence": 1.0,
+    "raw_text": "02.08.1959",
+    "flags": []
+  },
+  "entries": [
+    {
+      "vaccine": "dtp",
+      "product": null,
+      "date": null,
+      "dose_no": null,
+      "origin": "booklet",
+      "confidence": 0.799,
+      "confirmed": false,
+      "raw_text": "1977 | rappel Tétanos (recopié)",
+      "vaccine_code": "T",
+      "flags": [
+        "copied_entry",
+        "year_only",
+        "needs_review"
+      ]
+    },
+    {
+      "vaccine": "dtp",
+      "product": null,
+      "date": "1984-05-14",
+      "dose_no": null,
+      "origin": "booklet",
+      "confidence": 0.95,
+      "confirmed": false,
+      "raw_text": "14.5.84 | Td",
+      "vaccine_code": "dT",
+      "flags": []
+    },
+    {
+      "vaccine": "covid19",
+      "product": "Spikevax",
+      "date": "2025-11-03",
+      "dose_no": null,
+      "origin": "booklet",
+      "confidence": 0.997,
+      "confirmed": false,
+      "raw_text": "03.11.2025 | Spikevax LP.8.1 lot 3008471",
+      "vaccine_code": "COVID-19",
+      "flags": [
+        "wrong_page",
+        "needs_review"
+      ]
+    },
+    {
+      "vaccine": "herpes_zoster",
+      "product": "Shingrix",
+      "date": "2026-10-15",
+      "dose_no": 1,
+      "origin": "booklet",
+      "confidence": 1.0,
+      "confirmed": false,
+      "raw_text": "15.10.2026 | Shingrix® Zona (Herpès zoster) Lot: AZOSE21BB",
+      "vaccine_code": "HZ-recombinant",
+      "flags": []
+    }
+  ]
+}
