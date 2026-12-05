@@ -256,6 +256,8 @@ export interface components {
             next_questions: string[];
             /** Rules Version */
             rules_version: string;
+            /** Data Version */
+            data_version: string;
             /**
              * Coadministration
              * @default []
@@ -533,6 +535,11 @@ export interface components {
             layers?: components["schemas"]["LayerOut"][];
             /** Token */
             token?: string | null;
+            /**
+             * Coadministration
+             * @default []
+             */
+            coadministration?: components["schemas"]["CoadminNote"][];
         };
         /** RedactionOut */
         RedactionOut: {

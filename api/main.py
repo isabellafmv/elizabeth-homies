@@ -1,7 +1,10 @@
 """WP2: stateless API. No database, no patient data in logs.
 
 One process: the API lives under /api; if the web app was built (web/dist), it
-is served at /. Run:
+is served at /. Stateless: the rules and data (data/generated) are read once and
+cached, the document search index is built at startup. After
+`scripts/update_data.py --promote` (or --rollback), restart the process to load the
+new data; /api/health shows which data_version is live. No reload endpoint. Run:
     (cd web && npm run build) && uvicorn api.main:app      # http://localhost:8000
 Dev with hot reload: `uvicorn api.main:app --reload` plus `cd web && npm run dev`
 (Vite proxies /api to :8000, so the browser stays same-origin).
@@ -20,15 +23,18 @@ from starlette.concurrency import run_in_threadpool
 from api import service
 from api.assistant import router as assistant_router
 from assistant.service import warm as warm_assistant
+from assistant.service import warm_search
 from contracts.models import BookletRead, EvaluateRequest, EvaluateResponse
 from engine.config import ROOT, RULES_VERSION
 from reader.registry import get_reader
+from sources.store import data_version
 
 WEB_DIST = Path(os.environ.get("WEB_DIST", ROOT / "web" / "dist"))
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    warm_search()     # builds the document search index now, so the first question is fast
     warm_assistant()  # loads the local detection model if ASSISTANT_DETECTOR is set
     yield
 
@@ -55,7 +61,7 @@ api = APIRouter(prefix="/api")
 
 @api.get("/health")
 def health() -> dict:
-    return {"ok": True, "rules_version": RULES_VERSION}
+    return {"ok": True, "rules_version": RULES_VERSION, "data_version": data_version()}
 
 
 @api.post("/evaluate", response_model=EvaluateResponse)

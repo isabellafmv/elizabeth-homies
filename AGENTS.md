@@ -61,6 +61,8 @@ make check                         # pytest + web build, lint, i18n
 uvicorn api.main:app --reload      # dev: API on :8000, with `cd web && npm run dev`
 cd web && npm run dev:mock         # UI without API (engine answers recorded for the demo cases)
 make fixtures                      # after a rule change: re-record the mock fixtures
+python scripts/update_data.py --pdf D02=new.pdf --version D02="…"  # new data → data/staging + REPORT.md (also --table, --pack)
+python scripts/update_data.py --promote   # after review (REVIEWED.txt) + tests; --rollback undoes it. Restart the API.
 make types                         # after a contract change: regenerate web/src/api/openapi.ts
 ```
 

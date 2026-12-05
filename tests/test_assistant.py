@@ -9,7 +9,8 @@ from fastapi.testclient import TestClient
 
 from api.main import app
 from assistant.route import TOPICS, route
-from assistant.search import PUBLIC_DOCS, search
+from assistant.search import search
+from sources.store import public_doc_ids
 from assistant.update_check import compare
 from contracts.models import Citation, Vaccine
 from sources.store import docs, quote_found
@@ -33,7 +34,7 @@ def test_search_passages_are_verbatim_and_public(q):
     hits = search(q, 5)
     assert hits
     for h in hits:
-        assert h.doc_id in PUBLIC_DOCS  # never the booklets or the GSK table (T01)
+        assert h.doc_id in public_doc_ids()  # never the booklets or the GSK table (T01)
         assert quote_found(Citation(doc_id=h.doc_id, page=h.page, quote=h.quote)), (q, h)
 
 

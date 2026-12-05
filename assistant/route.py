@@ -19,9 +19,10 @@ WHY = re.compile(r"^\s*(warum|wieso|weshalb|why|pourquoi|perche|wozu|was bedeute
 # topic -> patterns on the folded question (accents removed, lower case)
 TOPICS: list[tuple[str, re.Pattern]] = [
     ("permission", re.compile(
-        r"\b(darf ich|durfen wir|darf man|duerfen|may i|can i (give|vaccinate)|am i allowed|allowed here|"
-        r"erlaubt|zugelassen in der apotheke|hier impfen|puis-je|peut-on|ai-je le droit|autorise|"
-        r"posso|si puo|e consentito|consentit)\w*")),
+        r"\b(darf ich|durfen wir|darf man|duerfen|dürfen sie|durfen sie|konnen sie .*impfen|"
+        r"may i|can i (give|vaccinate)|you (can|may) (give|vaccinate)|can be vaccinated|am i allowed|allowed here|"
+        r"erlaubt|zugelassen in der apotheke|hier impfen|puis-je|peut-on|pouvez|pouvons|peut etre vaccin|"
+        r"ai-je le droit|autorise|posso|potete|puo essere vaccinat|si puo|e consentito|consentit)\w*")),
     ("coadministration", re.compile(
         r"\b(gleichzeitig|zusammen|am selben tag|same (day|visit)|together|at the same time|"
         r"en meme temps|le meme jour|ensemble|lo stesso giorno|insieme|contemporaneamente)\b")),
@@ -50,6 +51,12 @@ VACCINE_WORDS = {
 }
 
 
+# Two vaccines joined by one of these words ("Grippe mit Covid impfen", "flu and covid",
+# "les deux") is a same-visit question, even without "zusammen" / "gleichzeitig".
+COMBINE = re.compile(r"\b(mit|und|plus|beide|beiden|kombinier\w*|with|and|both|combin\w*|avec|et|"
+                     r"les deux|con|e|entrambi|insieme)\b")
+
+
 @dataclass(frozen=True)
 class Route:
     route: str               # "rules" | "model"
@@ -72,6 +79,8 @@ def rule_topic(text: str) -> str | None:
 def route(question: str) -> Route:
     vs = vaccines_in(question)
     if not WHY.search(fold(question)):
+        if len(vs) >= 2 and COMBINE.search(fold(question)):
+            return Route("rules", "coadministration", vs)
         topic = rule_topic(question)
         if topic:
             return Route("rules", topic, vs)

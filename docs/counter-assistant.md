@@ -21,6 +21,25 @@ list every rule whose cited page changed (`rule id → doc, page`). Those rules 
 re-reviewed and the golden cases re-run before release.
 Demo: load a changed document → affected rules flagged → tests re-run.
 
+Built as one path for all new data (`scripts/update_data.py`, README "Updating the data"):
+1. **Stage** into `data/staging/` (same steps as `make data`, never `data/generated`). A new
+   PDF needs a new version string in the metadata (or `--version`); same version + changed
+   text is refused. A new metadata row is a new document.
+2. **Report** (`data/staging/REPORT.md`, deterministic): PDF update check
+   (`quote_missing` / `quote_moved` / `page_changed` → rule ids, `assistant/update_check.py`),
+   cantonal table row by row (`CANTON|Vaccine` → canton flags and rules), new or removed
+   documents, golden cases before → after.
+3. **Promote** only when every finding is reviewed (citation updated, or key + initials in
+   `REVIEWED.txt`) and `pytest -q` passes against staging (`NAV_DATA_DIR`). The old data stays
+   in `data/previous/` for `--rollback`. Restart the API to load it; `data_version` in
+   `/api/health` and in every answer says which data answered.
+
+What the assistant may search follows the metadata: documents marked `Public: yes` (no
+column: the D-prefix rule, `sources.store.is_public`). The GSK table (T01) and the booklets
+are never indexed, whatever the sheet says. Optional: `python scripts/fetch_sources.py`
+downloads each public document from its Source URL (download only, never T01) and reports
+which changed.
+
 ## 3. Counter assistant (WP2 backend, WP4 UI)
 For the pharmacist's extra questions at the counter.
 
@@ -54,6 +73,12 @@ For the pharmacist's extra questions at the counter.
 5. **Answer only from retrieved passages, with citations.** No passage found → "I don't
    know, check the product information". Never answers "may I vaccinate";
    points to the result card instead. The verbatim passages ARE the answer.
+   **Same-visit questions are answered by the rules right away** (`prepare`, nothing is sent):
+   two or more vaccines named ("Grippe mit Covid", "flu and covid", "les deux") → one
+   `CoadminNote` per pair from `engine/rules/_coadministration.yaml`: a pair a source names, else
+   the general rule for non-live vaccines (D01 p.43), else `unknown` ("I don't know, check the
+   product information"). None named ("Was kann ich zusammen impfen?") → the pairs a source
+   names, plus a line that the general rule covers the rest.
 6. **Generate step (optional, `ASSISTANT_LLM=openrouter`, `assistant/llm.py: research`).** After Send,
    a model looks for the answer in the documents, in at most **3 rounds** (3 model calls):
    - Round 1: the question + the passages BM25 found for it (possibly none). The model answers
@@ -73,8 +98,19 @@ For the pharmacist's extra questions at the counter.
      whether it's covered; search with `SEARCH:` while allowed, otherwise exactly `NO_ANSWER`.
    - **Validated deterministically** (`assistant/service.py: validate_summary`): dropped on
      `NO_ANSWER`, empty, a sentence without a citation, a citation id not sent, more than 3
-     sentences, or wording the router reads as a rule answer (permission, schedule, due, coverage,
-     co-administration). A failed call (timeout, HTTP error, bad host, no key) shows "summary
+     sentences, wording the router reads as a rule answer (permission, schedule, due, coverage,
+     co-administration), or a sentence its cited passages don't support (`grounded()`): every
+     number, also as a word ("zwei" = 2), must occur in the cited passages, and a German
+     sentence must share at least 60 % of its content words with them.
+   - **Language:** the model answers in German, the documents' language, so the check above
+     can compare words. For a question in French, English or Italian a second call
+     (`llm.translate`) gets ONLY the checked German summary and translates it; the translation is
+     shown only if it has the same sentences, citations and numbers and no rule wording
+     (`service.translation_matches`), else the German is shown with `assistant_summary_in_german`.
+   - **Question catalogue** (`tests/assistant_eval.yaml`, a third unanswerable on purpose):
+     routing checked offline (`tests/test_assistant_eval.py`); with a key,
+     `python scripts/eval_assistant.py` fails if the model shows an answer to a question
+     the documents don't answer. A failed call (timeout, HTTP error, bad host, no key) shows "summary
      unavailable"; the passages are shown either way.
    - **Where it runs:** OpenRouter, ZDR enforced on every request. `openrouter.ai` (default) may
      route outside Europe; production sets `OPENROUTER_BASE_URL=https://eu.openrouter.ai/api/v1`

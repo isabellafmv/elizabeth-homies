@@ -75,8 +75,9 @@ def ask(question=QUESTION, **prep_kw):
     return service.ask(AskRequest(outgoing_text=prep.outgoing_text, token=prep.token)), prep
 
 
-GOOD = ("Laut BAG-Bulletin sind RSV-Impfungen für nicht-schwangere Erwachsene per 2026 bis auf weiteres "
-        "nicht vergütet [P2]. Eine allfällige Kostenübernahme ist zurzeit in Prüfung [P1].")
+# Cites the real passages BM25 finds for QUESTION: [P4] = D02 p.21, [P1] = D05 p.11.
+GOOD = ("Für erwachsene Personen gibt es keine Kostenübernahme der RSV-Impfung, ausser für schwangere "
+        "Personen [P4]. Per 2026 und bis auf weiteres sind die RSV-Impfungen nicht vergütet [P1].")
 
 
 # --- the exact payload -------------------------------------------------------------
@@ -103,7 +104,7 @@ def test_exact_payload():
 
 def test_system_prompt_says_what_it_must():
     sp = llm.SYSTEM_PROMPT
-    for phrase in ("only from the passages", "[P1]", "At most 3 sentences", "language of the question",
+    for phrase in ("only from the passages", "[P1]", "At most 3 sentences", "in German", "Never add a translation",
                    "should, may or can be vaccinated", "covered", "reply exactly NO_ANSWER",
                    "SEARCH: <search terms>", "German search terms", "3 turns in all"):
         assert phrase in sp
@@ -146,13 +147,14 @@ def test_every_request_asks_for_zero_data_retention(openrouter, monkeypatch):
 # --- what is shown -------------------------------------------------------------------
 
 def test_good_summary_is_shown_with_exactly_its_sources(openrouter):
-    """GOOD cites [P2] then [P1]: shown with those two passages, renumbered in order of use."""
+    """GOOD cites [P4] then [P1]: shown with those two passages, renumbered in order of use."""
     fake = openrouter(reply=GOOD)
     res, _ = ask()
     sent = service._passages(service._query(QUESTION), service.FIRST_K)
     assert len(fake.calls) == 1 and len(sent) == service.FIRST_K
-    assert res.summary == GOOD.replace("[P2]", "[X]").replace("[P1]", "[P2]").replace("[X]", "[P1]")
-    assert res.citations == [sent[1], sent[0]]
+    assert res.summary == GOOD.replace("[P1]", "[P2]").replace("[P4]", "[P1]")
+    assert (sent[3].doc_id, sent[3].page, sent[0].doc_id, sent[0].page) == ("D02", 21, "D05", 11)
+    assert res.citations == [sent[3], sent[0]]
     assert res.model == "mistralai/mistral-small-2603" and res.answer.params == {"n": 2}
     assert res.summary_note is None and res.answer.template == "assistant_answer_passages"
 
@@ -168,6 +170,13 @@ def test_good_summary_is_shown_with_exactly_its_sources(openrouter):
     "RSV wird von der Grundversicherung nicht übernommen [P1].",        # coverage wording (strict: dropped)
     "Die nächste Dosis ist im Oktober fällig [P2].",                   # schedule / due
     "Grippe und RSV können gleichzeitig verabreicht werden [P1].",      # co-administration
+    # grounding: cites a real passage but says something it doesn't
+    "RSV-Impfungen sind per 2027 nicht vergütet [P1].",                # a number not in the passage
+    "Drei Dosen der RSV-Impfung sind nötig [P1].",                     # a number word not in the passage
+    "Die Impfung schützt sehr zuverlässig vor schweren Verläufen und Spitalaufenthalten [P1].",  # content not there
+    "Les vaccins à ARNm contiennent les instructions pour produire une protéine virale [P1].",  # not German: not checkable
+    "Per 2026 und bis auf weiteres sind die RSV-Impfungen nicht vergütet [P1]. "
+    "RSV vaccinations are not reimbursed [P1].",                         # an added English sentence
 ])
 def test_doubtful_summaries_fall_back_to_passages(openrouter, reply):
     openrouter(reply=reply)
@@ -207,6 +216,58 @@ def test_missing_key_is_unavailable_and_nothing_is_sent(openrouter, monkeypatch)
     assert fake.calls == [] and res.summary_note.template == "assistant_summary_unavailable"
 
 
+CHECKED_DE = "Per 2026 und bis auf weiteres sind die RSV-Impfungen nicht vergütet [P1]."
+FR = "En 2026 et jusqu'à nouvel ordre, les vaccins VRS ne sont pas remboursés [P1]."
+
+
+def test_translation_of_the_checked_german_answer_is_shown(openrouter, monkeypatch):
+    """Call 1: the German answer, checked against the passages. Call 2: its translation, which
+    receives only that German text, and is shown because it matches sentence by sentence."""
+    monkeypatch.setattr(service, "question_language", lambda q: "fr")
+    fake = openrouter(reply=[CHECKED_DE, FR])
+    res, _ = ask()
+    assert res.summary == FR and res.summary_note is None
+    second = fake.calls[1]["body"]["messages"]
+    assert second == [{"role": "system", "content": llm.TRANSLATE_PROMPT.format(language="French")},
+                      {"role": "user", "content": CHECKED_DE}]
+    assert fake.calls[1]["body"]["provider"]["zdr"] is True
+
+
+@pytest.mark.parametrize("translation", [
+    "Les vaccins VRS ne sont pas remboursés depuis 2025 [P1].",                 # other number
+    "Les vaccins VRS ne sont pas remboursés en 2026 [P2].",                     # other citation
+    "Non remboursés en 2026 [P1]. Ils sont très efficaces [P1].",              # extra sentence
+    "En 2026, vous pouvez vacciner ce patient en pharmacie [P1].",             # rule wording
+    "",                                                                        # failed call
+])
+def test_mismatching_translation_shows_the_checked_german(openrouter, monkeypatch, translation):
+    monkeypatch.setattr(service, "question_language", lambda q: "fr")
+    openrouter(reply=[CHECKED_DE, translation])
+    res, _ = ask()
+    assert res.summary == CHECKED_DE and res.summary_note.template == "assistant_summary_in_german"
+
+
+@pytest.mark.parametrize("q,lang", [
+    ("Warum wird die RSV-Impfung nicht vergütet?", "de"),
+    ("Pourquoi la vaccination contre le VRS n'est-elle pas remboursée ?", "fr"),
+    ("Why is the RSV vaccination not reimbursed?", "en"),
+    ("Perché la vaccinazione non è rimborsata?", "it"),
+    ("RSV?", "de"),
+])
+def test_question_language(q, lang):
+    assert service.question_language(q) == lang
+
+
+@pytest.mark.parametrize("text,reason", [
+    ("NO_ANSWER", "no_answer"),
+    ("Text ohne Zitat.", "uncited"),
+    ("Per 2027 sind RSV-Impfungen nicht vergütet [P1].", "ungrounded"),
+])
+def test_check_summary_says_why(text, reason):
+    passages = service._passages(service._query(QUESTION), service.FIRST_K)
+    assert service.check_summary(text, passages) == (None, reason)
+
+
 # --- three rounds of searching ---------------------------------------------------------
 
 def test_search_round_sends_only_new_passages_numbered_on(openrouter):
@@ -239,11 +300,14 @@ def test_at_most_three_rounds(openrouter):
 
 
 def test_no_passage_at_first_the_model_may_search(openrouter):
-    fake = openrouter(reply=["SEARCH: RSV Impfung nicht vergütet", "Nicht vergütet [P1]."])
+    # The answer must be supported by the passage found (D05 p.11): it is checked, like any other.
+    fake = openrouter(reply=["SEARCH: RSV Impfung nicht vergütet",
+                             "Die Schutzwirkung der RSV-Impfungen hält mindestens 3 Jahre an [P1]."])
     res, _ = ask("xyzzy quux blorf")
     assert fake.calls[0]["body"]["messages"][1]["content"] == (
         "Question: xyzzy quux blorf\n\nPassages:\n(none found)")
-    assert res.summary == "Nicht vergütet [P1]." and len(res.citations) == 1
+    assert res.summary == "Die Schutzwirkung der RSV-Impfungen hält mindestens 3 Jahre an [P1]."
+    assert len(res.citations) == 1
 
 
 def test_nothing_found_in_three_rounds_is_i_dont_know(openrouter):

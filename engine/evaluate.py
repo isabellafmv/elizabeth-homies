@@ -448,8 +448,13 @@ def _booster(a: VaccineAnswer, sched: dict, doses: list[HistoryEntry], patient: 
             due.append(add_years(last, band["years"]))
         else:
             # Last dose in childhood: next booster at a fixed age (25).
+            # With a birth date, that birthday is the due date; without one, only "due
+            # already" (age reached) is known.
             calc.append(Text(template="calc_booster_at_age", params={"age": band["at_age"]}))
-            due.append(today if patient.age >= band["at_age"] else None)
+            if patient.birth_date is not None:
+                due.append(add_years(patient.birth_date, band["at_age"]))
+            else:
+                due.append(today if patient.age >= band["at_age"] else None)
 
     if fixed_too_soon:
         a.reasons.append(fixed_too_soon)
