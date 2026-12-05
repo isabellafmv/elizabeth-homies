@@ -1,0 +1,10 @@
+description: "GE: the cantonal page describes the prescription rule from before the 2027 reform -> low confidence."
+source: T01 sheet Cantons, row GE
+request:
+  profile: {canton: GE}
+  facts: {age: 40, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  influenza:
+    canton.permission: allowed
+    canton.low_confidence: true
+    reasons.template: {contains: canton_conf_pre_2027_prescription}

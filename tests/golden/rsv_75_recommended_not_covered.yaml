@@ -1,0 +1,7 @@
+description: 78 years old -> RSV recommended (1 dose) but not paid by OKP (coverage differs from the recommendation). BE allows RSV in pharmacies.
+source: D05 p.1, p.6, p.11; D02 p.21
+request:
+  profile: {canton: BE}
+  facts: {age: 78, has_record: "yes", pregnant: "no", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
+expect:
+  rsv: {status: due, coverage: not_covered, may_vaccinate_here: true, reasons.template: {contains: rsv_recommended_75}}

@@ -11,7 +11,8 @@ verbatim source passage. Full plan: `context/` (if present) and the README.
 ## Hard rules (judging is 70% accuracy + safety)
 1. **No language model decides anything.** Every status, date, coverage and
    permission comes from explicit rules in YAML or Python. A model may only read
-   booklet images (WP3).
+   booklet images (WP3) and search/explain public documents in the counter
+   assistant (`docs/counter-assistant.md`).
 2. **Every rule cites a verbatim quote** `{doc_id, page, quote}`. `tests/test_quotes.py`
    checks it is really on that PDF page. Never paraphrase a quote. Never invent one.
 3. **Unknown → ask, never guess.** Missing facts go to `missing_facts`; unreadable
@@ -19,19 +20,23 @@ verbatim source passage. Full plan: `context/` (if present) and the README.
 4. **No free text in answers.** Reasons and calculation steps are template ids +
    params, rendered from `web/src/i18n/{de,fr}.json`. Add every new id to BOTH files.
 5. **Nothing about the patient is stored or logged.** No database, no files, no
-   localStorage, no patient data in logs. Images stay in memory.
+   localStorage, no patient data in logs. Images stay in memory. Patient data never
+   goes to a model outside the booklet reader: assistant prompts are scrubbed and
+   coarsened locally and previewed before sending.
 6. **Vaccine level only, never brands** in recommendations. Products appear only as
    evidence read from a booklet.
 7. **The canton is the pharmacy's** (`PharmacyProfile.canton`), not the patient's.
-8. **The data pack is never committed** (`data/raw/`, `data/generated/`, *.pdf,
-   *.xlsx, *.jpg, *.pptx are gitignored). Don't change that.
+8. **The data pack stays internal.** It is committed once in `GSK Data/` (private
+   repo); never upload it to public tools, repos or pages. `data/raw/` and
+   `data/generated/` stay gitignored. Only the public official documents may be
+   sent to a model API.
 
 ## Map (one owner per folder; stay in yours)
 | Folder | Owner | Start at |
 |---|---|---|
 | `contracts/` | all | `contracts/README.md` (change only with team agreement) |
 | `engine/` | WP1 rules | `engine/README.md` |
-| `cantons/`, `sources/`, `api/`, `scripts/` | WP2 canton layer + API | `cantons/README.md` |
+| `cantons/`, `sources/`, `api/`, `scripts/`, `assistant/` | WP2 canton layer + API + assistant backend | `cantons/README.md` |
 | `reader/` | WP3 booklet reader | `reader/README.md` |
 | `web/` | WP4 interface | `web/README.md` |
 | `tests/golden/` | all | `tests/golden/README.md` |

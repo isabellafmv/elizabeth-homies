@@ -1,0 +1,10 @@
+description: "GL: only the 2020 cantonal text was found -> low confidence, check with the cantonal pharmacist."
+source: T01 sheet Cantons, row GL
+request:
+  profile: {canton: GL}
+  facts: {age: 40, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  influenza:
+    canton.permission: allowed
+    canton.low_confidence: true
+    reasons.template: {contains: canton_conf_older_text}

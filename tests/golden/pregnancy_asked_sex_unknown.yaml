@@ -1,0 +1,7 @@
+description: Sex unknown, 40 -> pregnancy is asked (unknown counts as "possible").
+source: D03 p.4
+request:
+  profile: {canton: ZH}
+  facts: {age: 40, has_record: "yes", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
+expect:
+  herpes_zoster: {missing_facts: {contains: pregnant}}

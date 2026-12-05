@@ -1,10 +1,37 @@
 # Checked before any vaccine rule. A match means: a doctor is needed for OKP
 # coverage, whatever the vaccine. Source: BAG commentary on the KLV change (D03).
+#
+# Not listed here because none of the eight case vaccines needs them:
+# - live vaccines (D03 p.4): all eight are non-live; Zostavax (live) is not
+#   recommended and is excluded from the shingles dose count (herpes_zoster.yaml).
+# - post-exposure vaccination (D03 p.4): tetanus after injury is handled in
+#   dtp.yaml; meningococcal post-exposure is not modelled (no fact for it yet).
+# - catch-up of basic dT/polio immunisation (D03 p.4): handled in dtp.yaml
+#   (fewer than 3 documented doses -> doctor needed).
+#
+# Each stop has:
+#   effect: doctor_needed (default) -> status doctor_needed, whatever the vaccine
+#           postpone                -> keeps the medical answer, but not today: may_vaccinate_here = false
+#   coverage: what the answer's coverage becomes on doctor_needed (default medical_order)
+#   ask:    always (default)  -> an unknown fact is asked for every answer
+#           when_indicated    -> asked only when the answer would be due / catch_up / booster_due
+#           never             -> acts on a stated "yes", never asks
 hard_stops:
+  - id: stop.under16
+    when: [{fact: age, lt: 16}]
+    reason: stop_under16
+    citations: [d03_min_age16]
+  # Asked only where pregnancy is possible: sex f or unknown, and under 55 (team
+  # threshold for asking, not a medical rule; a "yes" at any age still stops).
   - id: stop.pregnancy
+    when: [{fact: sex, in: [f, unknown]}, {fact: age, lt: 55}, {fact: pregnant, eq: "yes"}]
+    reason: stop_pregnancy
+    citations: [d03_pregnancy]
+  - id: stop.pregnancy_stated
     when: [{fact: pregnant, eq: "yes"}]
     reason: stop_pregnancy
     citations: [d03_pregnancy]
+    ask: never
   - id: stop.immunodeficiency
     when: [{fact: immunodeficiency, eq: "yes"}]
     reason: stop_immunodeficiency
@@ -13,8 +40,24 @@ hard_stops:
     when: [{fact: has_record, eq: "no"}]
     reason: stop_unknown_status
     citations: [d03_unknown_status]
+  - id: stop.severe_reaction
+    when: [{fact: previous_severe_reaction, eq: "yes"}]
+    reason: stop_severe_reaction
+    coverage: unknown
+    citations: [d01_contraindication]
+    ask: when_indicated
+  - id: stop.acute_illness
+    when: [{fact: acute_illness_today, eq: "yes"}]
+    effect: postpone
+    reason: stop_acute_illness
+    citations: [d01_postpone_acute]
+    ask: when_indicated
 
 citations:
+  d03_min_age16:
+    doc_id: D03
+    page: 3
+    quote: "Für die Kostenübernahme gilt das Mindestalter der Versicherten von 16 Jahren."
   d03_pregnancy:
     doc_id: D03
     page: 4
@@ -27,3 +70,11 @@ citations:
     doc_id: D03
     page: 3
     quote: "Versicherte mit unbekanntem Impfstatus: wenn kein Impfausweis oder sonstige Dokumentation vorliegt, benötigt es eine medizinische Abklärung"
+  d01_contraindication:
+    doc_id: D01
+    page: 43
+    quote: "Kontraindikationen für alle Impfungen: anaphylaktische Reaktion auf eine frühere Impfung oder einen Impfstoffbestandteil."
+  d01_postpone_acute:
+    doc_id: D01
+    page: 43
+    quote: "Bei einer schweren, akuten Erkrankung ist die Impfung zu verschieben."

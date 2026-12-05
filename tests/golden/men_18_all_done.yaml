@@ -1,0 +1,15 @@
+description: 18, ACWY once and B twice -> nothing due.
+source: D01 p.14
+request:
+  profile: {canton: BE}
+  facts:
+    age: 18
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: meningococcal, product: Menveo, date: "2022-05-01"}
+      - {vaccine: meningococcal, product: Bexsero, date: "2022-05-01"}
+      - {vaccine: meningococcal, product: Bexsero, date: "2022-07-01"}
+expect:
+  meningococcal: {status: not_due, may_vaccinate_here: false}

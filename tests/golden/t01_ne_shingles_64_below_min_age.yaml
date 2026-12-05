@@ -1,0 +1,10 @@
+description: NE allows shingles in pharmacies only from 65 (arrêté 05.09.2023); pharmaSuisse shows no age limit. A 64-year-old is below the cantonal minimum; the conflict is shown.
+source: T01 row NE|Herpes zoster (shingles); D04 p.1
+request:
+  profile: {canton: NE}
+  facts: {age: 64, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  herpes_zoster:
+    canton.permission: below_min_age
+    may_vaccinate_here: false
+    reasons.template: {contains: canton_conflict_min_age}

@@ -18,7 +18,18 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s.replace("­", "")).strip()
 
 
+@lru_cache
+def table_cells() -> tuple[str, ...]:
+    """Every text cell of the cantonal table (T01), as built into cantons.json."""
+    t = json.loads((GENERATED / "cantons.json").read_text())
+    rows = [*t["rules"].values(), *t["cantons"].values()]
+    return tuple(_norm(str(v)) for r in rows for v in r.values() if isinstance(v, str))
+
+
 def quote_found(c: Citation) -> bool:
+    if c.doc_id == "T01":  # a spreadsheet has no pages: the quote must sit inside one cell
+        q = _norm(c.quote)
+        return bool(q) and any(q in cell for cell in table_cells())
     doc = docs().get(c.doc_id)
     if doc is None or c.page is None:
         return False

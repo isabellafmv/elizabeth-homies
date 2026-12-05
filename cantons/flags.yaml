@@ -1,0 +1,58 @@
+# WP2: when a canton's answer rests on weak or disputed evidence, set
+# low_confidence and tell the pharmacist to check with the cantonal pharmacist.
+#
+# Every flag quotes a cell of 02_Cantonal_table.xlsx (doc T01) verbatim.
+# tests/test_cantons.py checks each quote is really in that cell.
+# `reason` is a template id in web/src/i18n/{de,fr}.json.
+
+# Row-level: the 'Status' cell of sheet 'Rules' contains `match`.
+status_flags:
+  - id: canton.conf.pharmasuisse_only
+    match: "pharmaSuisse only"
+    reason: canton_conf_pharmasuisse_only
+  - id: canton.conf.older_text
+    match: "older cantonal text"
+    reason: canton_conf_older_text
+  - id: canton.conf.general_text
+    match: "cantonal text is general"
+    reason: canton_conf_general_text
+
+# Canton-level: applies to all eight vaccines of that canton.
+# `field` is the column of sheet 'Cantons' the quote comes from.
+canton_flags:
+  GL:
+    id: canton.conf.older_text
+    reason: canton_conf_older_text
+    field: second_check
+    quote: "Only the 2020 version found; may have been extended since"
+  AI:
+    id: canton.conf.pharmasuisse_only
+    reason: canton_conf_pharmasuisse_only
+    field: second_check
+    quote: "Only pharmaSuisse overview; no cantonal text found"
+  JU:
+    id: canton.conf.pharmasuisse_only
+    reason: canton_conf_pharmasuisse_only
+    field: second_check
+    quote: "Only pharmaSuisse overview; no cantonal text found"
+  GE:
+    id: canton.conf.pre_2027_prescription
+    reason: canton_conf_pre_2027_prescription
+    field: general_conditions
+    quote: "Page states that if a vaccine is reimbursed, a prior doctor's prescription is needed (rule before the 2027 reform)."
+  NE:
+    id: canton.conf.sources_disagree
+    reason: canton_conf_sources_disagree
+    field: second_check
+    quote: "which differs on pneumococcal and meningococcal (shown as allowed) and shingles (no age limit); the cantonal text is used"
+
+# Precedence when sources disagree: lower rank wins. The table's
+# 'Pharmacist may vaccinate' column already holds the cantonal decision; the
+# 'pharmaSuisse 11.11.2026' column is the second source shown next to it.
+precedence: [official, cantonal, pharmasuisse]
+
+# pharmaSuisse itself says the canton prevails (D04 p.1, verbatim).
+pharmasuisse_defers:
+  doc_id: D04
+  page: 1
+  quote: "Es gelten übergeordnet immer die kantonalen Bestimmungen."

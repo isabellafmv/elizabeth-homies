@@ -14,6 +14,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx>=0.27"]
+# Layer 2 of the assistant's scrubber: local personal-data detection (docs/counter-assistant.md)
+pii = ["gliner>=0.2", "sentencepiece>=0.2", "tiktoken>=0.7", "protobuf>=4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

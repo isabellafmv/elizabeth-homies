@@ -1,0 +1,15 @@
+description: 70 with high RSV risk -> recommended, not covered by OKP.
+source: D05 p.6, p.11; D02 p.21
+request:
+  profile: {canton: BE}
+  facts:
+    previous_severe_reaction: "no"
+    acute_illness_today: "no"
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    chronic_illness: "yes"
+    rsv_high_risk: "yes"
+expect:
+  rsv: {status: due, coverage: not_covered, may_vaccinate_here: true}

@@ -1,0 +1,122 @@
+"""Record the real engine's answers for the three demo cases, for mock mode.
+
+    python scripts/dump_demo_fixtures.py        # needs data/generated (make data)
+
+Replays web/src/demo_cases.json the way web/src/App.tsx builds requests: every
+combination of confirming / rejecting the booklet entries that need a decision,
+then every yes/no answer to the next open question, until no question is left.
+Each request goes through api.service.evaluate() and is stored under the same
+key web/src/api/mock.ts computes, so mock mode can only show answers the engine
+produced. A request that was not recorded gets no verdict in mock mode.
+
+Output: web/src/api/fixtures/<case>.json (identical answers stored once).
+Fictional demo data only; no patient data.
+"""
+from __future__ import annotations
+
+import itertools
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from api.service import evaluate  # noqa: E402
+from contracts.models import EvaluateRequest  # noqa: E402
+from engine.config import MIN_READ_CONFIDENCE, TODAY  # noqa: E402
+from engine.facts import years_between  # noqa: E402
+
+CASES = ROOT / "web" / "src" / "demo_cases.json"
+OUT = ROOT / "web" / "src" / "api" / "fixtures"
+# Yes/no facts in the key, in this order (mock.ts reads the list from the fixture).
+KEY_FACTS = ["has_record", "pregnant", "immunodeficiency", "chronic_illness",
+             "acute_illness_today", "previous_severe_reaction", "recent_injury"]
+
+
+def request_key(req: dict) -> str:
+    """Must match keyOf() in web/src/api/mock.ts."""
+    f = req["facts"]
+    return ";".join([
+        req["profile"]["canton"],
+        ",".join(sorted(req.get("vaccines") or [])),
+        "" if f.get("age") is None else str(f["age"]),
+        f.get("birth_date") or "",
+        f.get("sex") or "unknown",
+        ",".join(f"{k}={f.get(k) or 'unknown'}" for k in KEY_FACTS),
+        ",".join(f"{h['vaccine']}|{h.get('date') or ''}|{1 if h.get('confirmed') else 0}" for h in f["history"]),
+        req.get("today") or "",
+    ])
+
+
+def needs_confirmation(e: dict) -> bool:
+    """Same rule as needsConfirmation() in web/src/demo.ts."""
+    return (e.get("vaccine") is None or e.get("date") is None
+            or e.get("confidence", 1) < MIN_READ_CONFIDENCE or bool(e.get("flags")))
+
+
+def entry_for(case: dict) -> tuple[int, str | None, str]:
+    """Age, birth date and sex as App.tsx fills them (lib/person.ts fillFromPerson / birthDateFor)."""
+    p = case["person"]
+    if p and p["confidence"] >= MIN_READ_CONFIDENCE and p["birth_date"]:
+        from datetime import date
+        birth = date.fromisoformat(p["birth_date"])
+        sex = p["sex"] or case["sex"]
+        return years_between(birth, TODAY), p["birth_date"], sex
+    return case["age"], None, case["sex"]
+
+
+def replay(case: dict) -> dict:
+    age, birth_date, sex = entry_for(case)
+    pending = [i for i, e in enumerate(case["booklet"]) if needs_confirmation(e)]
+    answers: list[dict] = []
+    index: dict[str, int] = {}
+    states: dict[str, dict] = {}
+
+    def store(a: dict) -> int:
+        k = json.dumps(a, sort_keys=True, ensure_ascii=False)
+        if k not in index:
+            index[k] = len(answers)
+            answers.append(a)
+        return index[k]
+
+    for decisions in itertools.product(("confirmed", "rejected"), repeat=len(pending)):
+        decided = dict(zip(pending, decisions))
+        history = [
+            {**e, "confirmed": decided.get(i) == "confirmed" or bool(e.get("confirmed"))}
+            for i, e in enumerate(case["booklet"]) if decided.get(i) != "rejected"
+        ]
+        queue = [{"has_record": case["hasRecord"]}]
+        while queue:
+            yes_no = queue.pop()
+            req = {
+                "profile": {"canton": case["canton"], "language": case["lang"]},
+                "facts": {**yes_no, "age": age, "birth_date": birth_date,
+                          "sex": "unknown" if sex == "x" else sex, "history": history},
+                "vaccines": case["vaccines"] or None,
+                "today": TODAY.isoformat(),
+            }
+            key = request_key(req)
+            if key in states:
+                continue
+            res = evaluate(EvaluateRequest(**req)).model_dump(mode="json")
+            states[key] = {"answers": [store(a) for a in res["answers"]],
+                           "next_questions": res["next_questions"]}
+            if res["next_questions"]:
+                q = res["next_questions"][0]
+                queue += [{**yes_no, q: "yes"}, {**yes_no, q: "no"}]
+    return {"key_facts": KEY_FACTS, "rules_version": res["rules_version"],
+            "states": states, "answers": answers}
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    for case in json.loads(CASES.read_text()):
+        fx = replay(case)
+        path = OUT / f"{case['id']}.json"
+        path.write_text(json.dumps(fx, ensure_ascii=False, separators=(",", ":")) + "\n")
+        print(f"{path.relative_to(ROOT)}: {len(fx['states'])} requests, {len(fx['answers'])} distinct answers")
+
+
+if __name__ == "__main__":
+    main()

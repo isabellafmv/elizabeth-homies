@@ -1,0 +1,8 @@
+description: Woman, 30, pregnant -> doctor needed for every vaccine.
+source: D03 p.4
+request:
+  profile: {canton: ZH}
+  facts: {age: 30, sex: f, pregnant: "yes", has_record: "yes", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
+expect:
+  dtp: {status: doctor_needed, reasons.template: [stop_pregnancy]}
+  influenza: {status: doctor_needed}

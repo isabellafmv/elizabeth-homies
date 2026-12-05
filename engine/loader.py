@@ -14,6 +14,11 @@ def hard_stops() -> dict:
 
 
 @lru_cache
+def coadmin_rules() -> dict:
+    return yaml.safe_load((RULES_DIR / "_coadministration.yaml").read_text())
+
+
+@lru_cache
 def vaccine_rules(v: Vaccine) -> dict | None:
     path = RULES_DIR / f"{v.value}.yaml"
     return yaml.safe_load(path.read_text()) if path.exists() else None

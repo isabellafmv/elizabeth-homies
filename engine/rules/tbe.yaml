@@ -1,0 +1,66 @@
+# Tick-borne encephalitis (FSME). 3 doses, then a booster every 10 years.
+# Under 16, pregnancy and immunodeficiency are caught first by the hard stops.
+#
+# 'tbe_exposure' = lives in or stays at times in a TBE risk area (all of
+# Switzerland except Ticino). The canton of the PHARMACY says nothing about the
+# patient, so it must be asked.
+vaccine: tbe
+
+indications:
+  - id: tbe.exposed
+    when: [{fact: tbe_exposure, eq: "yes"}]
+    outcome: recommended
+    reason: tbe_recommended_exposed
+    citations: [d01_tbe_area, d01_tbe_who]
+  - id: tbe.not_exposed
+    when: [{fact: tbe_exposure, eq: "no"}]
+    outcome: not_recommended
+    reason: tbe_not_recommended_no_exposure
+    citations: [d01_tbe_no_exposure]
+
+coverage:
+  - id: tbe.okp
+    when: [{fact: tbe_exposure, eq: "yes"}]
+    outcome: covered
+    citations: [d02_tbe_who, d02_tbe_area]
+
+schedule:
+  type: series
+  doses: 3
+  # 0, 1 and 6-12 months (D01 p.22). Interval before dose n+1, from the previous
+  # dose: dose 3 at month 6 = 5 months after dose 2. The exact 2->3 interval
+  # depends on the product's licence; check the product information.
+  intervals_months: [1, 5]
+  citation: d01_tbe_schedule
+  booster_every_years: 10
+  booster_citation: d01_tbe_booster
+
+citations:
+  d01_tbe_area:
+    doc_id: D01
+    page: 22
+    quote: "Die ganze Schweiz, mit Ausnahme des Kantons Tessin, gilt als FSME-Risikogebiet"
+  d01_tbe_who:
+    doc_id: D01
+    page: 22
+    quote: "die in einem Risikogebiet wohnen oder sich dort zeitweise aufhalten"
+  d01_tbe_no_exposure:
+    doc_id: D01
+    page: 22
+    quote: "Eine Impfung erübrigt sich für Personen, welche kein Expositionsrisiko haben."
+  d01_tbe_schedule:
+    doc_id: D01
+    page: 22
+    quote: "3 Dosen zu den Zeitpunkten 0, 1 und 6 – 12 Monate"
+  d01_tbe_booster:
+    doc_id: D01
+    page: 22
+    quote: "Eine Auffrischimpfung wird alle 10 Jahre empfohlen."
+  d02_tbe_who:
+    doc_id: D02
+    page: 14
+    quote: "die in einem FSME-Risikogebiet wohnen oder sich dort zeitweise aufhalten."
+  d02_tbe_area:
+    doc_id: D02
+    page: 14
+    quote: "Als FSME-Risikogebiet gilt die ganze Schweiz mit Ausnahme des Kantons Tessin."

@@ -3,27 +3,36 @@
 **Goal:** a pharmacist gets a clear answer in under 30 seconds, and the patient understands why.
 React + Vite + TypeScript. Start with `npm run dev:mock` (no API needed).
 
-## To build (in this order)
-1. Pharmacy setup screen (canton, set once).
-2. Counter flow: ask only questions in `next_questions`, hard stops first.
-3. Result card per vaccine (exists in `src/components/ResultCard.tsx`): traffic light, allowed here or doctor needed, covered or not, one-line why.
-4. Show calculation + source panel (quote, document, page, version).
-5. Booklet upload + confirm screen (`readBooklet()` in `src/api/client.ts`; low-confidence rows highlighted with `raw_text`).
-6. Patient "Why?" screen in plain DE/FR, QR calendar reminder for the next dose (built in the browser), "clear session", visible answer timer.
-7. Pitch deck + demo script: GSK example, B2 Rochat in French, a doctor-needed case.
-
 ```bash
 npm install
-npm run dev:mock   # UI on contracts/examples/evaluate_response.json, no API needed
-npm run dev        # real API via the /api proxy (start `make api` first)
-npm run gen:types  # src/api/openapi.ts from the running API
+npm run dev:mock    # UI with the three demo cases on mock answers, no API needed (works on Windows too)
+npm run dev         # real API via the /api proxy (start `uvicorn api.main:app --reload` first)
+npm run gen:types   # src/api/openapi.ts from the running API
+npm run check:i18n  # every template in DE, FR, EN and IT
 npm run build && npm run lint
 ```
 
-- `src/api/client.ts` is the only place that calls the backend.
-- `src/api/contracts.ts` mirrors `contracts/models.py` by hand; switch to the generated `openapi.ts` once the shapes settle.
-- All visible text comes from `src/i18n/{de,fr}.json` via `t(lang, template, params)`. No free text from any model. `tests/test_i18n.py` checks both files have the same keys.
-- Nothing about the patient is stored: React state only, no localStorage. "Clear session" resets it.
+## The flow
+
+Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo case → booklet check → questions → result → patient "Why?".
+
+| Step | What happens |
+|---|---|
+| Booklet check | Entries with confidence < 0.8, no vaccine or no date must be confirmed or rejected; the reader's `raw_text` is shown. Rejected entries are not sent. Photo upload calls `/read-booklet` (off in mock mode). |
+| Questions | Only the facts in `next_questions`, one at a time, hard stops first (red tag). When the list is empty the result shows at once and the timer stops. |
+| Result | One card per vaccine, sorted red → green → amber → grey. Grey ones the patient didn't ask for are folded away. A hard stop shows once as a referral banner with its source. |
+| Show calculation | The `calculation` steps, then every citation as a verbatim quote with document, page, title and version. `MOCK` placeholders are marked as such. |
+| Your answers | Change any answer on the result page: one click, new answer, timer restarts (the jury's "change one fact"). |
+| Patient "Why?" | Plain-language text `pt_<reason template>`, a calendar file (.ics) for the next dose. |
+
+**Traffic light** (`src/lib/light.ts`, the only place it's decided):
+
+| Light | When |
+|---|---|
+| red | `doctor_needed`, or due/booster/catch-up but the canton doesn't allow it here |
+| green | `may_vaccinate_here` and `coverage: covered` |
+| amber | possible here with a catch (not covered, coverage or canton unclear), `info_missing`, a next dose later, or not recommended but requested and allowed here (patient pays) |
+| grey | nothing to do |
 
 ## Booklet reader output (input to the confirm screen, step 5)
 
@@ -53,9 +62,60 @@ produces more per row and per patient. Useful for the confirm screen and the eng
 | `vaccine_code` | string | Exact type, e.g. `PPV23` vs `PCV13`, `dT` vs `dTpa-IPV`, `MenB` vs `MenACWY`: the pneumococcal, pertussis and meningococcal rules need it. List: `Dominik/booklet_reader/lookup/vaccine_codes.csv` |
 | `date_raw`, `date_precision` | string, `day\|month\|year\|unreadable` | Show "1977 (year only)" instead of an empty date |
 | `field_confidence` | `{date, vaccine, lot, …: {score, needs_review, alternatives:[{text,p}], notes[]}}` | Highlight the uncertain **field**, not the whole row; `alternatives` lets the pharmacist pick "2" or "7" with one tap |
-| `flags` | list: `illegible, year_only, patient_reported, copied_entry, no_stamp, section_mismatch, dose_number_noted, unknown_product` | One short warning chip per flag (template ids, DE/FR) |
+| `flags` | list: `illegible, year_only, patient_reported, copied_entry, no_stamp, section_mismatch, dose_number_noted, unknown_product, possibly_skipped, implausible_date` | One short warning chip per flag (template ids, DE/FR) |
 | `lot`, `expiry` | string \| null | Shown for checking only; `expiry` is the sticker's EXP, **not** the vaccination date |
 
 Plus once per booklet, a `patient` block: `date_of_birth`, `age` (computed for 05.12.2026),
 `sex` (`f\|m\|unknown`), `canton_hint` (from the address; only a hint, the pharmacy's
 canton is what counts), each with the same `field_confidence`. `age` fills `PatientFacts.age`.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `src/App.tsx` | Session state and the flow |
+| `src/components/` | Header + timer, setup/start/entry, booklet + questions, result card, result page, patient screen |
+| `src/api/client.ts` | The only place that calls the backend |
+| `src/api/contracts.ts` | Mirrors `contracts/models.py` by hand; switch to the generated `openapi.ts` once the shapes settle |
+| `src/api/mock.ts` | Mock answers for the three demo cases, in the contract's shape (mock mode only) |
+| `src/demo.ts` | The three demo cases (GSK example, B2 Rochat, B5 Morand) |
+| `src/lib/light.ts` | Engine answer → traffic light |
+| `src/i18n/{de,fr,en,it}.json` | All visible text, via `t(lang, template, params)`. No free text from any model. |
+| `public/assets/` | Helix background (`scripts/make_helix_svg.py`) and the molecule mark |
+
+## Rehearsal links (`npm run dev:mock`)
+
+| Link | Does |
+|---|---|
+| `/?case=rochat` | Starts a demo case (`gsk`, `rochat`, `morand`) |
+| `/?case=rochat&skip=1&lang=de` | Straight to the result: confirms all entries, answers every question "no" |
+| `/?canton=NE&case=manual&age=62&want=herpes_zoster,rsv` | Entry form, pre-filled |
+
+## Rules this folder keeps
+
+- **Text:** all visible text comes from the i18n files. When the engine adds a template id, add it to `de.json` and `fr.json` (`tests/test_i18n.py` checks); EN/IT too (`npm run check:i18n`).
+- **No storage:** nothing about the patient is stored. React state only, no localStorage; even the canton is set per session (or `?canton=ZH`). "Clear session" resets it.
+- **Patient text:** each reason template gets a `pt_<template>` text. If there's none, the patient button doesn't show.
+
+## Counter assistant panel (built: `src/components/AssistantPanel.tsx`)
+Design: `docs/counter-assistant.md`. Opened with "Ask the documents" above the page; "Clear session" closes and wipes it. In mock mode it answers with fixed example passages and does not scrub (the scrubber runs in Python: use `npm run dev`). A side panel where the pharmacist asks extra questions:
+- The preview shows which privacy layers ran (1 patterns, 2 local model, 3 local rewrite). If a configured layer isn't running, Send is disabled (fail closed).
+- "Search the documents": show passages verbatim with document, page and version.
+- Ask a question: call `/assistant/prepare`, show **"This is what leaves the pharmacy"** (the exact outgoing text, redactions highlighted) with a Send button, then `/assistant/ask`.
+- Rule questions come back as rule answers (link to the result card), not chatbot text.
+- A visible hint: "No patient details needed; names and dates are removed before sending."
+- The answer always shows its sources; any model-written summary is labelled as such.
+
+## Patient sheet (print or QR), without storing anything
+- Content per vaccine: status, next date, the plain-language reason (`pt_<reason id>` from i18n), the source name, and "your pharmacist decides with you". No brands. In the patient's language (DE/FR).
+- **Print:** a print stylesheet (`@media print`) on the patient view; the browser's "Save as PDF" covers the PDF case.
+- **QR:** the QR holds the data itself, never a link to stored data. Two options:
+  1. a calendar file (`.ics` text) for the next dose, or
+  2. a link to the static patient page with the answers in the URL fragment (`/patient#<compressed JSON>`). The fragment is never sent to any server, so nothing is stored; the page renders it in the browser.
+- Build the QR in the browser (e.g. a small QR library); no backend call.
+
+## Still to do
+
+- [ ] Patient screen: side effects from the official product information (marked `TODO source`)
+- [ ] QR code for the reminder (bonus); the .ics download works
+- [ ] Switch `contracts.ts` to the generated types once the API runs

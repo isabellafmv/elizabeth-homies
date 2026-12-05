@@ -1,0 +1,15 @@
+description: birth_date given -> age is derived from it on `today` (67), not the typed-in 60. Shingles is then recommended from 65.
+source: contracts/README.md (birth_date beats age); D01 p.15
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 60
+    birth_date: "1959-08-02"
+    sex: m
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+expect:
+  herpes_zoster:
+    status: due
+    reasons.template: {contains: hz_recommended_65}

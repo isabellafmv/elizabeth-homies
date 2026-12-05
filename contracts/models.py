@@ -55,11 +55,19 @@ class HistoryEntry(BaseModel):
     confidence: float = Field(default=1.0, ge=0, le=1)
     confirmed: bool = False          # pharmacist confirmed a low-confidence read
     raw_text: str | None = None      # what the reader saw, for the confirm screen
+    # Vaccine type as read, where a rule needs it (e.g. "dT", "dTpa", "PCV13", "PCV20",
+    # "PPV23"). None = not read: a rule that needs the type asks instead of guessing.
+    vaccine_code: str | None = None
+    # Reader warnings, e.g. "wrong_page" (entry sits on another vaccine's page).
+    # A flagged entry counts only once the pharmacist confirmed it.
+    flags: list[str] = []
 
 
 class PatientFacts(BaseModel):
     """Everything the rules may use. Nothing here is persisted."""
-    age: int | None = Field(default=None, ge=0, le=130)
+    age: int | None = Field(default=None, ge=0, le=130)   # manual entry; birth_date wins when given
+    birth_date: dt.date | None = None                       # age = full years on `today` (engine/facts.py)
+    sex: Literal["f", "m", "unknown"] = "unknown"           # only gates the pregnancy question
     has_record: YesNoUnknown = "unknown"          # booklet or other documentation present
     pregnant: YesNoUnknown = "unknown"
     immunodeficiency: YesNoUnknown = "unknown"    # incl. immunosuppressive therapy
@@ -67,6 +75,13 @@ class PatientFacts(BaseModel):
     acute_illness_today: YesNoUnknown = "unknown"
     previous_severe_reaction: YesNoUnknown = "unknown"
     recent_injury: YesNoUnknown = "unknown"
+    # Asked only when a rule needs it (see engine/README.md):
+    wound_clean_superficial: YesNoUnknown = "unknown"  # dT after injury: clean, superficial wound
+    tbe_exposure: YesNoUnknown = "unknown"         # lives in / visits a TBE risk area (CH except TI)
+    pcv_risk_condition: YesNoUnknown = "unknown"   # pneumococcal risk list (D01 p.26-27, D02 p.11)
+    men_risk_condition: YesNoUnknown = "unknown"   # meningococcal risk list (D01 p.25, D02 p.12)
+    rsv_high_risk: YesNoUnknown = "unknown"        # 65-74, D05 Tabelle 3 right column
+    rsv_very_high_risk: YesNoUnknown = "unknown"   # 18-64, D05 Tabelle 3 left column
     history: list[HistoryEntry] = []
 
 
@@ -119,7 +134,17 @@ class EvaluateRequest(BaseModel):
     today: dt.date | None = None               # defaults to config TODAY (05.12.2026 for the hack)
 
 
+class CoadminNote(BaseModel):
+    """May two vaccines that are due now be given at the same visit? Only pairs a
+    source names are reported; an unlisted pair means 'check the product information'."""
+    vaccines: list[Vaccine]
+    outcome: Literal["same_visit_ok", "interval_needed", "unknown"]
+    reason: Text
+    citations: list[Citation] = []
+
+
 class EvaluateResponse(BaseModel):
     answers: list[VaccineAnswer]
     next_questions: list[str]               # fact names, most decisive first
     rules_version: str
+    coadministration: list[CoadminNote] = []  # for vaccines due now
