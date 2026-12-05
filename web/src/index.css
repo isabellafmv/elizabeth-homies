@@ -129,6 +129,25 @@ legend { font-weight: 500; margin-bottom: 8px; padding: 0; }
 .chips button.active::before { content: "✓ "; }
 .answers { display: flex; gap: 12px; flex-wrap: wrap; }
 
+/* ---- Canton map (setup) ---------------------------------------------------------- */
+.field-label { font-weight: 500; margin: 0 0 6px; }
+.canton-map { margin: 0; max-width: 720px; }
+.canton-map svg { display: block; width: 100%; height: auto; }
+.canton-map .canton { cursor: pointer; outline: none; }
+.canton-map .canton path { fill: var(--accent-soft); stroke: var(--ink-2); stroke-width: .8; stroke-linejoin: round; transition: fill .12s; }
+.canton-map .canton .hit { fill: transparent; }
+.canton-map .canton.hover path { fill: #d3dbf8; }
+.canton-map .canton:focus-visible path { stroke: var(--accent); stroke-width: 2.5; }
+.canton-map .canton.selected path { fill: var(--accent); stroke: var(--accent-dark); }
+.canton-map .lakes path { fill: #cfe0f5; pointer-events: none; }
+.canton-map .labels text { text-anchor: middle; font-family: var(--mono); font-weight: 500; font-size: 12px; fill: var(--ink); pointer-events: none; }
+.canton-map .labels text.small { font-size: 10px; }
+.canton-map .labels text.selected { fill: #fff; }
+.canton-map figcaption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 14px; }
+.canton-map .canton-name { font-weight: 500; }
+.canton-map .canton-source { font-size: 11.5px; }
+@media (prefers-reduced-motion: reduce) { .canton-map .canton path { transition: none; } }
+
 /* ---- Booklet --------------------------------------------------------------------- */
 .upload { margin-bottom: 14px; }
 .row-editor { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin-top: 6px; }
@@ -528,6 +547,7 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
 /* ---- Pharmacy name on the setup screen ------------------------------------ */
 .card input[type="text"] { font: inherit; width: 100%; max-width: 420px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .card select + .hint + label { margin-top: 18px; }
+.card .canton-map + .hint + label { margin-top: 18px; }
 
 /* ---- Patient sheet (components/PatientSheet.tsx): on screen ---------------- */
 .results-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
