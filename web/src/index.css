@@ -614,3 +614,7 @@ code, input[type="number"] {
 
 /* Hygi's chest spot: light, elongated, under the head */
 .belly { fill: #c4edd2; }
+
+/* Header: the pharmacy's name next to the canton, opens the setup like the canton */
+button.chip.pharmacy b { display: inline-block; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+button.chip.pharmacy b.empty { color: var(--ink-3); font-weight: 400; }

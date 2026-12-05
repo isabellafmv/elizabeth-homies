@@ -12,6 +12,15 @@ def test_health():
     assert h["rules_version"] and h["data_version"]  # which rules and which data answer (audit)
 
 
+def test_health_pharmacy_from_install(monkeypatch):
+    # set once at installation; absent -> null, the UI asks for the canton
+    monkeypatch.delenv("PHARMACY_CANTON", raising=False)
+    assert client.get("/api/health").json()["pharmacy"] is None
+    monkeypatch.setenv("PHARMACY_CANTON", " ne ")
+    monkeypatch.setenv("PHARMACY_NAME", "Apotheke am See")
+    assert client.get("/api/health").json()["pharmacy"] == {"canton": "NE", "name": "Apotheke am See"}
+
+
 def test_read_booklet_mock():
     r = client.post("/api/read-booklet", files=[("pages", ("p1.jpg", b"fake", "image/jpeg"))])
     assert r.status_code == 200

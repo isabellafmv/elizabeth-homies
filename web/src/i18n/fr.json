@@ -349,7 +349,7 @@
   "sheet_qr_caption": "Scannez avec l'appareil photo du téléphone : la date s'ajoute à votre agenda, avec un rappel la veille.",
   "sheet_privacy": "Créée dans le navigateur de la pharmacie. Rien vous concernant n'a été enregistré ni envoyé.",
   "setup_branch": "Nom de la pharmacie (imprimé sur la fiche patient, facultatif)",
-  "setup_branch_hint": "Pas enregistré : à saisir à nouveau après un rechargement, comme le canton.",
+  "setup_branch_hint": "Valable jusqu'au rechargement. Le canton et le nom sont définis de façon permanente lors de l'installation.",
   "setup_done": "Continuer",
   "pt_where_doctor": "Cette vaccination se fait chez votre médecin, pas dans cette pharmacie.",
   "event_title_dose": "{vaccine}, dose {dose}",
@@ -447,5 +447,7 @@
   "assistant_emergency": "Réaction aiguë après une vaccination : suivez le plan d'urgence de votre pharmacie, en cas d'urgence tél. 144. Le traitement ne figure pas dans les documents officiels, il n'y a donc pas de résumé par IA ici.",
   "booklet_meanwhile": "Pendant la lecture du carnet : les questions de sécurité.",
   "booklet_meanwhile_done": "Questions de sécurité (répondues, modifiables ici).",
-  "home_label": "Vers l'accueil (nouvelle consultation)"
+  "home_label": "Vers l'accueil (nouvelle consultation)",
+  "pharmacy_label": "Pharmacie",
+  "pharmacy_add": "Saisir le nom"
 }
