@@ -1,0 +1,5 @@
+pydantic==2.*
+opencv-python-headless==4.*
+numpy==2.*
+httpx==0.28.*
+pymupdf==1.*

@@ -1,0 +1,13 @@
+description: 18, a meningococcal entry without a recognisable product -> ACWY or B unknown -> ask, never guess.
+source: D01 p.14
+request:
+  profile: {canton: BE}
+  facts:
+    age: 18
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: meningococcal, product: "Méningo", date: "2023-02-01", raw_text: "Méningo 1.2.23"}
+expect:
+  meningococcal: {status: info_missing, may_vaccinate_here: false}

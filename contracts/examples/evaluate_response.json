@@ -54,5 +54,15 @@
     }
   ],
   "next_questions": [],
-  "rules_version": "2026-12-05.dev"
+  "rules_version": "2026-12-05.dev",
+  "coadministration": [
+    {
+      "vaccines": ["influenza", "herpes_zoster"],
+      "outcome": "same_visit_ok",
+      "reason": { "template": "coadmin_flu_hz", "params": {} },
+      "citations": [
+        { "doc_id": "D01", "page": 43, "quote": "Die Impfung gegen Herpes Zoster mit dem adjuvantierten Subunit-Impfstoff kann gleichzeitig mit anderen inaktivierten Lebendimpfstoffen verabreicht werden, möglichst an unterschiedlichen Körperstellen.", "version": null, "url": null, "title": null }
+      ]
+    }
+  ]
 }

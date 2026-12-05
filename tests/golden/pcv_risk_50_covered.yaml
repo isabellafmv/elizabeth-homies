@@ -1,0 +1,15 @@
+description: 50 with a pneumococcal risk condition -> one PCV dose, covered from 18.
+source: D01 p.26; D02 p.10-11
+request:
+  profile: {canton: ZH}
+  facts:
+    previous_severe_reaction: "no"
+    acute_illness_today: "no"
+    age: 50
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    chronic_illness: "yes"
+    pcv_risk_condition: "yes"
+expect:
+  pneumococcal: {status: due, coverage: covered, may_vaccinate_here: true}

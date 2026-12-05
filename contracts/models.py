@@ -75,6 +75,13 @@ class PatientFacts(BaseModel):
     acute_illness_today: YesNoUnknown = "unknown"
     previous_severe_reaction: YesNoUnknown = "unknown"
     recent_injury: YesNoUnknown = "unknown"
+    # Asked only when a rule needs it (see engine/README.md):
+    wound_clean_superficial: YesNoUnknown = "unknown"  # dT after injury: clean, superficial wound
+    tbe_exposure: YesNoUnknown = "unknown"         # lives in / visits a TBE risk area (CH except TI)
+    pcv_risk_condition: YesNoUnknown = "unknown"   # pneumococcal risk list (D01 p.26-27, D02 p.11)
+    men_risk_condition: YesNoUnknown = "unknown"   # meningococcal risk list (D01 p.25, D02 p.12)
+    rsv_high_risk: YesNoUnknown = "unknown"        # 65-74, D05 Tabelle 3 right column
+    rsv_very_high_risk: YesNoUnknown = "unknown"   # 18-64, D05 Tabelle 3 left column
     history: list[HistoryEntry] = []
 
 
@@ -127,7 +134,17 @@ class EvaluateRequest(BaseModel):
     today: dt.date | None = None               # defaults to config TODAY (05.12.2026 for the hack)
 
 
+class CoadminNote(BaseModel):
+    """May two vaccines that are due now be given at the same visit? Only pairs a
+    source names are reported; an unlisted pair means 'check the product information'."""
+    vaccines: list[Vaccine]
+    outcome: Literal["same_visit_ok", "interval_needed", "unknown"]
+    reason: Text
+    citations: list[Citation] = []
+
+
 class EvaluateResponse(BaseModel):
     answers: list[VaccineAnswer]
     next_questions: list[str]               # fact names, most decisive first
     rules_version: str
+    coadministration: list[CoadminNote] = []  # for vaccines due now

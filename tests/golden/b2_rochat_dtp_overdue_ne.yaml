@@ -18,5 +18,5 @@ expect:
     status: booster_due
     next_date: "2026-12-05"
     coverage: covered
-    calculation: {contains: {template: calc_due_since, params: {date: "2024-09-07"}}}
-    calculation.template: {contains: calc_booster_every}
+    calculation: {contains: {template: calc_next_date, params: {date: "2024-09-07"}}}
+    calculation.template: {contains: calc_add_years}

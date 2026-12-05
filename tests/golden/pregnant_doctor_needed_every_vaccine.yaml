@@ -1,0 +1,14 @@
+description: Pregnant -> doctor needed for every vaccine (medical order).
+source: D03 p.4
+request:
+  profile: {canton: ZH}
+  facts: {age: 30, has_record: "yes", pregnant: "yes", immunodeficiency: "no", chronic_illness: "no"}
+expect:
+  influenza: {status: doctor_needed, coverage: medical_order, may_vaccinate_here: false}
+  covid19: {status: doctor_needed, coverage: medical_order}
+  dtp: {status: doctor_needed, coverage: medical_order}
+  tbe: {status: doctor_needed, coverage: medical_order}
+  herpes_zoster: {status: doctor_needed, coverage: medical_order}
+  pneumococcal: {status: doctor_needed, coverage: medical_order}
+  meningococcal: {status: doctor_needed, coverage: medical_order}
+  rsv: {status: doctor_needed, coverage: medical_order}

@@ -1,0 +1,14 @@
+description: Injury and fewer than 3 tetanus doses -> doctor (post-exposure without complete basic immunisation; immunoglobulin may be needed).
+source: D03 p.4; D01 p.42
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 40
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    recent_injury: "yes"
+    history:
+      - {vaccine: dtp, date: "2010-01-01"}
+expect:
+  dtp: {status: doctor_needed, coverage: medical_order}

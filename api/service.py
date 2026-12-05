@@ -4,16 +4,20 @@ from __future__ import annotations
 
 from cantons.lookup import assess
 from contracts.models import EvaluateRequest, EvaluateResponse, Vaccine, VaccineAnswer
+from engine.coadmin import coadministration, pair
 from engine.config import RULES_VERSION, TODAY
-from engine.coadmin import pair
 from engine.evaluate import NEEDED, evaluate_vaccine, postponed
 from engine.facts import resolve
 from sources.store import enrich
 
-# Order in which to ask for missing facts: hard stops first.
-# Yes/no questions only: birth_date and sex are typed in, never asked here.
+# Order in which to ask for missing facts: hard stops first, then follow-ups that
+# a rule asks for only when it needs them. Yes/no questions only: birth_date and
+# sex are typed in on the entry screen; an answer that needs the exact birth date
+# lists 'birth_date' in its missing_facts.
 QUESTION_ORDER = ["age", "pregnant", "immunodeficiency", "has_record", "previous_severe_reaction",
-                  "acute_illness_today", "chronic_illness", "recent_injury"]
+                  "acute_illness_today", "chronic_illness", "recent_injury",
+                  "wound_clean_superficial", "tbe_exposure", "pcv_risk_condition",
+                  "men_risk_condition", "rsv_high_risk", "rsv_very_high_risk"]
 
 
 def answer_for(req: EvaluateRequest, v: Vaccine) -> VaccineAnswer:
@@ -35,36 +39,42 @@ def answer_for(req: EvaluateRequest, v: Vaccine) -> VaccineAnswer:
         and not a.missing_facts
         and not postponed(a)
     )
-    seen, cites = set(), []
-    for c in a.citations:
-        key = (c.doc_id, c.page, c.quote)
-        if key not in seen:
-            seen.add(key)
-            cites.append(enrich(c))
-    a.citations = cites
+    a.citations = _unique(a.citations)
     return a
 
 
-def _coadministration(answers: list[VaccineAnswer]) -> None:
-    """Every pair of vaccines due at this visit gets a same-visit answer on both cards."""
-    due = [a for a in answers if a.status in NEEDED]
-    for a in due:
-        for b in due:
-            if a is b:
-                continue
-            rule_id, reason, cites = pair(a.vaccine, b.vaccine)
-            a.reasons.append(reason)
-            a.rule_ids.append(rule_id)
-            have = {(c.doc_id, c.page, c.quote) for c in a.citations}
-            a.citations += [enrich(c) for c in cites if (c.doc_id, c.page, c.quote) not in have]
+def _unique(cites):
+    seen, out = set(), []
+    for c in cites:
+        key = (c.doc_id, c.page, c.quote)
+        if key not in seen:
+            seen.add(key)
+            out.append(enrich(c))
+    return out
+
+
+def _coadmin_on_cards(answers: list[VaccineAnswer], notes) -> None:
+    """Each same-visit note also goes on the cards of both vaccines (the UI shows
+    reasons per card), naming the other vaccine."""
+    by_vaccine = {a.vaccine: a for a in answers}
+    for n in notes:
+        for v in n.vaccines:
+            other = next(o for o in n.vaccines if o != v)
+            card = by_vaccine[v]
+            card.reasons.append(n.reason.model_copy(update={"params": {**n.reason.params, "other": other.value}}))
+            card.rule_ids.append(pair(v, other)[0])
+            card.citations = _unique([*card.citations, *n.citations])
 
 
 def evaluate(req: EvaluateRequest) -> EvaluateResponse:
     answers = [answer_for(req, v) for v in (req.vaccines or list(Vaccine))]
-    _coadministration(answers)
+    notes = [n.model_copy(update={"citations": [enrich(c) for c in n.citations]})
+             for n in coadministration(answers)]
+    _coadmin_on_cards(answers, notes)
     missing = {f for a in answers for f in a.missing_facts}
     return EvaluateResponse(
         answers=answers,
         next_questions=[f for f in QUESTION_ORDER if f in missing],
         rules_version=RULES_VERSION,
+        coadministration=notes,
     )

@@ -1,0 +1,17 @@
+description: Injury, 40, last dT 01.06.2012 (14 years). Clean, superficial wound -> only > 20 years needs a booster -> none; routine booster 2032.
+source: D01 p.42
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 40
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    recent_injury: "yes"
+    wound_clean_superficial: "yes"
+    history:
+      - {vaccine: dtp, date: "1987-01-01"}
+      - {vaccine: dtp, date: "1991-01-01"}
+      - {vaccine: dtp, date: "2012-06-01"}
+expect:
+  dtp: {status: not_due, next_date: "2032-06-01"}

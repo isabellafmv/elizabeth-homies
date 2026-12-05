@@ -47,8 +47,8 @@ OKP, never looks at the canton) and WP2 `cantons.lookup.permission()` meet only 
 `list[HistoryEntry]`. WP4 only calls `web/src/api/client.ts`; its types come from the
 generated `web/src/api/openapi.ts` (`npm run gen:types`), never written by hand.
 
-Engine rules: `schedule.type` picks a handler (`series`, `booster_by_age`, `seasonal`,
-see `engine/README.md`); hard stops, co-administration and the read-confidence
+Engine rules: `schedule.type` picks a handler in `engine/evaluate.py` (`series`, `seasonal`,
+`booster`, `multi`; see `engine/README.md`); hard stops, co-administration and the read-confidence
 threshold (`engine/config.py: MIN_READ_CONFIDENCE`) each live in one place.
 
 ## Commands
@@ -71,6 +71,9 @@ make types                         # after a contract change: regenerate web/src
 - Rules changed → `make fixtures` (tests/test_fixtures.py fails until you do).
 - `CLAUDE.md` and `AGENTS.md` stay identical (tests/test_docs.py).
 - Don't commit or push unless your human asks.
+
+## Specs
+- Booklet upload / scan UI (WP4 step 5): `docs/guided-scan.md` (proposal, uses existing contracts).
 
 ## Reading the GSK data: use the Markdown, not the PDFs
 
