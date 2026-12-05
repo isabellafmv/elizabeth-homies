@@ -488,5 +488,6 @@
   "pt_stop_unknown_status": "Sans carnet de vaccination, votre protection est inconnue. Votre médecin la vérifie.",
   "pt_tbe_not_recommended_no_exposure": "Sans séjour dans des zones à tiques, le vaccin contre l'encéphalite à tiques n'est pas nécessaire pour vous.",
   "pt_tbe_recommended_exposed": "Les tiques peuvent transmettre une encéphalite. Le vaccin vous protège si vous séjournez dans des zones à risque.",
-  "sheet_print_n": "Imprimer / enregistrer en PDF ({n} langues)"
+  "sheet_print_n": "Imprimer / enregistrer en PDF ({n} langues)",
+  "assistant_no_sourced_answer": "Les documents officiels ne répondent pas clairement à cette question. Je ne sais pas. Voici les passages les plus proches, à vérifier."
 }

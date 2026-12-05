@@ -500,11 +500,19 @@ def test_uncited_answer_the_passages_support_is_shown_with_its_source(openrouter
     assert all(service.CITE.search(x) for x in service.sentences(res.summary))
 
 
-def test_unsourced_answer_about_a_vaccine_is_labelled_with_its_low_score(openrouter):
+def test_unsourced_answer_about_a_vaccine_is_not_shown(openrouter):
+    """General knowledge about one of the eight vaccines may contradict the documents
+    ("Covid: mindestens 4 Wochen" vs. 6 months): "I don't know" and the passages instead."""
     openrouter(reply="GENERAL: Bei der RSV-Impfung treten oft leichte Kopfschmerzen auf.")
     res, _ = ask()
-    assert res.summary_source == "general" and res.score is not None and res.score < 60
+    assert res.summary is None and res.summary_note.template == "assistant_no_sourced_answer"
     assert res.citations       # the passages found, for checking
+
+
+def test_unsourced_answer_without_a_vaccine_is_labelled_with_its_low_score(openrouter):
+    openrouter(reply="GENERAL: Ein Totimpfstoff enthält abgetötete Erreger oder deren Bestandteile.")
+    res, _ = ask("Wie funktioniert ein Totimpfstoff?")
+    assert res.summary_source == "general" and res.score is not None
 
 
 def test_documents_answer_is_scored_per_sentence(openrouter):
