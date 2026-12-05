@@ -1,10 +1,4 @@
 booklet_id,page,row,section,date_raw,date_iso,date_precision,date_score,date_alternatives,date_other_readings,vaccine_raw,vaccine_code,product,vaccine_score,source,lot,lot_score,expiry_raw,dose_note,stamp,flags,needs_review,notes
-X2,1,1,influenza,17.10.2017,2017-10-17,day,0.478,6:0.036,14.10.2017 (second reading),AFLURIA® 2017/2018,,,0.0,sticker,38102,0.878,,,signature_only,no_stamp;unknown_product,True,"no date of birth: dates not checked against birth | second reading '14.10.2017' = 14.10.2017: the readings disagree, check the photo | low-resolution photo (610x327 px): check the date in the booklet or take a closer photo | lookup: none | no match"
-X2,1,2,influenza,16.10.2018,2018-10-16,day,0.996,,,"Vaxigrip Tetra®
-2018/2019
-Ch.-B.: R3J404V
-6411-c",Influenza,Vaxigrip Tetra,0.893,sticker,R3J404V 6411-c,0.156,,,signature_only,no_stamp,True,no date of birth: dates not checked against birth | second reading agrees | low-resolution photo (610x327 px): check the date in the booklet or take a closer photo | lookup: exact
-X2,1,3,influenza,1. Okt. 2019,,unreadable,0.0,1:0.083 0:0.053  :0.037,,"Vaxigrip Tetra®
-2019/2020
-Ch.-B.: 136081V
-6411-d",Influenza,Vaxigrip Tetra,1.0,sticker,136081V 6411-d,0.995,,,signature_only,no_stamp,True,date format not recognised: '1. Okt. 2019' | no date of birth: dates not checked against birth | low-resolution photo (610x327 px): check the date in the booklet or take a closer photo | lookup: exact
+X2,1,1,influenza,17.10.2017,2017-10-17,day,0.473,6:0.047,14.10.2017 (second reading),AFLURIA® 2017/2018,,,0.0,sticker,,1.0,,,signature_only,no_stamp;unknown_product,True,"no date of birth: dates not checked against birth | second reading '14.10.2017' = 14.10.2017: the readings disagree, check the photo | low-resolution photo (610x327 px): check the date in the booklet or take a closer photo | lookup: none | no match"
+X2,1,2,influenza,16.10.2018,2018-10-16,day,0.997,,,Vaxigrip Tetra® 2018/2019,Influenza,Vaxigrip Tetra,0.879,sticker,,1.0,,,signature_only,no_stamp,True,no date of birth: dates not checked against birth | second reading agrees | low-resolution photo (610x327 px): check the date in the booklet or take a closer photo | lookup: exact
+X2,1,3,influenza,1. Okt. 2019,2019-10-01,day,0.61,1:0.258 0:0.056  :0.029,,Vaxigrip Tetra® 2019/2020,Influenza,Vaxigrip Tetra,1.0,sticker,,1.0,,,signature_only,no_stamp,True,no date of birth: dates not checked against birth | second reading agrees | low-resolution photo (610x327 px): check the date in the booklet or take a closer photo | lookup: exact

@@ -5,7 +5,7 @@
     "last_name": "Keller",
     "first_name": "Mila",
     "date_of_birth_raw": "2026-04-12",
-    "date_of_birth": null,
+    "date_of_birth": "2026-04-12",
     "sex": "unknown",
     "postcode": null,
     "city": null,
@@ -16,21 +16,18 @@
         "p_model": 1.0,
         "weakest": "2",
         "alternatives": [],
-        "p_check": 0.0,
-        "score": 0.0,
-        "needs_review": true,
-        "notes": [
-          "date format not recognised: '2026-04-12'",
-          "date of birth missing: age and date checks impossible"
-        ]
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
       },
       "sex": {
-        "p_model": 0.67,
+        "p_model": 0.632,
         "weakest": " null",
         "alternatives": [
           {
             "text": " \"?",
-            "p": 0.329
+            "p": 0.367
           }
         ],
         "p_check": 0.0,
@@ -52,11 +49,11 @@
         ]
       },
       "last_name": {
-        "p_model": 1.0,
-        "weakest": "eller",
+        "p_model": 0.999,
+        "weakest": "K",
         "alternatives": [],
         "p_check": 1.0,
-        "score": 1.0,
+        "score": 0.999,
         "needs_review": false,
         "notes": []
       },
@@ -79,7 +76,7 @@
         "notes": []
       }
     },
-    "age_years": null
+    "age_years": 0
   },
   "entries": [
     {
@@ -92,7 +89,9 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Infanrix hexa®\nDTaP-IPV-Hib-HepB\nCh.-B.: AH4200A",
+      "vaccine_raw": "DTaP-IPV-Hib-HepB Infanrix hexa®",
+      "brand_raw": "Infanrix hexa®",
+      "crossed_out": null,
       "product": "Infanrix hexa",
       "vaccine_code": "DTPa-IPV-Hib-HBV",
       "lot": "AH4200A",
@@ -110,43 +109,44 @@
           "p_check": 1.0,
           "score": 1.0,
           "needs_review": false,
-          "notes": [
-            "no date of birth: dates not checked against birth",
-            "second reading agrees"
-          ]
+          "notes": []
         },
         "vaccine": {
-          "p_model": 0.995,
+          "p_model": 0.996,
           "weakest": "Inf",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.995,
+          "score": 0.996,
           "needs_review": false,
           "notes": [
             "lookup: exact"
           ]
         },
         "source": {
-          "p_model": 0.868,
+          "p_model": 0.018,
           "weakest": "st",
           "alternatives": [
             {
-              "text": "St",
-              "p": 0.022
+              "text": "Inf",
+              "p": 0.366
             },
             {
-              "text": "v",
-              "p": 0.02
+              "text": "Ch",
+              "p": 0.122
+            },
+            {
+              "text": "St",
+              "p": 0.03
             }
           ],
           "p_check": 1.0,
-          "score": 0.868,
+          "score": 0.018,
           "needs_review": true,
           "notes": []
         },
         "lot": {
           "p_model": 1.0,
-          "weakest": "A",
+          "weakest": "0",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -172,11 +172,11 @@
           "notes": []
         },
         "stamp": {
-          "p_model": 0.986,
+          "p_model": 0.961,
           "weakest": "stamp",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.986,
+          "score": 0.961,
           "needs_review": false,
           "notes": []
         }
@@ -192,7 +192,9 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Infanrix hexa®\nDTaP-IPV-Hib-HepB\nCh.-B.: AH4213B",
+      "vaccine_raw": "DTaP-IPV-Hib-HepB Infanrix hexa®",
+      "brand_raw": "Infanrix hexa®",
+      "crossed_out": null,
       "product": "Infanrix hexa",
       "vaccine_code": "DTPa-IPV-Hib-HBV",
       "lot": "AH4213B",
@@ -211,14 +213,12 @@
           "score": 1.0,
           "needs_review": false,
           "notes": [
-            "not 12.08.1926 (two-digit year): DTPa-IPV-Hib-HBV did not exist before 2000-01",
-            "no date of birth: dates not checked against birth",
             "second reading agrees"
           ]
         },
         "vaccine": {
           "p_model": 1.0,
-          "weakest": "Inf",
+          "weakest": "rix",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -238,7 +238,7 @@
         },
         "lot": {
           "p_model": 1.0,
-          "weakest": "1",
+          "weakest": "B",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,

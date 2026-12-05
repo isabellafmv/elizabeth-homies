@@ -81,61 +81,59 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "Infanrix hexa® DTPa-IPV-Hib-HBV",
+      "brand_raw": "Infanrix hexa®",
+      "crossed_out": null,
       "product": "Infanrix hexa",
       "vaccine_code": "DTPa-IPV-Hib-HBV",
-      "lot": "A21CA376A",
-      "expiry_raw": "05.2009",
+      "lot": null,
+      "expiry_raw": null,
       "dose_note": null,
       "stamp": "stamp",
       "flags": [],
       "confidence": {
         "date": {
-          "p_model": 0.996,
+          "p_model": 0.999,
           "weakest": "1",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.996,
+          "score": 0.999,
           "needs_review": false,
           "notes": [
             "second reading agrees"
           ]
         },
         "vaccine": {
-          "p_model": 0.999,
+          "p_model": 0.998,
           "weakest": "Inf",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 0.998,
           "needs_review": false,
           "notes": [
             "lookup: exact"
           ]
         },
         "source": {
-          "p_model": 0.101,
+          "p_model": 0.007,
           "weakest": "st",
           "alternatives": [
             {
-              "text": "Inf",
-              "p": 0.147
-            },
-            {
-              "text": "lot",
-              "p": 0.123
-            },
-            {
               "text": "D",
-              "p": 0.111
+              "p": 0.358
+            },
+            {
+              "text": "Inf",
+              "p": 0.307
             }
           ],
           "p_check": 1.0,
-          "score": 0.101,
+          "score": 0.007,
           "needs_review": true,
           "notes": []
         },
         "lot": {
-          "p_model": 1.0,
-          "weakest": "A",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -143,47 +141,38 @@
           "notes": []
         },
         "expiry": {
-          "p_model": 0.992,
-          "weakest": "0",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.992,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.922,
-          "weakest": " null",
-          "alternatives": [
-            {
-              "text": " \"",
-              "p": 0.048
-            },
-            {
-              "text": " \"?",
-              "p": 0.025
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.922,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 0.823,
+          "p_model": 0.868,
           "weakest": "stamp",
           "alternatives": [
             {
               "text": "none",
-              "p": 0.109
+              "p": 0.077
             },
             {
               "text": "signature",
-              "p": 0.055
+              "p": 0.041
             }
           ],
           "p_check": 1.0,
-          "score": 0.823,
+          "score": 0.868,
           "needs_review": true,
           "notes": []
         }
@@ -200,10 +189,12 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "Infanrix hexa® DTPa-IPV-Hib-HBV",
+      "brand_raw": "Infanrix hexa®",
+      "crossed_out": null,
       "product": "Infanrix hexa",
       "vaccine_code": "DTPa-IPV-Hib-HBV",
-      "lot": "A21CA376A",
-      "expiry_raw": "05.2009",
+      "lot": null,
+      "expiry_raw": null,
       "dose_note": null,
       "stamp": "stamp",
       "flags": [],
@@ -240,8 +231,8 @@
           "notes": []
         },
         "lot": {
-          "p_model": 1.0,
-          "weakest": "A",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -249,8 +240,8 @@
           "notes": []
         },
         "expiry": {
-          "p_model": 1.0,
-          "weakest": "0",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -258,20 +249,20 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.999,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 0.999,
+          "p_model": 1.0,
           "weakest": "stamp",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         }
@@ -288,10 +279,12 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "Infanrix hexa® DTPa-IPV-Hib-HBV",
+      "brand_raw": "Infanrix hexa®",
+      "crossed_out": null,
       "product": "Infanrix hexa",
       "vaccine_code": "DTPa-IPV-Hib-HBV",
-      "lot": "A21CA412B",
-      "expiry_raw": "08.2009",
+      "lot": null,
+      "expiry_raw": null,
       "dose_note": null,
       "stamp": "stamp",
       "flags": [],
@@ -328,8 +321,8 @@
           "notes": []
         },
         "lot": {
-          "p_model": 1.0,
-          "weakest": "A",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -337,8 +330,8 @@
           "notes": []
         },
         "expiry": {
-          "p_model": 1.0,
-          "weakest": "8",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -346,8 +339,8 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 1.0,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -376,10 +369,12 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "Infanrix hexa® DTPa-IPV-Hib-HBV",
+      "brand_raw": "Infanrix hexa®",
+      "crossed_out": null,
       "product": "Infanrix hexa",
       "vaccine_code": "DTPa-IPV-Hib-HBV",
-      "lot": "A21CA458A",
-      "expiry_raw": "12.2009",
+      "lot": null,
+      "expiry_raw": null,
       "dose_note": null,
       "stamp": "stamp",
       "flags": [],
@@ -416,8 +411,8 @@
           "notes": []
         },
         "lot": {
-          "p_model": 1.0,
-          "weakest": "A",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -425,8 +420,8 @@
           "notes": []
         },
         "expiry": {
-          "p_model": 1.0,
-          "weakest": "1",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -434,8 +429,8 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 1.0,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -464,10 +459,12 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "Infanrix DTPa-IPV",
+      "brand_raw": "Infanrix DTPa-IPV",
+      "crossed_out": null,
       "product": "Infanrix DTPa-IPV",
       "vaccine_code": "DTPa-IPV",
-      "lot": "AC14B102AA",
-      "expiry_raw": "03.2013",
+      "lot": null,
+      "expiry_raw": null,
       "dose_note": null,
       "stamp": "stamp",
       "flags": [],
@@ -485,7 +482,7 @@
         },
         "vaccine": {
           "p_model": 1.0,
-          "weakest": "IP",
+          "weakest": "Inf",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -504,8 +501,8 @@
           "notes": []
         },
         "lot": {
-          "p_model": 1.0,
-          "weakest": "AC",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -513,8 +510,8 @@
           "notes": []
         },
         "expiry": {
-          "p_model": 1.0,
-          "weakest": "3",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -522,11 +519,11 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.999,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
@@ -552,10 +549,12 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "Boostrix® dTpa",
+      "brand_raw": "Boostrix®",
+      "crossed_out": null,
       "product": "Boostrix",
       "vaccine_code": "dTpa",
-      "lot": "AC37B781AD",
-      "expiry_raw": "02.2021",
+      "lot": null,
+      "expiry_raw": null,
       "dose_note": null,
       "stamp": "stamp",
       "flags": [],
@@ -572,16 +571,16 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.973,
+          "p_model": 0.963,
           "weakest": "T",
           "alternatives": [
             {
               "text": "TP",
-              "p": 0.026
+              "p": 0.037
             }
           ],
           "p_check": 1.0,
-          "score": 0.973,
+          "score": 0.963,
           "needs_review": false,
           "notes": [
             "lookup: exact"
@@ -597,8 +596,8 @@
           "notes": []
         },
         "lot": {
-          "p_model": 1.0,
-          "weakest": "AC",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -606,8 +605,8 @@
           "notes": []
         },
         "expiry": {
-          "p_model": 1.0,
-          "weakest": "2",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -615,11 +614,214 @@
           "notes": []
         },
         "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
           "p_model": 0.998,
-          "weakest": " null",
+          "weakest": "stamp",
           "alternatives": [],
           "p_check": 1.0,
           "score": 0.998,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 1,
+      "page": 3,
+      "row": 1,
+      "section": "mmr",
+      "date_raw": "02.10.08",
+      "date_iso": "2008-10-02",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Priorix® ROR",
+      "brand_raw": "Priorix®",
+      "crossed_out": null,
+      "product": "Priorix",
+      "vaccine_code": "MMR",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "0",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.224,
+          "weakest": " R",
+          "alternatives": [
+            {
+              "text": "\",\n",
+              "p": 0.62
+            },
+            {
+              "text": "\\",
+              "p": 0.156
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.224,
+          "needs_review": true,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.001,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "Prior",
+              "p": 0.53
+            },
+            {
+              "text": "R",
+              "p": 0.325
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.001,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.878,
+          "weakest": "stamp",
+          "alternatives": [
+            {
+              "text": "signature",
+              "p": 0.079
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.878,
+          "needs_review": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 1,
+      "page": 3,
+      "row": 2,
+      "section": "mmr",
+      "date_raw": "08.01.09",
+      "date_iso": "2009-01-08",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Priorix® ROR",
+      "brand_raw": "Priorix®",
+      "crossed_out": null,
+      "product": "Priorix",
+      "vaccine_code": "MMR",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "0",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " R",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
@@ -636,200 +838,6 @@
     },
     {
       "photo": 1,
-      "page": 3,
-      "row": 1,
-      "section": "mmr",
-      "date_raw": "02.10.08",
-      "date_iso": "2008-10-02",
-      "date_precision": "day",
-      "date_other_readings": [],
-      "source": "sticker",
-      "vaccine_raw": "Priorix®\nROR\nLot: A69CB540A",
-      "product": "Priorix",
-      "vaccine_code": "MMR",
-      "lot": null,
-      "expiry_raw": null,
-      "dose_note": null,
-      "stamp": "stamp",
-      "flags": [],
-      "confidence": {
-        "date": {
-          "p_model": 1.0,
-          "weakest": "0",
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": [
-            "second reading agrees"
-          ]
-        },
-        "vaccine": {
-          "p_model": 1.0,
-          "weakest": "R",
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": [
-            "lookup: exact"
-          ]
-        },
-        "source": {
-          "p_model": 0.122,
-          "weakest": "st",
-          "alternatives": [
-            {
-              "text": "Prior",
-              "p": 0.139
-            },
-            {
-              "text": "EXP",
-              "p": 0.088
-            },
-            {
-              "text": "lot",
-              "p": 0.051
-            }
-          ],
-          "p_check": 1.0,
-          "score": 0.122,
-          "needs_review": true,
-          "notes": []
-        },
-        "lot": {
-          "p_model": null,
-          "weakest": null,
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        },
-        "expiry": {
-          "p_model": null,
-          "weakest": null,
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        },
-        "dose_note": {
-          "p_model": null,
-          "weakest": null,
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        },
-        "stamp": {
-          "p_model": 0.864,
-          "weakest": "stamp",
-          "alternatives": [
-            {
-              "text": "signature",
-              "p": 0.104
-            }
-          ],
-          "p_check": 1.0,
-          "score": 0.864,
-          "needs_review": true,
-          "notes": []
-        }
-      }
-    },
-    {
-      "photo": 1,
-      "page": 3,
-      "row": 2,
-      "section": "mmr",
-      "date_raw": "08.01.09",
-      "date_iso": "2009-01-08",
-      "date_precision": "day",
-      "date_other_readings": [],
-      "source": "sticker",
-      "vaccine_raw": "Priorix®\nROR\nLot: A69CB566C",
-      "product": "Priorix",
-      "vaccine_code": "MMR",
-      "lot": null,
-      "expiry_raw": null,
-      "dose_note": null,
-      "stamp": "stamp",
-      "flags": [],
-      "confidence": {
-        "date": {
-          "p_model": 1.0,
-          "weakest": "0",
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": [
-            "second reading agrees"
-          ]
-        },
-        "vaccine": {
-          "p_model": 1.0,
-          "weakest": "R",
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": [
-            "lookup: exact"
-          ]
-        },
-        "source": {
-          "p_model": 1.0,
-          "weakest": "st",
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        },
-        "lot": {
-          "p_model": null,
-          "weakest": null,
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        },
-        "expiry": {
-          "p_model": null,
-          "weakest": null,
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        },
-        "dose_note": {
-          "p_model": null,
-          "weakest": null,
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        },
-        "stamp": {
-          "p_model": 1.0,
-          "weakest": "stamp",
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        }
-      }
-    },
-    {
-      "photo": 1,
       "page": 4,
       "row": 1,
       "section": "other",
@@ -838,8 +846,10 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Menveo®\nMéningocoques ACWY\nLot: M18036",
-      "product": "Menveo",
+      "vaccine_raw": "Menevo® Méningocoques ACWY",
+      "brand_raw": "Menevo®",
+      "crossed_out": null,
+      "product": null,
       "vaccine_code": "MenACWY",
       "lot": null,
       "expiry_raw": null,
@@ -859,19 +869,20 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.699,
-          "weakest": "Men",
+          "p_model": 0.537,
+          "weakest": "M",
           "alternatives": [
             {
-              "text": "M",
-              "p": 0.301
+              "text": "Men",
+              "p": 0.463
             }
           ],
           "p_check": 1.0,
-          "score": 0.699,
+          "score": 0.537,
           "needs_review": true,
           "notes": [
-            "lookup: exact"
+            "lookup: exact",
+            "fr"
           ]
         },
         "source": {
@@ -931,7 +942,9 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Gardasil® 9\nHPV\nLot: S014597",
+      "vaccine_raw": "Gardasil® 9 HPV",
+      "brand_raw": "Gardasil® 9",
+      "crossed_out": null,
       "product": "Gardasil 9",
       "vaccine_code": "HPV9",
       "lot": null,
@@ -943,6 +956,96 @@
         "date": {
           "p_model": 1.0,
           "weakest": "0",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "ard",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 1,
+      "page": 4,
+      "row": 3,
+      "section": "other",
+      "date_raw": "10.12.19",
+      "date_iso": "2019-12-10",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Gardasil® 9 HPV",
+      "brand_raw": "Gardasil® 9",
+      "crossed_out": null,
+      "product": "Gardasil 9",
+      "vaccine_code": "HPV9",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "1",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -1012,94 +1115,6 @@
     {
       "photo": 1,
       "page": 4,
-      "row": 3,
-      "section": "other",
-      "date_raw": "10.12.19",
-      "date_iso": "2019-12-10",
-      "date_precision": "day",
-      "date_other_readings": [],
-      "source": "sticker",
-      "vaccine_raw": "Gardasil® 9\nHPV\nLot: S016022",
-      "product": "Gardasil 9",
-      "vaccine_code": "HPV9",
-      "lot": null,
-      "expiry_raw": null,
-      "dose_note": null,
-      "stamp": "stamp",
-      "flags": [],
-      "confidence": {
-        "date": {
-          "p_model": 1.0,
-          "weakest": "1",
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": [
-            "second reading agrees"
-          ]
-        },
-        "vaccine": {
-          "p_model": 1.0,
-          "weakest": " S",
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": [
-            "lookup: exact"
-          ]
-        },
-        "source": {
-          "p_model": 1.0,
-          "weakest": "st",
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        },
-        "lot": {
-          "p_model": null,
-          "weakest": null,
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        },
-        "expiry": {
-          "p_model": null,
-          "weakest": null,
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        },
-        "dose_note": {
-          "p_model": null,
-          "weakest": null,
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        },
-        "stamp": {
-          "p_model": 1.0,
-          "weakest": "stamp",
-          "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
-          "notes": []
-        }
-      }
-    },
-    {
-      "photo": 1,
-      "page": 4,
       "row": 4,
       "section": "other",
       "date_raw": "10.12.19",
@@ -1107,7 +1122,9 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Engerix®-B 20\nHépatite B\nLot: AHBVC421AF",
+      "vaccine_raw": "Engerix®-B 20 Hépatite B",
+      "brand_raw": "Engerix®-B 20",
+      "crossed_out": null,
       "product": "Engerix-B",
       "vaccine_code": "HepB",
       "lot": null,
@@ -1128,16 +1145,16 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.661,
+          "p_model": 0.522,
           "weakest": "Eng",
           "alternatives": [
             {
               "text": "En",
-              "p": 0.337
+              "p": 0.475
             }
           ],
           "p_check": 1.0,
-          "score": 0.661,
+          "score": 0.522,
           "needs_review": true,
           "notes": [
             "lookup: exact"
@@ -1200,7 +1217,9 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Bexsero®\nMéningocoques B\nLot: AB4K29",
+      "vaccine_raw": "Bexsero® Méningocoques B",
+      "brand_raw": "Bexsero®",
+      "crossed_out": null,
       "product": "Bexsero",
       "vaccine_code": "MenB",
       "lot": null,
@@ -1221,11 +1240,11 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.998,
+          "p_model": 0.997,
           "weakest": "ser",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.998,
+          "score": 0.997,
           "needs_review": false,
           "notes": [
             "lookup: exact"
@@ -1268,11 +1287,11 @@
           "notes": []
         },
         "stamp": {
-          "p_model": 1.0,
+          "p_model": 0.999,
           "weakest": "stamp",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 1.0,
+          "score": 0.999,
           "needs_review": false,
           "notes": []
         }

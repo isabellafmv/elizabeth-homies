@@ -79,8 +79,10 @@
       "date_iso": "1992-06-16",
       "date_precision": "day",
       "date_other_readings": [],
-      "source": "handwritten",
+      "source": "sticker",
       "vaccine_raw": "DiTePer + Potio",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "DTP-IPV",
       "lot": null,
@@ -90,39 +92,48 @@
       "flags": [],
       "confidence": {
         "date": {
-          "p_model": 0.999,
+          "p_model": 0.998,
           "weakest": "6",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 0.998,
           "needs_review": false,
           "notes": [
             "second reading agrees"
           ]
         },
         "vaccine": {
-          "p_model": 0.768,
+          "p_model": 0.915,
           "weakest": "Di",
           "alternatives": [
             {
               "text": "Bi",
-              "p": 0.23
+              "p": 0.083
             }
           ],
           "p_check": 0.95,
-          "score": 0.73,
+          "score": 0.869,
           "needs_review": true,
           "notes": [
             "lookup: shorthand"
           ]
         },
         "source": {
-          "p_model": 0.999,
-          "weakest": "hand",
-          "alternatives": [],
+          "p_model": 0.855,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "none",
+              "p": 0.073
+            },
+            {
+              "text": "hand",
+              "p": 0.055
+            }
+          ],
           "p_check": 1.0,
-          "score": 0.999,
-          "needs_review": false,
+          "score": 0.855,
+          "needs_review": true,
           "notes": []
         },
         "lot": {
@@ -153,11 +164,16 @@
           "notes": []
         },
         "stamp": {
-          "p_model": 0.988,
+          "p_model": 0.945,
           "weakest": "stamp",
-          "alternatives": [],
+          "alternatives": [
+            {
+              "text": "signature",
+              "p": 0.032
+            }
+          ],
           "p_check": 1.0,
-          "score": 0.988,
+          "score": 0.945,
           "needs_review": false,
           "notes": []
         }
@@ -172,8 +188,10 @@
       "date_iso": "1992-08-20",
       "date_precision": "day",
       "date_other_readings": [],
-      "source": "handwritten",
+      "source": "sticker",
       "vaccine_raw": "DiTePer + Potio",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "DTP-IPV",
       "lot": null,
@@ -189,9 +207,7 @@
           "p_check": 1.0,
           "score": 1.0,
           "needs_review": false,
-          "notes": [
-            "second reading agrees"
-          ]
+          "notes": []
         },
         "vaccine": {
           "p_model": 1.0,
@@ -206,7 +222,7 @@
         },
         "source": {
           "p_model": 1.0,
-          "weakest": "hand",
+          "weakest": "st",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -260,8 +276,10 @@
       "date_iso": "1992-10-22",
       "date_precision": "day",
       "date_other_readings": [],
-      "source": "handwritten",
+      "source": "sticker",
       "vaccine_raw": "DiTePer + Potio",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "DTP-IPV",
       "lot": null,
@@ -294,7 +312,7 @@
         },
         "source": {
           "p_model": 1.0,
-          "weakest": "hand",
+          "weakest": "st",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -348,8 +366,10 @@
       "date_iso": "1993-11-05",
       "date_precision": "day",
       "date_other_readings": [],
-      "source": "handwritten",
+      "source": "sticker",
       "vaccine_raw": "DTP-Potio",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "DTP-IPV",
       "lot": null,
@@ -359,36 +379,36 @@
       "flags": [],
       "confidence": {
         "date": {
-          "p_model": 0.68,
+          "p_model": 0.616,
           "weakest": "1",
           "alternatives": [
             {
               "text": ".",
-              "p": 0.32
+              "p": 0.384
             }
           ],
           "p_check": 1.0,
-          "score": 0.68,
+          "score": 0.616,
           "needs_review": true,
           "notes": [
             "second reading agrees"
           ]
         },
         "vaccine": {
-          "p_model": 0.851,
+          "p_model": 0.737,
           "weakest": "D",
           "alternatives": [
             {
               "text": "B",
-              "p": 0.095
+              "p": 0.2
             },
             {
               "text": "ST",
-              "p": 0.042
+              "p": 0.05
             }
           ],
           "p_check": 0.95,
-          "score": 0.808,
+          "score": 0.7,
           "needs_review": true,
           "notes": [
             "lookup: shorthand"
@@ -396,7 +416,7 @@
         },
         "source": {
           "p_model": 1.0,
-          "weakest": "hand",
+          "weakest": "st",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -450,8 +470,10 @@
       "date_iso": "1997-09-12",
       "date_precision": "day",
       "date_other_readings": [],
-      "source": "handwritten",
+      "source": "sticker",
       "vaccine_raw": "DTPa-dPV",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": null,
       "lot": null,
@@ -464,7 +486,7 @@
       "confidence": {
         "date": {
           "p_model": 1.0,
-          "weakest": "9",
+          "weakest": "1",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -474,19 +496,19 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.8,
+          "p_model": 0.801,
           "weakest": "-d",
           "alternatives": [
             {
               "text": "-",
-              "p": 0.078
-            },
-            {
-              "text": "+",
-              "p": 0.052
+              "p": 0.067
             },
             {
               "text": "-c",
+              "p": 0.057
+            },
+            {
+              "text": "+",
               "p": 0.043
             }
           ],
@@ -500,7 +522,7 @@
         },
         "source": {
           "p_model": 1.0,
-          "weakest": "hand",
+          "weakest": "st",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -554,8 +576,10 @@
       "date_iso": "2006-10-03",
       "date_precision": "day",
       "date_other_readings": [],
-      "source": "handwritten",
+      "source": "sticker",
       "vaccine_raw": "dT",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "dT",
       "lot": null,
@@ -565,38 +589,38 @@
       "flags": [],
       "confidence": {
         "date": {
-          "p_model": 1.0,
+          "p_model": 0.999,
           "weakest": "0",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 1.0,
+          "score": 0.999,
           "needs_review": false,
           "notes": [
             "second reading agrees"
           ]
         },
         "vaccine": {
-          "p_model": 0.869,
+          "p_model": 0.923,
           "weakest": "dT",
           "alternatives": [
             {
               "text": "d",
-              "p": 0.131
+              "p": 0.077
             }
           ],
           "p_check": 0.95,
-          "score": 0.826,
+          "score": 0.877,
           "needs_review": true,
           "notes": [
             "lookup: shorthand"
           ]
         },
         "source": {
-          "p_model": 1.0,
-          "weakest": "hand",
+          "p_model": 0.999,
+          "weakest": "st",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 1.0,
+          "score": 0.999,
           "needs_review": false,
           "notes": []
         },
@@ -628,11 +652,11 @@
           "notes": []
         },
         "stamp": {
-          "p_model": 0.997,
+          "p_model": 0.988,
           "weakest": "stamp",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.997,
+          "score": 0.988,
           "needs_review": false,
           "notes": []
         }
@@ -643,58 +667,70 @@
       "page": 2,
       "row": 7,
       "section": "dtp_polio",
-      "date_raw": "22.5.2017",
+      "date_raw": "22.05.2017",
       "date_iso": "2017-05-22",
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "Boostrix® dTpa Lot: AC37B514BA EXP: 11.2018",
+      "brand_raw": "Boostrix®",
+      "crossed_out": null,
       "product": "Boostrix",
       "vaccine_code": "dTpa",
       "lot": null,
       "expiry_raw": null,
       "dose_note": null,
-      "stamp": "stamp",
-      "flags": [],
+      "stamp": "signature_only",
+      "flags": [
+        "no_stamp"
+      ],
       "confidence": {
         "date": {
-          "p_model": 0.093,
-          "weakest": "5",
+          "p_model": 0.875,
+          "weakest": "0",
           "alternatives": [
             {
-              "text": "0",
-              "p": 0.907
+              "text": "5",
+              "p": 0.125
             }
           ],
           "p_check": 1.0,
-          "score": 0.093,
+          "score": 0.875,
           "needs_review": true,
           "notes": [
             "second reading agrees"
           ]
         },
         "vaccine": {
-          "p_model": 0.734,
-          "weakest": "T",
+          "p_model": 0.716,
+          "weakest": "Boost",
           "alternatives": [
             {
-              "text": "TP",
-              "p": 0.251
+              "text": "d",
+              "p": 0.147
+            },
+            {
+              "text": "dT",
+              "p": 0.087
+            },
+            {
+              "text": "Bo",
+              "p": 0.047
             }
           ],
           "p_check": 1.0,
-          "score": 0.734,
+          "score": 0.716,
           "needs_review": true,
           "notes": [
             "lookup: exact"
           ]
         },
         "source": {
-          "p_model": 0.978,
+          "p_model": 0.998,
           "weakest": "st",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.978,
+          "score": 0.998,
           "needs_review": false,
           "notes": []
         },
@@ -726,17 +762,21 @@
           "notes": []
         },
         "stamp": {
-          "p_model": 0.952,
-          "weakest": "stamp",
+          "p_model": 0.173,
+          "weakest": "signature",
           "alternatives": [
             {
-              "text": "signature",
-              "p": 0.047
+              "text": "stamp",
+              "p": 0.682
+            },
+            {
+              "text": "none",
+              "p": 0.144
             }
           ],
           "p_check": 1.0,
-          "score": 0.952,
-          "needs_review": false,
+          "score": 0.173,
+          "needs_review": true,
           "notes": []
         }
       }
@@ -752,6 +792,8 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "MMR-dl",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "MMR",
       "lot": null,
@@ -772,11 +814,11 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.998,
+          "p_model": 0.997,
           "weakest": "MM",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.998,
+          "score": 0.997,
           "needs_review": false,
           "notes": [
             "lookup: exact",
@@ -784,24 +826,24 @@
           ]
         },
         "source": {
-          "p_model": 0.227,
+          "p_model": 0.048,
           "weakest": "st",
           "alternatives": [
             {
+              "text": "none",
+              "p": 0.103
+            },
+            {
               "text": "MM",
-              "p": 0.115
+              "p": 0.064
             },
             {
-              "text": "St",
-              "p": 0.08
-            },
-            {
-              "text": "Dr",
-              "p": 0.034
+              "text": "null",
+              "p": 0.038
             }
           ],
           "p_check": 1.0,
-          "score": 0.227,
+          "score": 0.048,
           "needs_review": true,
           "notes": []
         },
@@ -833,11 +875,11 @@
           "notes": []
         },
         "stamp": {
-          "p_model": 0.984,
+          "p_model": 0.991,
           "weakest": "stamp",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.984,
+          "score": 0.991,
           "needs_review": false,
           "notes": []
         }
@@ -854,6 +896,8 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "MMR",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "MMR",
       "lot": null,
@@ -874,32 +918,32 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.864,
+          "p_model": 0.904,
           "weakest": "MM",
           "alternatives": [
             {
               "text": "mm",
-              "p": 0.094
+              "p": 0.072
             },
             {
               "text": "m",
-              "p": 0.042
+              "p": 0.024
             }
           ],
           "p_check": 1.0,
-          "score": 0.864,
-          "needs_review": true,
+          "score": 0.904,
+          "needs_review": false,
           "notes": [
             "lookup: exact",
             "de/en"
           ]
         },
         "source": {
-          "p_model": 0.998,
+          "p_model": 1.0,
           "weakest": "st",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.998,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
@@ -952,6 +996,8 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "FSME-Immun® 0,5 ml",
+      "brand_raw": "FSME-Immun® 0,5 ml",
+      "crossed_out": null,
       "product": "FSME-Immun",
       "vaccine_code": "TBE",
       "lot": null,
@@ -961,38 +1007,38 @@
       "flags": [],
       "confidence": {
         "date": {
-          "p_model": 0.726,
+          "p_model": 0.78,
           "weakest": "/",
           "alternatives": [
             {
               "text": ".",
-              "p": 0.257
+              "p": 0.201
             }
           ],
           "p_check": 1.0,
-          "score": 0.726,
+          "score": 0.78,
           "needs_review": true,
           "notes": [
-            "second reading agrees"
+            "second reading could not read a full date ('3.4/5'): check the photo"
           ]
         },
         "vaccine": {
-          "p_model": 0.991,
+          "p_model": 0.988,
           "weakest": "Im",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.991,
+          "score": 0.988,
           "needs_review": false,
           "notes": [
             "lookup: exact"
           ]
         },
         "source": {
-          "p_model": 1.0,
+          "p_model": 0.999,
           "weakest": "st",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 1.0,
+          "score": 0.999,
           "needs_review": false,
           "notes": []
         },
@@ -1045,6 +1091,8 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "FSME-Immun® 0,5 ml",
+      "brand_raw": "FSME-Immun® 0,5 ml",
+      "crossed_out": null,
       "product": "FSME-Immun",
       "vaccine_code": "TBE",
       "lot": null,
@@ -1127,12 +1175,16 @@
       "page": 4,
       "row": 3,
       "section": "tbe",
-      "date_raw": "19.1.16",
-      "date_iso": "2016-01-19",
+      "date_raw": "19.11.16",
+      "date_iso": "2016-11-19",
       "date_precision": "day",
-      "date_other_readings": [],
+      "date_other_readings": [
+        "19.01.2016 (second reading)"
+      ],
       "source": "handwritten",
       "vaccine_raw": "FSME Immun",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": "FSME-Immun",
       "vaccine_code": "TBE",
       "lot": null,
@@ -1142,48 +1194,56 @@
       "flags": [],
       "confidence": {
         "date": {
-          "p_model": 0.515,
-          "weakest": ".",
+          "p_model": 0.589,
+          "weakest": "1",
           "alternatives": [
             {
-              "text": "1",
-              "p": 0.485
+              "text": ".",
+              "p": 0.411
             }
           ],
-          "p_check": 1.0,
-          "score": 0.515,
+          "p_check": 0.5,
+          "score": 0.294,
           "needs_review": true,
           "notes": [
-            "second reading agrees"
+            "second reading '19.1.16' = 19.01.2016: the readings disagree, check the photo"
           ]
         },
         "vaccine": {
-          "p_model": 0.975,
+          "p_model": 0.973,
           "weakest": " Immun",
           "alternatives": [
             {
               "text": " Imm",
-              "p": 0.023
+              "p": 0.024
             }
           ],
           "p_check": 1.0,
-          "score": 0.975,
+          "score": 0.973,
           "needs_review": false,
           "notes": [
             "lookup: exact"
           ]
         },
         "source": {
-          "p_model": 0.757,
+          "p_model": 0.768,
           "weakest": "hand",
           "alternatives": [
             {
               "text": "st",
-              "p": 0.238
+              "p": 0.106
+            },
+            {
+              "text": "written",
+              "p": 0.085
+            },
+            {
+              "text": "none",
+              "p": 0.022
             }
           ],
           "p_check": 1.0,
-          "score": 0.757,
+          "score": 0.768,
           "needs_review": true,
           "notes": []
         },
@@ -1215,11 +1275,16 @@
           "notes": []
         },
         "stamp": {
-          "p_model": 1.0,
+          "p_model": 0.973,
           "weakest": "stamp",
-          "alternatives": [],
+          "alternatives": [
+            {
+              "text": "none",
+              "p": 0.023
+            }
+          ],
           "p_check": 1.0,
-          "score": 1.0,
+          "score": 0.973,
           "needs_review": false,
           "notes": []
         }
@@ -1235,11 +1300,13 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Enerix®-B 20 Hepatitis B",
+      "vaccine_raw": "Hepatitis B Enerix®-B 20",
+      "brand_raw": "Enerix®-B 20",
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "HepB",
-      "lot": "AHBV B611AE",
-      "expiry_raw": "02.2006",
+      "lot": null,
+      "expiry_raw": null,
       "dose_note": null,
       "stamp": "stamp",
       "flags": [],
@@ -1256,96 +1323,81 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.538,
-          "weakest": "E",
-          "alternatives": [
-            {
-              "text": "En",
-              "p": 0.233
-            },
-            {
-              "text": "Eng",
-              "p": 0.228
-            }
-          ],
+          "p_model": 0.998,
+          "weakest": "H",
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.538,
-          "needs_review": true,
+          "score": 0.998,
+          "needs_review": false,
           "notes": [
             "lookup: exact",
             "de/en"
           ]
         },
         "source": {
-          "p_model": 0.34,
+          "p_model": 0.015,
           "weakest": "st",
           "alternatives": [
             {
               "text": "E",
-              "p": 0.266
+              "p": 0.556
             },
             {
               "text": "St",
-              "p": 0.102
+              "p": 0.038
             },
             {
               "text": "lot",
-              "p": 0.037
+              "p": 0.036
             }
           ],
           "p_check": 1.0,
-          "score": 0.34,
+          "score": 0.015,
           "needs_review": true,
           "notes": []
         },
         "lot": {
-          "p_model": 0.643,
-          "weakest": "BV",
-          "alternatives": [
-            {
-              "text": "B",
-              "p": 0.356
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.643,
-          "needs_review": true,
+          "score": 1.0,
+          "needs_review": false,
           "notes": []
         },
         "expiry": {
-          "p_model": 0.98,
-          "weakest": "0",
-          "alternatives": [
-            {
-              "text": "EXP",
-              "p": 0.02
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.98,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.993,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.993,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 0.942,
+          "p_model": 0.922,
           "weakest": "stamp",
           "alternatives": [
             {
               "text": "signature",
-              "p": 0.03
+              "p": 0.036
+            },
+            {
+              "text": "st",
+              "p": 0.025
             }
           ],
           "p_check": 1.0,
-          "score": 0.942,
+          "score": 0.922,
           "needs_review": false,
           "notes": []
         }
@@ -1361,11 +1413,13 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Enerix®-B 20 Hepatitis B",
+      "vaccine_raw": "Hepatitis B Enerix®-B 20",
+      "brand_raw": "Enerix®-B 20",
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "HepB",
-      "lot": "AHBV B698AB",
-      "expiry_raw": "07.2006",
+      "lot": null,
+      "expiry_raw": null,
       "dose_note": null,
       "stamp": "stamp",
       "flags": [],
@@ -1382,11 +1436,11 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.999,
-          "weakest": "E",
+          "p_model": 1.0,
+          "weakest": "H",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 1.0,
           "needs_review": false,
           "notes": [
             "lookup: exact",
@@ -1403,17 +1457,17 @@
           "notes": []
         },
         "lot": {
-          "p_model": 0.982,
-          "weakest": "BV",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.982,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "expiry": {
-          "p_model": 1.0,
-          "weakest": ".",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -1421,8 +1475,8 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 1.0,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -1451,6 +1505,8 @@
       "date_other_readings": [],
       "source": "handwritten",
       "vaccine_raw": "Comirnaty Ch. FE2083",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": "Comirnaty",
       "vaccine_code": "COVID-19",
       "lot": null,
@@ -1471,51 +1527,55 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.723,
+          "p_model": 0.829,
           "weakest": "ir",
           "alternatives": [
             {
               "text": "im",
-              "p": 0.219
+              "p": 0.136
             },
             {
               "text": "irm",
-              "p": 0.051
+              "p": 0.031
             }
           ],
           "p_check": 1.0,
-          "score": 0.723,
+          "score": 0.829,
           "needs_review": true,
           "notes": [
             "lookup: exact"
           ]
         },
         "source": {
-          "p_model": 0.703,
-          "weakest": "written",
+          "p_model": 0.668,
+          "weakest": "hand",
           "alternatives": [
             {
-              "text": "writing",
-              "p": 0.297
+              "text": "st",
+              "p": 0.272
+            },
+            {
+              "text": "written",
+              "p": 0.05
             }
           ],
           "p_check": 1.0,
-          "score": 0.703,
+          "score": 0.668,
           "needs_review": true,
           "notes": []
         },
         "lot": {
-          "p_model": 0.996,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.996,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "expiry": {
-          "p_model": 1.0,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -1523,20 +1583,20 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.999,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 1.0,
+          "p_model": 0.999,
           "weakest": "stamp",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 1.0,
+          "score": 0.999,
           "needs_review": false,
           "notes": []
         }
@@ -1553,6 +1613,8 @@
       "date_other_readings": [],
       "source": "handwritten",
       "vaccine_raw": "Comirnaty Ch. FF0680",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": "Comirnaty",
       "vaccine_code": "COVID-19",
       "lot": null,
@@ -1563,7 +1625,7 @@
       "confidence": {
         "date": {
           "p_model": 1.0,
-          "weakest": ".",
+          "weakest": "1",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -1593,8 +1655,8 @@
           "notes": []
         },
         "lot": {
-          "p_model": 1.0,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -1602,8 +1664,8 @@
           "notes": []
         },
         "expiry": {
-          "p_model": 1.0,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -1611,8 +1673,8 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 1.0,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,

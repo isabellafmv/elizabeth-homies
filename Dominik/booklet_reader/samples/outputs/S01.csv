@@ -1,7 +1,3 @@
 booklet_id,page,row,section,date_raw,date_iso,date_precision,date_score,date_alternatives,date_other_readings,vaccine_raw,vaccine_code,product,vaccine_score,source,lot,lot_score,expiry_raw,dose_note,stamp,flags,needs_review,notes
-S01,1,1,other,12.06.2026,2026-06-12,day,1.0,,,"Infanrix hexa®
-DTaP-IPV-Hib-HepB
-Ch.-B.: AH4200A",DTPa-IPV-Hib-HBV,Infanrix hexa,0.995,sticker,AH4200A,1.0,,1,stamp,dose_number_noted,True,no date of birth: dates not checked against birth | second reading agrees | lookup: exact
-S01,1,2,other,12/8/26,2026-08-12,day,1.0,,,"Infanrix hexa®
-DTaP-IPV-Hib-HepB
-Ch.-B.: AH4213B",DTPa-IPV-Hib-HBV,Infanrix hexa,1.0,sticker,AH4213B,1.0,,2,stamp,dose_number_noted,False,not 12.08.1926 (two-digit year): DTPa-IPV-Hib-HBV did not exist before 2000-01 | no date of birth: dates not checked against birth | second reading agrees | lookup: exact
+S01,1,1,other,12.06.2026,2026-06-12,day,1.0,,,DTaP-IPV-Hib-HepB Infanrix hexa®,DTPa-IPV-Hib-HBV,Infanrix hexa,0.996,sticker,AH4200A,1.0,,1,stamp,dose_number_noted,True,lookup: exact
+S01,1,2,other,12/8/26,2026-08-12,day,1.0,,,DTaP-IPV-Hib-HepB Infanrix hexa®,DTPa-IPV-Hib-HBV,Infanrix hexa,1.0,sticker,AH4213B,1.0,,2,stamp,dose_number_noted,False,second reading agrees | lookup: exact

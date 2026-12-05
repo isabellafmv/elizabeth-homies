@@ -28,9 +28,11 @@
       ],
       "source": "sticker",
       "vaccine_raw": "AFLURIA® 2017/2018",
+      "brand_raw": "AFLURIA®",
+      "crossed_out": null,
       "product": null,
       "vaccine_code": null,
-      "lot": "38102",
+      "lot": null,
       "expiry_raw": null,
       "dose_note": null,
       "stamp": "signature_only",
@@ -40,16 +42,16 @@
       ],
       "confidence": {
         "date": {
-          "p_model": 0.956,
+          "p_model": 0.946,
           "weakest": "7",
           "alternatives": [
             {
               "text": "6",
-              "p": 0.036
+              "p": 0.047
             }
           ],
           "p_check": 0.5,
-          "score": 0.478,
+          "score": 0.473,
           "needs_review": true,
           "notes": [
             "no date of birth: dates not checked against birth",
@@ -58,9 +60,14 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.971,
-          "weakest": "UR",
-          "alternatives": [],
+          "p_model": 0.881,
+          "weakest": " ",
+          "alternatives": [
+            {
+              "text": "\",\n",
+              "p": 0.118
+            }
+          ],
           "p_check": 0.0,
           "score": 0.0,
           "needs_review": true,
@@ -70,79 +77,65 @@
           ]
         },
         "source": {
-          "p_model": 0.383,
+          "p_model": 0.01,
           "weakest": "st",
           "alternatives": [
             {
               "text": "A",
-              "p": 0.192
+              "p": 0.538
             },
             {
-              "text": "St",
-              "p": 0.114
-            },
-            {
-              "text": "lot",
-              "p": 0.026
+              "text": "2",
+              "p": 0.022
             }
           ],
           "p_check": 1.0,
-          "score": 0.383,
+          "score": 0.01,
           "needs_review": true,
           "notes": []
         },
         "lot": {
-          "p_model": 0.878,
-          "weakest": ".:",
-          "alternatives": [
-            {
-              "text": ".",
-              "p": 0.094
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.878,
-          "needs_review": true,
+          "score": 1.0,
+          "needs_review": false,
           "notes": []
         },
         "expiry": {
-          "p_model": 0.387,
-          "weakest": " null",
-          "alternatives": [
-            {
-              "text": " \"",
-              "p": 0.598
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.387,
-          "needs_review": true,
+          "score": 1.0,
+          "needs_review": false,
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.982,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.982,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 0.863,
+          "p_model": 0.864,
           "weakest": "signature",
           "alternatives": [
             {
-              "text": "none",
-              "p": 0.079
+              "text": "stamp",
+              "p": 0.081
             },
             {
-              "text": "stamp",
-              "p": 0.057
+              "text": "none",
+              "p": 0.054
             }
           ],
           "p_check": 1.0,
-          "score": 0.863,
+          "score": 0.864,
           "needs_review": true,
           "notes": []
         }
@@ -158,10 +151,12 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Vaxigrip Tetra®\n2018/2019\nCh.-B.: R3J404V\n6411-c",
+      "vaccine_raw": "Vaxigrip Tetra® 2018/2019",
+      "brand_raw": "Vaxigrip Tetra®",
+      "crossed_out": null,
       "product": "Vaxigrip Tetra",
       "vaccine_code": "Influenza",
-      "lot": "R3J404V 6411-c",
+      "lot": null,
       "expiry_raw": null,
       "dose_note": null,
       "stamp": "signature_only",
@@ -170,11 +165,11 @@
       ],
       "confidence": {
         "date": {
-          "p_model": 0.996,
+          "p_model": 0.997,
           "weakest": "2",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.996,
+          "score": 0.997,
           "needs_review": true,
           "notes": [
             "no date of birth: dates not checked against birth",
@@ -183,77 +178,63 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.893,
+          "p_model": 0.879,
           "weakest": "ig",
           "alternatives": [
             {
               "text": "g",
-              "p": 0.103
+              "p": 0.116
             }
           ],
           "p_check": 1.0,
-          "score": 0.893,
+          "score": 0.879,
           "needs_review": true,
           "notes": [
             "lookup: exact"
           ]
         },
         "source": {
-          "p_model": 0.986,
+          "p_model": 1.0,
           "weakest": "st",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.986,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "lot": {
-          "p_model": 0.156,
-          "weakest": " ",
-          "alternatives": [
-            {
-              "text": "\",\n",
-              "p": 0.521
-            },
-            {
-              "text": "\\n",
-              "p": 0.323
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.156,
-          "needs_review": true,
+          "score": 1.0,
+          "needs_review": false,
           "notes": []
         },
         "expiry": {
-          "p_model": 0.993,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.993,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.975,
-          "weakest": " null",
-          "alternatives": [
-            {
-              "text": " \"",
-              "p": 0.024
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.975,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 0.979,
+          "p_model": 0.995,
           "weakest": "signature",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.979,
+          "score": 0.995,
           "needs_review": false,
           "notes": []
         }
@@ -265,14 +246,16 @@
       "row": 3,
       "section": "influenza",
       "date_raw": "1. Okt. 2019",
-      "date_iso": null,
-      "date_precision": "unreadable",
+      "date_iso": "2019-10-01",
+      "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Vaxigrip Tetra®\n2019/2020\nCh.-B.: 136081V\n6411-d",
+      "vaccine_raw": "Vaxigrip Tetra® 2019/2020",
+      "brand_raw": "Vaxigrip Tetra®",
+      "crossed_out": null,
       "product": "Vaxigrip Tetra",
       "vaccine_code": "Influenza",
-      "lot": "136081V 6411-d",
+      "lot": null,
       "expiry_raw": null,
       "dose_note": null,
       "stamp": "signature_only",
@@ -281,28 +264,28 @@
       ],
       "confidence": {
         "date": {
-          "p_model": 0.772,
+          "p_model": 0.61,
           "weakest": " O",
           "alternatives": [
             {
               "text": "1",
-              "p": 0.083
+              "p": 0.258
             },
             {
               "text": "0",
-              "p": 0.053
+              "p": 0.056
             },
             {
               "text": " ",
-              "p": 0.037
+              "p": 0.029
             }
           ],
-          "p_check": 0.0,
-          "score": 0.0,
+          "p_check": 1.0,
+          "score": 0.61,
           "needs_review": true,
           "notes": [
-            "date format not recognised: '1. Okt. 2019'",
             "no date of birth: dates not checked against birth",
+            "second reading agrees",
             "low-resolution photo (610x327 px): check the date in the booklet or take a closer photo"
           ]
         },
@@ -327,29 +310,29 @@
           "notes": []
         },
         "lot": {
-          "p_model": 0.995,
-          "weakest": " ",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.995,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "expiry": {
-          "p_model": 0.999,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.999,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },

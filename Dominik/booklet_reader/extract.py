@@ -796,17 +796,18 @@ def mark_corrected(r: dict, photo_entries: list[Entry], dob: date | None, page_r
             rest = rest.replace(raw, " ") if d == new_day else rest
         rest = rest.strip(" /")
         old = [rest] if re.search(r"\d", rest) else []
-    # The model sometimes writes two neighbouring cells as one "struck" cell ("12.4.99 / 17.5.99"
-    # for two FSME doses). Then the "old" date is another row's date on this page: no correction.
-    others = {dates.resolve(x.get("date_as_written") or "", dob)[0] for x in page_rows if x is not r}
-    if any(d in others for raw, d in found if d and d != new_day):
+    word = (r.get("vaccine_first_word") or "").strip().lower()[:6]
+    same = [e for e in photo_entries if e.source != Source.unknown and word and word in (e.vaccine_raw or "").lower()]
+    # The second reading sometimes folds two neighbouring rows into one "struck" cell
+    # ("12.4.99 / 17.5.99" for two FSME doses): it then lists fewer rows than the main reading,
+    # and the old and the new date are each the date of a different row. No correction.
+    old_days = {d for raw, d in found if d and d != new_day}
+    if len(page_rows) < len(photo_entries) and new_day and any(
+            a is not b and a.date_iso in old_days and b.date_iso == new_day for a in same for b in same):
         return []
     crossed = " ".join(old) or None
     hits = []
-    word = (r.get("vaccine_first_word") or "").strip().lower()[:6]
-    for e in photo_entries:
-        if e.source == Source.unknown or not word or word not in (e.vaccine_raw or "").lower():
-            continue
+    for e in same:
         if not (e.date_iso in cell_days or (new_raw and same_row_date(e.date_raw, new_raw, dob))):
             continue
         if Flag.corrected not in e.flags:
@@ -834,8 +835,9 @@ def date_pass(ph: Photo, photo: int, data: dict | None, photo_entries: list[Entr
     without a placeholder."""
     if data is None:
         return []
-    handled = {id(r): mark_corrected(r, photo_entries, dob, pg.get("rows", [])) for pg in data.get("pages", [])
-               for r in pg.get("rows", []) if r.get("date_struck_through")}
+    handled = {id(r): mark_corrected(r, [e for e in photo_entries if e.page == 2 * photo + 1 + pi], dob,
+                                     pg.get("rows", []))
+               for pi, pg in enumerate(data.get("pages", [])) for r in pg.get("rows", []) if r.get("date_struck_through")}
     corrected = {id(e) for hits in handled.values() for e in hits}
     # Rows of a corrected cell are settled: neither compared again nor reported as skipped.
     unmatched, absorbers = [e for e in photo_entries if id(e) not in corrected], list(absorb)

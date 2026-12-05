@@ -1,0 +1,7 @@
+booklet_id,page,row,section,date_raw,date_iso,date_precision,date_score,date_alternatives,date_other_readings,vaccine_raw,vaccine_code,product,vaccine_score,source,lot,lot_score,expiry_raw,dose_note,stamp,flags,needs_review,notes
+S22,1,1,other,07.02.2022,2022-02-07,day,0.981,,,MMR 1. M-M-RvaxPro®,MMR,M-M-RvaxPro,1.0,sticker,,1.0,,,signature_only,no_stamp,True,second reading agrees | lookup: exact
+S22,1,2,other,07.02.2022,2022-02-07,day,1.0,,,Varicella 1. Varilrix®,VZV,Varilrix,0.988,sticker,,1.0,,,signature_only,no_stamp,False,second reading agrees | lookup: exact
+S22,1,3,other,14.03.2022,2022-03-14,day,1.0,,,MMR 2. M-M-RvaxPro®,MMR,M-M-RvaxPro,1.0,sticker,,1.0,,,signature_only,no_stamp,False,second reading agrees | lookup: exact
+S22,2,1,other,14/03/2022,2022-03-14,day,0.9,.:0.1,,Varicella 2. Varilrix®,VZV,Varilrix,1.0,sticker,,1.0,,,signature_only,no_stamp,False,second reading agrees | lookup: exact
+S22,2,2,other,06.05. 2023 08.05. 2023,,unreadable,1.0,,06.05. 2023 (crossed out) | 08.05. 2023 (new date),Hepatitis A 1. Havrix® 1440,HepA,Havrix,1.0,sticker,,1.0,,,signature_only,corrected;no_stamp,True,"date cell corrected ('06.05. 2023 08.05. 2023', struck through: 06.05. 2023): check which date counts | lookup: exact | date cell corrected ('06.05. 2023 08.05. 2023', struck through: 06.05. 2023): check which date counts"
+S22,2,3,other,13. Nov. 2023,2023-11-13,day,0.54,0:0.46,,Hepatitis A 2. Havrix® 1440,HepA,Havrix,1.0,sticker,,1.0,,,signature_only,no_stamp,True,second reading agrees | lookup: exact
