@@ -693,6 +693,13 @@ button.chip.pharmacy b.empty { color: var(--ink-3); font-weight: 400; }
   animation: pscan-sweep 1.8s ease-in-out infinite alternate; }
 @keyframes pscan-sweep { from { top: 4px; } to { top: calc(100% - 7px); } }
 @media (prefers-reduced-motion: reduce) { .pscan-scanline span { animation: none; top: 50%; } }
+/* The same animation in the counter flow while the booklet is read (FlowScreens.tsx) */
+.reading-wait { text-align: center; margin: 8px 0 4px; }
+.reading-note { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
+.reading-note .hint { margin: 0; }
+.pscan-scanline.mini { width: 44px; height: 30px; margin: 0; flex: none; border-width: 1.5px; border-radius: 4px;
+  background: repeating-linear-gradient(transparent 0 5px, var(--grey-soft) 5px 6px); }
+.pscan-scanline.mini span { height: 2px; box-shadow: 0 0 6px 2px rgba(52, 179, 108, .45); animation-duration: 1.2s; }
 
 /* The verdict: one colour per answer, always with words (never colour alone) */
 .pscan-verdict { border-left: 8px solid var(--grey); }
