@@ -274,5 +274,11 @@
   "pt_covid_recommended_65": "Dès 65 ans, le risque d'une forme grave de Covid-19 est plus élevé. Une dose en automne/hiver vous protège.",
   "pt_dtp_booster_schedule": "Le rappel maintient la protection contre le tétanos et la diphtérie. Dès 65 ans, il faut le faire plus souvent, tous les 10 ans.",
   "pt_rsv_recommended_75": "Dès 75 ans, le VRS peut provoquer des infections respiratoires graves. Une dose protège. L'assurance de base ne la rembourse pas actuellement.",
-  "pt_pneumo_recommended_65": "Recommandé dès 65 ans : une vaccination unique contre les pneumocoques, qui peuvent provoquer des pneumonies."
+  "pt_pneumo_recommended_65": "Recommandé dès 65 ans : une vaccination unique contre les pneumocoques, qui peuvent provoquer des pneumonies.",
+  "stop_under16": "Moins de 16 ans : vaccination en pharmacie uniquement sur prescription médicale.",
+  "stop_severe_reaction": "Réaction grave à une vaccination antérieure : contre-indication possible (anaphylaxie). Ne pas vacciner ici, clarifier avec un médecin.",
+  "stop_acute_illness": "Malade aujourd'hui : en cas de maladie aiguë grave, la vaccination est reportée. Ne pas vacciner aujourd'hui.",
+  "coadmin_flu_hz": "Possible le même jour que {other} (à des sites d'injection différents).",
+  "coadmin_rsv_flu_covid": "Possible le même jour que {other}, ou avant ou après.",
+  "coadmin_unknown": "Le même jour que {other} : je ne sais pas, nos sources n'en disent rien. Merci de vérifier l'information professionnelle."
 }

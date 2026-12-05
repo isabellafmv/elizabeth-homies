@@ -28,7 +28,7 @@ export interface Session {
   autoNo: boolean // rehearsal shortcut (?skip=1): answer every question "no"
 }
 
-export const HARD_STOPS = ['pregnant', 'immunodeficiency', 'has_record']
+export const HARD_STOPS = ['pregnant', 'immunodeficiency', 'has_record', 'previous_severe_reaction', 'acute_illness_today']
 
 export const freshSession = (): Session => ({
   demo: null,

@@ -136,7 +136,7 @@ def test_changed_page_flags_the_rules_that_cite_it():
     p4 = next(p for p in new["D03"]["pages"] if p["page"] == 4)
     p4["text"] = p4["text"].replace("ärztlich angeordnet", "in der Apotheke verabreicht")
     found = {(f.change, tuple(f.passage.rule_ids)) for f in compare(docs(), new)}
-    assert ("quote_missing", ("stop.pregnancy",)) in found
+    assert ("quote_missing", ("stop.pregnancy", "stop.pregnancy_stated")) in found
 
 
 def test_moved_quote_is_reported_with_its_new_page():

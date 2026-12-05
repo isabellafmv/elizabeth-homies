@@ -1,0 +1,7 @@
+description: Man, 30 -> the pregnancy question is not asked (rule condition, not UI logic).
+source: D03 p.4; engine/rules/_hard_stops.yaml (stop.pregnancy)
+request:
+  profile: {canton: ZH}
+  facts: {age: 30, sex: m, has_record: "yes", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no", history: [{vaccine: dtp, date: "2000-01-01"}, {vaccine: dtp, date: "2005-01-01"}, {vaccine: dtp, date: "2010-01-01"}]}
+expect:
+  dtp: {missing_facts: {excludes: pregnant}}

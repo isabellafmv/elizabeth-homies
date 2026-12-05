@@ -1,0 +1,7 @@
+description: Anaphylactic reaction to an earlier vaccination -> contraindication -> doctor needed, never "may vaccinate".
+source: D01 p.43
+request:
+  profile: {canton: ZH}
+  facts: {age: 70, sex: m, has_record: "yes", immunodeficiency: "no", previous_severe_reaction: "yes", acute_illness_today: "no"}
+expect:
+  herpes_zoster: {status: doctor_needed, reasons.template: [stop_severe_reaction], may_vaccinate_here: false}

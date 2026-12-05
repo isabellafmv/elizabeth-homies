@@ -2,6 +2,9 @@
 
 A condition is {fact: <name>, <op>: <value>}. Evaluation returns True, False or
 None (= the fact is unknown). A list of conditions is an AND.
+
+"unknown" may be named as a value: {fact: sex, in: [f, unknown]} is True for an
+unknown sex instead of asking for it. Only a condition that names "unknown" sees it.
 """
 from __future__ import annotations
 
@@ -23,8 +26,14 @@ def _value(facts: dict[str, Any], name: str) -> Any:
     return None if v in (None, "unknown") else v
 
 
+def _names_unknown(target: Any) -> bool:
+    return target == "unknown" or (isinstance(target, list) and "unknown" in target)
+
+
 def check(cond: dict, facts: dict[str, Any]) -> bool | None:
     (op,) = [k for k in cond if k != "fact"]
+    if facts.get(cond["fact"]) == "unknown" and _names_unknown(cond[op]):
+        return OPS[op]("unknown", cond[op])
     v = _value(facts, cond["fact"])
     if v is None:
         return None

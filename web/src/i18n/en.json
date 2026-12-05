@@ -274,5 +274,11 @@
   "pt_covid_recommended_65": "From 65, the risk of severe COVID-19 is higher. One dose in autumn/winter protects you.",
   "pt_dtp_booster_schedule": "The booster keeps you protected against tetanus and diphtheria. From 65 it is needed more often, every 10 years.",
   "pt_rsv_recommended_75": "From 75, RSV can cause severe respiratory infections. One dose protects. Basic insurance does not pay for it at present.",
-  "pt_pneumo_recommended_65": "Recommended from 65: a single vaccination against pneumococci, which can cause pneumonia."
+  "pt_pneumo_recommended_65": "Recommended from 65: a single vaccination against pneumococci, which can cause pneumonia.",
+  "stop_under16": "Under 16: vaccination in the pharmacy only with a medical order.",
+  "stop_severe_reaction": "Severe reaction to an earlier vaccination: possible contraindication (anaphylaxis). Do not vaccinate here; refer to a doctor.",
+  "stop_acute_illness": "Acutely ill today: with a severe acute illness the vaccination is postponed. Do not vaccinate today.",
+  "coadmin_flu_hz": "Can be given at the same visit as {other} (at different injection sites).",
+  "coadmin_rsv_flu_covid": "Can be given at the same visit as {other}, or before or after it.",
+  "coadmin_unknown": "Same visit as {other}: I don't know, our sources say nothing about it. Please check the product information."
 }

@@ -20,14 +20,6 @@ import { freshSession, type BookletRow, type Decision, type Screen, type Session
 
 const restartTimer = () => ({ timerStart: performance.now(), timerStop: null })
 
-/** Sex is only used for the pregnancy question: male -> 'no'; otherwise asked, unless already answered. */
-function withSex(facts: Session['facts'], sex: Sex, answered: string[]): Session['facts'] {
-  const out = { ...facts }
-  if (sex === 'm') out.pregnant = 'no'
-  else if (!answered.includes('pregnant')) delete out.pregnant
-  return out
-}
-
 const rowsFrom = (entries: HistoryEntry[], autoConfirm = false): BookletRow[] => entries.map((entry) => ({
   entry,
   decision: !needsConfirmation(entry) ? 'certain' : autoConfirm ? 'confirmed' : 'pending',
@@ -45,7 +37,7 @@ function demoStart(c: DemoCase, skip: boolean): { session: Session; screen: Scre
       ...freshSession(),
       demo: c.id,
       entry,
-      facts: withSex({ has_record: c.hasRecord }, entry.sex, []),
+      facts: { has_record: c.hasRecord },
       rows,
       person: c.person,
       hasBooklet: rows.length > 0,
@@ -173,8 +165,9 @@ export default function App() {
       patch({ entry: { ...s.entry, error: true } })
       return
     }
-    // booklet = documentation present (D03 p.3)
-    patch({ facts: withSex({ ...s.facts, has_record: booklet ? 'yes' : 'no' }, s.entry.sex, s.answered), hasBooklet: booklet })
+    // booklet = documentation present (D03 p.3). Sex goes to the engine, which decides
+    // whether pregnancy is asked (engine/rules/_hard_stops.yaml).
+    patch({ facts: { ...s.facts, has_record: booklet ? 'yes' : 'no' }, hasBooklet: booklet })
     setScreen(booklet ? 'booklet' : 'questions')
   }
 
@@ -193,7 +186,6 @@ export default function App() {
       patch({ entry: { ...s.entry, error: true } })
       return
     }
-    patch({ facts: withSex(s.facts, s.entry.sex, s.answered) })
     setScreen('questions')
   }
   const decide = (i: number, d: Decision) => setS((prev) => ({

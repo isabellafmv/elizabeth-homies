@@ -274,5 +274,11 @@
   "pt_covid_recommended_65": "Dai 65 anni il rischio di un decorso grave di COVID-19 è più elevato. Una dose in autunno/inverno la protegge.",
   "pt_dtp_booster_schedule": "Il richiamo mantiene la protezione contro tetano e difterite. Dai 65 anni serve più spesso, ogni 10 anni.",
   "pt_rsv_recommended_75": "Dai 75 anni l'RSV può causare gravi infezioni respiratorie. Una dose protegge. L'assicurazione di base attualmente non la rimborsa.",
-  "pt_pneumo_recommended_65": "Raccomandata dai 65 anni: una vaccinazione unica contro gli pneumococchi, che possono causare polmoniti."
+  "pt_pneumo_recommended_65": "Raccomandata dai 65 anni: una vaccinazione unica contro gli pneumococchi, che possono causare polmoniti.",
+  "stop_under16": "Sotto i 16 anni: vaccinazione in farmacia solo con prescrizione medica.",
+  "stop_severe_reaction": "Reazione grave a una vaccinazione precedente: possibile controindicazione (anafilassi). Non vaccinare qui, chiarire con un medico.",
+  "stop_acute_illness": "Malato oggi: in caso di malattia acuta grave la vaccinazione va rinviata. Non vaccinare oggi.",
+  "coadmin_flu_hz": "Possibile nello stesso appuntamento di {other} (in sedi di iniezione diverse).",
+  "coadmin_rsv_flu_covid": "Possibile nello stesso appuntamento di {other}, oppure prima o dopo.",
+  "coadmin_unknown": "Nello stesso appuntamento di {other}: non lo so, le nostre fonti non ne parlano. Verificare l'informazione professionale."
 }

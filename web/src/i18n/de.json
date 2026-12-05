@@ -274,5 +274,11 @@
   "pt_covid_recommended_65": "Ab 65 ist das Risiko für einen schweren Covid-19-Verlauf erhöht. Eine Dosis im Herbst/Winter schützt Sie.",
   "pt_dtp_booster_schedule": "Die Auffrischimpfung hält den Schutz gegen Starrkrampf und Diphtherie aufrecht. Ab 65 braucht es sie häufiger, alle 10 Jahre.",
   "pt_rsv_recommended_75": "RSV kann ab 75 schwere Atemwegsinfekte auslösen. Eine Impfdosis schützt. Die Grundversicherung bezahlt sie zurzeit nicht.",
-  "pt_pneumo_recommended_65": "Ab 65 empfohlen: eine einmalige Impfung gegen Pneumokokken, die Lungenentzündungen auslösen können."
+  "pt_pneumo_recommended_65": "Ab 65 empfohlen: eine einmalige Impfung gegen Pneumokokken, die Lungenentzündungen auslösen können.",
+  "stop_under16": "Unter 16 Jahren: Impfung in der Apotheke nur mit ärztlicher Anordnung.",
+  "stop_severe_reaction": "Schwere Reaktion auf eine frühere Impfung: Kontraindikation möglich (Anaphylaxie). Nicht hier impfen, ärztlich abklären.",
+  "stop_acute_illness": "Heute akut krank: Bei einer schweren, akuten Erkrankung wird die Impfung verschoben. Heute nicht impfen.",
+  "coadmin_flu_hz": "Zusammen mit {other} am selben Termin möglich (an unterschiedlichen Körperstellen).",
+  "coadmin_rsv_flu_covid": "Zusammen mit {other} am selben Termin möglich, auch davor oder danach.",
+  "coadmin_unknown": "Zusammen mit {other} am selben Termin: Ich weiss es nicht, unsere Quellen sagen dazu nichts. Bitte Fachinformation prüfen."
 }
