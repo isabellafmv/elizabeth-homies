@@ -226,14 +226,30 @@ EMERGENCY = re.compile(rf"\b(notfall\w*|emergency|urgence|emergenza|adrenalin\w*
                        rf"\b{_MANAGE}\b.*\b{_ACUTE}|\b{_ACUTE}.*\b{_MANAGE}\b")
 
 
+def _in_german(question: str) -> str:
+    """The question in German (llm.to_german), or as asked if it is German, no model is set,
+    the translation failed or it changed the placeholders (nothing may be added or lost)."""
+    if question_language(question) == "de" or EMERGENCY.search(fold(question)):
+        return question
+    german = llm.to_german(question)
+    if not german or sorted(PLACEHOLDER.findall(german)) != sorted(PLACEHOLDER.findall(question)):
+        return question
+    return german
+
+
 def ask(req: AskRequest) -> AskResponse:
     if not hmac.compare_digest(sign(req.outgoing_text), req.token):
         raise NotPrepared
     lines = req.outgoing_text.split("\n")
     question = lines[0].removeprefix(QUESTION)
     earlier = [x.removeprefix(llm.EARLIER) for x in lines[1:]]
+    # A question in French, English or Italian takes the German path (search, answer, checks)
+    # and gets the same answer as in German; it is translated back at the end.
+    asked, outgoing = _in_german(question), req.outgoing_text
+    if asked != question:
+        outgoing = "\n".join([QUESTION + asked, *lines[1:]])
     # A follow-up that names no vaccine ("und bei Männern?") searches with the earlier questions.
-    topic_text = question if vaccines_in(question) or not earlier else " ".join([question, *earlier])
+    topic_text = asked if vaccines_in(asked) or not earlier else " ".join([asked, *earlier])
     # Rule questions may be sent too (background from the documents); the verdict itself
     # comes only from the rules in prepare, and a rule-like summary is dropped below.
     cites = _passages(_query(topic_text), 3)
@@ -243,7 +259,7 @@ def ask(req: AskRequest) -> AskResponse:
         out = _answer(cites)
         out.summary_note = Text(template="assistant_emergency")
         return out
-    res = llm.research(req.outgoing_text, cites, lambda terms: _passages(_query(terms), 3))
+    res = llm.research(outgoing, cites, lambda terms: _passages(_query(terms), 3))
     if res is None:  # no model configured: the passages are the answer, as before
         return _answer(cites)
     out = _answer(res.passages)
