@@ -45,8 +45,10 @@ back a CyberSeal-style review. Every point refers to code or a test.
 
 ### Summary model (`assistant/llm.py`, OpenRouter)
 
-- **What is sent:** the scrubbed question line exactly as shown in the preview ("Question: …") and the retrieved
-  passages from the public documents (D01–D05), plus a fixed system prompt. `tests/test_llm.py` asserts the exact
+- **What is sent:** the scrubbed question line exactly as shown in the preview ("Question: …") and passages
+  from the public documents (D01–D05), plus a fixed system prompt. The model may ask for up to two more searches
+  (3 calls at most); those run locally and only the passages they find are sent, with the model's own
+  search request echoed back to it. `tests/test_llm.py` asserts the exact
   request body. **What is not sent:** patient facts, booklet history, session values (names, birth date, lots),
   age band, canton, dose counts. The coarse context line was removed from the outgoing text for this reason.
 - **Zero data retention on every request:** each body carries `provider: {"zdr": true, "data_collection": "deny"}`,

@@ -52,17 +52,23 @@ For the pharmacist's extra questions at the counter.
 4. **Preview:** the UI shows "This is what leaves the pharmacy" (the exact outgoing
    text) with a Send button. Nothing is sent without it.
 5. **Answer only from retrieved passages, with citations.** No passage found → "I don't
-   know, check the product information" (and no model call). Never answers "may I vaccinate";
+   know, check the product information". Never answers "may I vaccinate";
    points to the result card instead. The verbatim passages ARE the answer.
-6. **Generate step (optional, `ASSISTANT_LLM=openrouter`, `assistant/llm.py`).** After Send, the
-   server may ask a model for a summary of the retrieved passages:
-   - **Sent:** the scrubbed question line of the signed outgoing text + the retrieved public
-     passages as `[P1]..[Pn]`, a fixed system prompt, `temperature: 0`, no streaming, 10 s timeout,
+6. **Generate step (optional, `ASSISTANT_LLM=openrouter`, `assistant/llm.py: research`).** After Send,
+   a model looks for the answer in the documents, in at most **3 rounds** (3 model calls):
+   - Round 1: the question + the passages BM25 found for it (possibly none). The model answers
+     with citations, replies `NO_ANSWER`, or asks `SEARCH: <German terms>`. The search runs
+     locally (BM25); only the new passages go back, numbered on (`[P4]`, ...). In round 3 it
+     may no longer search. If it answers, the answer is shown with **exactly the passages it
+     cites**, renumbered `[P1]..`; otherwise all passages found are shown (or "I don't know").
+   - **Sent:** the scrubbed question line of the signed outgoing text + public passages as
+     `[P1]..[Pn]` + the model's own search requests, a fixed system prompt, `temperature: 0`,
+     no streaming, 10 s timeout per call,
      `provider: {zdr: true, data_collection: "deny", only: ["mistral"], allow_fallbacks: false}`.
      **Not sent:** PatientFacts, history, session values, names, dates, the context line.
    - **Prompt:** answer only from the passages; cite every sentence; at most 3 sentences; the
      question's language; never whether this patient should/may/can be vaccinated, when, or
-     whether it's covered; otherwise exactly `NO_ANSWER`.
+     whether it's covered; search with `SEARCH:` while allowed, otherwise exactly `NO_ANSWER`.
    - **Validated deterministically** (`assistant/service.py: validate_summary`): dropped on
      `NO_ANSWER`, empty, a sentence without a citation, a citation id not sent, more than 3
      sentences, or wording the router reads as a rule answer (permission, schedule, due, coverage,

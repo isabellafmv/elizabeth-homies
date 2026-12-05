@@ -3,6 +3,7 @@
 A fake transport stands in for OpenRouter: no network, no key needed. Every failure
 mode must fall back to the verbatim passages; only a clean, cited, non-verdict
 summary is shown."""
+import copy
 import datetime as dt
 
 import pytest
@@ -21,16 +22,20 @@ P = [
 
 
 class Fake:
-    """Records every request; answers with `reply` (text), `status`, or raises `error`."""
+    """Records every request (a deep copy of the body). Answers with `reply` (text, or a list:
+    one per call, the last repeats), `status`, or raises `error` (from call `fail_at`, 1-based)."""
 
-    def __init__(self, reply="", status=200, error=None):
-        self.reply, self.status, self.error, self.calls = reply, status, error, []
+    def __init__(self, reply="", status=200, error=None, fail_at=1):
+        self.replies = reply if isinstance(reply, list) else [reply]
+        self.status, self.error, self.fail_at, self.calls = status, error, fail_at, []
 
     def post(self, url, headers, body, timeout):
-        self.calls.append({"url": url, "headers": headers, "body": body, "timeout": timeout})
-        if self.error:
+        self.calls.append({"url": url, "headers": headers, "body": copy.deepcopy(body), "timeout": timeout})
+        n = len(self.calls)
+        if self.error and n >= self.fail_at:
             raise self.error
-        return self.status, {"model": body["model"], "choices": [{"message": {"content": self.reply}}]}
+        text = self.replies[min(n, len(self.replies)) - 1]
+        return self.status, {"model": body["model"], "choices": [{"message": {"content": text}}]}
 
 
 @pytest.fixture
@@ -83,7 +88,8 @@ def test_exact_payload():
 def test_system_prompt_says_what_it_must():
     sp = llm.SYSTEM_PROMPT
     for phrase in ("only from the passages", "[P1]", "At most 3 sentences", "language of the question",
-                   "should, may or can be vaccinated", "covered", "reply exactly NO_ANSWER"):
+                   "should, may or can be vaccinated", "covered", "reply exactly NO_ANSWER",
+                   "SEARCH: <search terms>", "German search terms", "3 turns in all"):
         assert phrase in sp
 
 
@@ -97,7 +103,8 @@ def test_only_the_question_line_leaves(openrouter):
     assert prep.outgoing_text == "Question: [NAME], geb. [DATE]: warum wird die RSV-Impfung nicht vergütet?"
     (call,) = fake.calls
     user = call["body"]["messages"][1]["content"]
-    passages = "\n".join(f"[P{i}] {c.doc_id}, p. {c.page}: {c.quote}" for i, c in enumerate(res.citations, 1))
+    found = service._passages(service._query(prep.outgoing_text.removeprefix("Question: ")), 3)
+    passages = "\n".join(f"[P{i}] {c.doc_id}, p. {c.page}: {c.quote}" for i, c in enumerate(found, 1))
     assert user == f"{prep.outgoing_text}\n\nPassages:\n{passages}"
     for secret in ("Rochat", "1959", "4402312C", "2004", "Td-pur", "67", "65–69", "NE", "Context", "chronic"):
         assert secret not in user, secret
@@ -122,10 +129,15 @@ def test_every_request_asks_for_zero_data_retention(openrouter, monkeypatch):
 
 # --- what is shown -------------------------------------------------------------------
 
-def test_good_summary_is_shown_with_its_model(openrouter):
-    openrouter(reply=GOOD)
+def test_good_summary_is_shown_with_exactly_its_sources(openrouter):
+    """GOOD cites [P2] then [P1]: shown with those two passages, renumbered in order of use."""
+    fake = openrouter(reply=GOOD)
     res, _ = ask()
-    assert res.summary == GOOD and res.model == "mistralai/mistral-large-2512"
+    sent = service._passages(service._query(QUESTION), 3)
+    assert len(fake.calls) == 1 and len(sent) == 3
+    assert res.summary == GOOD.replace("[P2]", "[X]").replace("[P1]", "[P2]").replace("[X]", "[P1]")
+    assert res.citations == [sent[1], sent[0]]
+    assert res.model == "mistralai/mistral-large-2512" and res.answer.params == {"n": 2}
     assert res.summary_note is None and res.answer.template == "assistant_answer_passages"
 
 
@@ -179,10 +191,69 @@ def test_missing_key_is_unavailable_and_nothing_is_sent(openrouter, monkeypatch)
     assert fake.calls == [] and res.summary_note.template == "assistant_summary_unavailable"
 
 
-def test_no_passage_no_call(openrouter):
-    fake = openrouter(reply=GOOD)
+# --- three rounds of searching ---------------------------------------------------------
+
+def test_search_round_sends_only_new_passages_numbered_on(openrouter):
+    fake = openrouter(reply=["SEARCH: Herpes zoster Impfung 65 Jahre", "Zwei Dosen [P4]."])
+    res, _ = ask()
+    first = service._passages(service._query(QUESTION), 3)
+    found = service._passages("Herpes zoster Impfung 65 Jahre", 3)
+    new = [c for c in found if c not in first]
+    assert new and len(fake.calls) == 2
+    second = fake.calls[1]["body"]
+    assert second["messages"][:2] == fake.calls[0]["body"]["messages"]
+    assert second["messages"][2:] == [
+        {"role": "assistant", "content": "SEARCH: Herpes zoster Impfung 65 Jahre"},
+        {"role": "user", "content": "Passages:\n" + "\n".join(
+            f"[P{i}] {c.doc_id}, p. {c.page}: {c.quote}" for i, c in enumerate(new, 4))},
+    ]
+    assert second["provider"]["zdr"] is True
+    # the answer cites [P4]: shown with that one passage, as [P1]
+    assert res.summary == "Zwei Dosen [P1]." and res.citations == [new[0]]
+
+
+def test_at_most_three_rounds(openrouter):
+    fake = openrouter(reply="SEARCH: RSV Kostenübernahme")
+    res, _ = ask()
+    assert len(fake.calls) == llm.MAX_ROUNDS == 3
+    assert fake.calls[2]["body"]["messages"][-1]["content"].endswith(
+        "No more searches: answer from the passages or reply NO_ANSWER.")
+    assert res.summary is None and res.citations and res.summary_note is None
+
+
+def test_no_passage_at_first_the_model_may_search(openrouter):
+    fake = openrouter(reply=["SEARCH: RSV Impfung nicht vergütet", "Nicht vergütet [P1]."])
     res, _ = ask("xyzzy quux blorf")
-    assert fake.calls == [] and res.answer.template == "assistant_no_passage" and res.summary is None
+    assert fake.calls[0]["body"]["messages"][1]["content"] == (
+        "Question: xyzzy quux blorf\n\nPassages:\n(none found)")
+    assert res.summary == "Nicht vergütet [P1]." and len(res.citations) == 1
+
+
+def test_nothing_found_in_three_rounds_is_i_dont_know(openrouter):
+    fake = openrouter(reply=["SEARCH: xyzzy", "SEARCH: quux", "NO_ANSWER"])
+    res, _ = ask("xyzzy quux blorf")
+    assert len(fake.calls) == 3 and fake.calls[1]["body"]["messages"][-1]["content"] == "No new passages found."
+    assert res.answer.template == "assistant_no_passage" and res.summary is None and res.citations == []
+
+
+def test_failure_in_a_later_round_keeps_the_passages(openrouter):
+    openrouter(reply="SEARCH: Herpes zoster", error=TimeoutError("timed out"), fail_at=2)
+    res, _ = ask()
+    assert res.summary is None and res.citations
+    assert res.summary_note.template == "assistant_summary_unavailable"
+
+
+def test_search_terms_are_one_line_only():
+    assert llm.search_terms("SEARCH: RSV Vergütung") == "RSV Vergütung"
+    assert llm.search_terms("SEARCH: a\nb") is None and llm.search_terms("Antwort [P1].") is None
+    assert len(llm.search_terms("SEARCH: " + "x" * 500)) == llm.MAX_QUERY
+
+
+def test_no_model_no_passage_is_i_dont_know(monkeypatch):
+    monkeypatch.delenv("ASSISTANT_LLM", raising=False)
+    monkeypatch.setattr(llm, "UrllibTransport", lambda: pytest.fail("no model may be called"))
+    res, _ = ask("xyzzy quux blorf")
+    assert res.answer.template == "assistant_no_passage" and res.summary is None
 
 
 def test_assistant_llm_none_is_unchanged(monkeypatch):

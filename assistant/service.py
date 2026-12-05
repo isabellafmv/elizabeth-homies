@@ -5,9 +5,10 @@ layer 2 local detection model, layer 3 local rewrite; 2 and 3 when configured) a
 add the coarse context. A configured layer that cannot run blocks sending (fail closed). Nothing is sent: the UI shows outgoing_text ("This is what leaves the
 pharmacy") and only a click on Send calls ask.
 ask: only accepts text signed by prepare (HMAC). Answers from document passages,
-verbatim, or says "I don't know". With ASSISTANT_LLM=openrouter a model may add a
-short summary of those passages (assistant/llm.py); it is checked here, deterministically,
-and dropped on any doubt (validate_summary). The passages stay the answer.
+verbatim, or says "I don't know". With ASSISTANT_LLM=openrouter a model may search the
+public documents for up to 3 rounds and answer with citations (assistant/llm.py); the answer
+is checked here, deterministically, and dropped on any doubt (validate_summary). It is shown
+with exactly the passages it cites; without it, all passages found are shown.
 Stateless, nothing stored, nothing logged.
 """
 from __future__ import annotations
@@ -140,20 +141,32 @@ def ask(req: AskRequest) -> AskResponse:
     r = route(question)
     if r.route == "rules":  # defence in depth: never answer "may I vaccinate" from documents
         return AskResponse(answer=Text(template=f"assistant_rules_{r.topic}"), citations=[])
-    query = re.sub(r"\[[A-Z]+[^\]]*\]", " ", question)  # placeholders are not search terms
-    cites = _passages(query, 3)
-    if not cites:  # nothing to summarise: the model is not called
-        return AskResponse(answer=Text(template="assistant_no_passage"), citations=[])
-    out = AskResponse(answer=Text(template="assistant_answer_passages", params={"n": len(cites)}),
-                      citations=cites)
-    try:
-        s = llm.summarise(req.outgoing_text, cites)
-    except llm.LLMUnavailable:
+    cites = _passages(_query(question), 3)
+    res = llm.research(req.outgoing_text, cites, lambda terms: _passages(_query(terms), 3))
+    if res is None:  # no model configured: the passages are the answer, as before
+        return _answer(cites)
+    out = _answer(res.passages)
+    if res.failed:
         out.summary_note = Text(template="assistant_summary_unavailable")
-        return out
-    if s is not None and (text := validate_summary(s.text, len(cites))):
-        out.summary, out.model = text, s.model
+    text = validate_summary(res.text or "", len(res.passages))
+    if text:  # show the answer with exactly the passages it cites, renumbered [P1]..
+        used = list(dict.fromkeys(int(i) for i in CITE.findall(text)))
+        new_id = {old: n for n, old in enumerate(used, 1)}
+        out = _answer([res.passages[i - 1] for i in used])
+        out.summary = CITE.sub(lambda m: f"[P{new_id[int(m.group(1))]}]", text)
+        out.model = res.model
     return out
+
+
+def _query(text: str) -> str:
+    return re.sub(r"\[[A-Z]+[^\]]*\]", " ", text)  # placeholders are not search terms
+
+
+def _answer(cites: list[Citation]) -> AskResponse:
+    if not cites:
+        return AskResponse(answer=Text(template="assistant_no_passage"), citations=[])
+    return AskResponse(answer=Text(template="assistant_answer_passages", params={"n": len(cites)}),
+                       citations=cites)
 
 
 # --- summary validation (deterministic; any doubt -> passages only) -----------------
@@ -184,7 +197,7 @@ def validate_summary(text: str, n_passages: int) -> str | None:
     """The summary as shown, or None. Dropped when: NO_ANSWER or empty; a sentence without
     a citation; a citation id that was not sent; more than MAX_SENTENCES; or it reads as a
     rule answer (permission, schedule, due, coverage, co-administration: the result card's job)."""
-    text = (text or "").strip()
+    text = " ".join((text or "").split())
     if not text or text.upper().strip(" .") == llm.NO_ANSWER or llm.NO_ANSWER in text:
         return None
     parts = sentences(text)

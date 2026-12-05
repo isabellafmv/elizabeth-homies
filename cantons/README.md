@@ -53,13 +53,15 @@ Design: `docs/counter-assistant.md`. Built (`assistant/`, endpoints in `api/assi
   `POST /api/assistant/prepare` returns the exact `outgoing_text`, its redactions and an HMAC token;
   `POST /api/assistant/ask` accepts only that text, unchanged, and answers with verbatim passages or
   "I don't know".
-- `assistant/llm.py` (generate step, off by default: `ASSISTANT_LLM=openrouter`, see `.env.example`): a summary of
-  at most 3 sentences, every sentence citing `[Pn]`, written by a model on OpenRouter from the scrubbed question line
-  and the passages only (exact body in `llm.payload()`, asserted by `tests/test_llm.py`). Every request carries
+- `assistant/llm.py` (generate step, off by default: `ASSISTANT_LLM=openrouter`, see `.env.example`): `research()`
+  gives a model on OpenRouter up to 3 rounds; it may reply `SEARCH: <terms>` (run locally through BM25, new passages
+  sent numbered on) before answering in at most 3 sentences, every sentence citing `[Pn]`. Only the scrubbed question
+  line and passages are sent (exact bodies in `llm.payload()` / `llm.follow_up()`, asserted by `tests/test_llm.py`).
+  The answer is shown with exactly the passages it cites, renumbered. Every request carries
   `provider: {zdr: true, data_collection: "deny", only: ["mistral"]}`; only `openrouter.ai` / `eu.openrouter.ai` are
   accepted. `assistant/service.py: validate_summary()` drops it on NO_ANSWER, a sentence without a citation, an
   unknown citation id, more than 3 sentences, or rule-like wording (`route.rule_topic`). A failed call adds
-  `summary_note: assistant_summary_unavailable`; no passage → no call. `model` names the model only when a summary is shown.
+  `summary_note: assistant_summary_unavailable`, keeping the passages found so far. `model` names the model only when a summary is shown.
 - `/prepare` no longer adds the coarse context line (`scrub.coarse_context` stays, unused): the preview is exactly the
   question line that leaves.
 - Scrubber layers 2 and 3 (`assistant/detect.py`, `assistant/rewrite.py`), off by default:
