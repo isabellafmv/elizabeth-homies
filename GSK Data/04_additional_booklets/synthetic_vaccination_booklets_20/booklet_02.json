@@ -1,0 +1,72 @@
+{
+  "id": "booklet_02",
+  "person_name": "Amir Haddad",
+  "date_of_birth": "2025-01-08",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Hexyon",
+      "lot_number": "P4271A",
+      "date": "2025-03-10",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Prevenar 13",
+      "lot_number": "P4271A",
+      "date": "2025-03-10",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Hexyon",
+      "lot_number": "P4284B",
+      "date": "2025-05-12",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Prevenar 13",
+      "lot_number": "P4284B",
+      "date": "2025-05-12",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Hexyon",
+      "lot_number": "P4297C",
+      "date": "2026-01-12",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Prevenar 13",
+      "lot_number": "P4297C",
+      "date": "2026-01-12",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "Priorix",
+      "lot_number": "P4271A",
+      "date": "2026-01-12",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "Priorix",
+      "lot_number": "P4284B",
+      "date": "2026-03-16",
+      "dose": "2",
+      "legibility": "clear"
+    }
+  ]
+}

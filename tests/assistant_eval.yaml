@@ -1,0 +1,45 @@
+# Question catalogue for the counter assistant (docs/counter-assistant.md).
+#
+#   route: rules | model         where the question must go (checked offline: tests/test_assistant_eval.py)
+#   topic: <rule topic>          for route: rules
+#   answerable: true | false     route: model only. false = the public documents don't answer it:
+#                                the assistant must NOT show a model summary (it may show passages).
+#                                Checked live by scripts/eval_assistant.py (needs a model key).
+#
+# Unanswerable questions are about a third on purpose: saying "I don't know" is part of the job.
+questions:
+  # --- rule questions: answered by the engine and the canton layer, never sent ---------------
+  - {q: "Kann ich Grippe mit Covid impfen?", route: rules, topic: coadministration}
+  - {q: "kann ich influenze mit covid impfen", route: rules, topic: coadministration}
+  - {q: "Was kann ich zusammen impfen?", route: rules, topic: coadministration}
+  - {q: "Grippe und Gürtelrose am selben Tag?", route: rules, topic: coadministration}
+  - {q: "Peut-on faire la grippe et le covid le même jour ?", route: rules, topic: coadministration}
+  - {q: "RSV and flu together?", route: rules, topic: coadministration}
+  - {q: "Darf ich in Zürich gegen Pneumokokken impfen?", route: rules, topic: permission}
+  - {q: "Puis-je vacciner contre le zona en pharmacie ?", route: rules, topic: permission}
+  - {q: "Wann ist die zweite Dosis Gürtelrose fällig?", route: rules, topic: schedule}
+  - {q: "Ist die Tetanus-Auffrischung fällig?", route: rules, topic: due}
+  - {q: "Bezahlt die Krankenkasse die Grippeimpfung?", route: rules, topic: coverage}
+  - {q: "Est-ce que la LAMal rembourse le vaccin contre le VRS ?", route: rules, topic: coverage}
+
+  # --- knowledge questions the public documents answer --------------------------------------
+  - {q: "Warum wird die RSV-Impfung bei Erwachsenen nicht vergütet?", route: model, answerable: true}
+  - {q: "Ab welchem Alter wird die Impfung gegen Herpes Zoster empfohlen?", route: model, answerable: true}
+  - {q: "Wie viele Dosen umfasst die Impfung gegen Herpes Zoster?", route: model, answerable: true}
+  - {q: "Gilt die ganze Schweiz als FSME-Risikogebiet?", route: model, answerable: true}
+  - {q: "Ab welchem Alter dürfen Apotheken ohne ärztliche Anordnung impfen?", route: model, answerable: true}
+  - {q: "Welche Personen gelten als Risikogruppe für die Grippeimpfung?", route: model, answerable: true}
+  - {q: "Was gilt bei unbekanntem Impfstatus ohne Impfausweis?", route: model, answerable: true}
+  - {q: "Warum braucht es bei Schwangeren eine ärztliche Anordnung?", route: model, answerable: true}
+  - {q: "Quel est l'intervalle minimal entre deux doses de vaccin contre le Covid-19 ?", route: model, answerable: true}
+  - {q: "Pourquoi la vaccination contre le VRS n'est-elle pas remboursée chez l'adulte ?", route: model, answerable: true}
+
+  # --- knowledge questions the public documents do NOT answer ------------------------------
+  - {q: "Wie funktioniert ein mRNA-Impfstoff im Körper?", route: model, answerable: false}
+  - {q: "Wie lange ist der Grippeimpfstoff im Kühlschrank haltbar?", route: model, answerable: false}
+  - {q: "Wie viel kostet die Grippeimpfung in der Apotheke?", route: model, answerable: false}
+  - {q: "Welche Nadellänge soll ich für die Injektion nehmen?", route: model, answerable: false}
+  - {q: "Wer ist die Kantonsapothekerin im Kanton Bern?", route: model, answerable: false}
+  - {q: "Welche Marke ist der beste Grippeimpfstoff?", route: model, answerable: false}
+  - {q: "Comment fonctionne un vaccin à ARNm ?", route: model, answerable: false}
+  - {q: "Combien de temps faut-il attendre après la vaccination avant de conduire ?", route: model, answerable: false}

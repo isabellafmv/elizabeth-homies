@@ -2,8 +2,9 @@
 import { useState } from 'react'
 import type { Citation, EvaluateResponse, Vaccine, VaccineAnswer } from '../api/contracts'
 import { LIGHT_ORDER, lightOf, type Light } from '../lib/light'
-import { reminderFor } from '../lib/reminder'
+import { reminderFor, reminderQrText } from '../lib/reminder'
 import type { Session, T } from '../types'
+import { QrCode } from './QrCode'
 import { ResultCard, SourceList } from './ResultCard'
 import AnimatedContent from './reactbits/AnimatedContent'
 import CountUp from './reactbits/CountUp'
@@ -14,12 +15,13 @@ interface ResultsProps {
   session: Session
   hasPatientText: (a: VaccineAnswer) => boolean
   onPatient: (v: Vaccine) => void
+  onSheet: () => void
   onChangeAnswer: (fact: string, value: 'yes' | 'no') => void
   onChangeBooklet: (() => void) | null
   onChangeEntry: (() => void) | null
 }
 
-export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onChangeAnswer, onChangeBooklet, onChangeEntry }: ResultsProps) {
+export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSheet, onChangeAnswer, onChangeBooklet, onChangeEntry }: ResultsProps) {
   const [open, setOpen] = useState<Set<Vaccine>>(new Set())
   const toggle = (v: Vaccine) => setOpen((s) => {
     const n = new Set(s)
@@ -46,7 +48,10 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onCh
     <section>
       <div className="results-head">
         <h2>{T('results_title')}</h2>
-        <span className="hint">{T('results_hint')}</span>
+        <div className="results-tools">
+          <span className="hint">{T('results_hint')}</span>
+          <button type="button" onClick={onSheet}>{T('sheet_open')}</button>
+        </div>
       </div>
       {!session.hasBooklet && <p className="hint">{T('results_no_booklet')}</p>}
       <ul className="summary-line">
@@ -117,6 +122,7 @@ function AnswersPanel({ T, session, onChange, onChangeBooklet, onChangeEntry }: 
 export function PatientScreen({ T, answer: a, onBack }: { T: T; answer: VaccineAnswer; onBack: () => void }) {
   const reason = a.reasons?.[0]
   const reminder = reminderFor(T, a)
+  const qr = reminderQrText(T, a)
   return (
     <section className="card patient">
       <button type="button" className="link" onClick={onBack}>← {T('patient_back')}</button>
@@ -130,7 +136,7 @@ export function PatientScreen({ T, answer: a, onBack }: { T: T; answer: VaccineA
           <h4>{T('reminder')}</h4>
           <p>{T('ui_next_date', { date: a.next_date })}</p>
           <button type="button" onClick={reminder}>{T('reminder_download')}</button>
-          <p className="muted">{T('reminder_qr_todo')}</p>
+          {qr && <figure className="sheet-qr"><QrCode text={qr} label={T('sheet_qr_label', { date: a.next_date })} /><figcaption>{T('sheet_qr_caption')}</figcaption></figure>}
         </div>
       )}
       <p className="disclaimer">{T('patient_disclaimer')}</p>

@@ -4,7 +4,64 @@
  */
 
 export interface paths {
-    "/assistant/search": {
+    "/api/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health */
+        get: operations["health_api_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Evaluate */
+        post: operations["evaluate_api_evaluate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/read-booklet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Booklet
+         * @description WP3: booklet photos in (upload order, personal-data spread first), birth date,
+         *     sex and history out. Images stay in memory and are dropped when the request ends;
+         *     the pharmacist confirms flagged and low-confidence rows in the UI.
+         *     A failed read is an error, never a partial result: the UI asks to enter by hand.
+         */
+        post: operations["read_booklet_api_read_booklet_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistant/search": {
         parameters: {
             query?: never;
             header?: never;
@@ -17,14 +74,14 @@ export interface paths {
          * Search
          * @description Verbatim passages from the public documents, with document, page and version.
          */
-        post: operations["search_assistant_search_post"];
+        post: operations["search_api_assistant_search_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/assistant/prepare": {
+    "/api/assistant/prepare": {
         parameters: {
             query?: never;
             header?: never;
@@ -37,14 +94,14 @@ export interface paths {
          * Prepare
          * @description Route the question; scrub and coarsen it. Sends nothing.
          */
-        post: operations["prepare_assistant_prepare_post"];
+        post: operations["prepare_api_assistant_prepare_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/assistant/ask": {
+    "/api/assistant/ask": {
         parameters: {
             query?: never;
             header?: never;
@@ -57,62 +114,7 @@ export interface paths {
          * Ask
          * @description Only text produced by /prepare, unchanged, is accepted.
          */
-        post: operations["ask_assistant_ask_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Health */
-        get: operations["health_health_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/evaluate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Evaluate */
-        post: operations["evaluate_evaluate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/read-booklet": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Read Booklet
-         * @description WP3: booklet photos in, history out. Images stay in memory and are dropped
-         *     when the request ends; the pharmacist confirms low-confidence rows in the UI.
-         */
-        post: operations["read_booklet_read_booklet_post"];
+        post: operations["ask_api_assistant_ask_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -142,11 +144,47 @@ export interface components {
              * @default none
              */
             model?: string;
+            summary_note?: components["schemas"]["Text"] | null;
         };
-        /** Body_read_booklet_read_booklet_post */
-        Body_read_booklet_read_booklet_post: {
+        /** Body_read_booklet_api_read_booklet_post */
+        Body_read_booklet_api_read_booklet_post: {
             /** Pages */
             pages: string[];
+        };
+        /**
+         * BookletPerson
+         * @description The booklet's personal-data page, minimised to what the rules need.
+         *     Never name, address, allergies or canton (the pharmacy's canton counts).
+         */
+        BookletPerson: {
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Sex */
+            sex?: ("f" | "m") | null;
+            /**
+             * Confidence
+             * @default 0
+             */
+            confidence?: number;
+            /** Raw Text */
+            raw_text?: string | null;
+            /**
+             * Flags
+             * @default []
+             */
+            flags?: string[];
+        };
+        /**
+         * BookletRead
+         * @description POST /read-booklet: the personal data (if found) plus one entry per vaccination row.
+         */
+        BookletRead: {
+            person?: components["schemas"]["BookletPerson"] | null;
+            /**
+             * Entries
+             * @default []
+             */
+            entries?: components["schemas"]["HistoryEntry"][];
         };
         /** CantonResult */
         CantonResult: {
@@ -495,6 +533,11 @@ export interface components {
             layers?: components["schemas"]["LayerOut"][];
             /** Token */
             token?: string | null;
+            /**
+             * Coadministration
+             * @default []
+             */
+            coadministration?: components["schemas"]["CoadminNote"][];
         };
         /** RedactionOut */
         RedactionOut: {
@@ -610,106 +653,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    search_assistant_search_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SearchRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    prepare_assistant_prepare_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PrepareRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PrepareResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ask_assistant_ask_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AskRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AskResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    health_health_get: {
+    health_api_health_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -731,7 +675,7 @@ export interface operations {
             };
         };
     };
-    evaluate_evaluate_post: {
+    evaluate_api_evaluate_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -764,7 +708,7 @@ export interface operations {
             };
         };
     };
-    read_booklet_read_booklet_post: {
+    read_booklet_api_read_booklet_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -773,7 +717,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_read_booklet_read_booklet_post"];
+                "multipart/form-data": components["schemas"]["Body_read_booklet_api_read_booklet_post"];
             };
         };
         responses: {
@@ -783,7 +727,106 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HistoryEntry"][];
+                    "application/json": components["schemas"]["BookletRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_api_assistant_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prepare_api_assistant_prepare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepareResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_api_assistant_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResponse"];
                 };
             };
             /** @description Validation Error */

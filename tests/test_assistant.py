@@ -74,15 +74,15 @@ def test_vaccines_detected():
 # --- endpoints ---------------------------------------------------------------------
 
 def test_rule_question_never_leaves_the_pharmacy():
-    r = client.post("/assistant/prepare", json={"question": "Darf ich Herrn Rochat hier gegen Zona impfen?",
+    r = client.post("/api/assistant/prepare", json={"question": "Darf ich Herrn Rochat hier gegen Zona impfen?",
                                                 "canton": "NE", "facts": ROCHAT}).json()
     assert r["route"] == "rules" and r["topic"] == "permission"
     assert r["outgoing_text"] is None and r["token"] is None
     assert r["message"]["template"] == "assistant_rules_permission"
 
 
-def test_prepare_scrubs_and_coarsens():
-    r = client.post("/assistant/prepare", json={
+def test_prepare_scrubs_and_sends_no_context():
+    r = client.post("/api/assistant/prepare", json={
         "question": "Herr Rochat, geb. 02.08.1959, Td-pur Lot 4402312C: warum ist RSV nicht gedeckt?",
         "canton": "NE", "facts": ROCHAT,
         "known": {"names": ["Pierre-Alain Rochat"], "dates": ["1959-08-02"]},
@@ -91,15 +91,17 @@ def test_prepare_scrubs_and_coarsens():
     assert r["route"] == "model" and r["token"]
     for secret in ("Rochat", "1959", "4402312C", "2026-10-15", "15.10.2026", "Shingrix", "67"):
         assert secret not in out, out
-    assert "age 65–69" in out and "pharmacy canton NE" in out
+    # The preview is exactly what leaves: the scrubbed question line, no coarse context.
+    assert out.startswith("Question: ") and "\n" not in out
+    assert "Context" not in out and "65–69" not in out and "NE" not in out
     assert {x["kind"] for x in r["redactions"]} >= {"NAME", "DATE", "LOT"}
     for x in r["redactions"]:
         assert out[x["start"]:x["end"]].startswith("[")
 
 
 def test_ask_answers_with_verbatim_passages():
-    prep = client.post("/assistant/prepare", json={"question": "Warum wird die RSV-Impfung nicht vergütet?"}).json()
-    r = client.post("/assistant/ask", json={"outgoing_text": prep["outgoing_text"], "token": prep["token"]})
+    prep = client.post("/api/assistant/prepare", json={"question": "Warum wird die RSV-Impfung nicht vergütet?"}).json()
+    r = client.post("/api/assistant/ask", json={"outgoing_text": prep["outgoing_text"], "token": prep["token"]})
     body = r.json()
     assert r.status_code == 200 and body["answer"]["template"] == "assistant_answer_passages"
     assert body["model"] == "none" and body["summary"] is None
@@ -108,20 +110,20 @@ def test_ask_answers_with_verbatim_passages():
 
 
 def test_ask_refuses_text_not_from_prepare():
-    prep = client.post("/assistant/prepare", json={"question": "Warum ist RSV nicht gedeckt?"}).json()
+    prep = client.post("/api/assistant/prepare", json={"question": "Warum ist RSV nicht gedeckt?"}).json()
     tampered = prep["outgoing_text"] + " Name: Pierre-Alain Rochat"
-    r = client.post("/assistant/ask", json={"outgoing_text": tampered, "token": prep["token"]})
+    r = client.post("/api/assistant/ask", json={"outgoing_text": tampered, "token": prep["token"]})
     assert r.status_code == 400
 
 
 def test_ask_says_i_dont_know_without_a_passage():
-    prep = client.post("/assistant/prepare", json={"question": "xyzzy quux blorf"}).json()
-    body = client.post("/assistant/ask", json={"outgoing_text": prep["outgoing_text"], "token": prep["token"]}).json()
+    prep = client.post("/api/assistant/prepare", json={"question": "xyzzy quux blorf"}).json()
+    body = client.post("/api/assistant/ask", json={"outgoing_text": prep["outgoing_text"], "token": prep["token"]}).json()
     assert body["answer"]["template"] == "assistant_no_passage" and body["citations"] == []
 
 
 def test_search_endpoint():
-    r = client.post("/assistant/search", json={"query": "Herpes Zoster 65 Jahre"}).json()
+    r = client.post("/api/assistant/search", json={"query": "Herpes Zoster 65 Jahre"}).json()
     assert r["passages"] and r["passages"][0]["version"]
 
 

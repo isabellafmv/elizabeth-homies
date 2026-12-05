@@ -1,0 +1,88 @@
+booklet_id,image,page,row,section,date_raw,date_iso,date_precision,source,vaccine_raw,product,vaccine_code,lot,expiry_raw,dose_note,stamp,flags
+B1,B1_Meier_p1-2.jpg,2,1,dtp_polio,16.6.92,1992-06-16,day,handwritten,DiTePer + Polio,,DTP-IPV,,,,stamp,
+B1,B1_Meier_p1-2.jpg,2,2,dtp_polio,20.8.92,1992-08-20,day,handwritten,DiTePer + Polio,,DTP-IPV,,,,stamp,
+B1,B1_Meier_p1-2.jpg,2,3,dtp_polio,22.10.92,1992-10-22,day,handwritten,DiTePer + Polio,,DTP-IPV,,,,stamp,
+B1,B1_Meier_p1-2.jpg,2,4,dtp_polio,5.11.93,1993-11-05,day,handwritten,DTP-Polio,,DTP-IPV,,,,stamp,
+B1,B1_Meier_p1-2.jpg,2,5,dtp_polio,12.9.97,1997-09-12,day,handwritten,DTPa-IPV,,DTPa-IPV,,,,stamp,
+B1,B1_Meier_p1-2.jpg,2,6,dtp_polio,03.10.2006,2006-10-03,day,handwritten,dT,,dT,,,,stamp,
+B1,B1_Meier_p1-2.jpg,2,7,dtp_polio,22.05.2017,2017-05-22,day,sticker,Boostrix dTpa,Boostrix,dTpa,AC37B514BA,11.2018,,stamp,
+B1,B1_Meier_p3-4.jpg,3,1,mmr,28.5.93,1993-05-28,day,handwritten,MMR-?,,MMR,,,,stamp,illegible
+B1,B1_Meier_p3-4.jpg,3,2,mmr,12.9.97,1997-09-12,day,handwritten,MMR,,MMR,,,,stamp,
+B1,B1_Meier_p3-4.jpg,4,1,tbe,3.4.15,2015-04-03,day,sticker,FSME-Immun 0.5 ml Erwachsene,FSME-Immun,TBE,VR2Q41,08.2016,,stamp,
+B1,B1_Meier_p3-4.jpg,4,2,tbe,08.05.2015,2015-05-08,day,sticker,FSME-Immun 0.5 ml Erwachsene,FSME-Immun,TBE,VR2Q41,08.2016,,stamp,
+B1,B1_Meier_p3-4.jpg,4,3,tbe,19/1/16,2016-01-19,day,handwritten,FSME Immun,FSME-Immun,TBE,,,,stamp,
+B1,B1_Meier_p5-6.jpg,5,1,other,14.6.2004,2004-06-14,day,sticker,Engerix-B 20 Hepatitis B,Engerix-B,HepB,AHBVB611AE,02.2006,,stamp,
+B1,B1_Meier_p5-6.jpg,5,2,other,13.12.2004,2004-12-13,day,sticker,Engerix-B 20 Hepatitis B,Engerix-B,HepB,AHBVB698AB,07.2006,,stamp,
+B1,B1_Meier_p5-6.jpg,5,3,other,12.06.21,2021-06-12,day,handwritten,Comirnaty Ch. FE2083,Comirnaty,COVID-19,FE2083,,,stamp,
+B1,B1_Meier_p5-6.jpg,5,4,other,10.07.21,2021-07-10,day,handwritten,Comirnaty Ch. FF0680,Comirnaty,COVID-19,FF0680,,,stamp,
+B2,B2_Rochat_p1-2.jpg,2,1,dtp_polio,1977,1977-01-01,year,handwritten,rappel Tétanos (recopié),,T,,,rappel,signature_only,year_only;copied_entry;no_stamp
+B2,B2_Rochat_p1-2.jpg,2,2,dtp_polio,14.5.84,1984-05-14,day,handwritten,Td,,dT,,,,stamp,
+B2,B2_Rochat_p1-2.jpg,2,3,dtp_polio,07.09.2004,2004-09-07,day,sticker,Td-pur Diphtérie-Tétanos,Td-pur,dT,4402312C,06.2006,,stamp,
+B2,B2_Rochat_p3-4.jpg,3,1,influenza,21.10.2024,2024-10-21,day,sticker,Vaxigrip Tetra Grippe 2024/25,Vaxigrip Tetra,Influenza,X3K521V,06.2025,,stamp,
+B2,B2_Rochat_p3-4.jpg,3,2,influenza,03.11.2025,2025-11-03,day,sticker,Vaxigrip Grippe 2025/26,Vaxigrip,Influenza,Y1M207V,06.2026,,stamp,
+B2,B2_Rochat_p3-4.jpg,3,3,influenza,03.11.2025,2025-11-03,day,handwritten,Spikevax LP.8.1 lot 3008471,Spikevax,COVID-19,3008471,,,stamp,section_mismatch
+B2,B2_Rochat_p3-4.jpg,4,1,other,15.10.2026,2026-10-15,day,both,Shingrix Zona (Herpès zoster),Shingrix,HZ-recombinant,AZOSE21BB,03.2028,1re dose,stamp,dose_number_noted
+B3,B3_Zbinden_p1-2.jpg,2,1,dtp_polio,1968,1968-01-01,year,handwritten,Tetanus lt. Pat.,,T,,,,none,year_only;patient_reported;no_stamp
+B3,B3_Zbinden_p1-2.jpg,2,2,dtp_polio,2.7.1990,1990-07-02,day,handwritten,Td,,dT,,,,stamp,
+B3,B3_Zbinden_p1-2.jpg,2,3,dtp_polio,16.03.2010,2010-03-16,day,sticker,Revaxis dT-IPV,Revaxis,dT-IPV,E0291-1,09.2011,,stamp,
+B3,B3_Zbinden_p3-4.jpg,3,1,tbe,12.4.99,1999-04-12,day,sticker,Encepur N FSME,Encepur N,TBE,128011,03.2000,,stamp,
+B3,B3_Zbinden_p3-4.jpg,3,2,tbe,17.5.99,1999-05-17,day,sticker,Encepur N FSME,Encepur N,TBE,128011,03.2000,,stamp,
+B3,B3_Zbinden_p3-4.jpg,3,3,tbe,6.3.2000,2000-03-06,day,handwritten,Encepur,Encepur N,TBE,,,,stamp,
+B3,B3_Zbinden_p3-4.jpg,3,4,tbe,20.05.2008,2008-05-20,day,sticker,FSME-Immun 0.5 ml Auffrischung,FSME-Immun,TBE,VNR1F03A,11.2009,Auffrischung,stamp,
+B3,B3_Zbinden_p3-4.jpg,4,1,influenza,24.10.23,2023-10-24,day,sticker,Efluelda Grippe Hochdosis,Efluelda,Influenza-HD,W5J33,06.2024,,stamp,
+B3,B3_Zbinden_p3-4.jpg,4,2,influenza,29.10.24,2024-10-29,day,sticker,Efluelda Grippe Hochdosis,Efluelda,Influenza-HD,X2C81,06.2025,,stamp,
+B3,B3_Zbinden_p3-4.jpg,4,3,influenza,21.10.25,2025-10-21,day,sticker,Efluelda Grippe Hochdosis,Efluelda,Influenza-HD,Y0P46,06.2026,,stamp,
+B3,B3_Zbinden_p3-4.jpg,4,4,influenza,20.10.25,2025-10-20,day,handwritten,Comirnaty LP.8.1 COVID,Comirnaty,COVID-19,,,,stamp,section_mismatch
+B3,B3_Zbinden_p5-6.jpg,5,1,other,09.10.2013,2013-10-09,day,sticker,Pneumovax 23 Pneumokokken PPV23,Pneumovax 23,PPV23,K011378,05.2015,,stamp,
+B3,B3_Zbinden_p5-6.jpg,5,2,other,04.03.2022,2022-03-04,day,sticker,Shingrix Herpes zoster,Shingrix,HZ-recombinant,AZOSE11AA,10.2024,,stamp,
+B3,B3_Zbinden_p5-6.jpg,5,3,other,13.05.2022,2022-05-13,day,sticker,Shingrix Herpes zoster,Shingrix,HZ-recombinant,AZOSE17AB,01.2025,,stamp,
+B3,B3_Zbinden_p5-6.jpg,5,4,other,28.4.21,2021-04-28,day,handwritten,Covid Comirnaty 1.,Comirnaty,COVID-19,,,1.,none,no_stamp;dose_number_noted
+B3,B3_Zbinden_p5-6.jpg,5,5,other,26.5.21,2021-05-26,day,handwritten,Covid Comirnaty 2.,Comirnaty,COVID-19,,,2.,none,no_stamp;dose_number_noted
+B3,B3_Zbinden_p5-6.jpg,5,6,other,15.12.21,2021-12-15,day,handwritten,Covid Comirnaty Booster,Comirnaty,COVID-19,,,Booster,none,no_stamp
+B4,B4_Furrer_p1-2.jpg,2,1,dtp_polio,3.4.81,1981-04-03,day,handwritten,DiTe Per Polio,,DTP-IPV,,,,signature_only,no_stamp
+B4,B4_Furrer_p1-2.jpg,2,2,dtp_polio,8.6.81,1981-06-08,day,handwritten,DiTe Per Polio,,DTP-IPV,,,,signature_only,no_stamp
+B4,B4_Furrer_p1-2.jpg,2,3,dtp_polio,10.8.81,1981-08-10,day,handwritten,DiTe Per Polio,,DTP-IPV,,,,signature_only,no_stamp
+B4,B4_Furrer_p1-2.jpg,2,4,dtp_polio,2.5.86,1986-05-02,day,handwritten,DiTe Polio,,DT-IPV,,,,signature_only,no_stamp
+B4,B4_Furrer_p1-2.jpg,2,5,dtp_polio,1996,1996-01-01,year,handwritten,dT,,dT,,,,stamp,year_only
+B4,B4_Furrer_p1-2.jpg,2,6,dtp_polio,14.09.2006,2006-09-14,day,sticker,Boostrix Polio dTpa-IPV,Boostrix Polio,dTpa-IPV,AC20B027AB,04.2008,,stamp,
+B4,B4_Furrer_p3-4.jpg,3,1,tbe,02.04.2020,2020-04-02,day,sticker,Encepur N FSME / TBE,Encepur N,TBE,309741D,10.2021,,stamp,
+B4,B4_Furrer_p3-4.jpg,3,2,tbe,04.05.2020,2020-05-04,day,sticker,Encepur N FSME / TBE,Encepur N,TBE,309741D,10.2021,,stamp,
+B4,B4_Furrer_p3-4.jpg,4,1,other,11.3.02,2002-03-11,day,sticker,Twinrix 720/20 Hepatitis A+B,Twinrix,HepA+B,AHABB204AE,05.2004,,stamp,
+B4,B4_Furrer_p3-4.jpg,4,2,other,15.4.02,2002-04-15,day,handwritten,Twinrix,Twinrix,HepA+B,,,,stamp,
+B4,B4_Furrer_p3-4.jpg,4,3,other,7.10.02,2002-10-07,day,handwritten,Twinrix,Twinrix,HepA+B,,,,stamp,
+B4,B4_Furrer_p3-4.jpg,4,4,other,22.6.05,2005-06-22,day,handwritten,Mencevax ACWY (Reise),Mencevax ACWY,MenACWY-PS,,,,stamp,
+B4,B4_Furrer_p3-4.jpg,4,5,other,?.06.2013,2013-06-01,month,handwritten,Dukor... 2x,,,,,2x,stamp,illegible;dose_number_noted
+B4,B4_Furrer_p3-4.jpg,4,6,other,29.5.21,2021-05-29,day,handwritten,Spikevax,Spikevax,COVID-19,,,,signature_only,no_stamp
+B4,B4_Furrer_p3-4.jpg,4,7,other,26.6.21,2021-06-26,day,handwritten,Spikevax,Spikevax,COVID-19,,,,signature_only,no_stamp
+B5,B5_Morand_p1-2.jpg,2,1,dtp_polio,30.11.07,2007-11-30,day,sticker,Infanrix hexa DTPa-IPV-Hib-HBV,Infanrix hexa,DTPa-IPV-Hib-HBV,A21CA376A,05.2009,,stamp,
+B5,B5_Morand_p1-2.jpg,2,2,dtp_polio,31.01.08,2008-01-31,day,sticker,Infanrix hexa DTPa-IPV-Hib-HBV,Infanrix hexa,DTPa-IPV-Hib-HBV,A21CA376A,05.2009,,stamp,
+B5,B5_Morand_p1-2.jpg,2,3,dtp_polio,28.03.08,2008-03-28,day,sticker,Infanrix hexa DTPa-IPV-Hib-HBV,Infanrix hexa,DTPa-IPV-Hib-HBV,A21CA412B,08.2009,,stamp,
+B5,B5_Morand_p1-2.jpg,2,4,dtp_polio,15.10.08,2008-10-15,day,sticker,Infanrix hexa DTPa-IPV-Hib-HBV,Infanrix hexa,DTPa-IPV-Hib-HBV,A21CA458A,12.2009,,stamp,
+B5,B5_Morand_p1-2.jpg,2,5,dtp_polio,12.10.11,2011-10-12,day,sticker,Infanrix DTPa-IPV,Infanrix DTPa-IPV,DTPa-IPV,AC14B102AA,03.2013,,stamp,
+B5,B5_Morand_p1-2.jpg,2,6,dtp_polio,04.06.19,2019-06-04,day,sticker,Boostrix dTpa,Boostrix,dTpa,AC37B781AD,02.2021,,stamp,
+B5,B5_Morand_p3-4.jpg,3,1,mmr,02.10.08,2008-10-02,day,sticker,Priorix ROR,Priorix,MMR,A69CB540A,06.2010,,stamp,
+B5,B5_Morand_p3-4.jpg,3,2,mmr,08.01.09,2009-01-08,day,sticker,Priorix ROR,Priorix,MMR,A69CB566C,09.2010,,stamp,
+B5,B5_Morand_p3-4.jpg,4,1,other,04.06.19,2019-06-04,day,sticker,Menveo Méningocoques ACWY,Menveo,MenACWY,M18036,01.2021,,stamp,
+B5,B5_Morand_p3-4.jpg,4,2,other,04.06.19,2019-06-04,day,sticker,Gardasil 9 HPV,Gardasil 9,HPV9,S014597,07.2021,,stamp,
+B5,B5_Morand_p3-4.jpg,4,3,other,10.12.19,2019-12-10,day,sticker,Gardasil 9 HPV,Gardasil 9,HPV9,S016022,11.2021,,stamp,
+B5,B5_Morand_p3-4.jpg,4,4,other,10.12.19,2019-12-10,day,sticker,Engerix-B 20 Hépatite B,Engerix-B,HepB,AHBVC421AF,09.2021,,stamp,
+B5,B5_Morand_p3-4.jpg,4,5,other,12.09.2026,2026-09-12,day,both,Bexsero Méningocoques B,Bexsero,MenB,AB4K29,07.2028,1/2,stamp,dose_number_noted
+X1,Impass_ausgefuellt_0.jpg,1,1,other,4.12.19,2019-12-04,day,sticker,Impfstoff ✖ [cross: Pneumokokken],,PCV,1345688,,,stamp,
+X1,Impass_ausgefuellt_0.jpg,1,2,other,4.12.19,2019-12-04,day,sticker,Impfstoff ▲ [cross: Tetanus Diphtherie Pertussis Polio Hib HepB],,DTPa-IPV-Hib-HBV,2345678,,,stamp,
+X1,Impass_ausgefuellt_0.jpg,1,3,other,5.2.20,2020-02-05,day,sticker,Impfstoff ✖ [cross: Pneumokokken],,PCV,1546287,,,stamp,
+X1,Impass_ausgefuellt_0.jpg,1,4,other,9.9.20,2020-09-09,day,sticker,Impfstoff ✖ [cross: Pneumokokken],,PCV,7695812,,,stamp,
+X2,images.jpeg,1,1,influenza,17 10 2017,2017-10-17,day,sticker,AFLURIA 2017/2018,Afluria,Influenza,?38102,,,stamp,
+X2,images.jpeg,1,2,influenza,16.10.2018,2018-10-16,day,sticker,Vaxigrip Tetra 2018/2019,Vaxigrip Tetra,Influenza,R3J404V,,,stamp,
+X2,images.jpeg,1,3,influenza,10. Okt. 2019,2019-10-10,day,sticker,Vaxigrip Tetra 2019/2020,Vaxigrip Tetra,Influenza,?3G081V,,,stamp,
+X3,images-2.jpeg,1,1,other,27.12.2020,2020-12-27,day,sticker,COMIRNATY,Comirnaty,COVID-19,EJ6796,,,,
+X3,images-2.jpeg,1,2,other,19.1.2021,2021-01-19,day,sticker,COMIRNATY,Comirnaty,COVID-19,EM0477,,,,
+X4,images-3.jpeg,1,1,influenza,02.07.2021,2021-07-02,day,sticker,COMIRNATY,Comirnaty,COVID-19,EP9598,,,stamp,section_mismatch
+X5,images-4.jpeg,1,1,other,12.1.2021,2021-01-12,day,sticker,COMIRNATY,Comirnaty,COVID-19,,,,stamp,
+X5,images-4.jpeg,1,2,other,02.02.2021,2021-02-02,day,both,COVID 19 + COMIRNATY,Comirnaty,COVID-19,,,,stamp,
+X6,imago0113679918h.jpeg,1,1,other,11.1.21,2021-01-11,day,both,Covid-19 + Comirnaty(R),Comirnaty,COVID-19,EJ6796,04/2021,,,
+X6,imago0113679918h.jpeg,1,2,other,1.2.21,2021-02-01,day,both,Covid 19 + Comirnaty,Comirnaty,COVID-19,EJ6788,,,,
+X7,immu_test.pdf,1,1,other,18.12.25,2025-12-18,day,both,Menveo + MENVEO MenA,Menveo,MenACWY,AMAB036A,11-2025,,stamp,
+X7,immu_test.pdf,1,2,other,18.12.25,2025-12-18,day,both,Engerix + Engerix-B 20 HepB,Engerix-B 20,HepB,AHBVD215AI,,,stamp,
+X7,immu_test.pdf,1,3,other,18.12.25,2025-12-18,day,both,Boostrix + Boostrix (dTpa),Boostrix,dTpa,AC37B509AM,,,stamp,
+X7,immu_test.pdf,1,4,other,?.1.26,2026-01-01,month,both,MMR + M-M-RvaxPro,M-M-RvaxPro,MMR,Y000185,12-2025,-> 6 Mon.,stamp,
+X7,immu_test.pdf,1,5,other,10/01/26,2026-01-10,day,both,Twinrix + Twinrix 720/20 Hep.A+B,Twinrix,HepA+B,AHABB484AA,,,stamp,

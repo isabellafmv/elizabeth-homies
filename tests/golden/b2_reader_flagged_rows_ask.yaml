@@ -1,0 +1,23 @@
+description: Booklet B2 as the local reader returns it (Dominik/booklet_reader/samples/outputs/B2.json via reader/booklet_map.py), nothing confirmed yet. Spikevax on the influenza page is flagged wrong_page and the copied 1977 tetanus row year_only -> COVID-19 and dT ask (history_unclear) instead of counting or ignoring those rows. Influenza and shingles rows are certain and count.
+source: B2_Rochat_p1-2.jpg, B2_Rochat_p3-4.jpg; reader output.md section 3
+request:
+  profile: {canton: NE}
+  facts:
+    birth_date: "1959-08-02"
+    sex: m
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {"vaccine": "dtp", "confidence": 0.799, "raw_text": "1977 | rappel Tétanos (recopié)", "vaccine_code": "T", "flags": ["copied_entry", "year_only", "needs_review"]}
+      - {"vaccine": "dtp", "date": "1984-05-14", "confidence": 0.95, "raw_text": "14.5.84 | Td", "vaccine_code": "dT"}
+      - {"vaccine": "dtp", "product": "Td-pur", "date": "2004-09-07", "confidence": 0.999, "raw_text": "07.09.2004 | Td-pur® Diphtérie-Tétanos Lot: 4402312C EXP: 06.2006", "vaccine_code": "dT"}
+      - {"vaccine": "influenza", "product": "Vaxigrip Tetra", "date": "2024-10-21", "confidence": 0.988, "raw_text": "21.10.2024 | Vaxigrip Tetra® Grippe 2024/25 Lot: X3K521V", "vaccine_code": "Influenza"}
+      - {"vaccine": "influenza", "product": "Vaxigrip", "date": "2025-11-03", "confidence": 1.0, "raw_text": "03.11.2025 | Vaxigrip® Grippe 2025/26 Lot: Y1M207V", "vaccine_code": "Influenza"}
+      - {"vaccine": "covid19", "product": "Spikevax", "date": "2025-11-03", "confidence": 0.997, "raw_text": "03.11.2025 | Spikevax LP.8.1 lot 3008471", "vaccine_code": "COVID-19", "flags": ["wrong_page", "needs_review"]}
+      - {"vaccine": "herpes_zoster", "product": "Shingrix", "date": "2026-10-15", "dose_no": 1, "confidence": 1.0, "raw_text": "15.10.2026 | Shingrix® Zona (Herpès zoster) Lot: AZOSE21BB", "vaccine_code": "HZ-recombinant"}
+expect:
+  covid19: {status: info_missing, reasons.template: {contains: history_unclear}, may_vaccinate_here: false}
+  dtp: {status: info_missing, reasons.template: {contains: history_unclear}, may_vaccinate_here: false}
+  influenza: {status: due}
+  herpes_zoster: {status: not_due}

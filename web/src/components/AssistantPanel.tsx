@@ -109,6 +109,13 @@ function AskTab({ T, canton, facts, known, today, onShowResults }: AskProps) {
         <div className="assistant-rules" role="status">
           <h3>{T('assistant_rules_title')}</h3>
           <p>{T(prep.message.template, prep.message.params)}</p>
+          {/* Same-visit questions: the rules' answer per pair, with its sources. 'unknown' is said as such. */}
+          {(prep.coadministration ?? []).map((n) => (
+            <div key={n.vaccines.join('+')} className={`coadmin ${n.outcome}`}>
+              <p><strong>{n.vaccines.map((v) => T(`vaccine_${v}`)).join(' + ')}</strong>: {T(n.reason.template, { ...n.reason.params, other: n.vaccines[1] })}</p>
+              {n.citations && n.citations.length > 0 && <SourceList T={T} citations={n.citations} />}
+            </div>
+          ))}
           <div className="actions">
             {onShowResults && <button type="button" className="primary" onClick={onShowResults}>{T('assistant_show_card')}</button>}
             <button type="button" onClick={edit}>{T('assistant_edit')}</button>
@@ -134,14 +141,40 @@ function AskTab({ T, canton, facts, known, today, onShowResults }: AskProps) {
         <div className="assistant-answer">
           <h3>{T('assistant_answer_title')}</h3>
           <p>{T(answer.answer.template, answer.answer.params)}</p>
-          {answer.summary && (
-            <p className="summary"><span className="tag">{T('assistant_summary_label', { model: answer.model })}</span> {answer.summary}</p>
-          )}
-          <SourceList T={T} citations={answer.citations} />
+          {answer.summary && <Summary T={T} text={answer.summary} model={answer.model ?? ''} />}
+          {answer.summary_note && <p className="hint" role="status">{T(answer.summary_note.template, answer.summary_note.params)}</p>}
+          {/* The passages are the answer: always shown, numbered for the summary's [Pn] links. */}
+          <SourceList T={T} citations={answer.citations} idPrefix={PASSAGE_ID} />
           <div className="actions"><button type="button" onClick={edit}>{T('assistant_edit')}</button></div>
         </div>
       )}
       {error && <p className="error" role="alert">{T('ui_api_error')} ({error})</p>}
+    </div>
+  )
+}
+
+const PASSAGE_ID = 'assistant-passage-'
+
+/** The model's summary, labelled as such. Each [Pn] jumps to passage n below. The server
+ * only lets through summaries in which every sentence cites a passage that was sent. */
+function Summary({ T, text, model }: { T: T; text: string; model: string }) {
+  const go = (n: string) => {
+    const el = document.getElementById(`${PASSAGE_ID}${n}`)
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el?.focus({ preventScroll: true })
+  }
+  return (
+    <div className="summary">
+      <p className="tag">{T('assistant_ai_summary', { model })}</p>
+      <p>
+        {text.split(/(\[P\d+\])/).map((part, i) => {
+          const m = /^\[P(\d+)\]$/.exec(part)
+          return m
+            ? <button key={i} type="button" className="link pref" aria-label={T('assistant_go_to_passage', { n: m[1] })}
+                onClick={() => go(m[1])}>{part}</button>
+            : <span key={i}>{part}</span>
+        })}
+      </p>
     </div>
   )
 }

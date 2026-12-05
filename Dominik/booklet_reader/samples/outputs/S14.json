@@ -1,0 +1,570 @@
+{
+  "booklet_id": "S14",
+  "language": "de",
+  "patient": {
+    "last_name": "Benali",
+    "first_name": "Omar",
+    "date_of_birth_raw": "1990-04-06",
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {
+      "date_of_birth": {
+        "p_model": 1.0,
+        "weakest": "1",
+        "alternatives": [],
+        "p_check": 0.0,
+        "score": 0.0,
+        "needs_review": true,
+        "notes": [
+          "date format not recognised: '1990-04-06'",
+          "date of birth missing: age and date checks impossible"
+        ]
+      },
+      "sex": {
+        "p_model": 0.797,
+        "weakest": " null",
+        "alternatives": [
+          {
+            "text": " \"?",
+            "p": 0.203
+          }
+        ],
+        "p_check": 0.0,
+        "score": 0.0,
+        "needs_review": true,
+        "notes": [
+          "sex not recognised: ''"
+        ]
+      },
+      "postcode_city": {
+        "p_model": 1.0,
+        "weakest": " null",
+        "alternatives": [],
+        "p_check": 0.5,
+        "score": 0.5,
+        "needs_review": true,
+        "notes": [
+          "canton not derived: confirm"
+        ]
+      },
+      "last_name": {
+        "p_model": 1.0,
+        "weakest": "ali",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "first_name": {
+        "p_model": 1.0,
+        "weakest": "O",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "allergies": {
+        "p_model": 1.0,
+        "weakest": " null",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      }
+    },
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "other",
+      "date_raw": "12.03.2018",
+      "date_iso": "2018-03-12",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Hepatitis B Engerix-B 20",
+      "product": "Engerix-B 20",
+      "vaccine_code": "HepB",
+      "lot": "P5123A",
+      "expiry_raw": null,
+      "dose_note": "1",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.995,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.995,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.609,
+          "weakest": " En",
+          "alternatives": [
+            {
+              "text": "\\n",
+              "p": 0.356
+            },
+            {
+              "text": " Eng",
+              "p": 0.03
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.609,
+          "needs_review": true,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.31,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "H",
+              "p": 0.164
+            },
+            {
+              "text": "Ch",
+              "p": 0.107
+            },
+            {
+              "text": "St",
+              "p": 0.08
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.31,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 0.875,
+          "weakest": "P",
+          "alternatives": [
+            {
+              "text": "Ch",
+              "p": 0.125
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.875,
+          "needs_review": true,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.987,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.987,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "other",
+      "date_raw": "11.02.2019",
+      "date_iso": "2019-02-11",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "MMR M-M-RvaxPro",
+      "product": "M-M-RvaxPro",
+      "vaccine_code": "MMR",
+      "lot": "P5123A",
+      "expiry_raw": null,
+      "dose_note": "1",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.999,
+          "weakest": "v",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "P",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "other",
+      "date_raw": "12/4/18",
+      "date_iso": "2018-04-12",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Hepatitis B Engerix-B 20",
+      "product": "Engerix-B 20",
+      "vaccine_code": "HepB",
+      "lot": "P5136B",
+      "expiry_raw": null,
+      "dose_note": "2",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "/",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 12.04.1918 (two-digit year): HepB did not exist before 1986-01",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " En",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "P",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "other",
+      "date_raw": "18/3/19",
+      "date_iso": "2019-03-18",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "MMR M-M-RvaxPro",
+      "product": "M-M-RvaxPro",
+      "vaccine_code": "MMR",
+      "lot": "P5136B",
+      "expiry_raw": null,
+      "dose_note": "2",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 18.03.1919 (two-digit year): MMR did not exist before 1971-01",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " M",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "P",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 3,
+      "section": "other",
+      "date_raw": "12 Sep 2018",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Hepatitis B Engerix-B 20",
+      "product": "Engerix-B 20",
+      "vaccine_code": "HepB",
+      "lot": "P5149C",
+      "expiry_raw": null,
+      "dose_note": "3",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": " Sep",
+          "alternatives": [],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "date format not recognised: '12 Sep 2018'",
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " En",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "P",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "3",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "test": "node --test tests/",
     "preview": "vite preview",
     "gen:types": "python ../scripts/dump_openapi.py ../data/generated/openapi.json && npx --yes openapi-typescript@7 ../data/generated/openapi.json -o src/api/openapi.ts --default-non-nullable false"
   },
@@ -19,7 +20,8 @@
     "gsap": "^3.15.1",
     "motion": "^12.43.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "uqr": "^0.1.3"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

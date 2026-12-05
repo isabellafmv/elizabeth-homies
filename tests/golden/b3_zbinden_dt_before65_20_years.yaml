@@ -1,0 +1,19 @@
+description: Booklet B3 (Zbinden-Gerber, BE), the 1968 entry confirmed by the pharmacist. Last dose Revaxis 16.03.2010 at 61, before 65 -> 20-year interval (D01 p.15) -> next 16.03.2030, not due at 78.
+source: B3_Zbinden_p1-2.jpg; D01 p.15
+request:
+  profile: {canton: BE}
+  facts:
+    birth_date: "1948-06-11"
+    sex: f
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: dtp, raw_text: "1968 Tetanus lt. Pat.", date: null, confirmed: true}
+      - {vaccine: dtp, product: Td, date: "1990-07-02", confidence: 0.9, vaccine_code: dT}
+      - {vaccine: dtp, product: Revaxis, date: "2010-03-16", confidence: 0.98, vaccine_code: dT-IPV}
+expect:
+  dtp:
+    status: not_due
+    next_date: "2030-03-16"
+    calculation: {contains: {template: calc_add_years, params: {years: 20}}}

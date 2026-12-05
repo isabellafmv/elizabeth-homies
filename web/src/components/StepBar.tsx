@@ -5,7 +5,7 @@ const STEPS = ['entry', 'booklet', 'questions', 'results'] as const
 
 function indexOf(screen: Screen): number {
   if (screen === 'setup' || screen === 'start') return -1
-  if (screen === 'patient') return STEPS.length - 1
+  if (screen === 'patient' || screen === 'sheet') return STEPS.length - 1
   return Math.max(0, STEPS.indexOf(screen as (typeof STEPS)[number]))
 }
 

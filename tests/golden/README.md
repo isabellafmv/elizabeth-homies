@@ -1,10 +1,13 @@
 # Golden cases
 
 One YAML per case: `request` (an `EvaluateRequest`) and `expect` (only the
-fields you list are checked; dotted paths like `canton.permission` work).
+fields you list are checked; dotted paths like `canton.permission` work, a path
+through a list maps over it, `{contains: x}` / `{excludes: x}` check list membership).
+The whole request runs through `api.service.evaluate()`, as in the app, so
+co-administration answers are checked too.
 Name files `<source>_<what>.yaml`. Add a case for every rule you write.
 
-Target: 20 to 30 cases by H2. ✓ = file exists.
+✓ = file exists. 81 case files.
 
 | Case | Source | Owner |
 |---|---|---|
@@ -17,7 +20,8 @@ Target: 20 to 30 cases by H2. ✓ = file exists.
 | ✓ dT at 65+: 10-year interval; dose before 65: 20 years | D01 p.15 | WP1 |
 | B1 Meier TBE: duplicate lot VR2Q41 → confirm | B1 | WP3 |
 | B1 Meier dates "3.4.15", "19/1/16" parsed | B1 | WP3 |
-| B2 Rochat Spikevax on influenza page → flagged | B2 | WP3 |
+| ✓ B2 Rochat Spikevax on influenza page → flagged `wrong_page`, asks until confirmed (local reader output) | B2, reader output.md | WP3 |
+| ✓ B2 reader output, every row confirmed → COVID due, dT booster due | B2, D01 p.15, p.16 | WP3 |
 | B3 Zbinden (BE) — to transcribe | B3 | WP3 |
 | B4 Furrer (VS) — to transcribe | B4 | WP3 |
 | B5 Morand (VD, FR) — to transcribe | B5 | WP3 |
@@ -55,3 +59,6 @@ Target: 20 to 30 cases by H2. ✓ = file exists.
 | ✓ RSV 70 without chronic illness → not recommended | D05 p.6 | WP1 |
 | ✓ dTpa at 25 (due; too soon after last tetanus dose) | D01 p.14, D02 p.5 | WP1 |
 | ✓ Meningococcal ACWY + B: B missing, B dose 2, all done, unknown product asks | D01 p.14, D02 p.13 | WP1 |
+
+Mock mode replays these engine answers for the three demo cases: after changing a rule,
+run `python scripts/dump_demo_fixtures.py` (`tests/test_fixtures.py` fails until you do).

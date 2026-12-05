@@ -1,0 +1,52 @@
+code,min_age_days,max_age_years,available_from,note
+T,0,,1930-01-01,
+dT,1460,,1960-01-01,adult/booster dose from about age 4
+DT,42,15,1940-01-01,child dose
+dT-IPV,1460,,1960-01-01,booster dose from about age 4
+DT-IPV,42,15,1960-01-01,child dose
+dTpa,1460,,1990-01-01,booster dose from about age 4
+dTpa-IPV,1460,,1990-01-01,booster dose from about age 4
+DTP,42,15,1940-01-01,child dose
+DTP-IPV,42,15,1960-01-01,child dose
+DTPa-IPV,42,15,1990-01-01,child dose
+DTPa-IPV-Hib,42,7,1995-01-01,infant combination
+DTPa-IPV-Hib-HBV,42,7,2000-01-01,infant combination
+IPV,42,,1955-01-01,
+Hib,42,,1985-01-01,
+MMR,180,,1971-01-01,
+MMRV,270,13,2006-01-01,
+VZV,270,,1995-01-01,
+TBE,365,,1976-01-01,
+Influenza,180,,1945-01-01,
+Influenza-HD,21900,,2009-01-01,high-dose flu: licensed from age 60
+Influenza-adj,23725,,1997-01-01,adjuvanted flu: licensed from age 65 (older use)
+COVID-19,180,,2020-12-01,
+HZ-recombinant,6570,,2017-10-01,from age 18
+HZ-live,18250,,2006-01-01,from age 50
+PCV13,42,,2009-12-01,
+PCV15,42,,2021-07-01,
+PCV20,42,,2021-06-01,
+PCV21,6570,,2024-06-01,adults from 18
+PCV,42,,2000-01-01,
+PPV23,730,,1983-01-01,from age 2
+MenACWY,42,,2005-01-01,
+MenACWY-PS,730,,1975-01-01,from age 2
+MenC,56,,1999-01-01,
+MenB,56,,2013-01-01,
+RSV,6570,,2023-05-01,adults / pregnancy
+RSV-mAb,0,2,1998-06-01,infants and small children only
+HepA,365,,1992-01-01,
+HepB,0,,1986-01-01,
+HepA+B,365,,1996-01-01,
+HPV2,3285,,2007-01-01,from age 9
+HPV4,3285,,2006-06-01,from age 9
+HPV9,3285,,2014-12-01,from age 9
+Cholera-oral,730,,1991-01-01,from age 2
+Typhoid-oral,1825,,1989-01-01,
+Typhoid-inj,730,,1994-01-01,
+YF,270,,1937-01-01,
+JE,60,,2009-03-01,
+Rabies,0,,1980-01-01,
+BCG,0,,1921-01-01,
+Rotavirus,42,1,2006-01-01,infants only
+Typhoid,730,,1989-01-01,oral or injectable not stated

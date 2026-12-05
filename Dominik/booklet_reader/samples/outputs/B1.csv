@@ -1,0 +1,17 @@
+booklet_id,page,row,section,date_raw,date_iso,date_precision,date_score,date_alternatives,date_other_readings,vaccine_raw,vaccine_code,product,vaccine_score,source,lot,lot_score,expiry_raw,dose_note,stamp,flags,needs_review,notes
+B1,2,1,dtp_polio,16.6.92,1992-06-16,day,0.999,,,DiTePer + Potio,DTP-IPV,,0.73,handwritten,,1.0,,,stamp,,True,second reading agrees | lookup: shorthand
+B1,2,2,dtp_polio,20.8.92,1992-08-20,day,1.0,,,DiTePer + Potio,DTP-IPV,,0.95,handwritten,,1.0,,,stamp,,False,second reading agrees | lookup: shorthand
+B1,2,3,dtp_polio,22.10.92,1992-10-22,day,1.0,,,DiTePer + Potio,DTP-IPV,,0.95,handwritten,,1.0,,,stamp,,False,second reading agrees | lookup: shorthand
+B1,2,4,dtp_polio,5.11.93,1993-11-05,day,0.68,.:0.32,,DTP-Potio,DTP-IPV,,0.808,handwritten,,1.0,,,stamp,,True,second reading agrees | lookup: shorthand
+B1,2,5,dtp_polio,12.9.97,1997-09-12,day,1.0,,,DTPa-dPV,,,0.0,handwritten,,1.0,,,stamp,unknown_product,True,second reading agrees | lookup: none | no match
+B1,2,6,dtp_polio,03.10.2006,2006-10-03,day,1.0,,,dT,dT,,0.826,handwritten,,1.0,,,stamp,,True,second reading agrees | lookup: shorthand
+B1,2,7,dtp_polio,22.5.2017,2017-05-22,day,0.093,0:0.907,,Boostrix® dTpa Lot: AC37B514BA EXP: 11.2018,dTpa,Boostrix,0.734,sticker,,1.0,,,stamp,,True,second reading agrees | lookup: exact
+B1,3,1,mmr,28.5.93,1993-05-28,day,1.0,,,MMR-dl,MMR,,0.998,sticker,,1.0,,,stamp,,True,second reading agrees | lookup: exact | de/en
+B1,3,2,mmr,12.9.97,1997-09-12,day,1.0,,,MMR,MMR,,0.864,sticker,,1.0,,,stamp,,True,second reading agrees | lookup: exact | de/en
+B1,4,1,tbe,3.4/15,2015-04-03,day,0.726,.:0.257,,"FSME-Immun® 0,5 ml",TBE,FSME-Immun,0.991,sticker,,1.0,,,stamp,,True,second reading agrees | lookup: exact
+B1,4,2,tbe,08.05.2015,2015-05-08,day,1.0,,,"FSME-Immun® 0,5 ml",TBE,FSME-Immun,1.0,sticker,,1.0,,,stamp,,False,second reading agrees | lookup: exact
+B1,4,3,tbe,19.1.16,2016-01-19,day,0.515,1:0.485,,FSME Immun,TBE,FSME-Immun,0.975,handwritten,,1.0,,,stamp,,True,second reading agrees | lookup: exact
+B1,5,1,other,14.6.2004,2004-06-14,day,1.0,,,Enerix®-B 20 Hepatitis B,HepB,,0.538,sticker,AHBV B611AE,0.643,02.2006,,stamp,,True,second reading agrees | lookup: exact | de/en
+B1,5,2,other,13.12.2004,2004-12-13,day,1.0,,,Enerix®-B 20 Hepatitis B,HepB,,0.999,sticker,AHBV B698AB,0.982,07.2006,,stamp,,False,second reading agrees | lookup: exact | de/en
+B1,5,3,other,12.06.21,2021-06-12,day,1.0,,,Comirnaty Ch. FE2083,COVID-19,Comirnaty,0.723,handwritten,,0.996,,,stamp,,True,second reading agrees | lookup: exact
+B1,5,4,other,10.07.21,2021-07-10,day,1.0,,,Comirnaty Ch. FF0680,COVID-19,Comirnaty,1.0,handwritten,,1.0,,,stamp,,False,second reading agrees | lookup: exact

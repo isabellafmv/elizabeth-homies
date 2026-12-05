@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from contracts.models import Citation, PatientFacts, Text, Vaccine
+from contracts.models import Citation, CoadminNote, PatientFacts, Text, Vaccine
 
 
 class SearchRequest(BaseModel):
@@ -61,6 +61,9 @@ class PrepareResponse(BaseModel):
     redactions: list[RedactionOut] = []
     layers: list[LayerOut] = []
     token: str | None = None     # proves outgoing_text came from /prepare; None = Send blocked (fail closed)
+    # route == "rules", topic == "coadministration": the rules' answer for the vaccines named
+    # (every pair), or every pair a source names when fewer than two are named. Never a model.
+    coadministration: list[CoadminNote] = []
 
 
 class AskRequest(BaseModel):
@@ -71,5 +74,7 @@ class AskRequest(BaseModel):
 class AskResponse(BaseModel):
     answer: Text                 # template id: passages found / I don't know
     citations: list[Citation]    # the answer IS these verbatim passages
-    summary: str | None = None   # model-written summary, labelled in the UI; None without a model
-    model: str = "none"          # which model wrote `summary` ("none" = passages only)
+    summary: str | None = None   # model-written summary of `citations`, cites them as [P1]..[Pn]
+                                 # (1-based, in order); validated in assistant/service.py; None = passages only
+    model: str = "none"          # which model wrote `summary` ("none" = no summary shown)
+    summary_note: Text | None = None   # e.g. 'assistant_summary_unavailable' when the model call failed

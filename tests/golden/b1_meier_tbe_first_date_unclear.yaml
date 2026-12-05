@@ -1,0 +1,17 @@
+description: Booklet B1 (Meier, ZH). The first TBE date is handwritten "3.4/15" and read with low confidence -> the TBE booster is not worked out; the pharmacist is asked to check the entry.
+source: B1_Meier_p3-4.jpg
+request:
+  profile: {canton: ZH}
+  facts:
+    birth_date: "1992-03-14"
+    sex: f
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    tbe_exposure: "yes"
+    history:
+      - {vaccine: tbe, raw_text: "3.4/15", date: "2015-04-03", confidence: 0.4}
+      - {vaccine: tbe, product: FSME-Immun, date: "2015-05-08", confidence: 0.98}
+      - {vaccine: tbe, product: FSME-Immun, date: "2016-01-19", confidence: 0.9}
+expect:
+  tbe: {status: info_missing, reasons.template: {contains: history_unclear}, may_vaccinate_here: false}

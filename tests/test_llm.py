@@ -1,0 +1,424 @@
+"""Generate step of the counter assistant (assistant/llm.py + validation in assistant/service.py).
+
+A fake transport stands in for OpenRouter: no network, no key needed. Every failure
+mode must fall back to the verbatim passages; only a clean, cited, non-verdict
+summary is shown."""
+import copy
+import datetime as dt
+import time
+
+import pytest
+
+from assistant import llm, service
+from assistant.models import AskRequest, KnownValues, PrepareRequest
+from contracts.models import Citation, HistoryEntry, PatientFacts
+
+QUESTION = "Warum wird die RSV-Impfung nicht vergütet?"
+P = [
+    Citation(doc_id="D05", page=1, quote="Für RSV-Impfungen für (nicht-schwangere) Erwachsene besteht aktuell "
+             "keine Kostenübernahme durch die Grundversicherung."),
+    Citation(doc_id="D05", page=11, quote="Hinweis: Per 2026 und bis auf weiteres nicht vergütet sind die "
+             "RSV-Impfungen für nicht-schwangere Personen."),
+]
+
+
+class Clock:
+    """A fake monotonic clock: each model call 'takes' `per_call` seconds."""
+
+    def __init__(self, per_call):
+        self.now, self.per_call = 0.0, per_call
+
+    def __call__(self):
+        return self.now
+
+
+class Fake:
+    """Records every request (a deep copy of the body). Answers with `reply` (text, or a list:
+    one per call, the last repeats), `status`, or raises `error` (from call `fail_at`, 1-based)."""
+
+    def __init__(self, reply="", status=200, error=None, fail_at=1, clock=None, sleep=0.0):
+        self.replies = reply if isinstance(reply, list) else [reply]
+        self.status, self.error, self.fail_at, self.calls = status, error, fail_at, []
+        self.clock, self.sleep = clock, sleep
+
+    def post(self, url, headers, body, timeout):
+        if self.clock:
+            self.clock.now += self.clock.per_call
+        if self.sleep:
+            time.sleep(self.sleep)
+        self.calls.append({"url": url, "headers": headers, "body": copy.deepcopy(body), "timeout": timeout})
+        n = len(self.calls)
+        if self.error and n >= self.fail_at:
+            raise self.error
+        text = self.replies[min(n, len(self.replies)) - 1]
+        return self.status, {"model": body["model"], "choices": [{"message": {"content": text}}]}
+
+
+@pytest.fixture
+def openrouter(monkeypatch):
+    """ASSISTANT_LLM=openrouter with a fake transport; returns a function to set the reply."""
+    monkeypatch.setenv("ASSISTANT_LLM", "openrouter")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test-not-a-real-key")
+    for var in ("OPENROUTER_BASE_URL", "OPENROUTER_MODEL", "OPENROUTER_PROVIDER"):
+        monkeypatch.delenv(var, raising=False)
+    holder = {}
+
+    def use(**kw):
+        holder["fake"] = Fake(**kw)
+        monkeypatch.setattr(llm, "UrllibTransport", lambda: holder["fake"])
+        return holder["fake"]
+    return use
+
+
+def ask(question=QUESTION, **prep_kw):
+    prep = service.prepare(PrepareRequest(question=question, **prep_kw))
+    return service.ask(AskRequest(outgoing_text=prep.outgoing_text, token=prep.token)), prep
+
+
+# Cites the real passages BM25 finds for QUESTION: [P4] = D02 p.21, [P1] = D05 p.11.
+GOOD = ("Für erwachsene Personen gibt es keine Kostenübernahme der RSV-Impfung, ausser für schwangere "
+        "Personen [P4]. Per 2026 und bis auf weiteres sind die RSV-Impfungen nicht vergütet [P1].")
+
+
+# --- the exact payload -------------------------------------------------------------
+
+def test_exact_payload():
+    body = llm.payload(f"Question: {QUESTION}", P, "mistralai/mistral-small-2603", "mistral")
+    assert body == {
+        "model": "mistralai/mistral-small-2603",
+        "messages": [
+            {"role": "system", "content": llm.SYSTEM_PROMPT},
+            {"role": "user", "content":
+                "Question: Warum wird die RSV-Impfung nicht vergütet?\n\nPassages:\n"
+                "[P1] D05, p. 1: Für RSV-Impfungen für (nicht-schwangere) Erwachsene besteht aktuell "
+                "keine Kostenübernahme durch die Grundversicherung.\n"
+                "[P2] D05, p. 11: Hinweis: Per 2026 und bis auf weiteres nicht vergütet sind die "
+                "RSV-Impfungen für nicht-schwangere Personen."},
+        ],
+        "temperature": 0,
+        "max_tokens": 200,
+        "stream": False,
+        "provider": {"zdr": True, "data_collection": "deny", "only": ["mistral"], "allow_fallbacks": False},
+    }
+
+
+def test_system_prompt_says_what_it_must():
+    sp = llm.SYSTEM_PROMPT
+    for phrase in ("only from the passages", "[P1]", "At most 3 sentences", "in German", "Never add a translation",
+                   "should, may or can be vaccinated", "covered", "reply exactly NO_ANSWER",
+                   "SEARCH: <search terms>", "German search terms", "3 turns in all"):
+        assert phrase in sp
+
+
+def test_only_the_question_line_leaves(openrouter):
+    """Through prepare -> ask with a full session: only the scrubbed question and the public passages go out."""
+    fake = openrouter(reply=GOOD)
+    facts = PatientFacts(age=67, birth_date=dt.date(1959, 8, 2), sex="m", chronic_illness="yes", history=[
+        HistoryEntry(vaccine="dtp", date=dt.date(2004, 9, 7), product="Td-pur", raw_text="Td-pur Lot 4402312C")])
+    res, prep = ask("Herr Rochat, geb. 02.08.1959: warum wird die RSV-Impfung nicht vergütet?",
+                    canton="NE", facts=facts, known=KnownValues(names=["Pierre-Alain Rochat"]))
+    assert prep.outgoing_text == "Question: [NAME], geb. [DATE]: warum wird die RSV-Impfung nicht vergütet?"
+    (call,) = fake.calls
+    user = call["body"]["messages"][1]["content"]
+    found = service._passages(service._query(prep.outgoing_text.removeprefix("Question: ")), service.FIRST_K)
+    passages = "\n".join(f"[P{i}] {c.doc_id}, p. {c.page}: {c.quote}" for i, c in enumerate(found, 1))
+    assert user == f"{prep.outgoing_text}\n\nPassages:\n{passages}"
+    for secret in ("Rochat", "1959", "4402312C", "2004", "Td-pur", "67", "65–69", "NE", "Context", "chronic"):
+        assert secret not in user, secret
+    assert set(call["body"]) == {"model", "messages", "temperature", "max_tokens", "stream", "provider"}
+    assert call["url"] == "https://openrouter.ai/api/v1/chat/completions" and call["timeout"] <= 10
+
+
+def test_every_request_asks_for_zero_data_retention(openrouter, monkeypatch):
+    fake = openrouter(reply=GOOD)
+    ask()
+    monkeypatch.setenv("OPENROUTER_PROVIDER", "")         # unpinned still asks for ZDR
+    monkeypatch.setenv("OPENROUTER_BASE_URL", "https://eu.openrouter.ai/api/v1")
+    ask()
+    assert len(fake.calls) == 2
+    for call in fake.calls:
+        assert call["body"]["provider"]["zdr"] is True
+        assert call["body"]["provider"]["data_collection"] == "deny"
+        assert call["body"]["temperature"] == 0 and call["body"]["stream"] is False
+    assert fake.calls[1]["url"] == "https://eu.openrouter.ai/api/v1/chat/completions"
+    assert "only" not in fake.calls[1]["body"]["provider"]
+
+
+# --- what is shown -------------------------------------------------------------------
+
+def test_good_summary_is_shown_with_exactly_its_sources(openrouter):
+    """GOOD cites [P4] then [P1]: shown with those two passages, renumbered in order of use."""
+    fake = openrouter(reply=GOOD)
+    res, _ = ask()
+    sent = service._passages(service._query(QUESTION), service.FIRST_K)
+    assert len(fake.calls) == 1 and len(sent) == service.FIRST_K
+    assert res.summary == GOOD.replace("[P1]", "[P2]").replace("[P4]", "[P1]")
+    assert (sent[3].doc_id, sent[3].page, sent[0].doc_id, sent[0].page) == ("D02", 21, "D05", 11)
+    assert res.citations == [sent[3], sent[0]]
+    assert res.model == "mistralai/mistral-small-2603" and res.answer.params == {"n": 2}
+    assert res.summary_note is None and res.answer.template == "assistant_answer_passages"
+
+
+@pytest.mark.parametrize("reply", [
+    "NO_ANSWER",
+    "",
+    "RSV-Impfungen sind nicht vergütet [P9].",                        # citation id that wasn't sent
+    "RSV-Impfungen sind nicht vergütet [P1]. Das bleibt so.",          # a sentence without a citation
+    "Ein Satz [P1]. Zwei [P1]. Drei [P2]. Vier [P2].",                 # more than 3 sentences
+    "Sie dürfen den Patienten hier impfen [P1].",                      # permission
+    "Die Krankenkasse bezahlt die Impfung nicht [P1].",                # coverage verdict
+    "RSV wird von der Grundversicherung nicht übernommen [P1].",        # coverage wording (strict: dropped)
+    "Die nächste Dosis ist im Oktober fällig [P2].",                   # schedule / due
+    "Grippe und RSV können gleichzeitig verabreicht werden [P1].",      # co-administration
+    # grounding: cites a real passage but says something it doesn't
+    "RSV-Impfungen sind per 2027 nicht vergütet [P1].",                # a number not in the passage
+    "Drei Dosen der RSV-Impfung sind nötig [P1].",                     # a number word not in the passage
+    "Die Impfung schützt sehr zuverlässig vor schweren Verläufen und Spitalaufenthalten [P1].",  # content not there
+    "Les vaccins à ARNm contiennent les instructions pour produire une protéine virale [P1].",  # not German: not checkable
+    "Per 2026 und bis auf weiteres sind die RSV-Impfungen nicht vergütet [P1]. "
+    "RSV vaccinations are not reimbursed [P1].",                         # an added English sentence
+])
+def test_doubtful_summaries_fall_back_to_passages(openrouter, reply):
+    openrouter(reply=reply)
+    res, _ = ask()
+    assert res.summary is None and res.model == "none" and res.citations
+
+
+@pytest.mark.parametrize("fake_kw", [
+    {"error": TimeoutError("timed out")},
+    {"error": OSError("connection refused")},
+    {"status": 500},
+    {"status": 401},
+])
+def test_failures_show_passages_and_summary_unavailable(openrouter, fake_kw):
+    openrouter(**fake_kw)
+    res, _ = ask()
+    assert res.summary is None and res.citations
+    assert res.summary_note.template == "assistant_summary_unavailable"
+
+
+@pytest.mark.parametrize("url", [
+    "https://api.openai.com/v1", "https://openrouter.ai.evil.example/api/v1",
+    "http://openrouter.ai/api/v1", "https://evil.example/eu.openrouter.ai",
+])
+def test_other_hosts_are_refused_before_any_call(openrouter, monkeypatch, url):
+    fake = openrouter(reply=GOOD)
+    monkeypatch.setenv("OPENROUTER_BASE_URL", url)
+    res, _ = ask()
+    assert fake.calls == [] and res.summary is None
+    assert res.summary_note.template == "assistant_summary_unavailable"
+
+
+def test_missing_key_is_unavailable_and_nothing_is_sent(openrouter, monkeypatch):
+    fake = openrouter(reply=GOOD)
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    res, _ = ask()
+    assert fake.calls == [] and res.summary_note.template == "assistant_summary_unavailable"
+
+
+CHECKED_DE = "Per 2026 und bis auf weiteres sind die RSV-Impfungen nicht vergütet [P1]."
+FR = "En 2026 et jusqu'à nouvel ordre, les vaccins VRS ne sont pas remboursés [P1]."
+
+
+def test_translation_of_the_checked_german_answer_is_shown(openrouter, monkeypatch):
+    """Call 1: the German answer, checked against the passages. Call 2: its translation, which
+    receives only that German text, and is shown because it matches sentence by sentence."""
+    monkeypatch.setattr(service, "question_language", lambda q: "fr")
+    fake = openrouter(reply=[CHECKED_DE, FR])
+    res, _ = ask()
+    assert res.summary == FR and res.summary_note is None
+    second = fake.calls[1]["body"]["messages"]
+    assert second == [{"role": "system", "content": llm.TRANSLATE_PROMPT.format(language="French")},
+                      {"role": "user", "content": CHECKED_DE}]
+    assert fake.calls[1]["body"]["provider"]["zdr"] is True
+
+
+@pytest.mark.parametrize("translation", [
+    "Les vaccins VRS ne sont pas remboursés depuis 2025 [P1].",                 # other number
+    "Les vaccins VRS ne sont pas remboursés en 2026 [P2].",                     # other citation
+    "Non remboursés en 2026 [P1]. Ils sont très efficaces [P1].",              # extra sentence
+    "En 2026, vous pouvez vacciner ce patient en pharmacie [P1].",             # rule wording
+    "",                                                                        # failed call
+])
+def test_mismatching_translation_shows_the_checked_german(openrouter, monkeypatch, translation):
+    monkeypatch.setattr(service, "question_language", lambda q: "fr")
+    openrouter(reply=[CHECKED_DE, translation])
+    res, _ = ask()
+    assert res.summary == CHECKED_DE and res.summary_note.template == "assistant_summary_in_german"
+
+
+@pytest.mark.parametrize("q,lang", [
+    ("Warum wird die RSV-Impfung nicht vergütet?", "de"),
+    ("Pourquoi la vaccination contre le VRS n'est-elle pas remboursée ?", "fr"),
+    ("Why is the RSV vaccination not reimbursed?", "en"),
+    ("Perché la vaccinazione non è rimborsata?", "it"),
+    ("RSV?", "de"),
+])
+def test_question_language(q, lang):
+    assert service.question_language(q) == lang
+
+
+@pytest.mark.parametrize("text,reason", [
+    ("NO_ANSWER", "no_answer"),
+    ("Text ohne Zitat.", "uncited"),
+    ("Per 2027 sind RSV-Impfungen nicht vergütet [P1].", "ungrounded"),
+])
+def test_check_summary_says_why(text, reason):
+    passages = service._passages(service._query(QUESTION), service.FIRST_K)
+    assert service.check_summary(text, passages) == (None, reason)
+
+
+# --- three rounds of searching ---------------------------------------------------------
+
+def test_search_round_sends_only_new_passages_numbered_on(openrouter):
+    nxt = service.FIRST_K + 1   # first passage of the search, numbered on
+    fake = openrouter(reply=["SEARCH: Herpes zoster Impfung 65 Jahre", f"Zwei Dosen [P{nxt}]."])
+    res, _ = ask()
+    first = service._passages(service._query(QUESTION), service.FIRST_K)
+    found = service._passages("Herpes zoster Impfung 65 Jahre", 3)
+    new = [c for c in found if c not in first]
+    assert new and len(fake.calls) == 2
+    second = fake.calls[1]["body"]
+    assert second["messages"][:2] == fake.calls[0]["body"]["messages"]
+    assert second["messages"][2:] == [
+        {"role": "assistant", "content": "SEARCH: Herpes zoster Impfung 65 Jahre"},
+        {"role": "user", "content": "Passages:\n" + "\n".join(
+            f"[P{i}] {c.doc_id}, p. {c.page}: {c.quote}" for i, c in enumerate(new, nxt))},
+    ]
+    assert second["provider"]["zdr"] is True
+    # the answer cites [P6]: shown with that one passage, as [P1]
+    assert res.summary == "Zwei Dosen [P1]." and res.citations == [new[0]]
+
+
+def test_at_most_three_rounds(openrouter):
+    fake = openrouter(reply="SEARCH: RSV Kostenübernahme")
+    res, _ = ask()
+    assert len(fake.calls) == llm.MAX_ROUNDS == 3
+    assert fake.calls[2]["body"]["messages"][-1]["content"].endswith(
+        "No more searches: answer from the passages or reply NO_ANSWER.")
+    assert res.summary is None and res.citations and res.summary_note is None
+
+
+def test_no_passage_at_first_the_model_may_search(openrouter):
+    # The answer must be supported by the passage found (D05 p.11): it is checked, like any other.
+    fake = openrouter(reply=["SEARCH: RSV Impfung nicht vergütet",
+                             "Die Schutzwirkung der RSV-Impfungen hält mindestens 3 Jahre an [P1]."])
+    res, _ = ask("xyzzy quux blorf")
+    assert fake.calls[0]["body"]["messages"][1]["content"] == (
+        "Question: xyzzy quux blorf\n\nPassages:\n(none found)")
+    assert res.summary == "Die Schutzwirkung der RSV-Impfungen hält mindestens 3 Jahre an [P1]."
+    assert len(res.citations) == 1
+
+
+def test_nothing_found_in_three_rounds_is_i_dont_know(openrouter):
+    fake = openrouter(reply=["SEARCH: xyzzy", "SEARCH: quux", "NO_ANSWER"])
+    res, _ = ask("xyzzy quux blorf")
+    assert len(fake.calls) == 3 and fake.calls[1]["body"]["messages"][-1]["content"] == "No new passages found."
+    assert res.answer.template == "assistant_no_passage" and res.summary is None and res.citations == []
+
+
+def test_failure_in_a_later_round_keeps_the_passages(openrouter):
+    openrouter(reply="SEARCH: Herpes zoster", error=TimeoutError("timed out"), fail_at=2)
+    res, _ = ask()
+    assert res.summary is None and res.citations
+    assert res.summary_note.template == "assistant_summary_unavailable"
+
+
+def test_search_terms_are_one_line_only():
+    assert llm.search_terms("SEARCH: RSV Vergütung") == "RSV Vergütung"
+    assert llm.search_terms("SEARCH: a\nb") is None and llm.search_terms("Antwort [P1].") is None
+    assert len(llm.search_terms("SEARCH: " + "x" * 500)) == llm.MAX_QUERY
+
+
+def test_no_model_no_passage_is_i_dont_know(monkeypatch):
+    monkeypatch.delenv("ASSISTANT_LLM", raising=False)
+    monkeypatch.setattr(llm, "UrllibTransport", lambda: pytest.fail("no model may be called"))
+    res, _ = ask("xyzzy quux blorf")
+    assert res.answer.template == "assistant_no_passage" and res.summary is None
+
+
+def test_assistant_llm_none_is_unchanged(monkeypatch):
+    monkeypatch.delenv("ASSISTANT_LLM", raising=False)
+    monkeypatch.setattr(llm, "UrllibTransport", lambda: pytest.fail("no model may be called"))
+    res, _ = ask()
+    assert res.summary is None and res.model == "none" and res.summary_note is None
+    assert res.answer.template == "assistant_answer_passages" and res.citations
+
+
+def test_the_key_never_appears_in_the_body(openrouter):
+    fake = openrouter(reply=GOOD)
+    ask()
+    assert "sk-or-test" not in str(fake.calls[0]["body"])
+    assert fake.calls[0]["headers"]["Authorization"] == "Bearer sk-or-test-not-a-real-key"
+
+
+# --- sentence splitting keeps abbreviations together ------------------------------------
+
+def test_sentence_split():
+    assert service.sentences("Gemäss Art. 12a KLV, z. B. ab 75 Jahren [P1]. Zweiter Satz. [P2]") == [
+        "Gemäss Art. 12a KLV, z. B. ab 75 Jahren [P1].", "Zweiter Satz [P2]."]
+
+
+def test_llm_code_logs_nothing():
+    """No logging or printing in the generate step: the key, questions and answers stay out of logs."""
+    import re
+    from pathlib import Path
+    src = Path(llm.__file__).read_text()
+    for banned in (r"import logging", r"\bprint\(", r"(?<![\w.])open\(", r"write_text\("):
+        assert not re.search(banned, src), banned
+
+
+def test_summary_templates_in_every_language():
+    import json
+    from pathlib import Path
+    i18n = Path(__file__).resolve().parents[1] / "web" / "src" / "i18n"
+    for lang in ("de", "fr", "en", "it"):
+        keys = json.loads((i18n / f"{lang}.json").read_text())
+        for tid in ("assistant_ai_summary", "assistant_summary_unavailable", "assistant_go_to_passage"):
+            assert tid in keys, f"{lang}: {tid}"
+
+
+# --- the 30-second limit ---------------------------------------------------------------
+
+@pytest.mark.parametrize("per_call, calls", [(7.0, 3), (8.0, 2)])
+def test_rounds_share_one_budget(openrouter, per_call, calls):
+    """7 s per call: round 3 still starts, capped at the 4 s left of 18. 8 s per call: only 2 s
+    would be left, so round 3 is not started. Either way the timeouts add up to <= BUDGET_S."""
+    clock = Clock(per_call=per_call)
+    fake = openrouter(reply="SEARCH: RSV Kostenübernahme", clock=clock)
+    cites = service._passages("RSV Kostenübernahme", 3)
+    res = llm.research("Question: RSV?", cites, lambda q: [], transport=fake, clock=clock)
+    assert len(fake.calls) == calls and res.passages == cites and res.text is None
+    starts = [0.0] + [per_call * i for i in range(1, calls)]
+    for start, call in zip(starts, fake.calls):
+        assert call["timeout"] == pytest.approx(min(llm.TIMEOUT_S, llm.BUDGET_S - start))
+        assert start + call["timeout"] <= llm.BUDGET_S
+    assert res.failed == (calls < llm.MAX_ROUNDS)
+
+
+def test_a_hanging_call_is_cut_off(openrouter, monkeypatch):
+    """A response slower than the timeout is abandoned at the timeout, whatever the socket does."""
+    monkeypatch.setattr(llm, "TIMEOUT_S", 0.2)
+    fake = openrouter(reply=GOOD, sleep=1.0)
+    t0 = time.monotonic()
+    res, _ = ask()
+    assert time.monotonic() - t0 < 0.9
+    assert res.summary is None and res.citations and res.summary_note.template == "assistant_summary_unavailable"
+
+
+def test_question_to_answer_fits_in_30_seconds():
+    """Worst case: prepare's local rewrite times out, then every model round runs to the budget."""
+    from assistant import rewrite
+    assert rewrite.TIMEOUT_S + llm.BUDGET_S <= 26  # 4 s left for search, scrubbing, network, UI
+    assert llm.TIMEOUT_S <= llm.BUDGET_S
+
+
+def test_a_hanging_local_rewrite_is_cut_off(monkeypatch):
+    """Layer 3 (prepare) has the same hard cut-off: a stalled Ollama can't eat the 30 s."""
+    from assistant import rewrite
+    monkeypatch.setattr(rewrite, "TIMEOUT_S", 0.2)
+    monkeypatch.setattr(rewrite, "_post", lambda url, body, timeout: time.sleep(1.0) or {"response": "x"})
+    t0 = time.monotonic()
+    with pytest.raises(rewrite.RewriterUnavailable):
+        rewrite.OllamaRewriter().rewrite("Wie lange schützt die Impfung?")
+    assert time.monotonic() - t0 < 0.9

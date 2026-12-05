@@ -1,0 +1,52 @@
+code,antigens,case_vaccine,live,description
+T,tetanus,dtp_booster,no,Tetanus only
+dT,diphtheria;tetanus,dtp_booster,no,Diphtheria-tetanus (adult/booster dose)
+DT,diphtheria;tetanus,dtp_booster,no,Diphtheria-tetanus (child dose)
+dT-IPV,diphtheria;tetanus;polio,dtp_booster,no,Diphtheria-tetanus-polio (booster dose)
+DT-IPV,diphtheria;tetanus;polio,dtp_booster,no,Diphtheria-tetanus-polio (child dose)
+dTpa,diphtheria;tetanus;pertussis,dtp_booster,no,Diphtheria-tetanus-acellular pertussis (booster dose)
+dTpa-IPV,diphtheria;tetanus;pertussis;polio,dtp_booster,no,dTpa + polio (booster dose)
+DTP,diphtheria;tetanus;pertussis,dtp_booster,no,Diphtheria-tetanus-pertussis (child dose)
+DTP-IPV,diphtheria;tetanus;pertussis;polio,dtp_booster,no,DTP + polio (child dose)
+DTPa-IPV,diphtheria;tetanus;pertussis;polio,dtp_booster,no,DTPa + polio (child dose)
+DTPa-IPV-Hib,diphtheria;tetanus;pertussis;polio;hib,dtp_booster,no,Pentavalent (infant)
+DTPa-IPV-Hib-HBV,diphtheria;tetanus;pertussis;polio;hib;hepatitis_b,dtp_booster,no,Hexavalent (infant)
+IPV,polio,dtp_booster,no,Polio only
+Hib,hib,other,no,Haemophilus influenzae type b
+MMR,measles;mumps;rubella,other,yes,Measles-mumps-rubella
+MMRV,measles;mumps;rubella;varicella,other,yes,MMR + varicella
+VZV,varicella,other,yes,Varicella (chickenpox)
+TBE,tbe,tbe,no,Tick-borne encephalitis (FSME)
+Influenza,influenza,influenza,no,Seasonal influenza (standard dose)
+Influenza-HD,influenza,influenza,no,Seasonal influenza (high dose)
+Influenza-adj,influenza,influenza,no,Seasonal influenza (adjuvanted)
+COVID-19,covid19,covid19,no,COVID-19
+HZ-recombinant,herpes_zoster,herpes_zoster,no,Herpes zoster recombinant adjuvanted (non-live)
+HZ-live,herpes_zoster,herpes_zoster,yes,Herpes zoster live attenuated
+PCV13,pneumococcal,pneumococcal,no,Pneumococcal conjugate 13-valent
+PCV15,pneumococcal,pneumococcal,no,Pneumococcal conjugate 15-valent
+PCV20,pneumococcal,pneumococcal,no,Pneumococcal conjugate 20-valent
+PCV21,pneumococcal,pneumococcal,no,Pneumococcal conjugate 21-valent
+PCV,pneumococcal,pneumococcal,no,Pneumococcal conjugate (valency not stated)
+PPV23,pneumococcal,pneumococcal,no,Pneumococcal polysaccharide 23-valent
+MenACWY,meningococcal_acwy,meningococcal,no,Meningococcal ACWY conjugate
+MenACWY-PS,meningococcal_acwy,meningococcal,no,Meningococcal ACWY polysaccharide (older)
+MenC,meningococcal_c,meningococcal,no,Meningococcal C conjugate
+MenB,meningococcal_b,meningococcal,no,Meningococcal B
+RSV,rsv,rsv,no,RSV vaccine (adult / maternal)
+RSV-mAb,rsv,rsv,no,RSV monoclonal antibody (infant; not a vaccine)
+HepA,hepatitis_a,other,no,Hepatitis A
+HepB,hepatitis_b,other,no,Hepatitis B
+HepA+B,hepatitis_a;hepatitis_b,other,no,Hepatitis A + B
+HPV2,hpv,other,no,HPV 2-valent
+HPV4,hpv,other,no,HPV 4-valent
+HPV9,hpv,other,no,HPV 9-valent
+Cholera-oral,cholera,other,no,Oral cholera (inactivated)
+Typhoid-oral,typhoid,other,yes,Oral typhoid (live)
+Typhoid-inj,typhoid,other,no,Injectable typhoid (Vi polysaccharide)
+YF,yellow_fever,other,yes,Yellow fever
+JE,japanese_encephalitis,other,no,Japanese encephalitis
+Rabies,rabies,other,no,Rabies
+BCG,tuberculosis,other,yes,Tuberculosis
+Rotavirus,rotavirus,other,yes,Rotavirus (oral)
+Typhoid,typhoid,other,unknown,Typhoid (oral or injectable not stated)

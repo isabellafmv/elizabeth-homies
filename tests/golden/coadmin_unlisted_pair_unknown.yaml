@@ -1,9 +1,0 @@
-description: Shingles and pneumococcal both due, pair not in our sources -> "I don't know, check the product information", never "yes".
-source: engine/rules/_coadministration.yaml
-request:
-  profile: {canton: ZH}
-  facts: {age: 70, sex: m, has_record: "yes", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
-  vaccines: [herpes_zoster, pneumococcal]
-expect:
-  herpes_zoster: {reasons: {contains: {template: coadmin_unknown, params: {other: pneumococcal}}}}
-  pneumococcal: {reasons: {contains: {template: coadmin_unknown, params: {other: herpes_zoster}}}}

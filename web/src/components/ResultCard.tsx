@@ -1,7 +1,8 @@
-import type { Citation, HistoryEntry, Text, VaccineAnswer } from '../api/contracts'
+import type { Citation, HistoryEntry, VaccineAnswer } from '../api/contracts'
 import { formatDate } from '../i18n'
 import { MIN_READ_CONFIDENCE } from '../lib/constants'
 import { TODAY, type Light } from '../lib/light'
+import { mergeReasons } from '../lib/reasons'
 import type { T } from '../types'
 
 interface Props {
@@ -16,29 +17,11 @@ interface Props {
   onReminder: (() => void) | null
 }
 
-/** Same template, different vaccine: one line ("together with flu, COVID-19 and dT: …") instead of one each. */
-function mergeReasons(reasons: Text[], T: T): Text[] {
-  const out: Text[] = []
-  const byTemplate = new Map<string, Text>()
-  for (const r of reasons) {
-    const other = r.params?.other
-    const seen = byTemplate.get(r.template)
-    if (typeof other === 'string' && seen) {
-      seen.params = { ...seen.params, other: `${String(seen.params?.other)}, ${T(`vaccine_${other}`)}` }
-      continue
-    }
-    const copy: Text = typeof other === 'string' ? { ...r, params: { ...r.params, other: T(`vaccine_${other}`) } } : r
-    if (typeof other === 'string') byTemplate.set(r.template, copy)
-    out.push(copy)
-  }
-  return out
-}
-
 // One row per vaccine: status dot, what is due, may this pharmacy give it, OKP.
 // The row opens to the reasons, the dose timeline, the calculation and the sources.
 export function ResultCard({ T, answer: a, light, history, figure, open, onToggle, onPatient, onReminder }: Props) {
   const upcoming = a.next_date && a.next_date > TODAY ? a.next_date : null
-  const reasons = mergeReasons(a.reasons ?? [], T)
+  const reasons = mergeReasons(a.reasons ?? [])
   const id = `detail-${a.vaccine}`
   return (
     <article className={`result ${light}${open ? ' open' : ''}`}>
@@ -89,14 +72,18 @@ export function ResultCard({ T, answer: a, light, history, figure, open, onToggl
   )
 }
 
-/** Verbatim passage, then a source tag (document · page), title and version. MOCK placeholders are shown as such. */
-export function SourceList({ T, citations }: { T: T; citations: Citation[] }) {
+/** Verbatim passage, then document, page, title and version. MOCK placeholders are shown as such. */
+/** `idPrefix` numbers the passages [P1]..[Pn] and gives each an id (`${idPrefix}${n}`),
+ * so an assistant summary can link to them. */
+export function SourceList({ T, citations, idPrefix }: { T: T; citations: Citation[]; idPrefix?: string }) {
   return (
     <ul className="sources">
       {citations.map((c, i) => {
         const mock = c.quote.startsWith('MOCK')
         return (
-          <li key={i} className={mock ? 'mock-quote' : ''}>
+          <li key={i} className={mock ? 'mock-quote' : ''} id={idPrefix ? `${idPrefix}${i + 1}` : undefined}
+            tabIndex={idPrefix ? -1 : undefined}>
+            {idPrefix && <span className="pnum">[P{i + 1}] </span>}
             {mock ? <span>{c.quote}</span> : <q>{c.quote}</q>}
             <span className="cite">
               <span className="reftag">{c.doc_id}{c.page ? ` · ${T('page_short', { page: c.page })}` : ''}</span>

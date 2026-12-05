@@ -164,6 +164,8 @@ fieldset.person legend { font-size: 11.5px; font-weight: 500; text-transform: up
 .footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 13.5px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
 .actions button { font-size: 13.5px; padding: 6px 12px; }
+.tag.warn { color: var(--amber); }
+.flags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
 
 /* ---- Questions ------------------------------------------------------------------- */
 .question { padding: 44px 40px 40px; }
@@ -350,7 +352,7 @@ body[data-step="setup"], body[data-step="start"] { --tint: #f4f2ee; }
 body[data-step="entry"] { --tint: #eaeffc; }
 body[data-step="booklet"] { --tint: #fbf3df; }
 body[data-step="questions"] { --tint: #fcebf0; }
-body[data-step="results"], body[data-step="patient"] { --tint: #e7f4ec; }
+body[data-step="results"], body[data-step="patient"], body[data-step="sheet"] { --tint: #e7f4ec; }
 :root { background: transparent; }
 
 .top { border-bottom: 0; padding: 22px 0 10px; margin-bottom: 10px; }
@@ -470,7 +472,7 @@ fieldset.person { border: 0; background: rgba(0, 0, 0, .025); border-radius: 18p
 .ribbon.page { position: fixed; inset: auto; top: -120px; right: -260px; width: 620px; height: 520px; z-index: -1; opacity: .34; transition: top 1.2s cubic-bezier(.2, .8, .2, 1), right 1.2s cubic-bezier(.2, .8, .2, 1); }
 body[data-step="booklet"] .ribbon.page { top: 30vh; right: -300px; }
 body[data-step="questions"] .ribbon.page { top: -60px; right: -220px; }
-body[data-step="results"] .ribbon.page, body[data-step="patient"] .ribbon.page { top: 55vh; right: -280px; }
+body[data-step="results"] .ribbon.page, body[data-step="patient"] .ribbon.page, body[data-step="sheet"] .ribbon.page { top: 55vh; right: -280px; }
 @media (max-width: 760px) { .ribbon.page { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ribbon span { animation: none; } .ribbon.page { transition: none; } }
 
@@ -481,3 +483,75 @@ button.assistant-open img { width: 22px; height: 22px; }
 /* Hygi's glasses */
 .head .glasses { fill: none; stroke: #1c1c1a; stroke-width: 2.6; stroke-linecap: round; }
 .head .glasses .lens { fill: #fff; fill-opacity: .12; }
+
+pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius: 4px; padding: 0 2px; font-weight: 650; }
+.assistant-answer .summary { border-left: 3px solid var(--grey-soft); padding: 2px 0 2px 10px; margin: 8px 0; }
+.assistant-answer .summary .tag { background: var(--grey-soft); color: var(--muted); display: inline-block; margin: 0 0 4px; }
+.assistant-answer .summary .pref { padding: 0 2px; font-size: 0.9em; }
+.sources .pnum { font-weight: 600; color: var(--muted); }
+.sources li:focus { outline: 2px solid var(--muted); outline-offset: 2px; }
+.layers { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.layer { font-size: 0.78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--grey-soft); color: var(--muted); }
+.layer.applied { background: var(--green-soft); color: var(--green); }
+.layer.unavailable { background: var(--red-soft); color: var(--red); }
+
+/* ---- Pharmacy name on the setup screen ------------------------------------ */
+.card input[type="text"] { font: inherit; width: 100%; max-width: 420px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.card select + .hint + label { margin-top: 18px; }
+
+/* ---- Patient sheet (components/PatientSheet.tsx): on screen ---------------- */
+.results-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.results-head h2::before {
+  content: ""; display: block; width: 36px; height: 4px; border-radius: 2px;
+  background: var(--brand-gradient); margin-bottom: 10px;
+}
+.sheet { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px 28px; margin: 14px 0; }
+.sheet-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.sheet-controls .link { margin: 0 auto 0 0; }
+.sheet-head { border-bottom: 2px solid var(--text); padding-bottom: 10px; margin-bottom: 6px; }
+.sheet-head h2::before { display: none; }
+.sheet-head p { margin: 2px 0; }
+.sheet-item { display: flex; gap: 24px; justify-content: space-between; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.sheet-text { flex: 1; min-width: 0; }
+.sheet-text h3 { font-size: 1.2rem; margin-bottom: 4px; }
+.sheet-status { font-size: 1.05rem; }
+.sheet-date { font-size: 1.1rem; font-weight: 650; }
+.sheet-source { font-size: 0.85rem; color: var(--muted); }
+.sheet-decides { font-style: italic; }
+.sheet-text button { margin-top: 8px; }
+.sheet-qr { margin: 0; display: grid; justify-items: center; gap: 6px; width: 5.5cm; flex: none; }
+.sheet-qr svg { display: block; }
+.sheet-qr figcaption { font-size: 0.78rem; color: var(--muted); text-align: center; line-height: 1.35; }
+.patient .sheet-qr { margin-top: 12px; }
+.sheet-empty { color: var(--muted); padding: 16px 0; }
+.sheet-foot { font-size: 0.85rem; color: var(--muted); margin-top: 14px; }
+@media (max-width: 600px) {
+  .sheet { padding: 20px; }
+  .sheet-item { flex-direction: column; }
+}
+
+/* ---- Patient sheet: print / "Save as PDF" ----------------------------------- */
+/* A4, black on white, no app chrome; a vaccine never splits across two pages. */
+@page { size: A4; margin: 16mm 15mm; }
+@media print {
+  :root { background: #fff; color: #000; }
+  body { background: #fff; }
+  body::before, body::after { display: none; }
+  header.top, .mock, button.assistant-open, .assistant, #app > .error, .no-print { display: none !important; }
+  #app { max-width: none; padding: 0; margin: 0; }
+  * { box-shadow: none !important; text-shadow: none !important; }
+  .sheet { padding: 0; margin: 0; border-radius: 0; color: #000; font-size: 11pt; }
+  .sheet-head { border-bottom: 1.5pt solid #000; break-after: avoid; page-break-after: avoid; }
+  .sheet-head h2 { font-size: 18pt; }
+  .sheet-item { border-bottom: 0.75pt solid #000; break-inside: avoid; page-break-inside: avoid; }
+  .sheet-text h3 { font-size: 13pt; }
+  .sheet-source, .sheet-foot, .sheet-qr figcaption { color: #000; }
+  .sheet-foot { break-inside: avoid; page-break-inside: avoid; }
+  .sheet-qr svg { width: 5cm; height: 5cm; }
+}
+
+/* ---- After merging main: main's styles use a few token names of the old theme ---- */
+:root { --muted: var(--ink-3); --line: var(--rule); --text: var(--ink); --radius: 28px; --shadow: none; --brand-gradient: var(--accent); }
+.results-head h2::before { content: none; }
+.results-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+@media print { .companion, .companion-peek, .stepbar, .ribbon { display: none !important; } }

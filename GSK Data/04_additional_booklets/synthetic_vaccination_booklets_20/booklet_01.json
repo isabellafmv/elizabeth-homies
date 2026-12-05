@@ -1,0 +1,24 @@
+{
+  "id": "booklet_01",
+  "person_name": "Mila Keller",
+  "date_of_birth": "2026-04-12",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Infanrix hexa",
+      "lot_number": "AH4200A",
+      "date": "2026-06-12",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Infanrix hexa",
+      "lot_number": "AH4213B",
+      "date": "2026-08-12",
+      "dose": "2",
+      "legibility": "clear"
+    }
+  ]
+}

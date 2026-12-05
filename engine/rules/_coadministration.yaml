@@ -1,15 +1,19 @@
-# WP1: which vaccines may be given at the same visit. One entry per pair, each
-# with a source. A pair that is not listed gets outcome 'unknown' with
-# coadmin_unknown: "I don't know, check the product information" (never a yes).
+# WP1: which vaccines may be given at the same visit.
 #
-# Only pairs that a source names explicitly are listed. D01 p.43 also says that
-# inactivated vaccines need no interval between them; that general rule is
-# cited on the flu+shingles pair but not used to fill in other pairs.
+# 1. `pairs`: pairs a source names explicitly, with that source (most specific wins).
+# 2. `general`: every other pair of the vaccines listed in `non_live`. D01 p.43 says that
+#    different vaccines may be given at the same time without a significant increase in side
+#    effects, at different injection sites, and that non-live (inactivated) vaccines need no
+#    interval between them. Team decision 2026-12-05: apply it to all eight case vaccines, none
+#    of which is a live vaccine (see _hard_stops.yaml). The answer still says to check the
+#    product information.
+# 3. A vaccine not in `non_live` (none today) gets 'unknown': "I don't know, check the product
+#    information". Never assume yes.
 #
-# Used by engine/coadmin.py: EvaluateResponse.coadministration lists the pairs
-# whose vaccines are both due now.
+# Used by engine/coadmin.py: EvaluateResponse.coadministration lists the pairs whose vaccines
+# are both due now; the counter assistant answers same-visit questions from it.
 #
-#   outcome: same_visit_ok | interval_needed   (unlisted pair -> unknown, coadmin_unknown)
+#   outcome: same_visit_ok | interval_needed | unknown
 pairs:
   - id: coadmin.influenza+herpes_zoster
     vaccines: [influenza, herpes_zoster]
@@ -30,7 +34,22 @@ pairs:
     reason: coadmin_rsv_flu_covid
     citations: [d05_coadmin_rsv]
 
+general:
+  id: coadmin.general_non_live
+  non_live: [influenza, covid19, dtp, herpes_zoster, tbe, pneumococcal, meningococcal, rsv]
+  outcome: same_visit_ok
+  reason: coadmin_general_non_live
+  citations: [d01_coadmin_general, d01_coadmin_sites, d01_coadmin_inactivated]
+
 citations:
+  d01_coadmin_general:
+    doc_id: D01
+    page: 43
+    quote: "Die gleichzeitige Verabreichung verschiedener Impfstoffe in einem bestimmten Alter ist aus immunologischer Sicht ohne signifikante Erhöhung der Nebenwirkungsrate möglich."
+  d01_coadmin_sites:
+    doc_id: D01
+    page: 43
+    quote: "müssen an verschiedenen Stellen appliziert und dürfen keinesfalls gemischt werden."
   d01_coadmin_hz:
     doc_id: D01
     page: 43

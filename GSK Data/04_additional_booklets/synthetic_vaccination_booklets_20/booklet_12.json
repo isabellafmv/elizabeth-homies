@@ -1,0 +1,64 @@
+{
+  "id": "booklet_12",
+  "person_name": "Erik Lindstrom",
+  "date_of_birth": "1940-02-24",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "COVID-19",
+      "brand": "Comirnaty",
+      "lot_number": "R4981A",
+      "date": "2021-02-02",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "COVID-19",
+      "brand": "Comirnaty",
+      "lot_number": "R4994B",
+      "date": "2021-02-23",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "Influvac Tetra",
+      "lot_number": "R4981A",
+      "date": "2021-10-05",
+      "dose": "annual",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "COVID-19",
+      "brand": "Comirnaty",
+      "lot_number": "R5007C",
+      "date": "2021-10-12",
+      "dose": "booster",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "Influvac Tetra",
+      "lot_number": "R4994B",
+      "date": "2022-10-06",
+      "dose": "annual",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "Influvac Tetra",
+      "lot_number": "R5007C",
+      "date": "2023-10-10",
+      "dose": "annual",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "Influvac Tetra",
+      "lot_number": "R5020D",
+      "date": "2024-10-08",
+      "dose": "annual",
+      "legibility": "clear"
+    }
+  ]
+}

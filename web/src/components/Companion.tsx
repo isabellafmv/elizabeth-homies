@@ -15,7 +15,7 @@ export function Companion({ T, screen, step }: { T: T; screen: Screen; step: str
   const body = useRef<SVGGElement>(null)
   const head = useRef<SVGGElement>(null)
   const bubble = useRef<HTMLDivElement>(null)
-  const happy = screen === 'results' || screen === 'patient'
+  const happy = screen === 'results' || screen === 'patient' || screen === 'sheet'
   const stepName = (STEPS as readonly string[]).includes(screen) ? T(`guide_step_${screen}`) : null
 
   // Squash, hop and land on every step; the head tilts towards the hint; the hint pops in.

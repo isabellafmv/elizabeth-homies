@@ -1,20 +1,30 @@
 """WP2: stateless API. No database, no patient data in logs.
 
-Run: uvicorn api.main:app --reload
+One process: the API lives under /api; if the web app was built (web/dist), it
+is served at /. Run:
+    (cd web && npm run build) && uvicorn api.main:app      # http://localhost:8000
+Dev with hot reload: `uvicorn api.main:app --reload` plus `cd web && npm run dev`
+(Vite proxies /api to :8000, so the browser stays same-origin).
 """
 from __future__ import annotations
 
+import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, Request, UploadFile
+from fastapi import APIRouter, FastAPI, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from api import service
 from api.assistant import router as assistant_router
 from assistant.service import warm as warm_assistant
-from contracts.models import EvaluateRequest, EvaluateResponse, HistoryEntry
-from engine.config import RULES_VERSION
+from contracts.models import BookletRead, EvaluateRequest, EvaluateResponse
+from engine.config import ROOT, RULES_VERSION
 from reader.registry import get_reader
+
+WEB_DIST = Path(os.environ.get("WEB_DIST", ROOT / "web" / "dist"))
 
 
 @asynccontextmanager
@@ -24,7 +34,12 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Vaccine Navigator", version=RULES_VERSION, lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
+
+# Both ways of running are same-origin (one process, or the Vite proxy), so no CORS
+# by default. A separately hosted UI can be allowed explicitly:
+# CORS_ORIGINS=https://ui.example.org,http://localhost:4173
+if origins := [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]:
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
 
 
 @app.middleware("http")
@@ -35,25 +50,38 @@ async def no_store(request: Request, call_next):
     return response
 
 
-app.include_router(assistant_router)
+api = APIRouter(prefix="/api")
 
 
-@app.get("/health")
+@api.get("/health")
 def health() -> dict:
     return {"ok": True, "rules_version": RULES_VERSION}
 
 
-@app.post("/evaluate", response_model=EvaluateResponse)
+@api.post("/evaluate", response_model=EvaluateResponse)
 def evaluate(req: EvaluateRequest) -> EvaluateResponse:
     return service.evaluate(req)
 
 
-@app.post("/read-booklet", response_model=list[HistoryEntry])
-async def read_booklet(pages: list[UploadFile]) -> list[HistoryEntry]:
-    """WP3: booklet photos in, history out. Images stay in memory and are dropped
-    when the request ends; the pharmacist confirms low-confidence rows in the UI."""
+@api.post("/read-booklet", response_model=BookletRead)
+async def read_booklet(pages: list[UploadFile]) -> BookletRead:
+    """WP3: booklet photos in (upload order, personal-data spread first), birth date,
+    sex and history out. Images stay in memory and are dropped when the request ends;
+    the pharmacist confirms flagged and low-confidence rows in the UI.
+    A failed read is an error, never a partial result: the UI asks to enter by hand."""
     images = [await p.read() for p in pages]
     try:
-        return get_reader().read(images)
+        # The local reader takes about 20-60 s per photo: keep the event loop free.
+        return await run_in_threadpool(lambda: get_reader().read(images))
+    except Exception as exc:  # reader down or unreadable file; no patient data in the answer
+        raise HTTPException(status_code=502, detail="read_failed") from exc
     finally:
         del images
+
+
+api.include_router(assistant_router)  # /api/assistant/*
+app.include_router(api)
+
+# The built web app, last, so every /api route and /docs wins over it.
+if (WEB_DIST / "index.html").exists():
+    app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")

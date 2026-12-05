@@ -1,0 +1,30 @@
+description: Booklet B5 (Morand, born 30.09.2007, f, VD, 19). dTpa 04.06.2019 at 11 -> next booster at 25 = 30.09.2032 (from the birth date). ACWY at 11 done; Bexsero dose 1 on 12.09.2026 -> dose 2 from 12.10.2026 -> catch-up, but meningococcal is not in VD's pharmacy list -> not here. TBE exposure not known -> ask.
+source: B5_Morand_p1-2.jpg, B5_Morand_p3-4.jpg; D01 p.14; cantonal table VD
+request:
+  profile: {canton: VD}
+  facts:
+    birth_date: "2007-09-30"
+    sex: f
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    previous_severe_reaction: "no"
+    acute_illness_today: "no"
+    recent_injury: "no"
+    chronic_illness: "no"
+    history:
+      - {vaccine: dtp, product: Infanrix hexa, date: "2007-11-30", confidence: 0.98}
+      - {vaccine: dtp, product: Infanrix hexa, date: "2008-01-31", confidence: 0.98}
+      - {vaccine: dtp, product: Infanrix hexa, date: "2008-03-28", confidence: 0.98}
+      - {vaccine: dtp, product: Infanrix hexa, date: "2008-10-15", confidence: 0.98}
+      - {vaccine: dtp, product: Infanrix DTPa-IPV, date: "2011-10-12", confidence: 0.98}
+      - {vaccine: dtp, product: Boostrix, date: "2019-06-04", confidence: 0.98, vaccine_code: dTpa}
+      - {vaccine: meningococcal, product: Menveo, date: "2019-06-04", confidence: 0.98}
+      - {vaccine: meningococcal, product: Bexsero, date: "2026-09-12", dose_no: 1, confidence: 0.95}
+expect:
+  dtp:
+    status: not_due
+    next_date: "2032-09-30"
+    calculation: {contains: {template: calc_booster_at_age, params: {age: 25}}}
+  meningococcal: {status: catch_up, canton.permission: not_in_list, may_vaccinate_here: false}
+  tbe: {status: info_missing, missing_facts: {contains: tbe_exposure}}

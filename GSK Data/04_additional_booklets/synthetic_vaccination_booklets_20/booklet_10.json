@@ -1,0 +1,40 @@
+{
+  "id": "booklet_10",
+  "person_name": "Kwame Mensah",
+  "date_of_birth": "1966-12-18",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "COVID-19",
+      "brand": "Spikevax",
+      "lot_number": "EN4839A",
+      "date": "2021-04-08",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "COVID-19",
+      "brand": "Spikevax",
+      "lot_number": "EN4852B",
+      "date": "2021-05-06",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "COVID-19",
+      "brand": "Spikevax",
+      "lot_number": "EN4865C",
+      "date": "2021-11-11",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Td-IPV",
+      "brand": "Revaxis",
+      "lot_number": "EN4839A",
+      "date": "2022-04-14",
+      "dose": "booster",
+      "legibility": "clear"
+    }
+  ]
+}
