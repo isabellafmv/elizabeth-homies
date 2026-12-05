@@ -93,13 +93,6 @@ button.chip b { text-decoration: underline; text-decoration-color: var(--rule-st
 .lang button.active { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
 .controls button.danger { font-size: 13px; }
 
-.timer { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
-.timer::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.timer.running::before { animation: pulse 1s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .25; } }
-.timer[data-level="ok"]::before { background: var(--green); }
-.timer[data-level="warn"] { color: var(--amber); }
-.timer[data-level="late"] { color: var(--red); }
 
 .mock { font: 11.5px var(--mono); letter-spacing: .02em; color: var(--amber); border: 1px dashed #d9b77a; background: var(--amber-soft); padding: 5px 10px; margin: 0 0 16px; }
 #app > .error { background: var(--red-soft); border-left: 3px solid var(--red); padding: 8px 12px; }
