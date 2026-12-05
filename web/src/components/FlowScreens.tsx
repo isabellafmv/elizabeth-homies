@@ -11,7 +11,7 @@ import { MIN_READ_CONFIDENCE, VACCINES } from '../lib/constants'
 import { TODAY } from '../lib/light'
 import type { BookletPerson } from '../api/contracts'
 import { ageAt, isCertain, validAge } from '../lib/person'
-import type { BookletRow, Decision, EntryForm, T } from '../types'
+import type { BookletRow, Decision, EntryForm, T, ManualDose, ManualSource } from '../types'
 import { HARD_STOPS } from '../types'
 
 /** Age and sex: read from the booklet's first page if certain, otherwise typed in here. */
@@ -52,9 +52,10 @@ export function ScanScreen({ T, uploadEnabled, onScan, onNo }: {
   T: T
   uploadEnabled: boolean
   onScan: (files: File[]) => void
-  onNo: () => void
+  onNo: (manual: boolean) => void // manual: type in doses by hand
 }) {
   const [camera, setCamera] = useState(false)
+  const [no, setNo] = useState(false)
   if (camera) {
     return (
       <section className="card">
@@ -77,8 +78,17 @@ export function ScanScreen({ T, uploadEnabled, onScan, onNo }: {
         {uploadEnabled && cameraAvailable() && (
           <button type="button" className="big" onClick={() => setCamera(true)}>{T('camera_open')}</button>
         )}
-        <button type="button" className="big primary" onClick={onNo}>{T('entry_booklet_no')}</button>
+        <button type="button" className={`big primary${no ? ' active' : ''}`} aria-expanded={no} onClick={() => setNo(true)}>{T('entry_booklet_no')}</button>
       </div>
+      {no && (
+        <div className="no-booklet">
+          <p><strong>{T('no_booklet_question')}</strong></p>
+          <div className="answers">
+            <button type="button" className="big primary" onClick={() => onNo(true)}>{T('no_booklet_manual')}</button>
+            <button type="button" className="big" onClick={() => onNo(false)}>{T('no_booklet_skip')}</button>
+          </div>
+        </div>
+      )}
       <p className="hint">{T(uploadEnabled ? 'booklet_upload_order_hint' : 'booklet_upload_hint')}</p>
       <p className="hint">{T('entry_booklet_no_hint')}</p>
     </section>
@@ -97,6 +107,10 @@ interface DetailsProps {
   onEntry: (e: EntryForm) => void
   onDecide: (index: number, d: Decision) => void
   onEdit: (index: number, fix: { date: string | null; vaccine: Vaccine | null }) => void
+  manual: { on: boolean; source: ManualSource; doses: ManualDose[] }
+  onManual: (p: { on?: boolean; source?: ManualSource }) => void
+  onAddManual: (d: ManualDose) => void
+  onRemoveManual: (index: number) => void
   onDone: () => void
 }
 
@@ -137,9 +151,52 @@ function RowEditor({ T, date, vaccine, onSave, onCancel }: {
   )
 }
 
+/** Doses typed in by hand, in the order entered. */
+function DoseList({ T, doses, tag, onRemove }: {
+  T: T; doses: ManualDose[]; tag: string; onRemove: (index: number) => void
+}) {
+  if (!doses.length) return <p className="hint">{T('manual_none')}</p>
+  return (
+    <ul className="dose-list">
+      {doses.map((d, i) => (
+        <li key={i}>
+          <span className="dose-date">{d.date ? formatDate(d.date) : T('manual_date_unknown')}</span>
+          <strong>{T(`vaccine_${d.vaccine}`)}</strong>
+          <span className={`tag ${tag === 'manual_tag_memory' ? 'warn' : 'ok'}`}>{T(tag)}</span>
+          <button type="button" className="link" onClick={() => onRemove(i)}>{T('manual_remove')}</button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** One dose: vaccine (required) and date (may be unknown). */
+function AddDose({ T, onAdd }: { T: T; onAdd: (d: ManualDose) => void }) {
+  const [v, setV] = useState('')
+  const [d, setD] = useState('')
+  return (
+    <div className="row-editor add-dose">
+      <label>{T('col_vaccine')}
+        <select value={v} onChange={(e) => setV(e.target.value)}>
+          <option value="" disabled>—</option>
+          {VACCINES.map((x) => <option key={x} value={x}>{T(`vaccine_${x}`)}</option>)}
+        </select>
+      </label>
+      <label>{T('booklet_edit_date')}
+        <input type="date" value={d} max={TODAY} onChange={(e) => setD(e.target.value)} />
+      </label>
+      <div className="actions">
+        <button type="button" className="ok" disabled={!v}
+          onClick={() => { onAdd({ vaccine: v as Vaccine, date: d || null }); setV(''); setD('') }}>{T('manual_add')}</button>
+      </div>
+    </div>
+  )
+}
+
 /** Step 3: age and sex (from the booklet if certain, else typed in), the vaccines wanted,
  *  and the booklet entries the reader was unsure about. */
-export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, waitForRead, readFailed, onEntry, onDecide, onEdit, onDone }: DetailsProps) {
+export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, waitForRead, readFailed, onEntry, onDecide, onEdit,
+  manual, onManual, onAddManual, onRemoveManual, onDone }: DetailsProps) {
   const open = rows.filter((r) => r.decision === 'pending').length
   const [editing, setEditing] = useState<number | null>(null)
   const toggle = (v: Vaccine) => onEntry({
@@ -160,6 +217,26 @@ export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, wai
         </div>
         <p className="hint">{T('entry_requested_hint')}</p>
       </fieldset>
+      {!hasBooklet && (manual.on ? (
+        <>
+          <h3 className="spaced">{T('manual_title')}</h3>
+          <div className="manual-source">
+            <span>{T('manual_source')}</span>
+            <div className="segmented" role="group">
+              {(['memory', 'document'] as const).map((src) => (
+                <button key={src} type="button" className={manual.source === src ? 'active' : ''} aria-pressed={manual.source === src}
+                  onClick={() => onManual({ source: src })}>{T(`manual_source_${src}`)}</button>
+              ))}
+            </div>
+          </div>
+          <p className={`hint${manual.source === 'memory' ? ' warnline' : ''}`}>{T(`manual_hint_${manual.source}`)}</p>
+          <DoseList T={T} doses={manual.doses} tag={manual.source === 'memory' ? 'manual_tag_memory' : 'manual_tag_document'}
+            onRemove={onRemoveManual} />
+          <AddDose T={T} onAdd={onAddManual} />
+        </>
+      ) : (
+        <p className="spaced"><button type="button" className="link" onClick={() => onManual({ on: true })}>{T('no_booklet_manual')}</button></p>
+      ))}
       {hasBooklet && (
         <>
           <h3 className="spaced">{T('booklet_title')}</h3>

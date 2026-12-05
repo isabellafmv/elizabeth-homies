@@ -11,6 +11,13 @@ export type Decision = 'certain' | 'pending' | 'confirmed' | 'rejected'
 /** original: the reader's values, kept when the pharmacist edits the row (undo restores them). */
 export interface BookletRow { entry: HistoryEntry; decision: Decision; original?: HistoryEntry }
 
+/** A dose typed in by hand. */
+export interface ManualDose { vaccine: Vaccine; date: string | null }
+/** 'document': copied from documentation (electronic record, certificate, doctor's letter):
+ *  counts like the booklet (D03 p.3). 'memory': as the patient remembers: not documentation,
+ *  noted for the doctor only, never sent to the engine. */
+export type ManualSource = 'document' | 'memory'
+
 export interface EntryForm { age: string; sex: Sex; vaccines: Vaccine[]; error: boolean }
 
 /** Everything about the current patient. Lives in React state only; "clear session" drops it. */
@@ -23,6 +30,9 @@ export interface Session {
   rows: BookletRow[]
   person: BookletPerson | null // personal data read from the booklet, if any
   hasBooklet: boolean
+  manualEntry: boolean // no booklet, but doses are typed in by hand
+  manualSource: ManualSource // where they come from: decides whether they count
+  manualDoses: ManualDose[]
   detailsDone: boolean // the details step (age, sex, booklet check) was confirmed once
   bookletChecked: boolean // ... after the booklet was read (it may be confirmed while still reading)
   timerStart: number | null
@@ -43,6 +53,9 @@ export const freshSession = (): Session => ({
   rows: [],
   person: null,
   hasBooklet: false,
+  manualEntry: false,
+  manualSource: 'memory',
+  manualDoses: [],
   detailsDone: false,
   bookletChecked: false,
   timerStart: null,

@@ -672,3 +672,16 @@ code, input[type="number"] {
 /* Header: the pharmacy's name next to the canton, opens the setup like the canton */
 button.chip.pharmacy b { display: inline-block; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 button.chip.pharmacy b.empty { color: var(--ink-3); font-weight: 400; }
+
+/* No booklet: doses typed in by hand */
+.no-booklet { margin: 18px 0 4px; padding: 16px 18px; background: var(--accent-soft); border-radius: 20px; }
+.no-booklet p { margin: 0 0 10px; }
+.manual-source { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0; font-size: 14px; }
+.dose-list { list-style: none; padding: 0; margin: 8px 0; border-top: 1px solid var(--rule); }
+.dose-list li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
+.dose-list .dose-date { min-width: 96px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.dose-list .link { margin-left: auto; }
+.add-dose { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 10px 0 4px; }
+.reported { background: var(--amber-soft); border-radius: 18px; padding: 14px 18px; margin: 16px 0 0; font-size: 14px; }
+.reported ul { margin: 6px 0; padding-left: 18px; }
+.reported .hint { margin: 0; }

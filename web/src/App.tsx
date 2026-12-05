@@ -22,7 +22,7 @@ import { LANGS, hasTemplate, t, type Lang } from './i18n'
 import { CANTONS, VACCINES } from './lib/constants'
 import { TODAY } from './lib/light'
 import { birthDateFor, fillFromPerson, validAge } from './lib/person'
-import { freshSession, type BookletRow, type Decision, type Screen, type Session } from './types'
+import { freshSession, type BookletRow, type Decision, type Screen, type Session, type ManualDose } from './types'
 
 const restartTimer = () => ({ timerStart: performance.now(), timerStop: null })
 
@@ -132,15 +132,22 @@ export default function App() {
     const history = s.rows
       .filter((r) => r.decision !== 'rejected')
       .map((r) => ({ ...r.entry, confirmed: r.decision === 'confirmed' || Boolean(r.entry.confirmed) }))
+    // Doses copied by hand from other documentation count like confirmed booklet rows.
+    const documented = !s.hasBooklet && s.manualEntry && s.manualSource === 'document' ? s.manualDoses ?? [] : []
+    history.push(...documented.map((d) => ({
+      vaccine: d.vaccine, date: d.date, confidence: 1, confirmed: true, origin: 'booklet' as const, flags: ['other_document'],
+    })))
     const facts: PatientFacts = {
       ...s.facts,
+      // documentation other than the booklet (D03 p.3: "oder sonstige Dokumentation")
+      ...(documented.length ? { has_record: 'yes' as const } : {}),
       age: s.entry.age === '' ? null : Number(s.entry.age),
       birth_date: birthDateFor(s.entry, s.person, TODAY),
       sex: s.entry.sex === 'x' ? 'unknown' : s.entry.sex,
       history,
     }
     return { profile: { canton, language: lang }, facts, vaccines: s.entry.vaccines.length ? s.entry.vaccines : null, today: TODAY }
-  }, [canton, lang, s.facts, s.entry, s.rows, s.person])
+  }, [canton, lang, s.facts, s.entry, s.rows, s.person, s.hasBooklet, s.manualEntry, s.manualSource, s.manualDoses])
 
   // While the booklet is read (20-60 s a photo), the questions are asked. Not while the
   // details are typed (each key would re-ask the engine): only once they are confirmed.
@@ -204,10 +211,13 @@ export default function App() {
     if (files.length) void upload(files)
     setScreen('questions')
   }
-  const noBooklet = () => {
-    patch({ facts: { ...s.facts, has_record: 'no' }, hasBooklet: false })
+  // No booklet; manual = the pharmacist will type in doses by hand (in the details step).
+  const noBooklet = (manual: boolean) => {
+    patch({ facts: { ...s.facts, has_record: 'no' }, hasBooklet: false, manualEntry: manual })
     setScreen('questions')
   }
+  const addManual = (d: ManualDose) => setS((prev) => ({ ...prev, manualDoses: [...(prev.manualDoses ?? []), d] }))
+  const removeManual = (i: number) => setS((prev) => ({ ...prev, manualDoses: (prev.manualDoses ?? []).filter((_, j) => j !== i) }))
 
   const upload = async (files: File[]) => {
     setReading(true)
@@ -298,6 +308,9 @@ export default function App() {
   } else if (screen === 'entry') {
     body = <DetailsScreen T={T} rows={s.rows} entry={s.entry} person={s.person} hasBooklet={s.hasBooklet}
       reading={reading} waitForRead={reading && s.detailsDone} readFailed={readFailed} onEntry={(entry) => patch({ entry })} onDecide={decide} onEdit={editRow}
+      manual={{ on: !!s.manualEntry, source: s.manualSource ?? 'memory', doses: s.manualDoses ?? [] }}
+      onManual={(p) => patch({ manualEntry: p.on ?? s.manualEntry, manualSource: p.source ?? s.manualSource })}
+      onAddManual={addManual} onRemoveManual={removeManual}
       onDone={detailsDone} />
   } else if (screen === 'patient' && patientAnswer) {
     body = <PatientScreen T={T} answer={patientAnswer} onBack={() => setScreen('results')} />

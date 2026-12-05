@@ -1,5 +1,6 @@
 // The result page (cards, referral banner, "Your answers") and the patient "Why?" screen.
 import { useState } from 'react'
+import { formatDate } from '../i18n'
 import type { Citation, EvaluateResponse, Vaccine, VaccineAnswer } from '../api/contracts'
 import { LIGHT_ORDER, lightOf, type Light } from '../lib/light'
 import { reminderFor, reminderQrText } from '../lib/reminder'
@@ -79,6 +80,15 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSh
             onPatient={hasPatientText(a) ? () => onPatient(a.vaccine) : null} onReminder={reminderFor(T, a)} />
         ))}
       </AnimatedContent>
+      {!session.hasBooklet && session.manualEntry && session.manualSource === 'memory' && (session.manualDoses?.length ?? 0) > 0 && (
+        <div className="reported">
+          <strong>{T('reported_results_title')}</strong>
+          <ul>{(session.manualDoses ?? []).map((d, i) => (
+            <li key={i}>{T(`vaccine_${d.vaccine}`)} · {d.date ? formatDate(d.date) : T('manual_date_unknown')}</li>
+          ))}</ul>
+          <p className="hint">{T('reported_results_hint')}</p>
+        </div>
+      )}
       <AnswersPanel T={T} session={session} onChange={onChangeAnswer} onChangeBooklet={onChangeBooklet} onChangeEntry={onChangeEntry} />
       <p className="version">{versions}</p>
     </section>
