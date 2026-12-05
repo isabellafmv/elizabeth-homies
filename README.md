@@ -102,7 +102,12 @@ same provider, better answers, slower).
 **Answer time:** question → answer within 30 s in the worst case: the local rewrite (layer 3) is
 capped at 8 s, all model rounds together at 18 s (≤ 8 s per call, cut off hard). Usually one round
 is enough: the model gets 5 passages up front and answers in at most 200 tokens. The local models
-(GLiNER, Ollama) are loaded at startup, not on the first question. Setup: [`.env.example`](.env.example).
+(GLiNER, Ollama) are loaded at startup, not on the first question.
+Measured in [`docs/latency-study/`](docs/latency-study/index.html) (`python scripts/latency_study.py`):
+11 questions × 6 scenarios through the real API, model timings simulated; slowest run 23.0 s,
+including the worst case of a slow rewrite plus a model that keeps searching.
+
+![Latency study: all runs under 30 s](docs/latency-study/chart.png) Setup: [`.env.example`](.env.example).
 The default endpoint `openrouter.ai` may route outside Europe; for production set
 `OPENROUTER_BASE_URL=https://eu.openrouter.ai/api/v1` (EU/EEA, UK, Switzerland; Business plan).
 

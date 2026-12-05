@@ -347,3 +347,14 @@ def test_question_to_answer_fits_in_30_seconds():
     from assistant import rewrite
     assert rewrite.TIMEOUT_S + llm.BUDGET_S <= 26  # 4 s left for search, scrubbing, network, UI
     assert llm.TIMEOUT_S <= llm.BUDGET_S
+
+
+def test_a_hanging_local_rewrite_is_cut_off(monkeypatch):
+    """Layer 3 (prepare) has the same hard cut-off: a stalled Ollama can't eat the 30 s."""
+    from assistant import rewrite
+    monkeypatch.setattr(rewrite, "TIMEOUT_S", 0.2)
+    monkeypatch.setattr(rewrite, "_post", lambda url, body, timeout: time.sleep(1.0) or {"response": "x"})
+    t0 = time.monotonic()
+    with pytest.raises(rewrite.RewriterUnavailable):
+        rewrite.OllamaRewriter().rewrite("Wie lange schützt die Impfung?")
+    assert time.monotonic() - t0 < 0.9

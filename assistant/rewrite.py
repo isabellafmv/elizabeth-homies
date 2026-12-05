@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import os
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from urllib.parse import urlparse
 
 OLLAMA_URL = os.environ.get("ASSISTANT_OLLAMA_URL", "http://localhost:11434")
@@ -37,6 +39,24 @@ class RewriterUnavailable(RuntimeError):
     """A rewriter is configured but cannot run, or returned something unusable."""
 
 
+_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="rewrite")
+
+
+def _post(url: str, body: bytes, timeout: float) -> dict:
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:  # localhost only (checked by the caller)
+        return json.loads(r.read())
+
+
+def _post_capped(url: str, body: bytes, timeout: float) -> dict:
+    """At most `timeout` seconds in all: the socket timeout alone only bounds each read."""
+    fut = _POOL.submit(_post, url, body, timeout)
+    try:
+        return fut.result(timeout=timeout)
+    except FutureTimeout as e:
+        raise RewriterUnavailable("ollama: timeout") from e
+
+
 class OllamaRewriter:
     name = "ollama"
 
@@ -49,11 +69,10 @@ class OllamaRewriter:
         body = json.dumps({"model": self.model, "prompt": PROMPT.format(question=question), "stream": False,
                            "keep_alive": KEEP_ALIVE,
                            "options": {"temperature": 0, "num_predict": MAX_WORDS_OUT}}).encode()
-        req = urllib.request.Request(f"{self.url}/api/generate", data=body,
-                                     headers={"Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:  # localhost only (checked above)
-                out = json.loads(r.read())["response"].strip()
+            out = _post_capped(f"{self.url}/api/generate", body, TIMEOUT_S)["response"].strip()
+        except RewriterUnavailable:
+            raise
         except Exception as e:
             raise RewriterUnavailable(f"ollama: {type(e).__name__}") from e
         # A rewrite that is empty or balloons is not a rewrite: fail closed.
