@@ -250,7 +250,7 @@ export default function App() {
             known={{ dates: s.person?.birth_date ? [s.person.birth_date] : [] }} today={TODAY}
             onShowResults={fresh ? () => { setScreen('results'); setAssistantOpen(false) } : null}
             onClose={() => setAssistantOpen(false)} />
-        : <button type="button" className="assistant-open" onClick={() => setAssistantOpen(true)}>{T('assistant_open')}</button>)}
+        : <button type="button" className="assistant-open" onClick={() => setAssistantOpen(true)}><img src="/favicon.svg" alt="" />{T('assistant_open')}</button>)}
       <StepBar T={T} screen={screen} />
       <main>
         <Transition screen={screen} step={step}>{body}</Transition>

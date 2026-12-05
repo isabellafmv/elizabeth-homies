@@ -473,3 +473,11 @@ body[data-step="questions"] .ribbon.page { top: -60px; right: -220px; }
 body[data-step="results"] .ribbon.page, body[data-step="patient"] .ribbon.page { top: 55vh; right: -280px; }
 @media (max-width: 760px) { .ribbon.page { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ribbon span { animation: none; } .ribbon.page { transition: none; } }
+
+/* "General questions about vaccines": answered from the official documents, top left */
+button.assistant-open { margin: 0 auto 18px 0; display: flex; width: fit-content; align-items: center; gap: 8px; padding-left: 10px; }
+button.assistant-open img { width: 22px; height: 22px; }
+
+/* Hygi's glasses */
+.head .glasses { fill: none; stroke: #1c1c1a; stroke-width: 2.6; stroke-linecap: round; }
+.head .glasses .lens { fill: #fff; fill-opacity: .12; }

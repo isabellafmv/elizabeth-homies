@@ -74,7 +74,7 @@ export function Companion({ T, screen, step }: { T: T; screen: Screen; step: str
   )
 }
 
-/** Big round head, big eyes with a highlight, blush, a small smile. */
+/** Big round head, big eyes with a highlight, round glasses, blush, a small smile. */
 function Head({ happy }: { happy: boolean }) {
   return (
     <g className="head">
@@ -97,6 +97,12 @@ function Head({ happy }: { happy: boolean }) {
           <rect x="-27" y="-17" width="54" height="30" className="lid" />
         </g>
       )}
+      {/* round glasses */}
+      <g className="glasses">
+        <ellipse cx="-14.5" cy="-2" rx="14.5" ry="16" className="lens" />
+        <ellipse cx="14.5" cy="-2" rx="14.5" ry="16" className="lens" />
+        <path d="M-29 -5 L-34 -8 M29 -5 L34 -8" />
+      </g>
       <ellipse cx="-25" cy="14" rx="6" ry="3.6" className="cheek" />
       <ellipse cx="25" cy="14" rx="6" ry="3.6" className="cheek" />
       <path d={happy ? 'M-6 15 Q 0 23 6 15' : 'M-4 17 Q 0 21 4 17'} className="smile" />

@@ -41,8 +41,8 @@ the step changes.
 A small green snake, a nod to the pharmacy snake. It sits at the bottom right
 and walks the pharmacist through the four steps.
 
-- Flat green, round head, big eyes, pink cheeks, a small smile. The neck widens
-  softly into the head; the tail thins out and ends round.
+- Flat green, round head, big eyes behind round glasses, pink cheeks, a small
+  smile. The neck widens softly into the head; the tail thins out and ends round.
 - Hops on every step, tilts its head towards its hint, blinks now and then.
   Happy eyes on the result.
 - The hint bubble sits above Hygi and names the step. "ausblenden" makes Hygi
@@ -53,6 +53,20 @@ and walks the pharmacist through the four steps.
 - Pure UI: Hygi never shows a verdict, and nothing about it is stored.
 
 Code: `web/src/components/Companion.tsx`.
+
+## General questions about vaccines
+
+A button at the top left, above the step bar, with Hygi's face: **"Allgemeine
+Fragen zu Impfungen"** (fr: "Questions générales sur les vaccins", en: "General
+questions about vaccines", it: "Domande generali sui vaccini").
+
+- It opens the counter assistant (`docs/counter-assistant.md`). The answer is
+  verbatim passages from the official documents, each with its source.
+- Patient details are removed before anything is sent, and the pharmacist sees
+  a preview first.
+- Questions the rules decide (is it due, may this pharmacy give it, does OKP pay)
+  are not sent: the assistant points to the result card instead. No language
+  model decides anything.
 
 ## Colour
 
