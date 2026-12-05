@@ -1,10 +1,7 @@
 // Pharmacy setup (canton, once) and the start screen.
-import { DEMO_CASES, type DemoCase } from '../demo'
 import { CANTONS, VACCINES } from '../lib/constants'
 import RotatingText from './reactbits/RotatingText'
 import type { T } from '../types'
-
-
 
 interface SetupProps {
   T: T; canton: string | null; branch: string
@@ -33,7 +30,8 @@ export function SetupScreen({ T, canton, branch, onBranch, onCanton, onDone }: S
   )
 }
 
-export function StartScreen({ T, onManual, onDemo }: { T: T; onManual: () => void; onDemo: (c: DemoCase) => void }) {
+// Demo cases are no longer listed here; they still open by link (?case=…) for the pitch.
+export function StartScreen({ T, onManual }: { T: T; onManual: () => void }) {
   return (
     <section className="card">
       <div className="hero">
@@ -46,18 +44,6 @@ export function StartScreen({ T, onManual, onDemo }: { T: T; onManual: () => voi
         <p className="lead2"><b>{T('start_lead')}</b> {T('start_lead_more')}</p>
         <button type="button" className="primary big" onClick={onManual}>{T('start_manual')}</button>
       </div>
-      <h3 className="spaced">{T('start_demo')}</h3>
-      <ul className="cases">
-        {DEMO_CASES.map((c) => (
-          <li key={c.id}>
-            <button type="button" className="case" onClick={() => onDemo(c)}>
-              <span className="case-canton">{c.canton}</span>
-              <span className="case-title">{T(c.titleKey)}</span>
-              <span className="case-go" aria-hidden="true">→</span>
-            </button>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
