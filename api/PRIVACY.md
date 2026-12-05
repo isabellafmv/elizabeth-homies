@@ -8,7 +8,8 @@ back a CyberSeal-style review. Every point refers to code or a test.
 | Data | Where it goes | How long |
 |---|---|---|
 | Patient facts (age, yes/no answers, history) | Body of `POST /api/evaluate`, held in memory | Until the response is sent |
-| Booklet photos | `POST /api/read-booklet`, held in memory as bytes | Deleted in a `finally` block when the request ends (`api/main.py`) |
+| Booklet photos | `POST /api/read-booklet`, held in memory as bytes. With `READER=local` they go only to the Ollama server at `OLLAMA_URL` (default `localhost`), never to an outside service | Deleted in a `finally` block when the request ends (`api/main.py`) |
+| Personal-data page of the booklet | Read by the reader; only birth date and sex are returned (`reader/booklet_map.py: to_person`). Name, address, allergies and the address canton are dropped | Response body only |
 | Answers | Response body only | Not stored. `Cache-Control: no-store` stops browsers and proxies from caching them |
 
 - **No database and no files.** The API has no state. Nothing is written to disk.

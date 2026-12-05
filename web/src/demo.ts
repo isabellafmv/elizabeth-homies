@@ -6,7 +6,7 @@ import type { HistoryEntry, Vaccine, YesNoUnknown } from './api/contracts'
 import type { Lang } from './i18n'
 import demoCases from './demo_cases.json'
 import { MIN_READ_CONFIDENCE } from './lib/constants'
-import type { BookletPerson } from './lib/person'
+import type { BookletPerson } from './api/contracts'
 
 export type DemoId = 'gsk' | 'rochat' | 'morand'
 export type Sex = 'f' | 'm' | 'x'

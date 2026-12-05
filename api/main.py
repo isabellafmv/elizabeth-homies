@@ -12,14 +12,15 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI, Request, UploadFile
+from fastapi import APIRouter, FastAPI, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from api import service
 from api.assistant import router as assistant_router
 from assistant.service import warm as warm_assistant
-from contracts.models import EvaluateRequest, EvaluateResponse, HistoryEntry
+from contracts.models import BookletRead, EvaluateRequest, EvaluateResponse
 from engine.config import ROOT, RULES_VERSION
 from reader.registry import get_reader
 
@@ -62,13 +63,18 @@ def evaluate(req: EvaluateRequest) -> EvaluateResponse:
     return service.evaluate(req)
 
 
-@api.post("/read-booklet", response_model=list[HistoryEntry])
-async def read_booklet(pages: list[UploadFile]) -> list[HistoryEntry]:
-    """WP3: booklet photos in, history out. Images stay in memory and are dropped
-    when the request ends; the pharmacist confirms low-confidence rows in the UI."""
+@api.post("/read-booklet", response_model=BookletRead)
+async def read_booklet(pages: list[UploadFile]) -> BookletRead:
+    """WP3: booklet photos in (upload order, personal-data spread first), birth date,
+    sex and history out. Images stay in memory and are dropped when the request ends;
+    the pharmacist confirms flagged and low-confidence rows in the UI.
+    A failed read is an error, never a partial result: the UI asks to enter by hand."""
     images = [await p.read() for p in pages]
     try:
-        return get_reader().read(images)
+        # The local reader takes about 20-60 s per photo: keep the event loop free.
+        return await run_in_threadpool(lambda: get_reader().read(images))
+    except Exception as exc:  # reader down or unreadable file; no patient data in the answer
+        raise HTTPException(status_code=502, detail="read_failed") from exc
     finally:
         del images
 
