@@ -16,18 +16,16 @@ export interface IcsEvent {
   uid?: string
   /** Creation time (DTSTAMP); now if left out. */
   stamp?: Date
-  /** Leave out DTEND (QR copy): a date-only event without one lasts one day anyway (RFC 5545 §3.6.1). */
-  noEnd?: boolean
 }
 
 /** Reminder at 09:00 the day before (an all-day event starts at 00:00, 15 h earlier is 09:00 the previous day). */
 export const ALARM_TRIGGER = '-PT15H'
 
-/** Byte budget for the QR text: a version 14 QR at error correction M (15 % may be damaged) holds
- *  362 bytes in 73×73 modules, about 0.55 mm a module at 4.5 cm on paper, which a phone camera reads easily. */
-export const QR_MAX_BYTES = 362
+/** Byte budget for the QR text: a version 15 QR at error correction M (15 % may be damaged) holds
+ *  412 bytes in 77×77 modules, about 0.59 mm a module at 5 cm on paper, which a phone camera reads easily. */
+export const QR_MAX_BYTES = 412
 export const QR_ECC = 'M'
-export const QR_MAX_VERSION = 14
+export const QR_MAX_VERSION = 15
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 
@@ -78,7 +76,7 @@ function stampOf(d: Date): string {
 }
 
 /** One all-day event with a reminder the day before, as iCalendar text (CRLF line ends). */
-export function buildIcs({ date, title, description, alarmText, uid, stamp, noEnd }: IcsEvent): string {
+export function buildIcs({ date, title, description, alarmText, uid, stamp }: IcsEvent): string {
   const d = compactDate(date)
   const lines = [
     'BEGIN:VCALENDAR',
@@ -88,7 +86,9 @@ export function buildIcs({ date, title, description, alarmText, uid, stamp, noEn
     `UID:${uid ?? `${d}-${Math.random().toString(36).slice(2, 8)}`}`,
     `DTSTAMP:${stampOf(stamp ?? new Date())}`,
     `DTSTART;VALUE=DATE:${d}`,
-    ...(noEnd ? [] : [`DTEND;VALUE=DATE:${compactDate(nextDay(date))}`]),
+    // Always an end: RFC 5545 would make a date-only event one day long without it, but Android's
+    // QR scanner then shows it as lasting until 01.01.1970 (seen on a real phone, 5 Dec 2026).
+    `DTEND;VALUE=DATE:${compactDate(nextDay(date))}`,
     `SUMMARY:${escapeText(title)}`,
     ...(description ? [`DESCRIPTION:${escapeText(description)}`] : []),
     'BEGIN:VALARM',
@@ -105,9 +105,9 @@ export function buildIcs({ date, title, description, alarmText, uid, stamp, noEn
 /** The same event, short enough for a QR that scans easily from paper.
  *  Drops the description if the text would be longer than QR_MAX_BYTES; null if even the bare event is too long. */
 export function buildQrIcs(event: IcsEvent): string | null {
-  const full = buildIcs({ ...event, noEnd: true })
+  const full = buildIcs(event)
   if (utf8Length(full) <= QR_MAX_BYTES) return full
-  const bare = buildIcs({ ...event, noEnd: true, description: undefined })
+  const bare = buildIcs({ ...event, description: undefined })
   return utf8Length(bare) <= QR_MAX_BYTES ? bare : null
 }
 

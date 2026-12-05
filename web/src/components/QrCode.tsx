@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { encode } from 'uqr'
 import { QR_ECC, QR_MAX_VERSION } from '../lib/ics'
 
-export function QrCode({ text, label, size = '4.5cm' }: { text: string; label: string; size?: string }) {
+export function QrCode({ text, label, size = '5cm' }: { text: string; label: string; size?: string }) {
   const { d, n } = useMemo(() => {
     const qr = encode(text, { ecc: QR_ECC, maxVersion: QR_MAX_VERSION, border: 4 })
     let path = ''

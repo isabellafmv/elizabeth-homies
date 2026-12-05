@@ -74,18 +74,18 @@ test('folding: lines at most 75 octets, never inside a UTF-8 character', () => {
   assert.equal(foldLine('short'), 'short')
 })
 
-test('QR text: no DTEND, within the byte budget, description kept when it fits', () => {
+test('QR text: keeps DTEND (Android reads a missing end as 1970), within the byte budget, description kept', () => {
   const qr = buildQrIcs({ ...base, title: 'RSV vaccine', description: 'Bring it' })!
-  assert.ok(!qr.includes('DTEND'))
+  assert.ok(lines(qr).includes('DTEND;VALUE=DATE:20270216'))
   assert.ok(qr.includes('DESCRIPTION:Bring it'))
   assert.ok(utf8Length(qr) <= QR_MAX_BYTES)
 })
 
 test('QR text: drops the description when it would not fit, null when even the bare event is too long', () => {
-  const qr = buildQrIcs({ ...base, description: 'x'.repeat(200) })!
+  const qr = buildQrIcs({ ...base, description: 'x'.repeat(300) })!
   assert.ok(!qr.includes('xxxx'))
   assert.ok(utf8Length(qr) <= QR_MAX_BYTES)
-  assert.equal(buildQrIcs({ ...base, title: 'y'.repeat(200) }), null)
+  assert.equal(buildQrIcs({ ...base, title: 'y'.repeat(300) }), null)
 })
 
 // Every real title (8 vaccines × 4 languages, with a two-digit dose) must fit the QR.

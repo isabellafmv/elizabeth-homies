@@ -351,7 +351,7 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
 .sheet-source { font-size: 0.85rem; color: var(--muted); }
 .sheet-decides { font-style: italic; }
 .sheet-text button { margin-top: 8px; }
-.sheet-qr { margin: 0; display: grid; justify-items: center; gap: 6px; width: 5cm; flex: none; }
+.sheet-qr { margin: 0; display: grid; justify-items: center; gap: 6px; width: 5.5cm; flex: none; }
 .sheet-qr svg { display: block; }
 .sheet-qr figcaption { font-size: 0.78rem; color: var(--muted); text-align: center; line-height: 1.35; }
 .patient .sheet-qr { margin-top: 12px; }
@@ -379,5 +379,5 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
   .sheet-text h3 { font-size: 13pt; }
   .sheet-source, .sheet-foot, .sheet-qr figcaption { color: #000; }
   .sheet-foot { break-inside: avoid; page-break-inside: avoid; }
-  .sheet-qr svg { width: 4.5cm; height: 4.5cm; }
+  .sheet-qr svg { width: 5cm; height: 5cm; }
 }
