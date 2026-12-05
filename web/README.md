@@ -71,7 +71,10 @@ Design: `docs/counter-assistant.md`. Opened with "Ask the documents" above the p
 - Ask a question: call `/api/assistant/prepare`, show **"This is what leaves the pharmacy"** (the exact outgoing text, redactions highlighted) with a Send button, then `/api/assistant/ask`.
 - Rule questions come back as rule answers (link to the result card), not chatbot text.
 - A visible hint: "No patient details needed; names and dates are removed before sending."
-- The answer always shows its sources; any model-written summary is labelled as such.
+- The answer always shows its sources, numbered [P1]..[Pn]. A model summary (when the server has `ASSISTANT_LLM=openrouter`
+  and the summary passed validation) sits above them, labelled "AI summary of the passages below: check the sources";
+  each [Pn] jumps to its passage. If the model call failed, "Summary unavailable" shows and the passages stay the answer.
+  Mock mode shows one canned summary.
 
 ## Patient sheet (print or QR), without storing anything
 - Content per vaccine: status, next date, the plain-language reason (`pt_<reason id>` from i18n), the source name, and "your pharmacist decides with you". No brands. In the patient's language (DE/FR).

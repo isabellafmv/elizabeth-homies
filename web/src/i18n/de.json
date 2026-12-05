@@ -233,7 +233,6 @@
   "assistant_rules_title": "Regel-Frage: wird nicht gesendet",
   "assistant_show_card": "Zur Ergebniskarte",
   "assistant_answer_title": "Antwort aus den Dokumenten",
-  "assistant_summary_label": "Von einem Sprachmodell zusammengefasst ({model}) – nur die Zitate sind Quelle.",
   "assistant_redaction": "entfernt",
   "assistant_mock_note": "Testmodus: Antworten sind Beispiele, ohne Server.",
   "assistant_layer_unavailable": "Schutzstufe {layer} ist eingestellt, läuft aber nicht. Die Vorschau zeigt nur die übrigen Stufen; Senden ist gesperrt.",
@@ -280,5 +279,8 @@
   "stop_acute_illness": "Heute akut krank: Bei einer schweren, akuten Erkrankung wird die Impfung verschoben. Heute nicht impfen.",
   "coadmin_flu_hz": "Zusammen mit {other} am selben Termin möglich (an unterschiedlichen Körperstellen).",
   "coadmin_rsv_flu_covid": "Zusammen mit {other} am selben Termin möglich, auch davor oder danach.",
-  "coadmin_unknown": "Zusammen mit {other} am selben Termin: Ich weiss es nicht, unsere Quellen sagen dazu nichts. Bitte Fachinformation prüfen."
+  "coadmin_unknown": "Zusammen mit {other} am selben Termin: Ich weiss es nicht, unsere Quellen sagen dazu nichts. Bitte Fachinformation prüfen.",
+  "assistant_ai_summary": "KI-Zusammenfassung der Passagen unten ({model}): Quellen prüfen.",
+  "assistant_summary_unavailable": "Zusammenfassung nicht verfügbar. Die Passagen unten sind die Antwort.",
+  "assistant_go_to_passage": "Zu Passage {n}"
 }

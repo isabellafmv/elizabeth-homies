@@ -1,6 +1,6 @@
 // MOCK answers for the assistant panel in `npm run dev:mock` (no server, no scrubber).
 // Quotes are verbatim from engine/rules/*.yaml (tests/test_quotes.py checks them there).
-// The real routing and scrubbing live in assistant/ (Python): use `npm run dev` to try them.
+// The real routing, scrubbing and summary validation live in assistant/ (Python): use `npm run dev` to try them.
 import type { AskResponse, Citation, PrepareRequest, PrepareResponse, SearchResponse } from './contracts'
 
 const PASSAGES: Citation[] = [
@@ -24,6 +24,11 @@ export async function mockPrepare(req: PrepareRequest): Promise<PrepareResponse>
     layers: [{ layer: 1, name: 'patterns', status: 'off' }, { layer: 2, name: 'none', status: 'off' }, { layer: 3, name: 'none', status: 'off' }] }
 }
 
+// One canned summary in the shape the server lets through: every sentence cites a passage.
+const SUMMARY = 'Für immunkompetente Personen ab 65 Jahren sieht der Impfplan 2 Dosen im Abstand von 2 Monaten vor [P1]. '
+  + 'Impfungen bei Schwangeren sollen ärztlich angeordnet werden [P2].'
+
 export const mockAsk = async (): Promise<AskResponse> => ({
-  answer: { template: 'assistant_answer_passages', params: { n: PASSAGES.length } }, citations: PASSAGES, model: 'none',
+  answer: { template: 'assistant_answer_passages', params: { n: PASSAGES.length } }, citations: PASSAGES,
+  summary: SUMMARY, model: 'mock (canned summary)',
 })

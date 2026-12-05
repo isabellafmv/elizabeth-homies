@@ -71,5 +71,7 @@ class AskRequest(BaseModel):
 class AskResponse(BaseModel):
     answer: Text                 # template id: passages found / I don't know
     citations: list[Citation]    # the answer IS these verbatim passages
-    summary: str | None = None   # model-written summary, labelled in the UI; None without a model
-    model: str = "none"          # which model wrote `summary` ("none" = passages only)
+    summary: str | None = None   # model-written summary of `citations`, cites them as [P1]..[Pn]
+                                 # (1-based, in order); validated in assistant/service.py; None = passages only
+    model: str = "none"          # which model wrote `summary` ("none" = no summary shown)
+    summary_note: Text | None = None   # e.g. 'assistant_summary_unavailable' when the model call failed

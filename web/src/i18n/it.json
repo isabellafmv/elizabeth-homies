@@ -233,7 +233,6 @@
   "assistant_rules_title": "Domanda sulle regole: nulla viene inviato",
   "assistant_show_card": "Alla scheda del risultato",
   "assistant_answer_title": "Risposta dai documenti",
-  "assistant_summary_label": "Riassunto da un modello linguistico ({model}) – solo le citazioni fanno fede.",
   "assistant_redaction": "rimosso",
   "assistant_mock_note": "Modalità test: risposte di esempio, senza server.",
   "assistant_layer_unavailable": "Il livello di protezione {layer} è configurato ma non è attivo. L'anteprima mostra solo gli altri livelli; l'invio è bloccato.",
@@ -280,5 +279,8 @@
   "stop_acute_illness": "Malato oggi: in caso di malattia acuta grave la vaccinazione va rinviata. Non vaccinare oggi.",
   "coadmin_flu_hz": "Possibile nello stesso appuntamento di {other} (in sedi di iniezione diverse).",
   "coadmin_rsv_flu_covid": "Possibile nello stesso appuntamento di {other}, oppure prima o dopo.",
-  "coadmin_unknown": "Nello stesso appuntamento di {other}: non lo so, le nostre fonti non ne parlano. Verificare l'informazione professionale."
+  "coadmin_unknown": "Nello stesso appuntamento di {other}: non lo so, le nostre fonti non ne parlano. Verificare l'informazione professionale.",
+  "assistant_ai_summary": "Riassunto IA dei passaggi qui sotto ({model}): verificare le fonti.",
+  "assistant_summary_unavailable": "Riassunto non disponibile. I passaggi qui sotto sono la risposta.",
+  "assistant_go_to_passage": "Vai al passaggio {n}"
 }

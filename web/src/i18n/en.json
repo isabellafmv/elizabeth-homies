@@ -233,7 +233,6 @@
   "assistant_rules_title": "Rule question: nothing is sent",
   "assistant_show_card": "Go to the result card",
   "assistant_answer_title": "Answer from the documents",
-  "assistant_summary_label": "Summarised by a language model ({model}) – only the quotes are the source.",
   "assistant_redaction": "removed",
   "assistant_mock_note": "Mock mode: example answers, no server.",
   "assistant_layer_unavailable": "Protection layer {layer} is configured but not running. The preview shows only the other layers; sending is blocked.",
@@ -280,5 +279,8 @@
   "stop_acute_illness": "Acutely ill today: with a severe acute illness the vaccination is postponed. Do not vaccinate today.",
   "coadmin_flu_hz": "Can be given at the same visit as {other} (at different injection sites).",
   "coadmin_rsv_flu_covid": "Can be given at the same visit as {other}, or before or after it.",
-  "coadmin_unknown": "Same visit as {other}: I don't know, our sources say nothing about it. Please check the product information."
+  "coadmin_unknown": "Same visit as {other}: I don't know, our sources say nothing about it. Please check the product information.",
+  "assistant_ai_summary": "AI summary of the passages below ({model}): check the sources.",
+  "assistant_summary_unavailable": "Summary unavailable. The passages below are the answer.",
+  "assistant_go_to_passage": "Go to passage {n}"
 }

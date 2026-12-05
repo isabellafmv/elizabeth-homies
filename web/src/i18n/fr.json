@@ -233,7 +233,6 @@
   "assistant_rules_title": "Question de règle : rien n'est envoyé",
   "assistant_show_card": "Vers la carte de résultat",
   "assistant_answer_title": "Réponse tirée des documents",
-  "assistant_summary_label": "Résumé par un modèle de langage ({model}) – seules les citations font foi.",
   "assistant_redaction": "supprimé",
   "assistant_mock_note": "Mode test : réponses d'exemple, sans serveur.",
   "assistant_layer_unavailable": "Le niveau de protection {layer} est configuré mais ne fonctionne pas. L'aperçu ne montre que les autres niveaux ; l'envoi est bloqué.",
@@ -280,5 +279,8 @@
   "stop_acute_illness": "Malade aujourd'hui : en cas de maladie aiguë grave, la vaccination est reportée. Ne pas vacciner aujourd'hui.",
   "coadmin_flu_hz": "Possible le même jour que {other} (à des sites d'injection différents).",
   "coadmin_rsv_flu_covid": "Possible le même jour que {other}, ou avant ou après.",
-  "coadmin_unknown": "Le même jour que {other} : je ne sais pas, nos sources n'en disent rien. Merci de vérifier l'information professionnelle."
+  "coadmin_unknown": "Le même jour que {other} : je ne sais pas, nos sources n'en disent rien. Merci de vérifier l'information professionnelle.",
+  "assistant_ai_summary": "Résumé IA des passages ci-dessous ({model}) : vérifiez les sources.",
+  "assistant_summary_unavailable": "Résumé indisponible. Les passages ci-dessous sont la réponse.",
+  "assistant_go_to_passage": "Aller au passage {n}"
 }

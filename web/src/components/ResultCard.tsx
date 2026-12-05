@@ -56,13 +56,17 @@ export function ResultCard({ T, answer: a, light, open, onToggle, onPatient, onR
 }
 
 /** Verbatim passage, then document, page, title and version. MOCK placeholders are shown as such. */
-export function SourceList({ T, citations }: { T: T; citations: Citation[] }) {
+/** `idPrefix` numbers the passages [P1]..[Pn] and gives each an id (`${idPrefix}${n}`),
+ * so an assistant summary can link to them. */
+export function SourceList({ T, citations, idPrefix }: { T: T; citations: Citation[]; idPrefix?: string }) {
   return (
     <ul className="sources">
       {citations.map((c, i) => {
         const mock = c.quote.startsWith('MOCK')
         return (
-          <li key={i} className={mock ? 'mock-quote' : ''}>
+          <li key={i} className={mock ? 'mock-quote' : ''} id={idPrefix ? `${idPrefix}${i + 1}` : undefined}
+            tabIndex={idPrefix ? -1 : undefined}>
+            {idPrefix && <span className="pnum">[P{i + 1}] </span>}
             {mock ? <span>{c.quote}</span> : <q>{c.quote}</q>}
             <span className="cite">
               <code>{c.doc_id}</code>

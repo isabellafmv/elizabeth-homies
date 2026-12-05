@@ -79,10 +79,27 @@ under `/api` and the built UI at `/`.
 |---|---|---|
 | Rules engine, canton layer (every verdict) | No | Yes, in memory only |
 | Booklet reader (WP3) | Yes, reads images | Yes: zero-retention or local model, images dropped |
-| Document search + counter assistant | Yes, on public documents | No: scrubbed and coarsened on the device, previewed before sending |
+| Document search (BM25) | No | No |
+| Counter assistant: scrubbing (layers 2–3) | Yes, local models only (`ASSISTANT_DETECTOR`, `ASSISTANT_REWRITER`) | Only the typed question, on the API's own machine |
+| Counter assistant: summary of the passages (`ASSISTANT_LLM=openrouter`, off by default) | Yes, via OpenRouter, zero data retention enforced per request | No: only the scrubbed question line shown in the preview plus public passages. No facts, history, age band or canton |
 | Rule drafting (team, at build time) | Yes, as a helper | No; every quote verified by tests |
 
-Details: [`docs/counter-assistant.md`](docs/counter-assistant.md). Pitch: *AI reads public law, rules read your patient, nothing is kept.*
+The summary never decides anything: every sentence must cite a passage that was sent, it is
+dropped if it reads like a rule answer (permission, schedule, due, coverage, co-administration),
+and the verbatim passages are always shown below it.
+
+**Model choice (checked 05.12.2026 against OpenRouter's public `/endpoints/zdr` list):**
+`mistralai/mistral-large-2512`, pinned to the provider `mistral` (Mistral's own API, Mistral AI,
+Paris) with `provider.only` and no fallbacks; listed as zero-data-retention, 100 % uptime over
+the last day, no safety retention, $0.50 / $1.50 per million tokens (about 0.1 cent per question).
+Chosen because it is a European provider's own endpoint, follows the strict citation format,
+and handles DE/FR/IT/EN questions. Override with `OPENROUTER_MODEL` / `OPENROUTER_PROVIDER`
+(e.g. `mistralai/mistral-large-4-0`, same provider). Setup: [`.env.example`](.env.example).
+The default endpoint `openrouter.ai` may route outside Europe; for production set
+`OPENROUTER_BASE_URL=https://eu.openrouter.ai/api/v1` (EU/EEA, UK, Switzerland; Business plan).
+
+Details: [`docs/counter-assistant.md`](docs/counter-assistant.md), [`api/PRIVACY.md`](api/PRIVACY.md).
+Pitch: *AI reads public law, rules read your patient, nothing is kept.*
 
 ## Layout and owners
 
