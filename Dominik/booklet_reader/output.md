@@ -124,7 +124,7 @@ Booklet
 | `patient_reported` | "lt. Pat." / "selon patient": not documented | yes |
 | `copied_entry` | "recopié" / "übertragen" | yes |
 | `year_only` | Only a year written (`date_iso` = 1 Jan, precision `year`) | yes (date is `null` anyway) |
-| `corrected` | The Date cell holds a struck-through date and a new one (`crossed_out`): which counts? | yes (adapter passes it on as `needs_review`; date and vaccine are always `needs_review`) |
+| `corrected` | The Date cell holds a struck-through date and a new one (`crossed_out`): which counts? | yes (date and vaccine are always `needs_review`, so the adapter passes on `review_date` and `review_vaccine`) |
 | `no_stamp` | No stamp, signature only | no, show as info |
 | `dose_number_noted` | "1/2", "2." written: series may be incomplete | no, show as info |
 
@@ -141,12 +141,12 @@ Booklet
 | `confirmed` | `false` (the confirm screen sets it) |
 | `raw_text` | `f"{date_raw} \| {vaccine_raw}"`, e.g. `"5.11.93 \| DiTePer + Polio"`. With `crossed_out`, the struck value comes first, struck through with U+0336 (no words in any language): `"0̶6̶.̶0̶5̶.̶2̶0̶2̶3̶ 08.05.2023 \| Hepatitis A"` (the old date struck through inside the cell text) |
 | `vaccine_code` | `vaccine_code` as is. The engine's pneumococcal rule uses `PCV13`, `PCV15`, `PCV20`, `PCV21`, `PPV23` |
-| `flags` | The blocking flags above (`section_mismatch` → `"wrong_page"`), **plus `"needs_review"`** if `confidence.date.needs_review` or `confidence.vaccine.needs_review` |
+| `flags` | The blocking flags above (`section_mismatch` → `"wrong_page"`), **plus `"review_date"`** if `confidence.date.needs_review` and **`"review_vaccine"`** if `confidence.vaccine.needs_review` (the field to check; the person keeps `"needs_review"`) |
 
-Why the `needs_review` flag: a field can score 0.85 and still need review, for example
+Why the review flags: a field can score 0.85 and still need review, for example
 when two readings of the date disagree. With confidence ≥ 0.8 alone the engine would count
 that dose. A flag makes both the engine (`engine/facts.py: usable`) and the confirm screen
-(`web/src/demo.ts`) wait for the pharmacist.
+wait for the pharmacist, and its name tells the pharmacist which field to check.
 
 **Rows with a known vaccine outside the 8** (`case_vaccine == "other"`: MMR, hepatitis,
 HPV, yellow fever …): no answer depends on them, and with `vaccine = null` the confirm screen

@@ -59,9 +59,19 @@ async def no_store(request: Request, call_next):
 api = APIRouter(prefix="/api")
 
 
+def pharmacy() -> dict | None:
+    """The pharmacy this installation belongs to, set once when it is installed:
+    PHARMACY_CANTON=NE PHARMACY_NAME="Apotheke am See". Pharmacy data, never patient
+    data; nothing is stored. The UI may change both for the session (until reload)."""
+    canton = os.environ.get("PHARMACY_CANTON", "").strip().upper()
+    if not canton:
+        return None
+    return {"canton": canton, "name": os.environ.get("PHARMACY_NAME", "").strip()[:60]}
+
+
 @api.get("/health")
 def health() -> dict:
-    return {"ok": True, "rules_version": RULES_VERSION, "data_version": data_version()}
+    return {"ok": True, "rules_version": RULES_VERSION, "data_version": data_version(), "pharmacy": pharmacy()}
 
 
 @api.post("/evaluate", response_model=EvaluateResponse)

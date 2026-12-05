@@ -20,7 +20,8 @@
       "flags": [
         "copied_entry",
         "year_only",
-        "needs_review"
+        "review_date",
+        "review_vaccine"
       ]
     },
     {
@@ -47,7 +48,7 @@
       "vaccine_code": "COVID-19",
       "flags": [
         "wrong_page",
-        "needs_review"
+        "review_vaccine"
       ]
     },
     {

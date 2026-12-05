@@ -1,14 +1,15 @@
 // Vaccine Navigator, WP4: the counter flow.
 // setup (canton, once) -> start -> booklet? (photos read in the background) -> questions
-// -> details (age, sex, vaccines wanted, booklet check) -> questions it opened -> result -> patient.
+// (the age too, if the booklet doesn't give it) -> details (booklet check, vaccines wanted)
+// -> questions it opened -> result -> patient.
 // The engine decides everything; this file only collects facts, asks what the
 // engine still needs (next_questions, hard stops first) and shows the answer.
 // Nothing about the patient is stored: React state only. "Clear session" drops it.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { USE_MOCK, evaluate, readBooklet } from './api/client'
+import { USE_MOCK, evaluate, installedPharmacy, readBooklet } from './api/client'
 import type { EvaluateRequest, EvaluateResponse, HistoryEntry, PatientFacts, Vaccine } from './api/contracts'
 import { AssistantPanel } from './components/AssistantPanel'
-import { DetailsScreen, QuestionScreen, ScanScreen } from './components/FlowScreens'
+import { AgeQuestion, DetailsScreen, QuestionScreen, ScanScreen } from './components/FlowScreens'
 import { Header } from './components/Header'
 import { Companion } from './components/Companion'
 import { StepBar } from './components/StepBar'
@@ -92,6 +93,19 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [assistantOpen, setAssistantOpen] = useState(false)
   const [sessionNo, setSessionNo] = useState(0) // remounts the assistant panel on "Clear session"
+  // The pharmacy set at installation, unless a link already gave the canton. A change
+  // in the setup lasts until reload: nothing is stored in the browser.
+  useEffect(() => {
+    if (boot.canton) return
+    installedPharmacy().then((p) => {
+      if (!p || !CANTONS.includes(p.canton)) return
+      setCanton((c) => c ?? p.canton)
+      setBranch((b) => b || p.name)
+      setScreen((sc) => (sc === 'setup' ? 'start' : sc))
+    })
+    // once, at start
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const screenRef = useRef(screen)
   useEffect(() => { screenRef.current = screen }, [screen])
   const detailsRef = useRef(s.detailsDone)
@@ -134,8 +148,9 @@ export default function App() {
   const reqKey = active && request ? JSON.stringify({ ...request, profile: { canton } }) : null
 
   // Ask the engine whenever a fact changes. When the answer arrives: ask the next open
-  // yes/no question (age is typed in the details, not asked); with none left, the details
-  // step once, then the result.
+  // yes/no question; when only the age is missing, it is asked on the question screen (or
+  // filled in from the booklet), so the questions that depend on it (chronic illness …) come
+  // before the booklet check. With none left, the details step once, then the result.
   useEffect(() => {
     if (!reqKey || !request) return
     let cancelled = false
@@ -148,6 +163,8 @@ export default function App() {
         if (next) {
           if (s.autoNo) answer(next, 'no')
           else if (screenRef.current !== 'questions') setScreen('questions')
+        } else if (data.next_questions.includes('age') && !s.autoNo) {
+          // stays on the question screen: the age card (see render)
         } else if (screenRef.current === 'questions') {
           if (!detailsRef.current && !s.autoNo) {
             setScreen('entry')
@@ -254,8 +271,11 @@ export default function App() {
   const patientAnswer = fresh?.answers.find((a) => a.vaccine === s.patient)
   const canEditBooklet = s.rows.length > 0 // every row can be corrected, also the certain ones
 
+  const nextFact = fresh?.next_questions.find((f) => f !== 'age') ?? null
+  const askAge = Boolean(fresh && !nextFact && fresh.next_questions.includes('age'))
+
   // A new step for the animations: every screen, and every new question.
-  const step = screen === 'questions' ? `q${s.answered.length}` : screen
+  const step = screen === 'questions' ? (askAge ? 'qage' : `q${s.answered.length}`) : screen
   let body: ReactNode
   if (screen === 'setup') {
     body = <SetupScreen T={T} canton={canton} branch={branch} onBranch={setBranch} onCanton={setCanton}
@@ -264,8 +284,11 @@ export default function App() {
     body = <StartScreen T={T} onManual={startManual} />
   } else if (screen === 'booklet') {
     body = <ScanScreen T={T} uploadEnabled={!USE_MOCK && !s.demo} onScan={scan} onNo={noBooklet} />
+  } else if (screen === 'questions' && askAge) {
+    body = <AgeQuestion T={T} entry={s.entry} person={s.person} reading={reading}
+      onDone={(entry) => patch({ entry })} />
   } else if (screen === 'questions') {
-    body = <QuestionScreen T={T} fact={fresh?.next_questions.find((f) => f !== 'age') ?? null} number={s.answered.length + 1}
+    body = <QuestionScreen T={T} fact={nextFact} number={s.answered.length + 1}
       reading={reading} onAnswer={answer} />
   } else if (screen === 'entry') {
     body = <DetailsScreen T={T} rows={s.rows} entry={s.entry} person={s.person} hasBooklet={s.hasBooklet}
@@ -294,7 +317,7 @@ export default function App() {
       {screen !== 'start' && screen !== 'setup' && (
         <div className="ribbon page" aria-hidden="true"><span /><span /><span /></div>
       )}
-      <Header T={T} lang={lang} canton={canton}
+      <Header T={T} lang={lang} canton={canton} branch={branch}
         onLang={setLang} onCanton={() => setScreen('setup')} onClear={clear} onHome={clear} />
       {USE_MOCK && <p className="mock">{T('mock_badge')}</p>}
       {error && <p className="error" role="alert">{T('ui_api_error')} ({error})</p>}

@@ -30,7 +30,9 @@ BLOCKING = {
 }
 # Info only ("no_stamp", "dose_number_noted"): not passed on, because the engine
 # (engine/facts.py: usable) and the confirm screen treat every flag as blocking.
-NEEDS_REVIEW = "needs_review"
+NEEDS_REVIEW = "needs_review"  # the person: birth date or sex doubted
+# A booklet row names the field the reader doubts, so the pharmacist knows what to check.
+REVIEW_FIELD = {"date": "review_date", "vaccine": "review_vaccine"}
 
 
 @lru_cache
@@ -97,8 +99,7 @@ def entry(e: dict) -> HistoryEntry | None:
     for f in e.get("flags") or []:
         if f in BLOCKING and BLOCKING[f] not in flags:
             flags.append(BLOCKING[f])
-    if _review(conf, "date", "vaccine"):
-        flags.append(NEEDS_REVIEW)
+    flags += [flag for field, flag in REVIEW_FIELD.items() if _review(conf, field)]
     return HistoryEntry(
         vaccine=vaccine,
         product=e.get("product"),

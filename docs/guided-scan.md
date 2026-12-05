@@ -32,6 +32,17 @@ So: **fixed first spread, free order after that.** This matches `POST /read-book
    - Leave unreadable values `null`, and never pre-fill a guess (CLAUDE.md rule 3).
 7. **Counter questions.** Ask **only** what the engine returns in `next_questions`, as `web/README.md` step 2 says. Don't hard-code a questionnaire here.
 
+## Camera on a laptop (implemented)
+
+Desktop browsers ignore `<input capture>`, so step 1 also offers **"Take photos with camera"**
+(`web/src/components/CameraCapture.tsx`, helpers in `web/src/lib/capture.ts`):
+
+- A live `getUserMedia` preview with a double-page frame. The rear camera is used if there is one, otherwise the webcam. A camera picker appears when there are several cameras.
+- The prompt asks for the personal-data spread first, then the others in any order. Each photo can be retaken or deleted, and the first is badged "personal details".
+- **Done** passes the JPEGs (in memory, named in upload order) to the same `onScan(files)` → `readBooklet()` path as a file upload. Nothing is stored; the camera stops when the dialog closes.
+- It needs https or localhost. When the camera is denied, missing, busy or not supported, a message says so and the file/PDF button still works.
+- Section chips (steps 2–3 above) are not built yet.
+
 ## Rules this flow must keep (from CLAUDE.md)
 
 - **Canton:** comes from `PharmacyProfile.canton`, set once at pharmacy setup. Never take it from the patient's address in the booklet.
