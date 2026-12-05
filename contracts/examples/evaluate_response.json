@@ -6,43 +6,102 @@
       "next_date": "2026-12-05",
       "coverage": "not_covered",
       "coverage_note": {
-        "reason": { "template": "coverage_not_covered", "params": {} },
-        "citations": [{ "doc_id": "D02", "page": 2, "quote": "Es erfolgt keine Kostenübernahme für andere Impfungen oder Impfindikationen ausserhalb der Regelung von Artikel" }]
+        "reason": {
+          "template": "coverage_not_covered",
+          "params": {}
+        },
+        "citations": [
+          {
+            "doc_id": "D02",
+            "page": 2,
+            "quote": "Es erfolgt keine Kostenübernahme für andere Impfungen oder Impfindikationen ausserhalb der Regelung von Artikel"
+          }
+        ]
       },
       "canton": {
         "permission": "allowed",
         "canton": "ZH",
         "low_confidence": false,
         "conflict_note": null,
-        "citation": { "doc_id": "T01", "page": null, "quote": "MOCK: cantonal table row ZH|Influenza", "version": null, "url": null, "title": null }
+        "citation": {
+          "doc_id": "T01",
+          "page": null,
+          "quote": "MOCK: cantonal table row ZH|Influenza",
+          "version": null,
+          "url": null,
+          "title": null
+        }
       },
       "may_vaccinate_here": true,
-      "reasons": [{ "template": "flu_seasonal_mock", "params": {} }],
+      "reasons": [
+        {
+          "template": "flu_seasonal_mock",
+          "params": {}
+        }
+      ],
       "calculation": [
-        { "template": "calc_doses_found", "params": { "n": 0, "needed": 1 } },
-        { "template": "calc_start_now", "params": { "date": "2026-12-05" } }
+        {
+          "template": "calc_doses_found",
+          "params": {
+            "n": 0,
+            "needed": 1
+          }
+        },
+        {
+          "template": "calc_start_now",
+          "params": {
+            "date": "2026-12-05"
+          }
+        }
       ],
       "citations": [
-        { "doc_id": "D01", "page": null, "quote": "MOCK: placeholder until WP1 writes influenza.yaml", "version": null, "url": null, "title": "Schweizerischer Impfplan 2026" }
+        {
+          "doc_id": "D01",
+          "page": null,
+          "quote": "MOCK: placeholder until WP1 writes influenza.yaml",
+          "version": null,
+          "url": null,
+          "title": "Schweizerischer Impfplan 2026"
+        }
       ],
       "missing_facts": [],
-      "rule_ids": ["flu.mock"]
+      "rule_ids": [
+        "flu.mock"
+      ]
     },
     {
       "vaccine": "herpes_zoster",
       "status": "not_due",
       "next_date": null,
       "coverage": "unknown",
-      "coverage_note": { "reason": { "template": "coverage_unknown", "params": {} }, "citations": [] },
+      "coverage_note": {
+        "reason": {
+          "template": "coverage_unknown",
+          "params": {}
+        },
+        "citations": []
+      },
       "canton": {
         "permission": "allowed",
         "canton": "ZH",
         "low_confidence": false,
         "conflict_note": null,
-        "citation": { "doc_id": "T01", "page": null, "quote": "MOCK: cantonal table row ZH|Herpes zoster (shingles)", "version": null, "url": null, "title": null }
+        "citation": {
+          "doc_id": "T01",
+          "page": null,
+          "quote": "MOCK: cantonal table row ZH|Herpes zoster (shingles)",
+          "version": null,
+          "url": null,
+          "title": null
+        }
       },
       "may_vaccinate_here": false,
-      "reasons": [{ "template": "hz_not_recommended_under65", "params": {} }],
+      "reasons": [
+        {
+          "template": "hz_not_recommended_under65",
+          "params": {}
+        }
+      ],
       "calculation": [],
       "citations": [
         {
@@ -55,7 +114,9 @@
         }
       ],
       "missing_facts": [],
-      "rule_ids": ["hz.under65"]
+      "rule_ids": [
+        "hz.under65"
+      ]
     }
   ],
   "next_questions": [],
@@ -63,11 +124,69 @@
   "data_version": "2026-12-05.3f9a1c2b7d",
   "coadministration": [
     {
-      "vaccines": ["influenza", "herpes_zoster"],
+      "vaccines": [
+        "influenza",
+        "herpes_zoster"
+      ],
       "outcome": "same_visit_ok",
-      "reason": { "template": "coadmin_flu_hz", "params": {} },
+      "reason": {
+        "template": "coadmin_flu_hz",
+        "params": {}
+      },
       "citations": [
-        { "doc_id": "D01", "page": 43, "quote": "Die Impfung gegen Herpes Zoster mit dem adjuvantierten Subunit-Impfstoff kann gleichzeitig mit anderen inaktivierten Lebendimpfstoffen verabreicht werden, möglichst an unterschiedlichen Körperstellen.", "version": null, "url": null, "title": null }
+        {
+          "doc_id": "D01",
+          "page": 43,
+          "quote": "Die Impfung gegen Herpes Zoster mit dem adjuvantierten Subunit-Impfstoff kann gleichzeitig mit anderen inaktivierten Lebendimpfstoffen verabreicht werden, möglichst an unterschiedlichen Körperstellen.",
+          "version": null,
+          "url": null,
+          "title": null
+        }
+      ]
+    }
+  ],
+  "plan": [
+    {
+      "vaccine": "herpes_zoster",
+      "kind": "next_dose",
+      "when": "2026-12-15",
+      "when_precision": "date",
+      "window_end": null,
+      "reason": {
+        "template": "pt_plan_next_dose",
+        "params": {
+          "vaccine": "herpes_zoster",
+          "dose": 2
+        }
+      },
+      "note": null,
+      "citations": [
+        {
+          "doc_id": "D01",
+          "page": 15,
+          "quote": "Immunkompetente Personen im Alter von 65 Jahren und älter: 2 Dosen des adjuvantierten Subunit-Impfstoffs (Shingrix®) zu den Zeitpunkten 0 und 2 Monate."
+        }
+      ]
+    },
+    {
+      "vaccine": "covid19",
+      "kind": "seasonal",
+      "when": "2027-10-15",
+      "when_precision": "season",
+      "window_end": "2027-12-31",
+      "reason": {
+        "template": "pt_plan_seasonal",
+        "params": {
+          "vaccine": "covid19"
+        }
+      },
+      "note": null,
+      "citations": [
+        {
+          "doc_id": "D01",
+          "page": 16,
+          "quote": "Die Impfung umfasst eine Dosis und erfolgt frühestens sechs Monate nach der letzten Impfung gegen Covid-19 oder bestätigten Infektion mit SARS-CoV-2."
+        }
       ]
     }
   ]

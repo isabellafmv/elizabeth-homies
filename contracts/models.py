@@ -189,6 +189,26 @@ class CoadminNote(BaseModel):
     citations: list[Citation] = []
 
 
+PlanKind = Literal["next_dose", "booster", "seasonal", "age_milestone"]
+# now = medically due today (or overdue); date = from that day on; from_date = from that day
+# on (e.g. a birthday); season = the window the source gives (window_end if it names one);
+# from_age = only the age is known (no birth date): `when` is None, the age is in reason.params.
+WhenPrecision = Literal["now", "date", "from_date", "season", "from_age"]
+
+
+class PlanItem(BaseModel):
+    """One future (or overdue) vaccination for the patient's take-home timeline
+    (engine/plan.py). Dates come only from the rules; nothing is guessed."""
+    vaccine: Vaccine
+    kind: PlanKind
+    when: dt.date | None = None
+    when_precision: WhenPrecision
+    window_end: dt.date | None = None   # season only: last day of the source's window
+    reason: Text                        # pt_plan_<kind> (or pt_plan_now / pt_plan_postponed)
+    note: Text | None = None            # e.g. the RSV timing window
+    citations: list[Citation] = []
+
+
 class EvaluateResponse(BaseModel):
     answers: list[VaccineAnswer]
     next_questions: list[str]               # fact names, most decisive first
@@ -197,3 +217,4 @@ class EvaluateResponse(BaseModel):
     # only, next to rules_version; never patient data.
     data_version: str
     coadministration: list[CoadminNote] = []  # for vaccines due now
+    plan: list[PlanItem] = []  # the patient's next vaccinations, sorted by date (engine/plan.py)

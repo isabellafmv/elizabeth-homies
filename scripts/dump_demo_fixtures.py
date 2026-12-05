@@ -81,6 +81,8 @@ def replay(case: dict) -> dict:
     notes: list[dict] = []  # co-administration notes, stored once like the answers
     index: dict[str, int] = {}
     note_index: dict[str, int] = {}
+    plan: list[dict] = []  # patient timeline items, stored once like the answers
+    plan_index: dict[str, int] = {}
     states: dict[str, dict] = {}
 
     def store(a: dict, into: list[dict] = answers, seen: dict[str, int] = index) -> int:
@@ -112,12 +114,13 @@ def replay(case: dict) -> dict:
             res = evaluate(EvaluateRequest(**req)).model_dump(mode="json")
             states[key] = {"answers": [store(a) for a in res["answers"]],
                            "next_questions": res["next_questions"],
-                           "coadministration": [store(n, notes, note_index) for n in res["coadministration"]]}
+                           "coadministration": [store(n, notes, note_index) for n in res["coadministration"]],
+                           "plan": [store(p, plan, plan_index) for p in res["plan"]]}
             if res["next_questions"]:
                 q = res["next_questions"][0]
                 queue += [{**yes_no, q: "yes"}, {**yes_no, q: "no"}]
     return {"key_facts": KEY_FACTS, "rules_version": res["rules_version"],
-            "states": states, "answers": answers, "notes": notes}
+            "states": states, "answers": answers, "notes": notes, "plan": plan}
 
 
 def main(out: Path = OUT) -> None:

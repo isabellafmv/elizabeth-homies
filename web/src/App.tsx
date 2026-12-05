@@ -321,7 +321,7 @@ export default function App() {
     body = <PatientSheet lang={lang} res={fresh} session={s} canton={canton} branch={branch}
       onBack={() => { patch({ autoSheet: false }); setScreen('results') }} />
   } else if (fresh) {
-    body = <ResultsScreen T={T} res={fresh} session={s}
+    body = <ResultsScreen T={T} lang={lang} res={fresh} session={s}
       hasPatientText={(a) => Boolean(a.reasons?.[0] && hasTemplate(lang, `pt_${a.reasons[0].template}`))}
       onPatient={(v) => { patch({ patient: v }); setScreen('patient') }}
       onSheet={() => setScreen('sheet')}

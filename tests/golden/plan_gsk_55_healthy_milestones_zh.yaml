@@ -1,0 +1,25 @@
+description: GSK example, 55, healthy, Zürich, with a birth date (12.03.1971). Shingles not recommended today, from 65 dated by the birth date (12.03.2036); flu on request now and next autumn from mid-October; COVID-19 and pneumococcal from 65 too. RSV (from 75) is beyond the 10-year horizon.
+source: GSK deck slide 10; D01 p.15-16, p.25, p.29; D05 p.6
+request:
+  profile: {canton: ZH}
+  facts:
+    birth_date: "1971-03-12"
+    sex: m
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    chronic_illness: "no"
+    acute_illness_today: "no"
+    previous_severe_reaction: "no"
+    recent_injury: "no"
+  vaccines: [influenza, herpes_zoster, covid19, pneumococcal, rsv]
+expect:
+  herpes_zoster: {status: not_due}
+expect_plan:
+  - {vaccine: herpes_zoster, kind: age_milestone, when: "2036-03-12", when_precision: from_date, reason.params.age: 65}
+  - {vaccine: covid19, kind: age_milestone, when: "2036-03-12", reason.params.age: 65}
+  - {vaccine: pneumococcal, kind: age_milestone, when: "2036-03-12", reason.params.age: 65}
+  - {vaccine: influenza, kind: seasonal, when_precision: now}
+  - {vaccine: influenza, kind: seasonal, when: "2027-10-15", when_precision: season}
+expect_plan_excludes:
+  - {vaccine: rsv}

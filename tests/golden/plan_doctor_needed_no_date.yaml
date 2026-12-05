@@ -1,0 +1,11 @@
+description: 55, immunodeficient. Shingles needs a doctor, so the timeline gives it no date (the UI says "ask your doctor"), and nothing else is planned either.
+source: D01 p.24; D03 p.3
+request:
+  profile: {canton: ZH}
+  facts: {birth_date: "1971-03-12", has_record: "yes", pregnant: "no", immunodeficiency: "yes"}
+  vaccines: [herpes_zoster, influenza]
+expect:
+  herpes_zoster: {status: doctor_needed}
+expect_plan_excludes:
+  - {vaccine: herpes_zoster}
+  - {vaccine: influenza}

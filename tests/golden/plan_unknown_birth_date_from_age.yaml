@@ -1,0 +1,11 @@
+description: GSK example, 55 healthy, age typed in, no birth date. Shingles shows as "from age 65", never as a guessed date.
+source: GSK deck slide 10; D01 p.15
+request:
+  profile: {canton: ZH}
+  facts: {age: 55, has_record: "yes", pregnant: "no", immunodeficiency: "no", chronic_illness: "no", acute_illness_today: "no", previous_severe_reaction: "no"}
+  vaccines: [influenza, herpes_zoster]
+expect_plan:
+  - {vaccine: herpes_zoster, kind: age_milestone, when: null, when_precision: from_age, reason.params.age: 65}
+  - {vaccine: influenza, kind: seasonal, when: "2027-10-15", when_precision: season}
+expect_plan_excludes:
+  - {vaccine: herpes_zoster, when_precision: from_date}
