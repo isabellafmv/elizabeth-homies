@@ -1,10 +1,12 @@
 // The result page (cards, referral banner, "Your answers") and the patient "Why?" screen.
 import { useState } from 'react'
 import type { Citation, EvaluateResponse, Vaccine, VaccineAnswer } from '../api/contracts'
-import { LIGHT_ORDER, lightOf } from '../lib/light'
+import { LIGHT_ORDER, lightOf, type Light } from '../lib/light'
 import { reminderFor } from '../lib/reminder'
 import type { Session, T } from '../types'
 import { ResultCard, SourceList } from './ResultCard'
+import AnimatedContent from './reactbits/AnimatedContent'
+import CountUp from './reactbits/CountUp'
 
 interface ResultsProps {
   T: T
@@ -27,12 +29,12 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onCh
   })
 
   const requested = new Set(session.entry.vaccines)
-  const cards = res.answers
+  const rows = res.answers
     .map((a) => ({ a, light: lightOf(a, requested.has(a.vaccine)) }))
     .sort((x, y) => LIGHT_ORDER[x.light] - LIGHT_ORDER[y.light])
-  // Vaccines with nothing to do are folded away, unless the patient asked for them.
-  const shown = cards.filter((c) => c.light !== 'grey' || requested.has(c.a.vaccine))
-  const idle = cards.filter((c) => !shown.includes(c))
+  const count = (l: Light) => rows.filter((r) => r.light === l).length
+  // Booklet entries the pharmacist kept, per vaccine, for the dose timelines.
+  const kept = session.rows.filter((r) => r.decision !== 'rejected').map((r) => ({ ...r.entry, confirmed: r.decision === 'confirmed' || Boolean(r.entry.confirmed) }))
 
   // A hard stop applies to the whole visit: say so once, at the top.
   const stops = new Map<string, Citation[]>()
@@ -40,28 +42,35 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onCh
     for (const r of a.reasons ?? []) if (r.template.startsWith('stop_')) stops.set(r.template, a.citations ?? [])
   }
 
-  const card = ({ a, light }: { a: VaccineAnswer; light: ReturnType<typeof lightOf> }) => (
-    <ResultCard key={a.vaccine} T={T} answer={a} light={light} open={open.has(a.vaccine)} onToggle={() => toggle(a.vaccine)}
-      onPatient={hasPatientText(a) ? () => onPatient(a.vaccine) : null} onReminder={reminderFor(T, a)} />
-  )
-
   return (
     <section>
-      <h2>{T('results_title')}</h2>
+      <div className="results-head">
+        <h2>{T('results_title')}</h2>
+        <span className="hint">{T('results_hint')}</span>
+      </div>
       {!session.hasBooklet && <p className="hint">{T('results_no_booklet')}</p>}
+      <ul className="summary-line">
+        {(['green', 'amber', 'red', 'grey'] as const).map((l) => count(l) > 0 && (
+          <li key={l}><span className={`dot ${l}`} aria-hidden="true" /><b><CountUp to={count(l)} duration={0.6} trigger="load" /></b>{T(`summary_${l}`)}</li>
+        ))}
+      </ul>
       {[...stops].map(([template, cites]) => (
         <div className="referral" key={template} role="alert">
           <strong>{T('referral_title')}</strong> – {T(template)}
           <SourceList T={T} citations={cites} />
         </div>
       ))}
-      {shown.map(card)}
-      {idle.length > 0 && (
-        <details className="idle">
-          <summary>{T('nothing_to_do')} ({idle.length})</summary>
-          {idle.map(card)}
-        </details>
-      )}
+      <AnimatedContent className="vtable" role="list" trigger="mount" distance={14} duration={0.45} stagger={0.04} ease="power2.out">
+        <div className="vgrid vhead" aria-hidden="true">
+          <span /><span>{T('col_vaccine')}</span><span>{T('col_recommendation')}</span><span>{T('col_here')}</span><span>{T('col_okp')}</span><span />
+        </div>
+        {rows.map(({ a, light }, i) => (
+          <ResultCard key={a.vaccine} T={T} answer={a} light={light} figure={i + 1}
+            history={kept.filter((h) => h.vaccine === a.vaccine)}
+            open={open.has(a.vaccine)} onToggle={() => toggle(a.vaccine)}
+            onPatient={hasPatientText(a) ? () => onPatient(a.vaccine) : null} onReminder={reminderFor(T, a)} />
+        ))}
+      </AnimatedContent>
       <AnswersPanel T={T} session={session} onChange={onChangeAnswer} onChangeBooklet={onChangeBooklet} onChangeEntry={onChangeEntry} />
       <p className="version">{T('ui_rules_version')}: {res.rules_version}</p>
     </section>

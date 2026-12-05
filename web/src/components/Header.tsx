@@ -18,16 +18,16 @@ export function Header({ T, lang, canton, timerStart, timerStop, onLang, onCanto
   return (
     <header className="top">
       <div className="brand">
-        <h1>{T('app_title')}</h1>
+        <h1 className="wordmark">Vaccine<br />Navigator</h1>
         <p className="sub">{T('app_subtitle')}</p>
       </div>
       <div className="controls">
         {canton && (
           <button type="button" className="chip" onClick={onCanton} title={T('setup_title')}>
-            {T('canton_label')}: {canton}
+            {T('canton_label')} <b>{canton}</b>
           </button>
         )}
-        <span className="chip muted">{T('today_label')}: {formatDate(TODAY)}</span>
+        <span className="chip">{T('today_label')} <b>{formatDate(TODAY)}</b></span>
         <div className="lang" role="group">
           {LANGS.map((l) => (
             <button key={l} type="button" className={l === lang ? 'active' : ''} aria-pressed={l === lang} onClick={() => onLang(l)}>
