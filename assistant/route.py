@@ -62,11 +62,17 @@ def vaccines_in(question: str) -> list[Vaccine]:
     return [v for v, pat in VACCINE_WORDS.items() if re.search(pat, q)]
 
 
+def rule_topic(text: str) -> str | None:
+    """The rule topic a text talks about, if any. No 'why' exemption: used on model
+    summaries (assistant/service.py), where any rule-like statement is dropped."""
+    q = fold(text)
+    return next((topic for topic, pat in TOPICS if pat.search(q)), None)
+
+
 def route(question: str) -> Route:
-    q = fold(question)
     vs = vaccines_in(question)
-    if not WHY.search(q):
-        for topic, pat in TOPICS:
-            if pat.search(q):
-                return Route("rules", topic, vs)
+    if not WHY.search(fold(question)):
+        topic = rule_topic(question)
+        if topic:
+            return Route("rules", topic, vs)
     return Route("model", None, vs)

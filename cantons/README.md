@@ -52,7 +52,20 @@ Design: `docs/counter-assistant.md`. Built (`assistant/`, endpoints in `api/assi
   they point to the result card. "Why …" and other knowledge questions go to the documents.
   `POST /api/assistant/prepare` returns the exact `outgoing_text`, its redactions and an HMAC token;
   `POST /api/assistant/ask` accepts only that text, unchanged, and answers with verbatim passages or
-  "I don't know". **No model is wired in** (`summary` is always null, `model: "none"`).
+  "I don't know".
+- `assistant/llm.py` (generate step, off by default: `ASSISTANT_LLM=openrouter`, see `.env.example`): `research()`
+  gives a model on OpenRouter up to 3 rounds; it may reply `SEARCH: <terms>` (run locally through BM25, new passages
+  sent numbered on) before answering in at most 3 sentences, every sentence citing `[Pn]`. Only the scrubbed question
+  line and passages are sent (exact bodies in `llm.payload()` / `llm.follow_up()`, asserted by `tests/test_llm.py`).
+  The answer is shown with exactly the passages it cites, renumbered. Time: ≤ 8 s per call, ≤ 18 s for all
+  rounds (`BUDGET_S`, hard cut-off in a worker thread); with the layer-3 rewrite capped at 8 s
+  (`rewrite.TIMEOUT_S`, model kept loaded) question → answer stays under 30 s. Round 1 gets 5 passages (`FIRST_K`). Every request carries
+  `provider: {zdr: true, data_collection: "deny", only: ["mistral"]}`; only `openrouter.ai` / `eu.openrouter.ai` are
+  accepted. `assistant/service.py: validate_summary()` drops it on NO_ANSWER, a sentence without a citation, an
+  unknown citation id, more than 3 sentences, or rule-like wording (`route.rule_topic`). A failed call adds
+  `summary_note: assistant_summary_unavailable`, keeping the passages found so far. `model` names the model only when a summary is shown.
+- `/prepare` no longer adds the coarse context line (`scrub.coarse_context` stays, unused): the preview is exactly the
+  question line that leaves.
 - Scrubber layers 2 and 3 (`assistant/detect.py`, `assistant/rewrite.py`), off by default:
   - **Layer 2, local detection model:** `pip install -e '.[pii]'`, `python scripts/fetch_models.py` once, then
     `ASSISTANT_DETECTOR=gliner uvicorn api.main:app`. GLiNER (`urchade/gliner_multi_pii-v1`, multilingual PII,

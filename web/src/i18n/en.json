@@ -231,7 +231,6 @@
   "assistant_rules_title": "Rule question: nothing is sent",
   "assistant_show_card": "Go to the result card",
   "assistant_answer_title": "Answer from the documents",
-  "assistant_summary_label": "Summarised by a language model ({model}) – only the quotes are the source.",
   "assistant_redaction": "removed",
   "assistant_mock_note": "Mock mode: example answers, no server.",
   "assistant_layer_unavailable": "Protection layer {layer} is configured but not running. The preview shows only the other layers; sending is blocked.",
@@ -362,5 +361,8 @@
   "event_pneumococcal": "Pneumococcal vaccine",
   "event_meningococcal": "Meningococcal vaccine",
   "event_rsv": "RSV vaccine",
-  "event_alarm": "Vaccine reminder"
+  "event_alarm": "Vaccine reminder",
+  "assistant_ai_summary": "AI summary of the passages below ({model}): check the sources.",
+  "assistant_summary_unavailable": "Summary unavailable. The passages below are the answer.",
+  "assistant_go_to_passage": "Go to passage {n}"
 }

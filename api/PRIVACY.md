@@ -28,9 +28,9 @@ back a CyberSeal-style review. Every point refers to code or a test.
 
 - **Rule questions never leave.** "May I vaccinate", "when is dose 2", "flu and shingles today",
   "is it covered for her" are routed to the result card (`assistant/route.py`).
-- **Scrubbed and coarsened before anything could be sent** (`assistant/scrub.py`): session values by
+- **Scrubbed before anything could be sent** (`assistant/scrub.py`): session values by
   exact match, then patterns (dates, AHV, phone, e-mail, long numbers, addresses, titled names, lots,
-  exact ages → age bands). The context is written by the app: age band, canton, dose counts, "about N months ago".
+  exact ages → age bands). No patient context is added: the outgoing text is the scrubbed question only.
 - **Layer 2 (local detection model, `ASSISTANT_DETECTOR=gliner`)** catches personal data the session doesn't
   know (other people's names, streets, towns, employers). It runs on the machine that runs the API, loaded from
   the local cache only; no text goes to the model's publisher. For "never leaves the pharmacy" the API must run
@@ -39,17 +39,38 @@ back a CyberSeal-style review. Every point refers to code or a test.
 - **Fail closed:** if a configured layer is not running, the preview says so and Send is blocked.
 - **Preview, then Send.** `/api/assistant/prepare` returns the exact outgoing text; `/api/assistant/ask` accepts only
   that text unchanged (HMAC token), so nothing unscrubbed can be sent through it.
-- **No model today.** Answers are verbatim passages from the public documents. If a model is added, it must be
-  zero-retention and hosted in CH/EU, and it receives only the outgoing text shown in the preview.
+- **Answers are verbatim passages** from the public documents. Optionally (`ASSISTANT_LLM=openrouter`, off by
+  default) a model adds a short summary of them; see below.
 - Questions and answers are not logged or stored.
+
+### Summary model (`assistant/llm.py`, OpenRouter)
+
+- **What is sent:** the scrubbed question line exactly as shown in the preview ("Question: …") and passages
+  from the public documents (D01–D05), plus a fixed system prompt. The model may ask for up to two more searches
+  (3 calls at most); those run locally and only the passages they find are sent, with the model's own
+  search request echoed back to it. `tests/test_llm.py` asserts the exact
+  request body. **What is not sent:** patient facts, booklet history, session values (names, birth date, lots),
+  age band, canton, dose counts. The coarse context line was removed from the outgoing text for this reason.
+- **Zero data retention on every request:** each body carries `provider: {"zdr": true, "data_collection": "deny"}`,
+  so OpenRouter only routes to endpoints that keep no prompts or completions and don't use them for training. The
+  provider is pinned to Mistral's own API (`only: ["mistral"]`, no fallbacks); tested for every request.
+- **Region:** the default endpoint `openrouter.ai` may route to providers outside Europe. Production sets
+  `OPENROUTER_BASE_URL=https://eu.openrouter.ai/api/v1`, which keeps routing in-region (EU/EEA, UK, Switzerland) and
+  needs OpenRouter's Business plan; it is the only change needed. Any host other than `openrouter.ai` or
+  `eu.openrouter.ai` is refused before a request is made.
+- **No logs on our side:** the code that calls the model logs and prints nothing (tested). The API key comes from
+  the environment (`.env.example` lists the variables; `.env` is gitignored) and is never written anywhere.
+- **Fails safe:** timeout (8 s per call, 18 s for all rounds), network or HTTP error → "summary unavailable", the passages are still shown.
+  A summary that cites no passage, cites one that wasn't sent, or reads like a verdict is dropped.
+- The data-processing notice must name OpenRouter and the pinned provider while the summary is switched on.
 
 ## Hosting plan (Switzerland)
 
 - Run the API in a Swiss data centre (for example Swiss-region infrastructure or
   a hosting provider that keeps data in Switzerland). It needs no database, so it
   can run as one stateless container.
-- Terminate TLS at the edge, and allow only the pharmacy web app's origin in CORS
-  (`api/main.py`; it is `localhost:5173` in development).
+- Terminate TLS at the edge. The API and the UI are served by one process (same origin),
+  so CORS is off; `CORS_ORIGINS` allows a separately hosted UI (`api/main.py`).
 - The booklet reader (WP3) is chosen with the `READER` variable (`mock`, `local` or
   `hosted`). Prefer `local`. If a hosted vision model is used, it must be hosted in Switzerland or the EU, must not keep the images, and
   must be named in the pharmacy's data-processing notice.

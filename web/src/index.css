@@ -321,7 +321,11 @@ pre.outgoing {
   background: #faf9fb; border: 1px dashed var(--accent); border-radius: 12px; padding: 12px 14px; margin: 8px 0;
 }
 pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius: 4px; padding: 0 2px; font-weight: 650; }
-.assistant-answer .summary .tag { background: var(--grey-soft); color: var(--muted); }
+.assistant-answer .summary { border-left: 3px solid var(--grey-soft); padding: 2px 0 2px 10px; margin: 8px 0; }
+.assistant-answer .summary .tag { background: var(--grey-soft); color: var(--muted); display: inline-block; margin: 0 0 4px; }
+.assistant-answer .summary .pref { padding: 0 2px; font-size: 0.9em; }
+.sources .pnum { font-weight: 600; color: var(--muted); }
+.sources li:focus { outline: 2px solid var(--muted); outline-offset: 2px; }
 .layers { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .layer { font-size: 0.78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--grey-soft); color: var(--muted); }
 .layer.applied { background: var(--green-soft); color: var(--green); }

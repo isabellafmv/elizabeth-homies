@@ -142,6 +142,7 @@ export interface components {
              * @default none
              */
             model?: string;
+            summary_note?: components["schemas"]["Text"] | null;
         };
         /** Body_read_booklet_api_read_booklet_post */
         Body_read_booklet_api_read_booklet_post: {

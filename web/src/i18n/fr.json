@@ -231,7 +231,6 @@
   "assistant_rules_title": "Question de règle : rien n'est envoyé",
   "assistant_show_card": "Vers la carte de résultat",
   "assistant_answer_title": "Réponse tirée des documents",
-  "assistant_summary_label": "Résumé par un modèle de langage ({model}) – seules les citations font foi.",
   "assistant_redaction": "supprimé",
   "assistant_mock_note": "Mode test : réponses d'exemple, sans serveur.",
   "assistant_layer_unavailable": "Le niveau de protection {layer} est configuré mais ne fonctionne pas. L'aperçu ne montre que les autres niveaux ; l'envoi est bloqué.",
@@ -362,5 +361,8 @@
   "event_pneumococcal": "Vaccin contre les pneumocoques",
   "event_meningococcal": "Vaccin contre les méningocoques",
   "event_rsv": "Vaccin contre le VRS",
-  "event_alarm": "Rappel vaccin"
+  "event_alarm": "Rappel vaccin",
+  "assistant_ai_summary": "Résumé IA des passages ci-dessous ({model}) : vérifiez les sources.",
+  "assistant_summary_unavailable": "Résumé indisponible. Les passages ci-dessous sont la réponse.",
+  "assistant_go_to_passage": "Aller au passage {n}"
 }
