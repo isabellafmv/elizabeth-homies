@@ -98,6 +98,11 @@ python scripts/update_data.py --rollback     # make rollback
 - **Versions.** A changed PDF needs a new `Date / version` in `04_Sources_metadata.xlsx` (or
   `--version DOC_ID=…`, written into the pack's metadata on promote); a changed text under the
   same version is refused. A new row in the metadata is a new document.
+- **Patient information sources (P01–P19).** `sources/extra/sources_extra.yaml` adds public
+  BAG/EKIF recommendation documents (DE P01–P09, FR P11–P19) to the pack's metadata, because the
+  pack has no per-vaccine side-effect source. They go through the same build (sources.json, quote
+  check, assistant search, update check). Update one with `--pdf P05=new.pdf --version P05=…`.
+  Only public documents downloaded from bag.admin.ch; nothing from the data pack.
 - **Search.** The counter assistant searches every document marked `Public: yes` in the
   metadata (no column: the D-prefix rule). Never the cantonal table (T01) or the booklets.
 - **Audit.** `data/generated/VERSION.json` holds `data_version` (date + content hash) and each

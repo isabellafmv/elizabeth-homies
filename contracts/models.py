@@ -139,6 +139,17 @@ class CantonResult(BaseModel):
     citation: Citation
 
 
+class PatientInfo(BaseModel):
+    """One plain-language section for the patient (sheet and 'Why?' view): what the vaccine
+    protects against, what to expect after it, the general safety sentence, or a general OKP
+    passage (cost_rule, cost_franchise) shown next to the patient's own coverage. Fixed text
+    (a template id, engine/rules/_patient_info.yaml), never generated; it decides nothing.
+    A section without an official source is not sent at all."""
+    section: Literal["benefit", "side_effects", "general_safety", "cost_rule", "cost_franchise"]
+    text: Text
+    citations: list[Citation] = []
+
+
 class CoverageNote(BaseModel):
     """Why the answer has its OKP coverage: one template sentence plus the passages it
     rests on (engine/rules/_coverage.yaml). Never a percentage or amount the sources don't state."""
@@ -159,6 +170,7 @@ class VaccineAnswer(BaseModel):
     citations: list[Citation] = []
     missing_facts: list[str] = []      # facts still needed -> the questions to ask
     rule_ids: list[str] = []           # which rules fired (audit, no patient data)
+    patient_info: list[PatientInfo] = []  # patient sheet: benefit, side effects (same for every patient)
 
 
 class EvaluateRequest(BaseModel):

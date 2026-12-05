@@ -6,6 +6,7 @@ import { lightOf, type Group } from '../lib/light'
 import { reminderFor, reminderQrText } from '../lib/reminder'
 import { coadminLines, grouped, summarySentence, type CoadminLine } from '../lib/summary'
 import type { Session, T } from '../types'
+import { PatientInfoSections } from './PatientInfo'
 import { QrCode } from './QrCode'
 import { ResultCard, SourceList } from './ResultCard'
 import AnimatedContent from './reactbits/AnimatedContent'
@@ -176,9 +177,8 @@ export function PatientScreen({ T, answer: a, onBack }: { T: T; answer: VaccineA
       <h2>{T('patient_title')}</h2>
       <h3>{T(`vaccine_${a.vaccine}`)}</h3>
       {reason && <p className="big">{T(`pt_${reason.template}`, reason.params)}</p>}
-      <h4>{T('patient_side_effects')}</h4>
-      {/* Side effects are not in the official sources we use: a pointer, no claim of our own. */}
-      <p>{T('pt_side_effects_leaflet')}</p>
+      {/* Protects against · What to expect · Cost, each with its official source; none without one. */}
+      <PatientInfoSections T={T} answer={a} />
       {reminder && a.next_date && (
         <div className="reminder">
           <h4>{T('reminder')}</h4>

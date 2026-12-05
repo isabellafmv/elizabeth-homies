@@ -18,6 +18,7 @@ indications:
     outcome: not_recommended
     reason: pcv_not_recommended_no_risk
     citations: [d01_pcv_65, d01_pcv_risk]
+    due_from_age: 65   # recommended for everyone from this age (same source)
   - id: pcv.risk
     when: [{fact: age, gte: 18}, {fact: age, lt: 65}, {fact: pcv_risk_condition, eq: "yes"}]
     outcome: recommended
@@ -28,6 +29,7 @@ indications:
     outcome: not_recommended
     reason: pcv_not_recommended_no_risk
     citations: [d01_pcv_65, d01_pcv_risk]
+    due_from_age: 65   # recommended for everyone from this age (same source)
   # 16-17 with a risk condition: recommended (D01) but OKP pays for risk groups
   # only up to 5 and from 18 (D02 p.10), so: recommended, not covered.
   - id: pcv.risk_16_17

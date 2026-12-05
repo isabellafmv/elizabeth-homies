@@ -155,7 +155,7 @@ def test_good_summary_is_shown_with_exactly_its_sources(openrouter):
     sent = service._passages(service._query(QUESTION), service.FIRST_K)
     assert len(fake.calls) == 1 and len(sent) == service.FIRST_K
     assert res.summary == GOOD.replace("[P1]", "[PX]").replace("[P2]", "[P1]").replace("[PX]", "[P2]")
-    assert (sent[1].doc_id, sent[1].page, sent[0].doc_id, sent[0].page) == ("D02", 21, "D05", 11)
+    assert (sent[1].doc_id, sent[1].page, sent[0].doc_id, sent[0].page) == ("P09", 40, "D05", 11)  # P09: RSV guideline, "7.2 Vergütung"
     assert res.citations == [sent[1], sent[0]]
     assert res.model == "mistralai/mistral-small-2603" and res.answer.params == {"n": 2}
     assert res.summary_note is None and res.answer.template == "assistant_answer_passages"

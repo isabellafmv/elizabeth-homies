@@ -20,6 +20,8 @@ export type Text = S['Text']
 export type CantonResult = S['CantonResult']
 export type CantonPermission = CantonResult['permission']
 export type VaccineAnswer = S['VaccineAnswer']
+/** Patient sheet section (benefit, side effects, general safety) with its sources. */
+export type PatientInfo = S['PatientInfo']
 export type Status = VaccineAnswer['status']
 export type Coverage = NonNullable<VaccineAnswer['coverage']>
 export type EvaluateRequest = S['EvaluateRequest']
