@@ -3,7 +3,8 @@ import { useState } from 'react'
 import type { Sex } from '../demo'
 import { formatDate } from '../i18n'
 import { TODAY } from '../lib/light'
-import { ageAt, isCertain, type BookletPerson } from '../lib/person'
+import type { BookletPerson } from '../api/contracts'
+import { ageAt, isCertain } from '../lib/person'
 import type { BookletRow, Decision, EntryForm, T } from '../types'
 import { HARD_STOPS } from '../types'
 
@@ -75,10 +76,11 @@ export function BookletScreen({ T, rows, entry, person, uploadEnabled, onEntry, 
       <div className="upload">
         <label className="button">
           {T('booklet_upload')}
-          <input type="file" accept="image/*" multiple capture="environment" disabled={!uploadEnabled || busy}
+          <input type="file" accept="image/*,application/pdf" multiple capture="environment" disabled={!uploadEnabled || busy}
             onChange={(e) => upload(e.target.files)} />
         </label>
         <p className="hint">{busy ? T('booklet_reading') : T(uploadEnabled ? 'booklet_upload_hint_api' : 'booklet_upload_hint')}</p>
+        {uploadEnabled && !busy && <p className="hint">{T('booklet_upload_order_hint')}</p>}
         {failed && <p className="error" role="alert">{T('booklet_read_error')}</p>}
       </div>
       <PersonFields T={T} entry={entry} person={person} onEntry={onEntry} />
@@ -97,6 +99,9 @@ export function BookletScreen({ T, rows, entry, person, uploadEnabled, onEntry, 
               <td className="muted">{T('booklet_confidence', { pct: Math.round((e.confidence ?? 1) * 100) })}</td>
               <td>
                 {e.raw_text && <p className="note">{T('booklet_seen', { text: e.raw_text })}</p>}
+                {(e.flags?.length ?? 0) > 0 && (
+                  <p className="flags">{e.flags?.map((f) => <span key={f} className="tag warn">{T(`booklet_flag_${f}`)}</span>)}</p>
+                )}
                 {decision === 'pending' && (
                   <div className="actions">
                     <button type="button" className="ok" onClick={() => onDecide(i, 'confirmed')}>{T('booklet_confirm')}</button>

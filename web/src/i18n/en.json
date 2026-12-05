@@ -368,5 +368,15 @@
   "assistant_coadmin_pairs": "Answer from the rules (nothing was sent):",
   "assistant_coadmin_known_pairs": "Our sources name these combinations explicitly. For all others of the eight vaccinations the general rule applies: possible at the same visit, at different sites (vaccination plan p. 43). Check the product information.",
   "coadmin_general_non_live": "Possible at the same visit as {other}, at different injection sites (general rule for non-live vaccines, vaccination plan p. 43). Check the product information.",
-  "assistant_summary_in_german": "Answer in German, the language of the sources: the translation did not reliably match the checked answer."
+  "assistant_summary_in_german": "Answer in German, the language of the sources: the translation did not reliably match the checked answer.",
+  "booklet_upload_order_hint": "First the double page with the personal details, then the others in any order. Photos or a PDF scan. Reading takes about half a minute per photo.",
+  "booklet_flag_illegible": "partly illegible",
+  "booklet_flag_possibly_skipped": "row possibly not read",
+  "booklet_flag_implausible_date": "implausible date",
+  "booklet_flag_unknown_product": "vaccine not recognised",
+  "booklet_flag_wrong_page": "on another vaccine’s page",
+  "booklet_flag_patient_reported": "patient-reported, not documented",
+  "booklet_flag_copied_entry": "copied entry",
+  "booklet_flag_year_only": "year only",
+  "booklet_flag_needs_review": "uncertain read: please check"
 }

@@ -7,7 +7,7 @@ The whole request runs through `api.service.evaluate()`, as in the app, so
 co-administration answers are checked too.
 Name files `<source>_<what>.yaml`. Add a case for every rule you write.
 
-✓ = file exists. 41 case files.
+✓ = file exists. 81 case files.
 
 | Case | Source | Owner |
 |---|---|---|
@@ -20,7 +20,8 @@ Name files `<source>_<what>.yaml`. Add a case for every rule you write.
 | ✓ dT at 65+: 10-year interval; dose before 65: 20 years | D01 p.15 | WP1 |
 | B1 Meier TBE: duplicate lot VR2Q41 → confirm | B1 | WP3 |
 | B1 Meier dates "3.4.15", "19/1/16" parsed | B1 | WP3 |
-| B2 Rochat Spikevax on influenza page → flagged | B2 | WP3 |
+| ✓ B2 Rochat Spikevax on influenza page → flagged `wrong_page`, asks until confirmed (local reader output) | B2, reader output.md | WP3 |
+| ✓ B2 reader output, every row confirmed → COVID due, dT booster due | B2, D01 p.15, p.16 | WP3 |
 | B3 Zbinden (BE) — to transcribe | B3 | WP3 |
 | B4 Furrer (VS) — to transcribe | B4 | WP3 |
 | B5 Morand (VD, FR) — to transcribe | B5 | WP3 |

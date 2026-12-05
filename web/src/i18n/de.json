@@ -368,5 +368,15 @@
   "assistant_coadmin_pairs": "Antwort aus den Regeln (nichts wurde gesendet):",
   "assistant_coadmin_known_pairs": "Diese Kombinationen nennen unsere Quellen ausdrücklich. Für alle anderen der acht Impfungen gilt die allgemeine Regel: am selben Termin möglich, an verschiedenen Körperstellen (Impfplan S. 43). Fachinformation prüfen.",
   "coadmin_general_non_live": "Zusammen mit {other} am selben Termin möglich, an verschiedenen Körperstellen (allgemeine Regel für Nicht-Lebendimpfstoffe, Impfplan S. 43). Fachinformation prüfen.",
-  "assistant_summary_in_german": "Antwort auf Deutsch, in der Sprache der Quellen: Die Übersetzung stimmte nicht sicher mit der geprüften Antwort überein."
+  "assistant_summary_in_german": "Antwort auf Deutsch, in der Sprache der Quellen: Die Übersetzung stimmte nicht sicher mit der geprüften Antwort überein.",
+  "booklet_upload_order_hint": "Zuerst die Doppelseite mit den persönlichen Angaben, dann die übrigen in beliebiger Reihenfolge. Fotos oder PDF-Scan. Das Lesen dauert etwa eine halbe Minute pro Foto.",
+  "booklet_flag_illegible": "teilweise unleserlich",
+  "booklet_flag_possibly_skipped": "Zeile evtl. nicht gelesen",
+  "booklet_flag_implausible_date": "Datum unplausibel",
+  "booklet_flag_unknown_product": "Impfstoff nicht erkannt",
+  "booklet_flag_wrong_page": "auf der Seite eines anderen Impfstoffs",
+  "booklet_flag_patient_reported": "laut Patient, nicht dokumentiert",
+  "booklet_flag_copied_entry": "übertragener Eintrag",
+  "booklet_flag_year_only": "nur Jahr angegeben",
+  "booklet_flag_needs_review": "Lesung unsicher: bitte prüfen"
 }

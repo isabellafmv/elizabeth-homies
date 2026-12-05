@@ -142,6 +142,23 @@ def patient_html(p: dict, gp: dict | None) -> str:
             + "</div>")
 
 
+def views(paths: list[Path]) -> list[tuple[str, str]]:
+    """Photos as (name, data URI), one per photo the reader saw: a PDF gives one image per
+    page (same order and numbering as extract.load_photos)."""
+    out = []
+    for p in paths:
+        if p.suffix.lower() != ".pdf":
+            mime = "image/png" if p.suffix.lower() == ".png" else "image/jpeg"
+            out.append((p.name, f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()))
+            continue
+        import pymupdf   # pip install pymupdf (in requirements.txt)
+        doc = pymupdf.open(p)
+        for i, page in enumerate(doc):
+            png = page.get_pixmap(dpi=110).tobytes("png")
+            out.append((f"{p.name} · page {i + 1}", "data:image/png;base64," + base64.b64encode(png).decode()))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--images", default=str(ROOT / "../../GSK Data/03_Vaccination_booklets"))
@@ -168,14 +185,13 @@ def main():
         photos = []
         imgs = sorted(img_dir.glob(f"{bid}_*.jpg")) or \
             [Path(a.extra_images) / n for n in dict.fromkeys(e["image"] for e in gt.get(bid, []))]
-        for photo, img in enumerate(imgs):
+        for photo, (img_name, src) in enumerate(views(imgs)):
             pages = {2 * photo + 1, 2 * photo + 2}     # same numbering as extract.py
             rows = [(g, e) for g, e in pairs if ((g or {}).get("page") or int((e or {}).get("page", 0))) in pages]
             rows.sort(key=lambda ge: (int((ge[0] or ge[1])["page"]), int((ge[0] or ge[1])["row"])))
-            src = "data:image/jpeg;base64," + base64.b64encode(img.read_bytes()).decode()
             photos.append(
-                f'<div class="photo"><div class="left"><div class="imgwrap"><img src="{src}" alt="{img.name}" '
-                f'onclick="this.parentElement.classList.toggle(\'zoom\')"></div><div class="cap">{img.name} · '
+                f'<div class="photo"><div class="left"><div class="imgwrap"><img src="{src}" alt="{img_name}" '
+                f'onclick="this.parentElement.classList.toggle(\'zoom\')"></div><div class="cap">{img_name} · '
                 f'click to zoom</div></div><div class="right"><table><thead><tr><th></th><th>Date</th>'
                 f'<th>Vaccine</th><th>Source</th><th>Lot</th><th>Dose</th><th>Stamp</th><th>Flags</th></tr></thead>'
                 f'<tbody>{"".join(row_html(g, e) for g, e in rows) or "<tr><td colspan=8 class=empty>No rows on these pages</td></tr>"}'

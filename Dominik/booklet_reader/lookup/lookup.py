@@ -49,7 +49,7 @@ class Match:
 
     @property
     def live(self) -> bool | None:
-        return CODES[self.code]["live"] == "yes" if self.code else None
+        return {"yes": True, "no": False}.get(CODES[self.code]["live"]) if self.code else None
 
 
 def normalise(text: str) -> str:
@@ -81,8 +81,9 @@ def _exact(norm: str) -> Match | None:
 
 
 # Shorthand tokens, longest first. Case matters only for d (adult dose) vs D (child dose).
-_SH = [("polio", "polio"), ("ipv", "polio"), ("pol", "polio"), ("hbv", "hbv"), ("hib", "hib"),
-       ("per", "p"), ("pa", "pa"), ("di", "D"), ("te", "t"), ("d", None), ("t", "t"), ("p", "p")]
+_SH = [("polio", "polio"), ("hepb", "hbv"), ("ipv", "polio"), ("pol", "polio"), ("hbv", "hbv"), ("hib", "hib"),
+       ("per", "p"), ("pa", "pa"), ("ap", "pa"), ("di", "D"), ("te", "t"), ("d", None), ("t", "t"), ("p", "p")]
+# "ap" = acellular pertussis in the English order (DTaP, Tdap)
 
 
 # Common misreads of handwritten "Polio" (l read as t / 1 / i).

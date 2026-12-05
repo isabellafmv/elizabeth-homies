@@ -124,3 +124,14 @@ act-hib,Act-HIB,Hib,brand,
 tetanus,,T,generic,de/en
 tétanos,,T,generic,fr
 tetano,,T,generic,it
+pneumococcal,,PCV,generic,en; type not stated
+pneumocoques,,PCV,generic,fr; type not stated
+varicella,,VZV,generic,en/it
+varizellen,,VZV,generic,de
+windpocken,,VZV,generic,de
+varicelle,,VZV,generic,fr
+rabies,,Rabies,generic,en
+tollwut,,Rabies,generic,de
+typhoid,,Typhoid,generic,en; oral or injectable not stated
+typhus,,Typhoid,generic,de; oral or injectable not stated
+typhoïde,,Typhoid,generic,fr; oral or injectable not stated

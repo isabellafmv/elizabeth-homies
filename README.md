@@ -142,7 +142,7 @@ For an overview of all four packages, their owners and where they meet, see [`WO
 
 - **WP1 rules:** six vaccines are built; `tbe.yaml` and `meningococcal.yaml` are next (`engine/README.md`). Add reason ids to all four `web/src/i18n/*.json`, a golden case per rule, then `make fixtures`. `pytest -q` checks quotes, templates, goldens and fixtures.
 - **WP2 cantons + API:** `cantons/lookup.py` (conflict resolver, GR follow-up logic, confidence flags), `sources/store.py`, `api/service.py`. Ticking off the WP2 rows in `tests/golden/README.md` is the done check.
-- **WP3 reader:** transcribe `reader/ground_truth/B1…B5.yaml` first, then build `reader/adapters/hosted.py` and `local.py`. Shared clean-up goes in `reader/normalize.py`. `READER=mock|hosted|local` picks the adapter for `/read-booklet`.
+- **WP3 reader:** transcribe `reader/ground_truth/B1…B5.yaml` first, then build `reader/adapters/hosted.py` and `local.py`. Shared clean-up goes in `reader/normalize.py`. `READER=mock|samples|local|hosted` picks the adapter for `/read-booklet`; `local` (Dominik's vision reader, Ollama) is wired in through `reader/booklet_map.py`.
 - **WP4 interface:** `npm run dev:mock` runs the three demo cases on answers recorded from the real engine (`web/src/api/fixtures/`). All text through `t()`; types from `npm run gen:types`.
 
 ## Writing a rule (WP1)

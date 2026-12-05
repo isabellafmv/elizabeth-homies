@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from contracts.models import HistoryEntry
+from contracts.models import BookletRead, HistoryEntry
 
 GROUND_TRUTH = Path(__file__).resolve().parents[1] / "ground_truth"
 
@@ -19,6 +19,6 @@ class MockReader:
     def __init__(self, booklet: str = "B2_Rochat"):
         self.booklet = booklet
 
-    def read(self, images: list[bytes]) -> list[HistoryEntry]:
+    def read(self, images: list[bytes]) -> BookletRead:
         data = yaml.safe_load((GROUND_TRUTH / f"{self.booklet}.yaml").read_text())
-        return [HistoryEntry(**e) for e in data["entries"]]
+        return BookletRead(person=None, entries=[HistoryEntry(**e) for e in data["entries"]])

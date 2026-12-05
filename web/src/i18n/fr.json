@@ -368,5 +368,15 @@
   "assistant_coadmin_pairs": "Réponse des règles (rien n'a été envoyé) :",
   "assistant_coadmin_known_pairs": "Nos sources citent expressément ces combinaisons. Pour toutes les autres des huit vaccinations, la règle générale s'applique : possible le même jour, à des sites différents (plan de vaccination p. 43). Vérifier l'information professionnelle.",
   "coadmin_general_non_live": "Possible le même jour avec {other}, à des sites d'injection différents (règle générale pour les vaccins non vivants, plan de vaccination p. 43). Vérifier l'information professionnelle.",
-  "assistant_summary_in_german": "Réponse en allemand, la langue des sources : la traduction ne correspondait pas avec certitude à la réponse vérifiée."
+  "assistant_summary_in_german": "Réponse en allemand, la langue des sources : la traduction ne correspondait pas avec certitude à la réponse vérifiée.",
+  "booklet_upload_order_hint": "D’abord la double page avec les données personnelles, puis les autres dans n’importe quel ordre. Photos ou scan PDF. La lecture prend environ une demi-minute par photo.",
+  "booklet_flag_illegible": "partiellement illisible",
+  "booklet_flag_possibly_skipped": "ligne peut-être non lue",
+  "booklet_flag_implausible_date": "date peu plausible",
+  "booklet_flag_unknown_product": "vaccin non reconnu",
+  "booklet_flag_wrong_page": "sur la page d’un autre vaccin",
+  "booklet_flag_patient_reported": "selon le patient, non documenté",
+  "booklet_flag_copied_entry": "entrée recopiée",
+  "booklet_flag_year_only": "année seulement",
+  "booklet_flag_needs_review": "lecture incertaine : à vérifier"
 }

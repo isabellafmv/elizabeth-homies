@@ -39,38 +39,37 @@ Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo 
 
 ## Booklet reader output (input to the confirm screen, step 5)
 
-`POST /read-booklet` (multipart, field `pages`, one file per photo, personal-data page first)
-returns a JSON **list of `HistoryEntry`**, one per vaccination row found. Shape is
-`contracts/models.py` (mirrored in `src/api/contracts.ts`):
+`POST /read-booklet` (multipart, field `pages`, one file per photo or a PDF scan, personal-data
+spread first) returns `BookletRead` = `{person, entries}` (`contracts/models.py`, generated into
+`src/api/openapi.ts`; example `contracts/examples/booklet_read.json`). Which reader answers is
+`READER` on the API (`reader/README.md`): `mock`, `samples` (Dominik's recorded reads) or `local`
+(live vision model, about 20–60 s per photo). A failed read is HTTP 502: the UI shows
+`booklet_read_error` and the pharmacist enters by hand.
+
+**`entries[]`: `HistoryEntry`**, one per vaccination row of one of the eight vaccines:
 
 | Field | Type | Meaning for the UI |
 |---|---|---|
-| `vaccine` | `"influenza" \| "covid19" \| "tbe" \| "herpes_zoster" \| "dtp" \| "pneumococcal" \| "meningococcal" \| "rsv" \| null` | `null` = not identified, or not one of the 8 case vaccines |
-| `product` | string \| null | Brand / text as read (e.g. "Boostrix"). Evidence only, never recommend it |
-| `date` | `YYYY-MM-DD` \| null | `null` = unreadable or only month/year known: ask the pharmacist |
+| `vaccine` | `"influenza" \| "covid19" \| "tbe" \| "herpes_zoster" \| "dtp" \| "pneumococcal" \| "meningococcal" \| "rsv" \| null` | `null` = not identified |
+| `product` | string \| null | Brand as read (e.g. "Boostrix"). Evidence only, never recommend it |
+| `date` | `YYYY-MM-DD` \| null | `null` = unreadable or only month/year known |
 | `dose_no` | int \| null | From notes like "1/2", "1re dose", "2." |
 | `origin` | `"booklet" \| "stated"` | `stated` = pharmacist typed it in from what the patient said |
-| `confidence` | 0–1 | Lowest field score of the row (date and vaccine). **< 0.8 and not confirmed → engine returns `info_missing`**: highlight the row |
-| `confirmed` | bool | Set to `true` when the pharmacist confirms or corrects the row |
-| `raw_text` | string \| null | What the reader saw, e.g. `"14.5.84 \| Td"`: show it next to the parsed values |
+| `confidence` | 0–1 | Lowest of the date and vaccine scores |
+| `confirmed` | bool | Set to `true` when the pharmacist confirms the row |
+| `raw_text` | string \| null | What the reader saw, `"<date> \| <vaccine>"`: shown next to the parsed values |
+| `vaccine_code` | string \| null | Exact type (`dT`, `dTpa`, `PCV13`, `PPV23` …) where a rule needs it |
+| `flags` | list | Why the row waits for the pharmacist; one chip each (`booklet_flag_<flag>`): `illegible, possibly_skipped, implausible_date, unknown_product, wrong_page, patient_reported, copied_entry, year_only, needs_review` |
 
-### Proposed extension (WP3 → WP4, not in `contracts/models.py` yet: agree first)
+A row needs a decision (`demo.ts: needsConfirmation`, same rule as `engine/facts.py: usable`) when
+`vaccine` or `date` is null, `confidence < 0.8`, or it has any flag.
 
-The local reader (`Dominik/booklet_reader/`, moving to `reader/adapters/local.py`) already
-produces more per row and per patient. Useful for the confirm screen and the engine:
+**`person`: `BookletPerson` \| null** — `birth_date`, `sex` (`f`/`m`/null), `confidence`, `raw_text`,
+`flags`. Pre-fills age and sex only when certain (no flags, confidence ≥ 0.8) and only empty fields
+(`lib/person.ts`). Never name or address.
 
-| Field | Type | Why |
-|---|---|---|
-| `page`, `row` | int | Which booklet page/row, so the UI can show the photo crop next to the values |
-| `vaccine_code` | string | Exact type, e.g. `PPV23` vs `PCV13`, `dT` vs `dTpa-IPV`, `MenB` vs `MenACWY`: the pneumococcal, pertussis and meningococcal rules need it. List: `Dominik/booklet_reader/lookup/vaccine_codes.csv` |
-| `date_raw`, `date_precision` | string, `day\|month\|year\|unreadable` | Show "1977 (year only)" instead of an empty date |
-| `field_confidence` | `{date, vaccine, lot, …: {score, needs_review, alternatives:[{text,p}], notes[]}}` | Highlight the uncertain **field**, not the whole row; `alternatives` lets the pharmacist pick "2" or "7" with one tap |
-| `flags` | list: `illegible, year_only, patient_reported, copied_entry, no_stamp, section_mismatch, dose_number_noted, unknown_product, possibly_skipped, implausible_date` | One short warning chip per flag (template ids, DE/FR) |
-| `lot`, `expiry` | string \| null | Shown for checking only; `expiry` is the sticker's EXP, **not** the vaccination date |
-
-Plus once per booklet, a `patient` block: `date_of_birth`, `age` (computed for 05.12.2026),
-`sex` (`f\|m\|unknown`), `canton_hint` (from the address; only a hint, the pharmacy's
-canton is what counts), each with the same `field_confidence`. `age` fills `PatientFacts.age`.
+Still open (WP3 → WP4): per-field confidence and one-tap `alternatives` ("2" or "7"), the photo crop
+next to each row (`page`, `row`, `photo`). The reader has them; the contract does not carry them yet.
 
 ## Files
 

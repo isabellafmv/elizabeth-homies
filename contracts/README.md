@@ -28,4 +28,7 @@ Settled (WP1, Dec 2026, both WP1 branches combined): follow-up facts in `Patient
 `acute_illness_today` and `previous_severe_reaction` drive hard stops; `EvaluateResponse.coadministration`
 (one `CoadminNote` per pair of vaccines due now; unlisted pair → `unknown`).
 `web/src/api/contracts.ts` only names the generated types; run `npm run gen:types` after a change.
+Settled (Dec 2026, booklet adapter): `POST /read-booklet` returns `BookletRead` = `{person, entries}`.
+`BookletPerson` carries only birth date and sex (plus confidence, raw text, flags), never name or address;
+like a booklet entry it pre-fills the form only when certain. Example: `examples/booklet_read.json`.
 Still open: plan says `okp` vs code `coverage`.
