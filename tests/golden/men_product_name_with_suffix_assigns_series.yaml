@@ -1,0 +1,17 @@
+description: Demo case B5 Morand (VD) as typed from the booklet. "Menveo ACWY" names the known ACWY product Menveo as a whole word, so the dose counts for the ACWY series (it was "info missing" because only exact names matched). Bexsero dose 1 on 12.09.2026 -> B dose 2 due (catch-up until the 20th birthday).
+source: web/src/demo_cases.json (morand); B5_Morand_p3-4.jpg; D01 p.14
+request:
+  profile: {canton: VD}
+  facts:
+    birth_date: "2007-09-30"
+    sex: f
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: dtp, product: Boostrix dTpa, date: "2019-06-04", confidence: 0.95}
+      - {vaccine: meningococcal, product: Menveo ACWY, date: "2019-06-04", confidence: 0.95}
+      - {vaccine: meningococcal, product: Bexsero, date: "2026-09-12", confidence: 0.95}
+  vaccines: [meningococcal]
+expect:
+  meningococcal: {status: catch_up, next_date: "2026-12-05", calculation.template: {excludes: calc_product_unassigned}}

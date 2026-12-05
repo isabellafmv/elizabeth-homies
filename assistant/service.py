@@ -272,9 +272,16 @@ def ask(req: AskRequest) -> AskResponse:
             raw = body  # labelled general but cites passages: a documents answer, checked as one
         elif (cited := cite_from(body, res.passages)) is not None:
             raw = cited  # what the passages support gets its source; the rest is dropped below
+        elif vaccines_in(topic_text):
+            # About one of the eight vaccines and nothing the passages support: no general
+            # knowledge (it may contradict the documents, "Covid: 4 Wochen" vs. 6 months).
+            # "I don't know" with the closest passages, to check there.
+            out.summary_note = Text(template="assistant_no_sourced_answer")
+            return out
         else:
-            # Nothing the passages support: the model's general knowledge, labelled, with its
-            # (low) agreement with the passages found, which are shown for checking.
+            # Nothing the passages support and no vaccine named (how a vaccine works): the
+            # model's general knowledge, labelled, with its (low) agreement with the passages
+            # found, which are shown for checking.
             return _general(body, question, res.model, res.passages)
     text, note = validate_summary(raw, res.passages), None
     text = without_brands(on_topic(text, res.passages, vaccines_in(topic_text), topic_text))
