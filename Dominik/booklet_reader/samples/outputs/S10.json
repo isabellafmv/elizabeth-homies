@@ -1,0 +1,407 @@
+{
+  "booklet_id": "S10",
+  "language": "de",
+  "patient": {
+    "last_name": null,
+    "first_name": null,
+    "date_of_birth_raw": null,
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {},
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 1,
+      "section": "other",
+      "date_raw": "08.04.2021",
+      "date_iso": "2021-04-08",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "COVID-19 Spikevax®",
+      "product": "Spikevax",
+      "vaccine_code": "COVID-19",
+      "lot": "EN4839A",
+      "expiry_raw": null,
+      "dose_note": "1",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "0",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.977,
+          "weakest": "v",
+          "alternatives": [
+            {
+              "text": "vac",
+              "p": 0.022
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.977,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.137,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "Ch",
+              "p": 0.542
+            },
+            {
+              "text": "St",
+              "p": 0.083
+            },
+            {
+              "text": "S",
+              "p": 0.028
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.137,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 0.537,
+          "weakest": "EN",
+          "alternatives": [
+            {
+              "text": "Ch",
+              "p": 0.463
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.537,
+          "needs_review": true,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.965,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.965,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 2,
+      "section": "other",
+      "date_raw": "6/5/21",
+      "date_iso": "2021-05-06",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "COVID-19 Spikevax®",
+      "product": "Spikevax",
+      "vaccine_code": "COVID-19",
+      "lot": "EN4852B",
+      "expiry_raw": null,
+      "dose_note": "2",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "6",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 06.05.1921 (two-digit year): COVID-19 did not exist before 2020-12",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " Spike",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "EN",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "other",
+      "date_raw": "11 Nov 2021",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "COVID-19 Spikevax®",
+      "product": "Spikevax",
+      "vaccine_code": "COVID-19",
+      "lot": "EN4865C",
+      "expiry_raw": null,
+      "dose_note": "booster",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": " Nov",
+          "alternatives": [],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "date format not recognised: '11 Nov 2021'",
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " Spike",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "EN",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "bo",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "other",
+      "date_raw": "14.04.2022",
+      "date_iso": "2022-04-14",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Td-IPV Revaxis®",
+      "product": "Revaxis",
+      "vaccine_code": "dT-IPV",
+      "lot": "EN4839A",
+      "expiry_raw": null,
+      "dose_note": "booster",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "0",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " Rev",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "EN",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "bo",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    }
+  ]
+}

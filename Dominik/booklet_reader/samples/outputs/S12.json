@@ -1,0 +1,743 @@
+{
+  "booklet_id": "S12",
+  "language": "de",
+  "patient": {
+    "last_name": "Lindstrom",
+    "first_name": "Erik",
+    "date_of_birth_raw": "1940-02-24",
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {
+      "date_of_birth": {
+        "p_model": 1.0,
+        "weakest": "1",
+        "alternatives": [],
+        "p_check": 0.0,
+        "score": 0.0,
+        "needs_review": true,
+        "notes": [
+          "date format not recognised: '1940-02-24'",
+          "date of birth missing: age and date checks impossible"
+        ]
+      },
+      "sex": {
+        "p_model": 0.733,
+        "weakest": " \"?",
+        "alternatives": [
+          {
+            "text": " null",
+            "p": 0.261
+          }
+        ],
+        "p_check": 0.0,
+        "score": 0.0,
+        "needs_review": true,
+        "notes": [
+          "sex not recognised: '?'"
+        ]
+      },
+      "postcode_city": {
+        "p_model": 1.0,
+        "weakest": " null",
+        "alternatives": [],
+        "p_check": 0.5,
+        "score": 0.5,
+        "needs_review": true,
+        "notes": [
+          "canton not derived: confirm"
+        ]
+      },
+      "last_name": {
+        "p_model": 1.0,
+        "weakest": "strom",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "first_name": {
+        "p_model": 1.0,
+        "weakest": "rik",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "allergies": {
+        "p_model": 1.0,
+        "weakest": " null",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      }
+    },
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 1,
+      "section": "other",
+      "date_raw": "02.02.2021",
+      "date_iso": "2021-02-02",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "COVID-19 Comirnaty® Ch.-B.: R4981A",
+      "product": "Comirnaty",
+      "vaccine_code": "COVID-19",
+      "lot": "R4981A",
+      "expiry_raw": null,
+      "dose_note": "1",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.999,
+          "weakest": "0",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.989,
+          "weakest": " Com",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.989,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.418,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "v",
+              "p": 0.092
+            },
+            {
+              "text": "St",
+              "p": 0.089
+            },
+            {
+              "text": "lot",
+              "p": 0.063
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.418,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "R",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.952,
+          "weakest": "stamp",
+          "alternatives": [
+            {
+              "text": "signature",
+              "p": 0.029
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.952,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 2,
+      "section": "other",
+      "date_raw": "23/2/21",
+      "date_iso": "2021-02-23",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "COVID-19 Comirnaty® Ch.-B.: R4994B",
+      "product": "Comirnaty",
+      "vaccine_code": "COVID-19",
+      "lot": "R4994B",
+      "expiry_raw": null,
+      "dose_note": "2",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.999,
+          "weakest": "/",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": [
+            "not 23.02.1921 (two-digit year): COVID-19 did not exist before 2020-12",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " R",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "R",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 3,
+      "section": "other",
+      "date_raw": "05 Oct 2021",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Influenza Influvac Tetra® Ch.-B.: R4981A",
+      "product": "Influvac Tetra",
+      "vaccine_code": "Influenza",
+      "lot": "R4981A",
+      "expiry_raw": null,
+      "dose_note": "annual",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.991,
+          "weakest": " Oct",
+          "alternatives": [],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "date format not recognised: '05 Oct 2021'",
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.999,
+          "weakest": "fl",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "A",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "annual",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 4,
+      "section": "other",
+      "date_raw": "12.10.2021",
+      "date_iso": "2021-10-12",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "COVID-19 Comirnaty® Ch.-B.: R5007C",
+      "product": "Comirnaty",
+      "vaccine_code": "COVID-19",
+      "lot": "R5007C",
+      "expiry_raw": null,
+      "dose_note": "booster",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " R",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "C",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "bo",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.999,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "other",
+      "date_raw": "6/10/22",
+      "date_iso": "2022-10-06",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Influenza Influvac Tetra® Ch.-B.: R4994B",
+      "product": "Influvac Tetra",
+      "vaccine_code": "Influenza",
+      "lot": "R4994B",
+      "expiry_raw": null,
+      "dose_note": "annual",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.998,
+          "weakest": "6",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.998,
+          "needs_review": false,
+          "notes": [
+            "not 06.10.1922 (two-digit year): Influenza did not exist before 1945-01",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "fl",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "R",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "annual",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.999,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "other",
+      "date_raw": "10 Oct 2023",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Influenza Influvac Tetra® Ch.-B.: R5007C",
+      "product": "Influvac Tetra",
+      "vaccine_code": "Influenza",
+      "lot": "R5007C",
+      "expiry_raw": null,
+      "dose_note": "annual",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.99,
+          "weakest": " Oct",
+          "alternatives": [],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "date format not recognised: '10 Oct 2023'",
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " R",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "5",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "annual",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 3,
+      "section": "other",
+      "date_raw": "08.10.2024",
+      "date_iso": "2024-10-08",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Influenza Influvac Tetra® Ch.-B.: R5020D",
+      "product": "Influvac Tetra",
+      "vaccine_code": "Influenza",
+      "lot": "R5020D",
+      "expiry_raw": null,
+      "dose_note": "annual",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " R",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "annual",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    }
+  ]
+}

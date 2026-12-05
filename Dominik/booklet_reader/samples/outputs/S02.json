@@ -1,0 +1,767 @@
+{
+  "booklet_id": "S02",
+  "language": "de",
+  "patient": {
+    "last_name": "Haddad",
+    "first_name": "Amir",
+    "date_of_birth_raw": "2025-01-08",
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {
+      "date_of_birth": {
+        "p_model": 1.0,
+        "weakest": "2",
+        "alternatives": [],
+        "p_check": 0.0,
+        "score": 0.0,
+        "needs_review": true,
+        "notes": [
+          "date format not recognised: '2025-01-08'",
+          "date of birth missing: age and date checks impossible"
+        ]
+      },
+      "sex": {
+        "p_model": 0.664,
+        "weakest": " null",
+        "alternatives": [
+          {
+            "text": " \"?",
+            "p": 0.336
+          }
+        ],
+        "p_check": 0.0,
+        "score": 0.0,
+        "needs_review": true,
+        "notes": [
+          "sex not recognised: ''"
+        ]
+      },
+      "postcode_city": {
+        "p_model": 1.0,
+        "weakest": " null",
+        "alternatives": [],
+        "p_check": 0.5,
+        "score": 0.5,
+        "needs_review": true,
+        "notes": [
+          "canton not derived: confirm"
+        ]
+      },
+      "last_name": {
+        "p_model": 0.999,
+        "weakest": "add",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 0.999,
+        "needs_review": false,
+        "notes": []
+      },
+      "first_name": {
+        "p_model": 1.0,
+        "weakest": "Am",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "allergies": {
+        "p_model": 1.0,
+        "weakest": " null",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      }
+    },
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 1,
+      "section": "other",
+      "date_raw": "2025-01-08",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [],
+      "source": "both",
+      "vaccine_raw": "Amir Haddad",
+      "product": null,
+      "vaccine_code": null,
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp",
+        "unknown_product"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.999,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "date format not recognised: '2025-01-08'",
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.999,
+          "weakest": "add",
+          "alternatives": [],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "lookup: none",
+            "no match"
+          ]
+        },
+        "source": {
+          "p_model": 0.0,
+          "weakest": "oth",
+          "alternatives": [
+            {
+              "text": "\",\n",
+              "p": 0.255
+            },
+            {
+              "text": "\"\n",
+              "p": 0.065
+            },
+            {
+              "text": "1",
+              "p": 0.055
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.889,
+          "weakest": "none",
+          "alternatives": [
+            {
+              "text": "signature",
+              "p": 0.093
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.889,
+          "needs_review": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "other",
+      "date_raw": "10.03.2025",
+      "date_iso": "2025-03-10",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "DTaP-IPV-Hib-HepB Hexyon® Ch.-B.: P4271A",
+      "product": "Hexyon",
+      "vaccine_code": "DTPa-IPV-Hib-HBV",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": "1",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.953,
+          "weakest": " Hex",
+          "alternatives": [
+            {
+              "text": "\\n",
+              "p": 0.046
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.953,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.635,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "both",
+              "p": 0.257
+            },
+            {
+              "text": "b",
+              "p": 0.047
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.635,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.981,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.981,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "other",
+      "date_raw": "12/1/26",
+      "date_iso": "2026-01-12",
+      "date_precision": "day",
+      "date_other_readings": [
+        "12.01.1926 (two-digit year)"
+      ],
+      "source": "unknown",
+      "vaccine_raw": "DTaP-IPV-Hib-HepB",
+      "product": null,
+      "vaccine_code": null,
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": null,
+      "flags": [
+        "possibly_skipped"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "row seen in the date column but not transcribed: read it from the photo",
+            "more than one reading fits: 12.01.1926 (two-digit year), 12.01.2026 (two-digit year)"
+          ]
+        },
+        "vaccine": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "not read: fill in from the photo",
+            "first word seen: 'DTaP-IPV-Hib-HepB'"
+          ]
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "other",
+      "date_raw": "10/3/25",
+      "date_iso": "2025-03-10",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Pneumococcals Prevenar 13® Ch.-B.: P4271A",
+      "product": "Prevenar 13",
+      "vaccine_code": "PCV13",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": "1",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "/",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 10.03.1925 (two-digit year): PCV13 did not exist before 2009-12",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.996,
+          "weakest": " Pre",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.996,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.999,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "other",
+      "date_raw": "12 Jan 2026",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [],
+      "source": "unknown",
+      "vaccine_raw": "Pneumococal",
+      "product": null,
+      "vaccine_code": null,
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": null,
+      "flags": [
+        "possibly_skipped"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "row seen in the date column but not transcribed: read it from the photo",
+            "date format not recognised: '12 Jan 2026'"
+          ]
+        },
+        "vaccine": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "not read: fill in from the photo",
+            "first word seen: 'Pneumococal'"
+          ]
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 3,
+      "section": "other",
+      "date_raw": "12 May 2025",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "DTaP-IPV-Hib-HepB Hexyon® Ch.-B.: P4284B",
+      "product": "Hexyon",
+      "vaccine_code": "DTPa-IPV-Hib-HBV",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": "2",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.998,
+          "weakest": " May",
+          "alternatives": [],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "date format not recognised: '12 May 2025'",
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " Hex",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 3,
+      "section": "other",
+      "date_raw": "12.01.2026",
+      "date_iso": "2026-01-12",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "unknown",
+      "vaccine_raw": "MMR",
+      "product": null,
+      "vaccine_code": null,
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": null,
+      "flags": [
+        "possibly_skipped"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "row seen in the date column but not transcribed: read it from the photo"
+          ]
+        },
+        "vaccine": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "not read: fill in from the photo",
+            "first word seen: 'MMR' (looks like MMR)"
+          ]
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 4,
+      "section": "other",
+      "date_raw": "12.05.2025",
+      "date_iso": "2025-05-12",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Pneumococcals Prevenar 13® Ch.-B.: P4284B",
+      "product": "Prevenar 13",
+      "vaccine_code": "PCV13",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": "2",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " P",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 4,
+      "section": "other",
+      "date_raw": "16/3/26",
+      "date_iso": "2026-03-16",
+      "date_precision": "day",
+      "date_other_readings": [
+        "16.03.1926 (two-digit year)"
+      ],
+      "source": "unknown",
+      "vaccine_raw": "MMR",
+      "product": null,
+      "vaccine_code": null,
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": null,
+      "flags": [
+        "possibly_skipped"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "row seen in the date column but not transcribed: read it from the photo",
+            "more than one reading fits: 16.03.1926 (two-digit year), 16.03.2026 (two-digit year)"
+          ]
+        },
+        "vaccine": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "not read: fill in from the photo",
+            "first word seen: 'MMR' (looks like MMR)"
+          ]
+        }
+      }
+    }
+  ]
+}
