@@ -61,8 +61,15 @@ schedule:
   doses: 1
   intervals_months: []
   citation: d05_rsv_single_dose
+  # Best time in the year (D05 p.7). It may also be given earlier or later, so no
+  # answer reads it; the patient timeline (engine/plan.py) shows it as a note.
+  ideal_window: {start: "10-15", end: "11-15", note: pt_plan_note_window, citation: d05_rsv_timing}
 
 citations:
+  d05_rsv_timing:
+    doc_id: D05
+    page: 7
+    quote: "Die RSV-Impfung sollte idealerweise zwischen Mitte Oktober und Mitte November verabreicht werden."
   d05_rsv_75:
     doc_id: D05
     page: 6

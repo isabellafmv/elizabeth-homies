@@ -87,6 +87,7 @@ next to each row (`page`, `row`, `photo`). The reader has them; the contract doe
 | `src/lib/light.ts` | Engine answer → traffic light |
 | `src/components/PatientSheet.tsx`, `src/components/QrCode.tsx` | Patient sheet (print / PDF) and the QR (SVG from `uqr`) |
 | `src/lib/ics.ts`, `src/lib/reminder.ts` | Calendar event for the next dose: .ics file and QR text; tests in `tests/ics.test.ts` |
+| `src/components/PlanTimeline.tsx`, `src/lib/plan.ts` | "Your next vaccinations" (`EvaluateResponse.plan`): when in words per locale, calendar entries, QR per dated item, "Add all to calendar"; tests in `tests/plan.test.ts` |
 | `src/i18n/{de,fr,en,it}.json` | All visible text, via `t(lang, template, params)`. No free text from any model. |
 | `public/assets/` | Helix background (`scripts/make_helix_svg.py`) and the molecule mark |
 
@@ -101,6 +102,9 @@ next to each row (`page`, `row`, `photo`). The reader has them; the contract doe
 | `/?case=gsk&skip=1&sheet=1` | GSK example: straight to the patient sheet (DE) |
 | `/?case=rochat&skip=1&sheet=1&branch=Pharmacie%20du%20Lac` | Rochat: patient sheet (FR) with the pharmacy name; shingles dose 2 on 15.12.2026 has a QR |
 | `/?case=morand&skip=1&sheet=1` | Morand: patient sheet (FR); meningococcal at the doctor's (not on the VD list) |
+| `/?case=rochat&skip=1&sheet=1&sheetlangs=de` | Rochat timeline (DE): dT/flu/COVID/pneumococcal now, shingles dose 2 15.12.2026, flu + COVID autumn 2027, RSV from 02.08.2034; 4 QRs |
+| `/?case=gsk&skip=1&sheet=1` | GSK 55: flu now + from 15 Oct 2027, shingles "from age 65" (no birth date in the demo) |
+| `/?case=rochat&skip=1&lang=de` | Result page: the compact timeline under the cards, for the pharmacist to explain |
 
 `&sheet=1` opens the patient sheet once the result is there; `&branch=` sets the pharmacy name printed on it (also on the setup screen; per session, never stored).
 
@@ -132,6 +136,14 @@ Built: `src/components/PatientSheet.tsx`. Everything is made in the browser; not
 - **Language:** starts in the UI language; the sheet has its own DE/FR/EN/IT switch (the pharmacist's screen stays as it is).
 - **Print / PDF:** "Print / save as PDF" calls `window.print()`; `@media print` in `src/index.css`: A4, black on white, no app chrome, a vaccine never split across two pages. No PDF library.
 - **QR per next dose:** holds the calendar event itself (VCALENDAR/VEVENT, date-only, title like "Shingles vaccine, dose 2", "Bring your vaccination booklet", reminder at 09:00 the day before), never a link. `uqr` (MIT, no dependencies, ~3.7 kB gzipped) draws it as SVG. The QR copy always has DTEND (without it Android shows the event lasting until 01.01.1970). Budget: 412 bytes = QR version 15, error correction M, printed at 5 cm (~0.59 mm a module); the description is dropped if a title would not fit (`tests/ics.test.ts` checks all 8 vaccines × 4 languages: 343–383 bytes, description kept). The dose number comes from the engine's `calc_last_dose` step; without it the title has no number. The .ics download stays.
+- **Your next vaccinations** (`PlanTimeline`, from `EvaluateResponse.plan`, engine/plan.py): under the groups, one row
+  per item: when ("Now", "from 15.12.2026", "15 October – 31 December 2027", "from age 65"), vaccine, one sentence
+  (`pt_plan_<kind>`, plus the RSV timing note), source (title, page). "Ask your doctor about: …" for `doctor_needed`
+  vaccines (no date). Footer: `plan_footer` ("Recommendations can change …"). Dated items (not "now", not "from age")
+  get a QR (5 cm, the tested size) and a .ics: a dose as an all-day event with a reminder the day before, a season as
+  a reminder at 09:00 on its first day (`ALARM_SAME_DAY`). "Add all to calendar" = one .ics with every dated item.
+  A vaccine whose date is in the timeline has its QR there only (not twice). Print: the section is never split; if it
+  doesn't fit after the groups it starts on a new page. The same timeline, compact (no QR), is on the result page.
 - **Phone scan (5 Dec 2026):** iPhone 14 Pro camera: scans, and the calendar entry is correct. Android: the first version (without DTEND) showed 15.12 until 01.01.1970; fixed by always sending DTEND; rescanned on Android: correct. The QR text also decodes byte-exact with an independent decoder (jsQR).
 
 - **Patient info** (`src/components/PatientInfo.tsx`): per vaccine three short sections, *Protects against* (`pt_<v>_benefit`), *What to expect* (`pt_<v>_side_effects` + `pt_general_safety` + "ask your pharmacist") and *Cost* on every vaccine (`lib/patientInfo.ts: costSection`): the patient's coverage today with its D02/D03 source; else, when the engine says a vaccine is recommended only from an age (`due_from_age` in the rule), what OKP pays then; else the general KLV Art. 12a rule (D02 p.2). Covered adds "no deductible, usual co-payment" (D02 p.2). The sheet shows one "when" line: the status ("Jetzt fällig"), the next dose date, or "Fällig ab 65 Jahren" / the date with a birth date, instead of "Heute nicht fällig". Each has its source (title, page, version) under it; a section without a source is not shown. Same text on the sheet, the "Why?" view and the pharmacist's "Patient info" link on each card. Print: compact sizes, a vaccine never splits.

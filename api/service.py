@@ -8,6 +8,7 @@ from engine.coadmin import coadministration, pair
 from engine.config import RULES_VERSION, TODAY
 from engine.evaluate import NEEDED, evaluate_vaccine, postponed
 from engine.facts import resolve
+from engine.plan import upcoming
 from engine.patient_info import patient_info
 from sources.store import data_version, enrich
 
@@ -78,10 +79,14 @@ def evaluate(req: EvaluateRequest) -> EvaluateResponse:
              for n in coadministration(answers)]
     _coadmin_on_cards(answers, notes)
     missing = {f for a in answers for f in a.missing_facts}
+    # The patient's next vaccinations: medical rules only (never the canton), each with its source.
+    plan = [p.model_copy(update={"citations": [enrich(c) for c in p.citations]})
+            for p in upcoming(answers, resolve(req.facts, req.today or TODAY), req.today or TODAY)]
     return EvaluateResponse(
         answers=answers,
         next_questions=[f for f in QUESTION_ORDER if f in missing],
         rules_version=RULES_VERSION,
         data_version=data_version(),
         coadministration=notes,
+        plan=plan,
     )

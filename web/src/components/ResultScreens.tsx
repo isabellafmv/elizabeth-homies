@@ -2,10 +2,12 @@
 // referral banner, "Your answers") and the patient "Why?" screen.
 import { useState } from 'react'
 import type { Citation, EvaluateResponse, Vaccine, VaccineAnswer } from '../api/contracts'
+import type { Lang } from '../i18n'
 import { lightOf, type Group } from '../lib/light'
 import { reminderFor, reminderQrText } from '../lib/reminder'
 import { coadminLines, grouped, summarySentence, type CoadminLine } from '../lib/summary'
 import type { Session, T } from '../types'
+import { PlanTimeline } from './PlanTimeline'
 import { PatientInfoSections } from './PatientInfo'
 import { QrCode } from './QrCode'
 import { ResultCard, SourceList } from './ResultCard'
@@ -13,6 +15,7 @@ import AnimatedContent from './reactbits/AnimatedContent'
 
 interface ResultsProps {
   T: T
+  lang: Lang
   res: EvaluateResponse
   session: Session
   hasPatientText: (a: VaccineAnswer) => boolean
@@ -27,7 +30,7 @@ interface ResultsProps {
 // The order of the headings on the page. Each shows only when it has a card.
 const ORDER: Group[] = ['today', 'later', 'doctor', 'clarify', 'nothing']
 
-export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSheet, onChangeAnswer, onAnswerFact, onChangeBooklet, onChangeEntry }: ResultsProps) {
+export function ResultsScreen({ T, lang, res, session, hasPatientText, onPatient, onSheet, onChangeAnswer, onAnswerFact, onChangeBooklet, onChangeEntry }: ResultsProps) {
   const [open, setOpen] = useState<Set<Vaccine>>(new Set())
   const [showAll, setShowAll] = useState(false)
   const toggle = (v: Vaccine) => setOpen((s) => {
@@ -101,6 +104,7 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSh
           )
         })}
       </AnimatedContent>
+      <PlanTimeline T={T} lang={lang} res={res} compact />
       <AnswersPanel T={T} session={session} onChange={onChangeAnswer} onChangeBooklet={onChangeBooklet} onChangeEntry={onChangeEntry} />
       <p className="version">{versions}</p>
     </section>

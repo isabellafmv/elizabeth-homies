@@ -39,6 +39,9 @@ schedule:
   # counts for this autumn/winter. Earlier doses are handled by the sourced
   # 6-month minimum below, so no other date is needed.
   window_start: "10-15"
+  # Last day of the ideal window ("idealerweise zwischen Mitte Oktober und Dezember",
+  # d01_covid_65). Only the patient timeline (engine/plan.py) reads it; no answer does.
+  window_end: "12-31"
   # D01 p.16: at the earliest six months after the last COVID-19 vaccination.
   # (A confirmed infection also counts; not modelled: no fact for it yet.)
   min_months_since_last: 6

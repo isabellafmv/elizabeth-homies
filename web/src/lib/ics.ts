@@ -16,10 +16,15 @@ export interface IcsEvent {
   uid?: string
   /** Creation time (DTSTAMP); now if left out. */
   stamp?: Date
+  /** When the reminder fires, relative to 00:00 of the day: ALARM_TRIGGER (09:00 the day before) if left out,
+   *  ALARM_SAME_DAY for a reminder on the day itself (a season's first day). */
+  alarmTrigger?: string
 }
 
 /** Reminder at 09:00 the day before (an all-day event starts at 00:00, 15 h earlier is 09:00 the previous day). */
 export const ALARM_TRIGGER = '-PT15H'
+/** Reminder at 09:00 on the day itself (a season window's first day). */
+export const ALARM_SAME_DAY = 'PT9H'
 
 /** Byte budget for the QR text: a version 15 QR at error correction M (15 % may be damaged) holds
  *  412 bytes in 77×77 modules, about 0.59 mm a module at 5 cm on paper, which a phone camera reads easily. */
@@ -75,13 +80,9 @@ function stampOf(d: Date): string {
   return d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
 }
 
-/** One all-day event with a reminder the day before, as iCalendar text (CRLF line ends). */
-export function buildIcs({ date, title, description, alarmText, uid, stamp }: IcsEvent): string {
+function vevent({ date, title, description, alarmText, uid, stamp, alarmTrigger }: IcsEvent): string[] {
   const d = compactDate(date)
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//VN//EN',
+  return [
     'BEGIN:VEVENT',
     `UID:${uid ?? `${d}-${Math.random().toString(36).slice(2, 8)}`}`,
     `DTSTAMP:${stampOf(stamp ?? new Date())}`,
@@ -93,12 +94,21 @@ export function buildIcs({ date, title, description, alarmText, uid, stamp }: Ic
     ...(description ? [`DESCRIPTION:${escapeText(description)}`] : []),
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
-    `TRIGGER:${ALARM_TRIGGER}`,
+    `TRIGGER:${alarmTrigger ?? ALARM_TRIGGER}`,
     `DESCRIPTION:${escapeText(alarmText ?? title)}`, // required for a DISPLAY alarm
     'END:VALARM',
     'END:VEVENT',
-    'END:VCALENDAR',
   ]
+}
+
+/** One all-day event with a reminder (the day before by default), as iCalendar text (CRLF line ends). */
+export function buildIcs(event: IcsEvent): string {
+  return buildIcsCalendar([event])
+}
+
+/** Several all-day events in one calendar file ("Add all to calendar"). */
+export function buildIcsCalendar(events: IcsEvent[]): string {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VN//EN', ...events.flatMap(vevent), 'END:VCALENDAR']
   return lines.map(foldLine).join('\r\n')
 }
 

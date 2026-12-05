@@ -1,0 +1,19 @@
+description: 70 today (born 10.04.1956), last dT 20.05.2022 at 66 -> 10-year interval -> next dT booster 20.05.2032 (age 76).
+source: D01 p.15
+request:
+  profile: {canton: ZH}
+  facts:
+    birth_date: "1956-04-10"
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    recent_injury: "no"
+    history:
+      - {vaccine: dtp, date: "1962-05-01"}
+      - {vaccine: dtp, date: "1990-03-01"}
+      - {vaccine: dtp, date: "2022-05-20"}
+  vaccines: [dtp]
+expect:
+  dtp: {status: not_due, next_date: "2032-05-20"}
+expect_plan:
+  - {vaccine: dtp, kind: booster, when: "2032-05-20", when_precision: date}
