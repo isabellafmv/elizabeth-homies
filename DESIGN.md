@@ -103,8 +103,8 @@ Like "Sitzung löschen", it ends the consultation: nothing about the patient sta
   start page and every page title (Neue Beratung, Impfausweis prüfen, the
   questions, Ergebnis, the patient sheet, the question panel).
 - **IBM Plex Sans** for everything you read, figures aligned (tabular).
-- **IBM Plex Mono** only where figures must stand in a column: the answer time,
-  the dates in the booklet table, the years on the timeline axis.
+- **IBM Plex Mono** only where figures must stand in a column: the dates in the
+  booklet table, the years on the timeline axis.
 - All fonts are bundled locally: the app works offline and loads nothing from
   third parties.
 

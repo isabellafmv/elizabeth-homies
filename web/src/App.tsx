@@ -253,7 +253,7 @@ export default function App() {
       {screen !== 'start' && screen !== 'setup' && (
         <div className="ribbon page" aria-hidden="true"><span /><span /><span /></div>
       )}
-      <Header T={T} lang={lang} canton={canton} timerStart={s.timerStart} timerStop={s.timerStop}
+      <Header T={T} lang={lang} canton={canton}
         onLang={setLang} onCanton={() => setScreen('setup')} onClear={clear} onHome={clear} />
       {USE_MOCK && <p className="mock">{T('mock_badge')}</p>}
       {error && <p className="error" role="alert">{T('ui_api_error')} ({error})</p>}
