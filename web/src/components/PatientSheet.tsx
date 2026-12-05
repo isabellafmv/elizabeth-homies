@@ -1,0 +1,102 @@
+// The patient sheet: what the patient takes home, on paper (print / "Save as PDF")
+// and as a QR per next dose. Built from the engine's answer in the browser; nothing
+// is stored or sent. No patient name, birth date or booklet data; vaccines only, no brands.
+import { useState } from 'react'
+import type { Citation, EvaluateResponse, VaccineAnswer } from '../api/contracts'
+import { formatDate, hasTemplate, LANGS, t, type Lang } from '../i18n'
+import { LIGHT_ORDER, lightOf, TODAY } from '../lib/light'
+import { reminderFor, reminderQrText, upcomingDate } from '../lib/reminder'
+import type { Session, T } from '../types'
+import { QrCode } from './QrCode'
+
+const DUE_NOW = new Set(['due', 'booster_due', 'catch_up'])
+
+interface Props {
+  lang: Lang
+  res: EvaluateResponse
+  session: Session
+  canton: string
+  branch: string
+  onBack: () => void
+}
+
+/** "Title, p. 15": the answer's first citation, the one its recommendation rests on.
+ *  The full list (OKP, canton, co-administration) stays on the pharmacist's result card. */
+function sourceName(T: T, c: Citation): string {
+  return [c.title || c.doc_id, c.page ? T('page_short', { page: c.page }) : ''].filter(Boolean).join(', ')
+}
+
+export function PatientSheet({ lang, res, session, canton, branch, onBack }: Props) {
+  // The sheet's own language: the patient may read another language than the pharmacist.
+  const [sheetLang, setSheetLang] = useState<Lang>(lang)
+  const T: T = (k, p) => t(sheetLang, k, p)
+
+  const requested = new Set(session.entry.vaccines)
+  const ptReason = (a: VaccineAnswer) => {
+    const r = a.reasons?.[0]
+    return r && hasTemplate(sheetLang, `pt_${r.template}`) ? r : null
+  }
+  // The vaccines the patient asked about or that are due (now or later); only those with a plain-language text.
+  const items = res.answers
+    .filter((a) => requested.has(a.vaccine) || DUE_NOW.has(a.status) || upcomingDate(a))
+    .filter((a) => ptReason(a))
+    .map((a) => ({ a, light: lightOf(a, requested.has(a.vaccine)) }))
+    .sort((x, y) => LIGHT_ORDER[x.light] - LIGHT_ORDER[y.light])
+
+  return (
+    <section className="sheet" lang={sheetLang}>
+      <div className="sheet-controls no-print">
+        <button type="button" className="link" onClick={onBack}>← {T('patient_back')}</button>
+        <div className="lang" role="group" aria-label={T('sheet_language')}>
+          {LANGS.map((l) => (
+            <button key={l} type="button" className={l === sheetLang ? 'active' : ''} aria-pressed={l === sheetLang}
+              onClick={() => setSheetLang(l)}>{l.toUpperCase()}</button>
+          ))}
+        </div>
+        <button type="button" className="primary" onClick={() => window.print()}>{T('sheet_print')}</button>
+      </div>
+
+      <header className="sheet-head">
+        <h2>{T('sheet_title')}</h2>
+        <p>{branch.trim() ? T('sheet_pharmacy', { branch: branch.trim(), canton }) : T('sheet_pharmacy_canton', { canton })}</p>
+        <p>{T('sheet_date', { date: formatDate(TODAY) })}</p>
+      </header>
+
+      {items.length === 0 && <p className="sheet-empty">{T('sheet_empty')}</p>}
+
+      {items.map(({ a, light }) => {
+        const reason = ptReason(a)!
+        const next = upcomingDate(a)
+        const qr = reminderQrText(T, a)
+        const ics = reminderFor(T, a)
+        return (
+          <section key={a.vaccine} className="sheet-item">
+            <div className="sheet-text">
+              <h3>{T(`vaccine_${a.vaccine}`)}</h3>
+              <p className="sheet-status"><strong>{T(`pt_status_${a.status}`)}</strong></p>
+              {next
+                ? <p className="sheet-date">{T('sheet_next_date', { date: next })}</p>
+                : DUE_NOW.has(a.status) && <p className="sheet-date">{T('sheet_now')}</p>}
+              {light === 'red' && a.status !== 'doctor_needed' && <p>{T('pt_where_doctor')}</p>}
+              <p>{T(`pt_${reason.template}`, reason.params)}</p>
+              {a.citations?.[0] && <p className="sheet-source">{T('sheet_source')}: {sourceName(T, a.citations[0])}</p>}
+              <p className="sheet-decides">{T('sheet_decides')}</p>
+              {ics && <button type="button" className="no-print" onClick={ics}>{T('reminder_download')}</button>}
+            </div>
+            {qr && next && (
+              <figure className="sheet-qr">
+                <QrCode text={qr} label={T('sheet_qr_label', { date: next })} />
+                <figcaption>{T('sheet_qr_caption')}</figcaption>
+              </figure>
+            )}
+          </section>
+        )
+      })}
+
+      <footer className="sheet-foot">
+        <p>{T('patient_disclaimer')}</p>
+        <p>{T('sheet_privacy')}</p>
+      </footer>
+    </section>
+  )
+}

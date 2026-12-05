@@ -23,13 +23,23 @@ export function hasTemplate(lang: Lang, template: string): boolean {
   return template in dict[lang]
 }
 
-/** Render a template; ISO dates in params are shown as dd.mm.yyyy. A missing template shows as [id]. */
+/** One param value as text: ISO dates as dd.mm.yyyy, vaccine ids ("dtp") as the vaccine's name. */
+function show(lang: Lang, v: unknown): string {
+  const d = dict[lang] as Record<string, string>
+  if (typeof v !== 'string') return String(v)
+  if (ISO_DATE.test(v)) return formatDate(v)
+  return d[`vaccine_${v}`] ?? v
+}
+
+/** Render a template; ISO dates in params are shown as dd.mm.yyyy, vaccine ids as names, and a list
+ *  param as "a, b and c" in the language. A missing template shows as [id]. */
 export function t(lang: Lang, template: string, params: Record<string, unknown> = {}): string {
   const raw = (dict[lang] as Record<string, string>)[template]
   if (raw === undefined) return `[${template}]`
   return raw.replace(/\{(\w+)\}/g, (_, k: string) => {
     const v = params[k]
     if (v === undefined || v === null) return ''
-    return typeof v === 'string' && ISO_DATE.test(v) ? formatDate(v) : String(v)
+    if (Array.isArray(v)) return new Intl.ListFormat(lang, { type: 'conjunction' }).format(v.map((x) => show(lang, x)))
+    return show(lang, v)
   })
 }

@@ -1,5 +1,6 @@
 import type { Citation, VaccineAnswer } from '../api/contracts'
 import { TODAY, type Light } from '../lib/light'
+import { mergeReasons } from '../lib/reasons'
 import type { T } from '../types'
 
 interface Props {
@@ -24,7 +25,7 @@ export function ResultCard({ T, answer: a, light, open, onToggle, onPatient, onR
           <h3>{T(`vaccine_${a.vaccine}`)}</h3>
           <span className="status">{T(`light_${light}`)}</span>
         </div>
-        {a.reasons?.map((r, i) => <p key={i} className="why">{T(r.template, r.params)}</p>)}
+        {mergeReasons(a.reasons ?? []).map((r, i) => <p key={i} className="why">{T(r.template, r.params)}</p>)}
         <div className="facts">
           <span className="fact">{T(`status_${a.status}`)}</span>
           {upcoming && <span className="fact">{T('ui_next_date', { date: upcoming })}</span>}

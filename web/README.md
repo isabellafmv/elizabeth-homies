@@ -10,12 +10,13 @@ npm run dev         # real API via the /api proxy (start `uvicorn api.main:app -
 npm run build       # web/dist; `uvicorn api.main:app` then serves it at / (one process)
 npm run gen:types   # src/api/openapi.ts from the API schema (venv active; no running server needed)
 npm run check:i18n  # every template in DE, FR, EN and IT
+npm test            # unit tests (tests/*.test.ts, Node's own runner): the calendar/QR builder
 npm run build && npm run lint
 ```
 
 ## The flow
 
-Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo case → booklet check → questions → result → patient "Why?".
+Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo case → booklet check → questions → result → patient "Why?" / patient sheet.
 
 | Step | What happens |
 |---|---|
@@ -24,7 +25,8 @@ Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo 
 | Result | One card per vaccine, sorted red → green → amber → grey. Grey ones the patient didn't ask for are folded away. A hard stop shows once as a referral banner with its source. |
 | Show calculation | The `calculation` steps, then every citation as a verbatim quote with document, page, title and version. |
 | Your answers | Change any answer on the result page: one click, new answer, timer restarts (the jury's "change one fact"). |
-| Patient "Why?" | Plain-language text `pt_<reason template>`, a calendar file (.ics) for the next dose. |
+| Patient "Why?" | Plain-language text `pt_<reason template>`, a calendar file (.ics) and a calendar QR for the next dose. |
+| Patient sheet | "Patient sheet" on the result page: see the section below. |
 
 **Traffic light** (`src/lib/light.ts`, the only place it's decided):
 
@@ -47,6 +49,8 @@ Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo 
 | `src/api/mock.ts`, `src/api/fixtureKey.ts` | Mock mode: looks answers up in `src/api/fixtures/*.json`, recorded from the real engine by `scripts/dump_demo_fixtures.py`. Anything not recorded gets no verdict. Fixtures are bundled only in mock builds. |
 | `src/demo_cases.json`, `src/demo.ts` | The three demo cases (GSK example, B2 Rochat, B5 Morand); the JSON is shared with the fixture recorder |
 | `src/lib/light.ts` | Engine answer → traffic light |
+| `src/components/PatientSheet.tsx`, `src/components/QrCode.tsx` | Patient sheet (print / PDF) and the QR (SVG from `uqr`) |
+| `src/lib/ics.ts`, `src/lib/reminder.ts` | Calendar event for the next dose: .ics file and QR text; tests in `tests/ics.test.ts` |
 | `src/i18n/{de,fr,en,it}.json` | All visible text, via `t(lang, template, params)`. No free text from any model. |
 | `public/assets/` | Helix background (`scripts/make_helix_svg.py`) and the molecule mark |
 
@@ -57,6 +61,11 @@ Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo 
 | `/?case=rochat` | Starts a demo case (`gsk`, `rochat`, `morand`) |
 | `/?case=rochat&skip=1&lang=de` | Straight to the result: confirms all entries, answers every question "no" |
 | `/?canton=NE&case=manual&age=62&want=herpes_zoster,rsv` | Entry form, pre-filled |
+| `/?case=gsk&skip=1&sheet=1` | GSK example: straight to the patient sheet (DE) |
+| `/?case=rochat&skip=1&sheet=1&branch=Pharmacie%20du%20Lac` | Rochat: patient sheet (FR) with the pharmacy name; shingles dose 2 on 15.12.2026 has a QR |
+| `/?case=morand&skip=1&sheet=1` | Morand: patient sheet (FR); empty until `meningococcal.yaml` exists (no plain-language text yet) |
+
+`&sheet=1` opens the patient sheet once the result is there; `&branch=` sets the pharmacy name printed on it (also on the setup screen; per session, never stored).
 
 ## Rules this folder keeps
 
@@ -74,16 +83,17 @@ Design: `docs/counter-assistant.md`. Opened with "Ask the documents" above the p
 - The answer always shows its sources; any model-written summary is labelled as such.
 
 ## Patient sheet (print or QR), without storing anything
-- Content per vaccine: status, next date, the plain-language reason (`pt_<reason id>` from i18n), the source name, and "your pharmacist decides with you". No brands. In the patient's language (DE/FR).
-- **Print:** a print stylesheet (`@media print`) on the patient view; the browser's "Save as PDF" covers the PDF case.
-- **QR:** the QR holds the data itself, never a link to stored data. Two options:
-  1. a calendar file (`.ics` text) for the next dose, or
-  2. a link to the static patient page with the answers in the URL fragment (`/patient#<compressed JSON>`). The fragment is never sent to any server, so nothing is stored; the page renders it in the browser.
-- Build the QR in the browser (e.g. a small QR library); no backend call.
+Built: `src/components/PatientSheet.tsx`. Everything is made in the browser; nothing is stored or sent.
+- **Content:** header with pharmacy name + canton (the pharmacy's) and consultation date. Per vaccine the patient asked about or that is due (now or later): vaccine name (never a brand), status (`pt_status_*`), next date, the plain-language reason `pt_<reason template>` (vaccines without one are left out), the source as "title, page" (the first citation; the full list stays on the result card), and "Your pharmacist decides with you". If the canton doesn't allow it here: "given by your doctor" (`pt_where_doctor`). No patient name, birth date or booklet data.
+- **Language:** starts in the UI language; the sheet has its own DE/FR/EN/IT switch (the pharmacist's screen stays as it is).
+- **Print / PDF:** "Print / save as PDF" calls `window.print()`; `@media print` in `src/index.css`: A4, black on white, no app chrome, a vaccine never split across two pages. No PDF library.
+- **QR per next dose:** holds the calendar event itself (VCALENDAR/VEVENT, date-only, title like "Shingles vaccine, dose 2", "Bring your vaccination booklet", reminder at 09:00 the day before), never a link. `uqr` (MIT, no dependencies, ~3.7 kB gzipped) draws it as SVG. Budget: 362 bytes = QR version 14, error correction M, printed at 4.5 cm (~0.55 mm a module); the description is dropped if a title would not fit (`tests/ics.test.ts` checks all 8 vaccines × 4 languages: 317–356 bytes, description kept). The dose number comes from the engine's `calc_last_dose` step; without it the title has no number. The .ics download stays.
+- **Phone scan: not yet tested on a real phone.** The QR text decodes byte-exact with an independent decoder (jsQR). Still to check: iPhone camera and Android camera offer "add to calendar" (iOS may want a bare VEVENT without the VCALENDAR wrapper).
 
 ## Still to do
 
 - [ ] Patient screen: side effects from the official product information (marked `TODO source`)
-- [ ] QR code for the reminder (bonus); the .ics download works
+- [x] QR code for the reminder (calendar event in the QR, patient sheet)
+- [ ] Scan the QR with an iPhone and an Android camera (see Patient sheet)
 - [x] Switch `contracts.ts` to the generated types
 - [ ] Mock mode for Morand shows "rules not built" until `meningococcal.yaml` exists (then `make fixtures`)
