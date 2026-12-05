@@ -14,6 +14,7 @@ NEEDS = {
     "test_quotes.py": "sources.json",
     "test_cantons.py": "cantons.json",
     "test_assistant.py": "sources.json",
+    "test_fixtures.py": "cantons.json",
 }
 
 

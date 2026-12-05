@@ -12,7 +12,7 @@ import { mockEvaluate } from './mock'
 // VITE_USE_MOCK=1 still works too.
 export const USE_MOCK = import.meta.env.MODE === 'mock' || import.meta.env.VITE_USE_MOCK === '1'
 
-/** `demo` only matters in mock mode: it picks the hand-written demo answers. */
+/** `demo` only matters in mock mode: it picks the engine answers recorded for that demo case (api/mock.ts). */
 export async function evaluate(req: EvaluateRequest, demo: DemoId | null = null): Promise<EvaluateResponse> {
   if (USE_MOCK) return mockEvaluate(req, demo)
   const r = await fetch('/api/evaluate', {

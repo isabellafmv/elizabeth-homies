@@ -4,8 +4,10 @@
 JSON per shape; `tests/test_contracts.py` keeps them valid.
 
 **Changing a shape:** agree it with the team first, then in one change update
-`models.py`, `examples/*.json`, `web/src/api/contracts.ts` (or regenerate
-`web/src/api/openapi.ts` with `npm run gen:types`), and every caller. Run `pytest -q`.
+`models.py`, `examples/*.json` and every caller; regenerate the web types with
+`cd web && npm run gen:types` (writes `web/src/api/openapi.ts`; `web/src/api/contracts.ts`
+only gives the generated types short names) and the mock fixtures with
+`python scripts/dump_demo_fixtures.py`. Run `pytest -q` and `npm run build`.
 
 Key decisions encoded here:
 - `YesNoUnknown` everywhere: `"unknown"` makes the engine ask, never guess.
