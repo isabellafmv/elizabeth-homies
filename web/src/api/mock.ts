@@ -8,14 +8,15 @@
 // gets no verdict here: use the real API (npm run dev).
 // Regenerate after any rule change: python scripts/dump_demo_fixtures.py
 import type { DemoId } from '../demo'
-import type { EvaluateRequest, EvaluateResponse, Vaccine, VaccineAnswer } from './contracts'
+import type { CoadminNote, EvaluateRequest, EvaluateResponse, Vaccine, VaccineAnswer } from './contracts'
 import { keyOf } from './fixtureKey'
 
 interface Fixture {
   key_facts: string[]
   rules_version: string
-  states: Record<string, { answers: number[]; next_questions: string[] }>
+  states: Record<string, { answers: number[]; next_questions: string[]; coadministration?: number[] }>
   answers: VaccineAnswer[]
+  notes?: CoadminNote[] // co-administration notes, stored once
 }
 
 // Only mock builds contain the fixtures: in any other build this is {} and the
@@ -54,6 +55,7 @@ export async function mockEvaluate(req: EvaluateRequest, demo: DemoId | null): P
   return {
     answers: state.answers.map((i) => fx.answers[i]),
     next_questions: state.next_questions,
+    coadministration: (state.coadministration ?? []).map((i) => fx.notes![i]),
     rules_version: `${fx.rules_version} (recorded)`,
     // Fixtures hold no data version (they must not change with every local rebuild).
     data_version: 'recorded',

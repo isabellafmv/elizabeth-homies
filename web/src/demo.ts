@@ -1,4 +1,5 @@
-// The three demo cases from stella/DEMO_SCRIPT.md (fictional data from the GSK pack).
+// The demo cases from stella/DEMO_SCRIPT.md (fictional data from the GSK pack), plus the GSK
+// example at 65 (flu + shingles both due: shows the co-administration line).
 // They are ordinary requests: with the real API they go to /evaluate like any
 // typed-in case; in mock mode (npm run dev:mock) api/mock.ts answers them from
 // fixtures recorded from the real engine.
@@ -8,7 +9,7 @@ import demoCases from './demo_cases.json'
 import { MIN_READ_CONFIDENCE } from './lib/constants'
 import type { BookletPerson } from './api/contracts'
 
-export type DemoId = 'gsk' | 'rochat' | 'morand'
+export type DemoId = 'gsk' | 'gsk65' | 'rochat' | 'morand'
 export type Sex = 'f' | 'm' | 'x'
 
 export interface DemoCase {

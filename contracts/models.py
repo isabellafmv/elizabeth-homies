@@ -139,11 +139,19 @@ class CantonResult(BaseModel):
     citation: Citation
 
 
+class CoverageNote(BaseModel):
+    """Why the answer has its OKP coverage: one template sentence plus the passages it
+    rests on (engine/rules/_coverage.yaml). Never a percentage or amount the sources don't state."""
+    reason: Text
+    citations: list[Citation] = []
+
+
 class VaccineAnswer(BaseModel):
     vaccine: Vaccine
     status: Status
     next_date: dt.date | None = None
     coverage: Coverage = "unknown"
+    coverage_note: CoverageNote | None = None  # the coverage, explained (always set by the engine)
     canton: CantonResult | None = None
     may_vaccinate_here: bool = False   # final verdict for the result card
     reasons: list[Text] = []

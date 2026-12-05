@@ -24,6 +24,8 @@ export type Status = VaccineAnswer['status']
 export type Coverage = NonNullable<VaccineAnswer['coverage']>
 export type EvaluateRequest = S['EvaluateRequest']
 export type EvaluateResponse = S['EvaluateResponse']
+export type CoadminNote = S['CoadminNote']
+export type CoverageNote = S['CoverageNote']
 
 // ---- Counter assistant (assistant/models.py; docs/counter-assistant.md) ----
 export type KnownValues = S['KnownValues']

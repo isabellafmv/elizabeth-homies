@@ -3,7 +3,8 @@ Only the fields listed under 'expect' are checked, so cases stay short.
 
 Paths are dotted (`canton.permission`); a path through a list maps over it, so
 `reasons.template` is the list of template ids. `{contains: x}` checks that a
-list holds x, `{excludes: x}` that it does not.
+list holds x, `{excludes: x}` that it does not. An optional top-level
+`expect_coadministration` lists `{vaccines, outcome}` notes the response must hold.
 
 The whole request goes through api.service.evaluate(), as in the app, so answers
 that depend on other vaccines (co-administration) are checked too."""
@@ -22,7 +23,12 @@ CASES = sorted((Path(__file__).parent / "golden").glob("*.yaml"))
 def test_golden(path):
     case = yaml.safe_load(path.read_text())
     req = EvaluateRequest(**case["request"])
-    answers = {a.vaccine: a for a in evaluate(req).answers}
+    res = evaluate(req)
+    answers = {a.vaccine: a for a in res.answers}
+    notes = [{"vaccines": sorted(v.value for v in n.vaccines), "outcome": n.outcome} for n in res.coadministration]
+    for want in case.get("expect_coadministration", []):
+        want = {"vaccines": sorted(want["vaccines"]), "outcome": want["outcome"]}
+        assert want in notes, f"{path.stem} coadministration: {want!r} not in {notes!r}"
     for vaccine, expected in case["expect"].items():
         got = answers[Vaccine(vaccine)].model_dump(mode="json")
         for field, value in expected.items():

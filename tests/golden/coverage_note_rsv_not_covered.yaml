@@ -1,0 +1,8 @@
+description: RSV at 78 is recommended but the coverage rule itself says not covered -> "not covered, the patient pays" with the rule's own sources (D02, D05).
+source: D02 p.21; D05 p.11
+request:
+  profile: {canton: BE}
+  facts: {age: 78, has_record: "yes", pregnant: "no", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
+  vaccines: [rsv]
+expect:
+  rsv: {coverage: not_covered, coverage_note.reason.template: coverage_not_covered, coverage_note.citations.doc_id: {contains: D05}}

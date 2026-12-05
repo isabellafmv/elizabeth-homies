@@ -33,3 +33,27 @@ export function lightOf(a: VaccineAnswer, requested = false, today = TODAY): Lig
 }
 
 export const LIGHT_ORDER: Record<Light, number> = { red: 0, green: 1, amber: 2, grey: 3 }
+
+/** The heading a card sits under on the result page and the patient sheet. Derived from the
+ *  light, so the two never disagree:
+ *  - today:   due now and possible here (green, or amber with a note: patient pays, canton unclear)
+ *  - later:   a next dose from a later date, or due but postponed today (acute illness)
+ *  - doctor:  red (hard stop, medical order, or the canton doesn't allow it here)
+ *  - clarify: a fact or booklet entry is still open (unknown → ask, never guess)
+ *  - nothing: grey, or not recommended but asked for (possible if the patient pays) */
+export type Group = 'today' | 'later' | 'doctor' | 'clarify' | 'nothing'
+
+export const GROUPS: Group[] = ['today', 'later', 'doctor', 'clarify', 'nothing']
+
+export function groupOf(a: VaccineAnswer, requested = false, today = TODAY): Group {
+  const light = lightOf(a, requested, today)
+  if (light === 'red') return 'doctor'
+  if (a.status === 'info_missing' || (a.missing_facts?.length ?? 0) > 0) return 'clarify'
+  if (NEEDED.has(a.status)) {
+    // Allowed here, nothing open, and still not today: a postpone stop holds (acute illness).
+    if (!a.may_vaccinate_here && a.canton?.permission === 'allowed') return 'later'
+    return 'today'
+  }
+  if (a.next_date && a.next_date > today) return 'later'
+  return 'nothing'
+}

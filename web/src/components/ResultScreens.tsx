@@ -1,13 +1,14 @@
-// The result page (cards, referral banner, "Your answers") and the patient "Why?" screen.
+// The result page (summary sentence, co-administration line, cards grouped by what happens next,
+// referral banner, "Your answers") and the patient "Why?" screen.
 import { useState } from 'react'
 import type { Citation, EvaluateResponse, Vaccine, VaccineAnswer } from '../api/contracts'
-import { LIGHT_ORDER, lightOf, type Light } from '../lib/light'
+import { lightOf, type Group } from '../lib/light'
 import { reminderFor, reminderQrText } from '../lib/reminder'
+import { coadminLines, grouped, summarySentence, type CoadminLine } from '../lib/summary'
 import type { Session, T } from '../types'
 import { QrCode } from './QrCode'
 import { ResultCard, SourceList } from './ResultCard'
 import AnimatedContent from './reactbits/AnimatedContent'
-import CountUp from './reactbits/CountUp'
 
 interface ResultsProps {
   T: T
@@ -17,12 +18,17 @@ interface ResultsProps {
   onPatient: (v: Vaccine) => void
   onSheet: () => void
   onChangeAnswer: (fact: string, value: 'yes' | 'no') => void
+  onAnswerFact: (fact: string, value: 'yes' | 'no') => void
   onChangeBooklet: (() => void) | null
   onChangeEntry: (() => void) | null
 }
 
-export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSheet, onChangeAnswer, onChangeBooklet, onChangeEntry }: ResultsProps) {
+// The order of the headings on the page. Each shows only when it has a card.
+const ORDER: Group[] = ['today', 'later', 'doctor', 'clarify', 'nothing']
+
+export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSheet, onChangeAnswer, onAnswerFact, onChangeBooklet, onChangeEntry }: ResultsProps) {
   const [open, setOpen] = useState<Set<Vaccine>>(new Set())
+  const [showAll, setShowAll] = useState(false)
   const toggle = (v: Vaccine) => setOpen((s) => {
     const n = new Set(s)
     if (n.has(v)) n.delete(v)
@@ -31,10 +37,11 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSh
   })
 
   const requested = new Set(session.entry.vaccines)
-  const rows = res.answers
-    .map((a) => ({ a, light: lightOf(a, requested.has(a.vaccine)) }))
-    .sort((x, y) => LIGHT_ORDER[x.light] - LIGHT_ORDER[y.light])
-  const count = (l: Light) => rows.filter((r) => r.light === l).length
+  const groups = grouped(res.answers, requested)
+  const lines = coadminLines(res, groups.today)
+  // "Nothing to do": the ones the patient asked about stay visible, the rest are folded.
+  const nothingShown = groups.nothing.filter((a) => requested.has(a.vaccine))
+  const nothingFolded = groups.nothing.filter((a) => !requested.has(a.vaccine))
   // Booklet entries the pharmacist kept, per vaccine, for the dose timelines.
   const kept = session.rows.filter((r) => r.decision !== 'rejected').map((r) => ({ ...r.entry, confirmed: r.decision === 'confirmed' || Boolean(r.entry.confirmed) }))
 
@@ -47,6 +54,16 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSh
   // Which rules and which data answered (audit): page footer and every opened row.
   const versions = `${T('ui_rules_version')}: ${res.rules_version} · ${T('ui_data_version')}: ${res.data_version}`
 
+  const shownIn = (g: Group) => (g === 'nothing' ? [...nothingShown, ...(showAll ? nothingFolded : [])] : groups[g])
+  const onPage = ORDER.flatMap(shownIn) // figure numbers follow the page order
+  const card = (a: VaccineAnswer) => (
+    <ResultCard key={a.vaccine} T={T} answer={a} light={lightOf(a, requested.has(a.vaccine))} figure={onPage.indexOf(a) + 1} versions={versions}
+      history={kept.filter((h) => h.vaccine === a.vaccine)}
+      open={open.has(a.vaccine)} onToggle={() => toggle(a.vaccine)}
+      onPatient={hasPatientText(a) ? () => onPatient(a.vaccine) : null} onReminder={reminderFor(T, a)}
+      onAnswer={onAnswerFact} onEnterFact={onChangeBooklet ?? onChangeEntry} />
+  )
+
   return (
     <section>
       <div className="results-head">
@@ -57,31 +74,58 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSh
         </div>
       </div>
       {!session.hasBooklet && <p className="hint">{T('results_no_booklet')}</p>}
-      <ul className="summary-line">
-        {(['green', 'amber', 'red', 'grey'] as const).map((l) => count(l) > 0 && (
-          <li key={l}><span className={`dot ${l}`} aria-hidden="true" /><b><CountUp to={count(l)} duration={0.6} trigger="load" /></b>{T(`summary_${l}`)}</li>
-        ))}
-      </ul>
+      <p className="summary-sentence" role="status">{summarySentence(T, groups, 'summary')}</p>
+      {lines.length > 0 && <CoadminBlock T={T} lines={lines} />}
       {[...stops].map(([template, cites]) => (
         <div className="referral" key={template} role="alert">
           <strong>{T('referral_title')}</strong> – {T(template)}
           <SourceList T={T} citations={cites} />
         </div>
       ))}
-      <AnimatedContent className="vtable" role="list" trigger="mount" distance={14} duration={0.45} stagger={0.04} ease="power2.out">
-        <div className="vgrid vhead" aria-hidden="true">
-          <span /><span>{T('col_vaccine')}</span><span>{T('col_recommendation')}</span><span>{T('col_here')}</span><span>{T('col_okp')}</span><span />
-        </div>
-        {rows.map(({ a, light }, i) => (
-          <ResultCard key={a.vaccine} T={T} answer={a} light={light} figure={i + 1} versions={versions}
-            history={kept.filter((h) => h.vaccine === a.vaccine)}
-            open={open.has(a.vaccine)} onToggle={() => toggle(a.vaccine)}
-            onPatient={hasPatientText(a) ? () => onPatient(a.vaccine) : null} onReminder={reminderFor(T, a)} />
-        ))}
+      <AnimatedContent className="vtable" trigger="mount" distance={14} duration={0.45} stagger={0.04} ease="power2.out">
+        {ORDER.map((g) => {
+          const shown = shownIn(g)
+          const folded = g === 'nothing' ? nothingFolded.length : 0
+          if (!shown.length && !folded) return null
+          return (
+            <section key={g} className={`group group-${g}`} aria-labelledby={`group-${g}`}>
+              <h3 id={`group-${g}`}>{T(`group_${g}`)} <span className="count">{groups[g].length}</span></h3>
+              {shown.map(card)}
+              {folded > 0 && (
+                <button type="button" className="link fold" aria-expanded={showAll} onClick={() => setShowAll((x) => !x)}>
+                  {showAll ? T('group_nothing_less') : T('group_nothing_more', { n: folded })}
+                </button>
+              )}
+            </section>
+          )
+        })}
       </AnimatedContent>
       <AnswersPanel T={T} session={session} onChange={onChangeAnswer} onChangeBooklet={onChangeBooklet} onChangeEntry={onChangeEntry} />
       <p className="version">{versions}</p>
     </section>
+  )
+}
+
+/** Co-administration for the vaccines given today: one line (or one per pair), the source behind a tap. */
+export function CoadminBlock({ T, lines, patient = false }: { T: T; lines: CoadminLine[]; patient?: boolean }) {
+  return (
+    <div className={`coadmin-line${patient ? ' sheet-coadmin' : ''}`}>
+      {lines.map((l) => (
+        <div key={l.vaccines.join('+')} className={`coadmin ${l.outcome}`}>
+          <p>
+            <span className="chip-icon" aria-hidden="true">{l.outcome === 'same_visit_ok' ? '✓' : l.outcome === 'unknown' ? '?' : '!'}</span>
+            {!patient && <><strong>{T('coadmin_title')}</strong> · </>}
+            {T(`${patient ? 'pt_' : ''}coadmin_line_${l.outcome}`, { list: l.vaccines })}
+          </p>
+          {!patient && l.citations.length > 0 && (
+            <details>
+              <summary>{T('coadmin_source')}</summary>
+              <SourceList T={T} citations={l.citations} />
+            </details>
+          )}
+        </div>
+      ))}
+    </div>
   )
 }
 

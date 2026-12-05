@@ -290,12 +290,23 @@ export function QuestionScreen({ T, fact, number, reading, onAnswer }: QuestionP
     <section className="card question">
       <p className="muted">{T('question_progress', { n: number })}</p>
       {reading && <div className="reading-note"><ScanLine mini /><p className="hint">{T('booklet_reading')}</p></div>}
-      {HARD_STOPS.includes(fact) && <span className="tag no">{T('hard_stop_badge')}</span>}
-      <h2>{T(`fact_${fact}`)}</h2>
-      <div className="answers">
-        <button type="button" className="big" onClick={() => onAnswer(fact, 'yes')}>{T('yes')}</button>
-        <button type="button" className="big" onClick={() => onAnswer(fact, 'no')}>{T('no')}</button>
-      </div>
+      <YesNoQuestion T={T} fact={fact} onAnswer={onAnswer} />
     </section>
+  )
+}
+
+/** A yes/no question: on the question screen, and (compact) for an open fact on a result card. */
+export function YesNoQuestion({ T, fact, onAnswer, compact = false }: {
+  T: T; fact: string; onAnswer: (fact: string, value: 'yes' | 'no') => void; compact?: boolean
+}) {
+  return (
+    <>
+      {HARD_STOPS.includes(fact) && <span className="tag no">{T('hard_stop_badge')}</span>}
+      {compact ? <p className="q">{T(`fact_${fact}`)}</p> : <h2>{T(`fact_${fact}`)}</h2>}
+      <div className="answers">
+        <button type="button" className={compact ? undefined : 'big'} onClick={() => onAnswer(fact, 'yes')}>{T('yes')}</button>
+        <button type="button" className={compact ? undefined : 'big'} onClick={() => onAnswer(fact, 'no')}>{T('no')}</button>
+      </div>
+    </>
   )
 }
