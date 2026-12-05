@@ -226,12 +226,13 @@ EMERGENCY = re.compile(rf"\b(notfall\w*|emergency|urgence|emergenza|adrenalin\w*
                        rf"\b{_MANAGE}\b.*\b{_ACUTE}|\b{_ACUTE}.*\b{_MANAGE}\b")
 
 
-def _in_german(question: str) -> str:
+def _in_german(question: str, timeout: float | None = None) -> str:
     """The question in German (llm.to_german), or as asked if it is German, no model is set,
-    the translation failed or it changed the placeholders (nothing may be added or lost)."""
+    the translation failed or ran out of `timeout`, or it changed the placeholders (nothing may
+    be added or lost)."""
     if question_language(question) == "de" or EMERGENCY.search(fold(question)):
         return question
-    german = llm.to_german(question)
+    german = llm.to_german(question, timeout=timeout)
     if not german or sorted(PLACEHOLDER.findall(german)) != sorted(PLACEHOLDER.findall(question)):
         return question
     return german
@@ -245,7 +246,12 @@ def ask(req: AskRequest) -> AskResponse:
     earlier = [x.removeprefix(llm.EARLIER) for x in lines[1:]]
     # A question in French, English or Italian takes the German path (search, answer, checks)
     # and gets the same answer as in German; it is translated back at the end.
-    asked, outgoing = _in_german(question), req.outgoing_text
+    # One budget for everything sent to the model (llm.BUDGET_S): the question's translation
+    # (at most TO_GERMAN_MAX_S), the rounds, and BACK_RESERVE_S kept for the answer's translation.
+    deadline = llm.now() + llm.BUDGET_S
+    foreign = question_language(question) != "de"
+    asked = _in_german(question, timeout=min(llm.TO_GERMAN_MAX_S, deadline - llm.now()))
+    outgoing = req.outgoing_text
     if asked != question:
         outgoing = "\n".join([QUESTION + asked, *lines[1:]])
     # A follow-up that names no vaccine ("und bei Männern?") searches with the earlier questions.
@@ -259,7 +265,8 @@ def ask(req: AskRequest) -> AskResponse:
         out = _answer(cites)
         out.summary_note = Text(template="assistant_emergency")
         return out
-    res = llm.research(outgoing, cites, lambda terms: _passages(_query(terms), 3))
+    res = llm.research(outgoing, cites, lambda terms: _passages(_query(terms), 3),
+                       budget=deadline - llm.now() - (llm.BACK_RESERVE_S if foreign else 0.0))
     if res is None:  # no model configured: the passages are the answer, as before
         return _answer(cites)
     out = _answer(res.passages)
@@ -282,14 +289,14 @@ def ask(req: AskRequest) -> AskResponse:
             # Nothing the passages support and no vaccine named (how a vaccine works): the
             # model's general knowledge, labelled, with its (low) agreement with the passages
             # found, which are shown for checking.
-            return _general(body, question, res.model, res.passages)
+            return _general(body, question, res.model, res.passages, deadline)
     text, note = validate_summary(raw, res.passages), None
     text = without_brands(on_topic(text, res.passages, vaccines_in(topic_text), topic_text))
     german_text = text or ""
     if text and (lang := question_language(question)) != "de":
         # Checked in German (the documents' language), then translated; the translation must
         # match the checked German sentence by sentence, else the German is shown with a note.
-        translated = llm.translate(text, lang)
+        translated = llm.translate(text, lang, timeout=deadline - llm.now())
         if translation_matches(text, translated):
             text = " ".join(translated.split())
         else:
@@ -385,7 +392,8 @@ def on_topic(text: str | None, passages: list[Citation], vaccines: list, questio
     return " ".join(keep) or None
 
 
-def _general(text: str, question: str, model: str, passages: list[Citation] | None = None) -> AskResponse:
+def _general(text: str, question: str, model: str, passages: list[Citation] | None = None,
+             deadline: float | None = None) -> AskResponse:
     """The documents had no answer: the model's general knowledge, labelled, not sourced. Still
     checked: short, no citations, no brands, no rule wording (may/due/covered stay with the
     rules). Each sentence is scored against the best passage found; those passages are shown."""
@@ -395,7 +403,7 @@ def _general(text: str, question: str, model: str, passages: list[Citation] | No
     german, note = text, None
     passages = passages or []
     if (lang := question_language(question)) != "de":
-        translated = llm.translate(text, lang)
+        translated = llm.translate(text, lang, timeout=None if deadline is None else deadline - llm.now())
         if translated:  # the German has no citations: one in the translation is made up
             translated = CITE.sub("", translated)
         if translation_matches(text, translated):

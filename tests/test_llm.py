@@ -705,3 +705,50 @@ def test_a_doubtful_question_translation_keeps_the_question_as_asked(openrouter,
 def test_a_german_question_is_not_translated(openrouter):
     fake = openrouter(reply=[CHECKED_DE])
     assert service._in_german(QUESTION) == QUESTION and not fake.calls
+
+
+# --- one time budget for the whole question (translations included) ---------------
+
+class FullTimeFake(Fake):
+    """Every model call takes its whole timeout on the fake clock: the worst case."""
+
+    def post(self, url, headers, body, timeout):
+        self.clock.now += timeout
+        return super().post(url, headers, body, timeout)
+
+
+@pytest.mark.parametrize("replies", [
+    [QUESTION, "SEARCH: RSV Vergütung"],   # keeps searching until the budget is spent
+    [QUESTION, CHECKED_DE, FR],            # answers, then the translation back
+])
+def test_a_french_question_fits_the_budget_in_the_worst_case(openrouter, monkeypatch, replies):
+    """Question into German, every round and the answer back: all within BUDGET_S, so with
+    prepare's rewrite the question still gets its answer within 30 s."""
+    clock = Clock(per_call=0.0)
+    fake = FullTimeFake(reply=replies, clock=clock)
+    monkeypatch.setattr(llm, "UrllibTransport", lambda: fake)
+    monkeypatch.setattr(llm, "now", clock)
+    res, _ = ask(FR_QUESTION)
+    assert clock.now <= llm.BUDGET_S
+    assert fake.calls[0]["timeout"] == llm.TO_GERMAN_MAX_S
+    assert all(c["timeout"] >= llm.MIN_CALL_S for c in fake.calls)
+    assert res.citations  # whatever ran out, the passages are shown
+
+
+def test_the_answer_back_keeps_its_reserve(openrouter, monkeypatch):
+    """The rounds stop BACK_RESERVE_S early for a French question, so the checked German answer
+    can still be translated; a German question may use the whole budget for its rounds."""
+    clock = Clock(per_call=0.0)
+    fake = FullTimeFake(reply=[QUESTION, CHECKED_DE, FR], clock=clock)
+    monkeypatch.setattr(llm, "UrllibTransport", lambda: fake)
+    monkeypatch.setattr(llm, "now", clock)
+    res, _ = ask(FR_QUESTION)
+    assert fake.calls[-1]["timeout"] >= llm.BACK_RESERVE_S
+    assert res.summary == FR
+
+
+def test_no_time_left_means_no_translation_call(openrouter):
+    fake = openrouter(reply=["anything"])
+    assert llm.to_german(FR_QUESTION, timeout=llm.MIN_CALL_S - 0.1) is None
+    assert llm.translate(CHECKED_DE, "fr", timeout=0.0) is None
+    assert not fake.calls
