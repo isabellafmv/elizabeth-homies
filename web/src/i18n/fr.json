@@ -108,7 +108,6 @@
   "patient_title": "Pourquoi ce vaccin ?",
   "patient_back": "Retour au résultat",
   "patient_side_effects": "Effets indésirables possibles",
-  "pt_side_effects_todo": "TODO source : compléter avec l’information professionnelle (Swissmedic/AIPS).",
   "patient_disclaimer": "Information générale. La décision revient à votre pharmacien·ne ou à votre médecin.",
   "reminder": "Rappel pour la prochaine dose",
   "reminder_download": "Télécharger l’entrée de calendrier (.ics)",
@@ -488,5 +487,6 @@
   "pt_stop_unknown_status": "Sans carnet de vaccination, votre protection est inconnue. Votre médecin la vérifie.",
   "pt_tbe_not_recommended_no_exposure": "Sans séjour dans des zones à tiques, le vaccin contre l'encéphalite à tiques n'est pas nécessaire pour vous.",
   "pt_tbe_recommended_exposed": "Les tiques peuvent transmettre une encéphalite. Le vaccin vous protège si vous séjournez dans des zones à risque.",
-  "sheet_print_n": "Imprimer / enregistrer en PDF ({n} langues)"
+  "sheet_print_n": "Imprimer / enregistrer en PDF ({n} langues)",
+  "pt_side_effects_leaflet": "Les effets indésirables possibles figurent dans la notice d'emballage du vaccin. Votre pharmacie répond à vos questions."
 }

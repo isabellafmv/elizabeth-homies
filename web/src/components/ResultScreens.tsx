@@ -133,7 +133,8 @@ export function PatientScreen({ T, answer: a, onBack }: { T: T; answer: VaccineA
       <h3>{T(`vaccine_${a.vaccine}`)}</h3>
       {reason && <p className="big">{T(`pt_${reason.template}`, reason.params)}</p>}
       <h4>{T('patient_side_effects')}</h4>
-      <p className="missing">{T('pt_side_effects_todo')}</p>
+      {/* Side effects are not in the official sources we use: a pointer, no claim of our own. */}
+      <p>{T('pt_side_effects_leaflet')}</p>
       {reminder && a.next_date && (
         <div className="reminder">
           <h4>{T('reminder')}</h4>

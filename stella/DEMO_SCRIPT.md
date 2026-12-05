@@ -1,23 +1,29 @@
 # Demo script: Trusted Vaccine Navigator
 
 **For:** whoever presents the live demo, and whoever rehearses with them. **Owner:** Stella (WP4).
-**Length:** about 4 minutes for the three cases, plus time for the jury's live test.
-**Target:** each case answered in **under 30 seconds** on the on-screen timer.
+**Length:** about 5 minutes for the three cases and the assistant, plus time for the jury's live test.
+**Target:** each case answered in **under 30 seconds**.
 
-The screen text quoted below is what the app shows in mock mode (`npm run dev:mock`). Re-check it once the real API answers every vaccine: the engine's wording may differ.
+**Updated 05.12.2026** against the real engine (`uvicorn`, rules `2026-12-05.wp1-men-product-names`), not mock mode.
+- Every result, reason and "what if" below was checked against the engine.
+- The result pages were checked on screenshots.
+- The click order before the result follows the booklet-first flow (Impfausweis → Fragen → Angaben → Ergebnis). It was not clicked through end to end: **rehearse it once** and correct the labels here if they differ.
 
 ---
 
 ## Before the demo (10 minutes before)
 
-- [ ] Start the app: `cd web` → `npm run dev:mock` → open <http://localhost:5173/?canton=ZH>
-  - With the real engine instead: start the API (`uvicorn api.main:app --reload`), then `npm run dev`.
-- [ ] Checks: `npm run build && npm run lint && npm run check:i18n` must all pass (and `pytest -q` from the repo root if the API is used)
-- [ ] Rehearsal links: `/?case=gsk`, `/?case=rochat`, `/?case=morand` start a case; add `&skip=1` to jump to the result
-- [ ] Browser zoom at 125–150 % so the jury can read the cards; full screen (F11)
-- [ ] Click **Sitzung löschen / Effacer la session** so no earlier case is showing
-- [ ] Wi-Fi can be off in mock mode: the app needs no internet (mention this, it's a privacy point)
-- [ ] Backup: screenshots or a screen recording of all three cases, in case the laptop fails
+- [ ] Build and start with the real engine (one process):
+  `cd web && npm run build && cd .. && uvicorn api.main:app` → <http://localhost:8000/>
+  - The assistant needs `.env` with the model key. Without it, the assistant shows the matching passages only, which is still a valid demo.
+- [ ] Checks: `pytest -q`, then `cd web && npm run build && npm run lint && npm run check:i18n`. All must pass.
+- [ ] Rehearsal links: `/?case=gsk`, `/?case=rochat`, `/?case=morand` start a case.
+  - Add `&skip=1` to jump to the result (all questions answered "no").
+  - `&sheet=1&sheetlangs=de,fr` opens the patient sheet in two languages.
+- [ ] Browser zoom at 125–150 %, full screen.
+- [ ] Click **Sitzung löschen / Effacer la session**, so that no earlier case is showing.
+- [ ] Backup: screenshots or a screen recording of every case, in case the laptop or the network fails.
+- [ ] Mock mode (`npm run dev:mock`) works offline for the three cases, but has no assistant and no typed-in cases. Use it only as a fallback.
 
 **Who does what:** one person clicks, one person talks. The clicker never talks while clicking.
 
@@ -31,17 +37,15 @@ The screen text quoted below is what the app shows in mock mode (`npm run dev:mo
 
 ## Case 1: The GSK example (German, Zurich, no booklet)
 
-**Story:** "A 55-year-old walks in and wants flu and shingles today. Allowed together? Covered? Can I give it in my canton?"
+**Story:** "A 55-year-old walks in and wants flu and shingles today. Allowed? Covered? Can I give it in my canton?"
 
 | # | Click | Expected on screen | Say |
 |---|---|---|---|
-| 1 | Start screen → **GSK-Beispiel: 55 Jahre, möchte Grippe- und Gürtelrose-Impfung** | Header: **Kanton: ZH**, **DE** active, timer starts | "The pharmacy is set up for Zurich." |
-| 2 | **Schwanger oder möglicherweise schwanger?** (red tag *Ausschlusskriterium*) → **Nein** | Next question | "It asks hard stops first, and only questions that can still change the answer." |
-| 3 | **Geschwächtes Immunsystem …?** → **Nein** · **Chronische Krankheit?** → **Nein** | Result page, timer stops | — |
-| 4 | Point at the two **amber** cards | **Grippe:** "Unter 65 ohne Risikofaktor: erlaubt, aber nicht bezahlt." · **Gürtelrose:** "Unter 65 Jahren ohne Immunschwäche nicht empfohlen." Chips: *in ZH erlaubt* · *nicht von der OKP gedeckt* | "Both allowed in a Zurich pharmacy, but basic insurance pays neither at 55." |
-| 5 | Gürtelrose → **Berechnung zeigen** | Steps: age 55 · recommended from 65, or from 50 with immunodeficiency · **can be given together with other inactivated vaccines** · sources as **verbatim quotes**: Impfplan p. 15 and 24, KLV reference p. 19 | "Every line is cited, word for word, to the page." |
-
-**Expected time:** about 12 s.
+| 1 | Start → **GSK-Beispiel** | **Kanton ZH**, **DE** active | "The pharmacy is set up for Zurich." |
+| 2 | Questions, in this order: *Geschwächtes Immunsystem …?* · *Chronische Krankheit?* · *Frühere starke Impfreaktion?* · *Heute krank oder Fieber?* → **Nein** each | No pregnancy question: from 55 it is not asked | "It asks the hard stops first, and only questions that can still change the answer." |
+| 3 | Result | Above the table: *Kein Impfausweis: nur die angefragten Impfungen wurden geprüft.* Two amber rows. **Grippe:** fällig · *Möglich, mit Hinweis* · *nicht von der OKP gedeckt*. **Gürtelrose:** nicht fällig | "Flu is possible here, but basic insurance doesn't pay at 55 without a risk. Shingles is not recommended yet." |
+| 4 | Click the **Grippe** row | *Grippeimpfung auf Wunsch möglich (keine Risikogruppe).* · *Nicht von der OKP bezahlt …: Die OKP zahlt die Grippeimpfung nur ab 65 Jahren und für Risikogruppen.* plus the verbatim quotes with page | "Every line cites the official page, word for word." |
+| 5 | Click the **Gürtelrose** row | *Unter 65 Jahren ohne Immunschwäche nicht empfohlen.* plus the quote | — |
 
 ---
 
@@ -51,16 +55,14 @@ The screen text quoted below is what the app shows in mock mode (`npm run dev:mo
 
 | # | Click | Expected on screen | Say |
 |---|---|---|---|
-| 1 | Start screen → **Carnet B2 Rochat (NE, en français), 67 ans** | **Canton: NE**, **FR** active, *Vérifier le carnet de vaccination* with 7 entries; 2 highlighted in yellow with their reading confidence | "The booklet is read; two entries are uncertain, and the tool won't guess." |
-| 2 | 1977 row: *Lu : « 1977 rappel Tétanos (recopié, sans timbre) »* → **Correct** | Tag *confirmé* | "This one was copied in later, without a stamp. The pharmacist decides." |
-| 3 | 2025 *Spikevax*: *Lu : « … (page « Grippe ») »* → **Correct** | **Voir le résultat** becomes active | "A COVID vaccine written on the flu page. We flag it, we don't silently fix it." |
-| 4 | **Voir le résultat** → *Système immunitaire affaibli … ?* → **Non** → *Maladie chronique ?* → **Non** | Result page (no pregnancy question: he's male) | — |
-| 5 | Walk down the cards | 🔴 **Pneumocoques**: "Recommandé une fois dès 65 ans, mais pas en pharmacie dans le canton NE." · 🟢 **Diphtérie-tétanos**: "Rappel dû depuis le 07.09.2024." · 🟢 **Grippe** · 🟢 **COVID-19** · 🟡 **Zona**: chip *Dès le 15.12.2026* · *Rien à faire (3)* | "Three vaccines today, all covered. One for the doctor, because Neuchâtel doesn't allow it in pharmacies. And the second shingles dose: not yet." |
-| 6 | Zona → **Afficher le calcul** | 1 dose(s) sur 2 trouvée(s) · Dernière dose (dose 1) : 15.10.2026 · Plus l'intervalle recommandé : 2 mois · Prochaine dose dès le : 15.12.2026 · quotes | "It shows how the date was calculated." |
-| 7 | Zona → **Pour la patiente / le patient** | Plain-language text, reminder "Dès le 15.12.2026", **Télécharger l'entrée de calendrier (.ics)** | "And for the patient: why, in plain words, plus a calendar reminder for the next dose." |
-| 8 | **← Retour au résultat** → click **DE** | Same cards, same colours, now in German | "Same answer in German. The rules return codes, not sentences, so the languages can't disagree." |
-
-**Expected time:** about 25 s (the two confirmations take the longest).
+| 1 | Start → **Carnet B2 Rochat** | **Canton NE**, **FR** active, booklet read: 7 entries, 2 to confirm (reading confidence below 80 %) | "The booklet is read. Two entries are uncertain, and the tool won't guess." |
+| 2 | 1977 row (*« 1977 rappel Tétanos (recopié, sans timbre) »*) → **confirm** | Tag *confirmé* | "Copied in later, without a stamp. The pharmacist decides." |
+| 3 | 2025 *Spikevax* row (*« … (page « Grippe ») »*) → **confirm** | — | "A COVID vaccine written on the flu page. We flag it; we don't silently fix it." |
+| 4 | Questions → **Non** each (immune system, severe reaction, ill today, chronic illness, recent injury, TBE risk area) | — | — |
+| 5 | Result: summary line **3 possible ici aujourd'hui · 1 avec remarque ou plus tard · 1 avis médical · 3 rien à faire** | 🔴 **Pneumocoques**: à faire · *Médecin nécessaire* · *pas sur la liste du canton NE* · pris en charge par l'AOS. 🟢 **Grippe**, **COVID-19**, **Diphtérie-tétanos**: *Possible ici aujourd'hui*, AOS. 🟡 **Zona**: *pas dû 15.12.2026* | "Three vaccines today, all covered. Pneumococcal goes to the doctor, because Neuchâtel doesn't allow it in pharmacies. The second shingles dose: from 15 December." |
+| 6 | Point at *Donnée cantonale incertaine* | On every row in NE | "For Neuchâtel the cantonal text and the pharmaSuisse overview disagree. We show it and follow the cantonal text, never the friendlier one." |
+| 7 | Click **Zona** | Calculation: *1 dose(s) sur 2 trouvée(s) · Dernière dose (dose 1) : 15.10.2026 · Plus l'intervalle recommandé : 2 mois · Prochaine dose dès le : 15.12.2026*, quotes | "It shows how the date was calculated." |
+| 8 | Click **DE** in the header | Same rows, same colours, in German | "Same answer in German. The rules return codes, not sentences, so the languages can't disagree." |
 
 ---
 
@@ -70,47 +72,69 @@ The screen text quoted below is what the app shows in mock mode (`npm run dev:mo
 
 | # | Click | Expected on screen | Say |
 |---|---|---|---|
-| 1 | **Effacer la session** → **Carnet B5 Morand (VD, en français), 19 ans, 2e dose de Bexsero** | **Canton: VD**, 3 entries, all read with certainty, **Voir le résultat** active | — |
-| 2 | **Voir le résultat** → *Enceinte … ?* → **Non** → *Système immunitaire affaibli … ?* → **Non** | Result page | — |
-| 3 | Point at the red card | 🔴 **Méningocoques**: "2e dose due depuis le 12.10.2026, mais pas en pharmacie dans le canton VD." | "She's due, and insurance would pay, but Vaud doesn't allow it in pharmacies. The tool says so, and why." |
-| 4 | **Afficher le calcul** | 1 dose sur 2 · Dernière dose (dose 1) : 12.09.2026 · Intervalle minimal : 1 mois · Due depuis le 12.10.2026 · Rattrapage jusqu'au 20e anniversaire (30.09.2027) | "And the deadline: catch-up only until her 20th birthday." |
-
-**Expected time:** about 8 s.
+| 1 | **Effacer la session** → **Carnet B5 Morand** | **Canton VD**, 3 entries, all read with certainty | — |
+| 2 | Questions: *Enceinte …?* · *Système immunitaire affaibli …?* · *Forte réaction …?* · *Malade ou fièvre aujourd'hui ?* → **Non** each | — | — |
+| 3 | Result: **1 avis médical** | 🔴 **Méningocoques**: rattrapage · *Médecin nécessaire* · *pas sur la liste du canton VD* · *Donnée cantonale incertaine* · pris en charge par l'AOS | "She's due and insurance would pay, but Vaud doesn't allow it in pharmacies. The tool says so, and why." |
+| 4 | Click the row | *Méningocoques ACWY : 1 dose sur 1, schéma complet.* · *Méningocoques B : 1 dose(s) sur 2 · Dernière dose (dose 1) : 12.09.2026 · intervalle 1 mois · Prochaine dose dès le : 12.10.2026*. Reason: catch-up recommended until the 20th birthday | "Two series, ACWY and B, worked out separately from the booklet." |
 
 ---
 
-## The jury's live test: "change one fact" or "switch to French"
+## The assistant (1 minute): general questions, with sources
 
-The jury uses its own cases, then changes one fact. **No restart needed:** scroll to **Ihre Antworten / Vos réponses** at the bottom of the result page and click the other answer. The result is recalculated at once and the timer restarts.
+Open **Allgemeine Fragen zu Impfungen / Questions générales sur les vaccins** (top left).
 
-> "Change one fact: one click, new answer, new timer."
+| # | Ask | Expected | Say |
+|---|---|---|---|
+| 1 | *Ab welchem Alter wird die Impfung gegen Herpes Zoster empfohlen?* | *… für immunkompetente Personen ab dem Alter von 65 Jahren empfohlen [P1]*, with the passage, a score per sentence, and what was sent | "Answered from the official documents, every sentence with its source and how well it matches." |
+| 2 | The same in French: *À partir de quel âge le vaccin contre le zona est-il recommandé ?* | The same answer, in French | "Same answer in French: the question takes the same path as in German." |
+| 3 | *Was sind die häufigsten Nebenwirkungen der Herpes-Zoster-Impfung?* | *Die offiziellen Dokumente beantworten das nicht eindeutig. Ich weiss es nicht.* plus the closest passages | "When the documents don't say it, it says 'I don't know' and shows where to look." |
+| 4 | *Kann ich Grippe mit Covid impfen?* | Answered by the **rules**, not the model: same visit possible | "Questions about this patient's permission, due date or coverage never go to the model." |
 
-| Jury changes… | What to do | What happens |
+Model answers vary slightly between runs. Ask the four questions once before the demo.
+
+---
+
+## Patient sheet (30 seconds)
+
+After case 2: **Fiche patient** → language buttons **DE FR EN IT** (choose several) → **Imprimer / enregistrer en PDF**.
+
+> "For the patient: plain words, no brands, the next date with a calendar QR code, in as many languages as they need, one page each. Nothing is stored."
+
+---
+
+## The jury's live test: "change one fact" or "switch the language"
+
+The jury uses its own cases, then changes one fact. **No restart needed:** in **Ihre Antworten / Vos réponses** below the result, click the other answer. The result is recalculated at once.
+
+| Jury changes… | What to do | What happens (checked against the engine) |
 |---|---|---|
-| **The language** | Click **DE / FR / EN / IT** on any screen | Same result, other language. English and Italian are the bonus languages: show one if there's time. |
-| **"The patient is immunocompromised"** (case 1) | *Ihre Antworten* → *Geschwächtes Immunsystem* → **Ja** | Red banner **An Ärztin/Arzt überweisen** – "Immunschwäche: Die Impfung muss ärztlich angeordnet werden." with the verbatim BAG quote; both cards red. Click **Nein** to go back. |
-| **"The patient has a chronic illness"** (case 1) | *Ihre Antworten* → *Chronische Krankheit* → **Ja** | Flu turns 🟢 "Risikogruppe: empfohlen und von der Grundversicherung bezahlt." |
-| **"The 1977 entry isn't valid"** (case 2) | **Modifier les inscriptions du carnet** → 1977 row → **modifier** → **Rejeter** → **Voir le résultat** | dT turns 🔴 "Moins de 3 doses documentées : le rattrapage nécessite une prescription médicale." |
-| **"He has a serious heart condition"** (case 2) | *Vos réponses* → *Maladie chronique* → **Oui** | RSV turns 🔴: recommended, but not on Neuchâtel's list |
-| **"She's pregnant"** (case 3) | *Vos réponses* → *Enceinte* → **Oui** | Red banner **Orienter vers un médecin**: "Grossesse : la vaccination doit être prescrite par un médecin." |
-| **A new person, typed in** | **Neue Beratung erfassen** → age, sex, vaccines, booklet | **Needs the real API** (`npm run dev`): mock mode only shows "not calculated". Without a booklet the answer is "doctor needed" (unknown vaccination status, BAG commentary p. 3). |
-| **The typed-in age or canton** | **Eingabe ändern** → change the field | New result for the changed data |
+| **The language** | **DE / FR / EN / IT** in the header | Same result, other language. |
+| **"Immunocompromised"** (case 1) | *Geschwächtes Immunsystem* → **Ja** | Both rows 🔴: *Immunschwäche: Die Impfung muss ärztlich angeordnet werden.* (medical order). Back with **Nein**. |
+| **"Chronic illness"** (case 1) | *Chronische Krankheit* → **Ja** | Flu: *Grippeimpfung jährlich empfohlen bei chronischer Erkrankung …*, **covered by basic insurance**, possible here. |
+| **"The 1977 entry isn't valid"** (case 2) | **Modifier les inscriptions du carnet** → 1977 row → **reject** | Diphtérie-tétanos 🔴: *Moins de 3 doses dT documentées : le rattrapage de la primovaccination nécessite une évaluation médicale.* |
+| **"Serious heart condition"** (case 2) | *Maladie chronique* → **Oui** | Two new questions: meningococcal risk, and RSV high risk (table 3). RSV high risk → **Oui** → RSV: *recommandée : 65–74 ans avec risque élevé*, **not covered**, and not on Neuchâtel's list. |
+| **"She's pregnant"** (case 3) | *Enceinte* → **Oui** | *Grossesse : la vaccination doit être prescrite par un médecin.* (medical order). |
+| **A new person, typed in** | **Neue Beratung** → age, sex, vaccines, booklet | Works with the real engine, all eight vaccines. Without a booklet the answer covers only the vaccines asked about. |
 
-If a change flips a hard stop back to "no", any question that was skipped before is asked now, then the result appears.
+If a change flips a hard stop back to "no", any question skipped before is asked now, then the result appears.
 
 ---
 
 ## Close (20 seconds)
 
-> "Every answer cites the official page, word for word. When the sources say 'doctor', it refers; when a booklet entry is unclear, it asks instead of guessing. Nothing is stored. The pharmacist decides; the Navigator makes sure they decide on the right facts, in 30 seconds."
+> "Every answer cites the official page, word for word. When the sources say 'doctor', it refers; when a booklet entry is unclear, it asks instead of guessing. The same answer in German and French. Nothing is stored. The pharmacist decides; the Navigator makes sure they decide on the right facts, in 30 seconds."
 
 ---
 
-## Gaps found while writing this script (fix before the demo)
+## Still open before the demo
 
-1. ~~Changing one answer means restarting the case.~~ **Done.**
-2. **The patient screen shows a red "TODO source" for side effects.** Fill it from the official product information, or hide the section for the demo. *(WP4)*
-3. **The "MOCK" banner and MOCK source placeholders.** Only shingles and the hard stops have real rules and quotes so far. Once WP1/WP2 have the rules, run the demo with `npm run dev` against the API.
-4. **Typed-in cases need the real API.** The jury will test unseen cases, so the rules for all eight vaccines are the team's critical path. *(WP1, WP2)*
-5. **Photo upload works only with the API** (`/read-booklet`, mock reader returns B2). The jury brings an unseen booklet, so the reader has to be connected, or the presenter types the entries in. *(WP3)*
-6. **Year-only booklet dates.** The contract's `HistoryEntry.date` is a full date, so "1977" shows as 01.01.1977 (the reader's text "1977 …" is shown next to it). A `date_precision` field would fix this. *(contract, all)*
+1. **Reading a photo takes 20–60 s per page** with the local reader (`reader/README.md`). Dominik is measuring it. The safety questions are asked while the booklet is read. *(WP3)*
+2. **Assistant answers vary slightly between runs.** Rehearse the four questions above once. *(WP2)*
+3. **The click order before the result** (booklet → questions → details) was not clicked through for this update. Rehearse it once and correct the labels here. *(WP4)*
+
+Done since the first version:
+- Changing one answer no longer means restarting the case.
+- The "TODO source" text for side effects is replaced by a pointer to the package leaflet.
+- All eight vaccines have rules, so typed-in cases work.
+- Year-only booklet dates are asked about, not guessed.
+- Case 3 shows the catch-up again: "Menveo ACWY" is now recognised as the ACWY series.

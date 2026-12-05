@@ -108,7 +108,6 @@
   "patient_title": "Warum diese Impfung?",
   "patient_back": "Zurück zum Ergebnis",
   "patient_side_effects": "Mögliche Nebenwirkungen",
-  "pt_side_effects_todo": "TODO source: Text aus der Fachinformation (Swissmedic/AIPS) ergänzen.",
   "patient_disclaimer": "Allgemeine Information. Die Entscheidung trifft Ihre Apothekerin, Ihr Apotheker oder Ihre Ärztin, Ihr Arzt.",
   "reminder": "Erinnerung für die nächste Dosis",
   "reminder_download": "Kalendereintrag (.ics) herunterladen",
@@ -488,5 +487,6 @@
   "pt_stop_unknown_status": "Ohne Impfausweis ist Ihr Impfschutz unbekannt. Ihre Ärztin oder Ihr Arzt klärt ihn ab.",
   "pt_tbe_not_recommended_no_exposure": "Ohne Aufenthalt in Zeckengebieten ist die Impfung gegen FSME für Sie nicht nötig.",
   "pt_tbe_recommended_exposed": "Zecken können eine Hirnentzündung (FSME) übertragen. Die Impfung schützt, wenn Sie sich in Risikogebieten aufhalten.",
-  "sheet_print_n": "Drucken / als PDF speichern ({n} Sprachen)"
+  "sheet_print_n": "Drucken / als PDF speichern ({n} Sprachen)",
+  "pt_side_effects_leaflet": "Mögliche Nebenwirkungen stehen in der Packungsbeilage des Impfstoffs. Ihre Apotheke beantwortet Ihre Fragen dazu."
 }

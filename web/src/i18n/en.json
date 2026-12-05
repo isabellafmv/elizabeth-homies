@@ -94,7 +94,6 @@
   "patient_title": "Why this vaccine?",
   "patient_back": "Back to the result",
   "patient_side_effects": "Possible side effects",
-  "pt_side_effects_todo": "TODO source: add text from the product information (Swissmedic/AIPS).",
   "patient_disclaimer": "General information. The decision is made by your pharmacist or your doctor.",
   "reminder": "Reminder for the next dose",
   "reminder_download": "Download calendar entry (.ics)",
@@ -488,5 +487,6 @@
   "pt_stop_unknown_status": "Without a vaccination booklet, your protection is unknown. Your doctor will check it.",
   "pt_tbe_not_recommended_no_exposure": "If you do not spend time in tick areas, the tick-borne encephalitis vaccination is not needed for you.",
   "pt_tbe_recommended_exposed": "Ticks can transmit encephalitis (TBE). The vaccination protects you if you spend time in risk areas.",
-  "sheet_print_n": "Print / save as PDF ({n} languages)"
+  "sheet_print_n": "Print / save as PDF ({n} languages)",
+  "pt_side_effects_leaflet": "Possible side effects are listed in the vaccine's package leaflet. Your pharmacy will answer your questions about them."
 }
