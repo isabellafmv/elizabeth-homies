@@ -131,6 +131,16 @@ class CantonResult(BaseModel):
     citation: Citation
 
 
+class PatientInfo(BaseModel):
+    """One plain-language section for the patient (sheet and 'Why?' view): what the vaccine
+    protects against, what to expect after it, or the general safety sentence. Fixed text
+    (a template id, engine/rules/_patient_info.yaml), never generated; it decides nothing.
+    A section without an official source is not sent at all."""
+    section: Literal["benefit", "side_effects", "general_safety"]
+    text: Text
+    citations: list[Citation] = []
+
+
 class VaccineAnswer(BaseModel):
     vaccine: Vaccine
     status: Status
@@ -143,6 +153,7 @@ class VaccineAnswer(BaseModel):
     citations: list[Citation] = []
     missing_facts: list[str] = []      # facts still needed -> the questions to ask
     rule_ids: list[str] = []           # which rules fired (audit, no patient data)
+    patient_info: list[PatientInfo] = []  # patient sheet: benefit, side effects (same for every patient)
 
 
 class EvaluateRequest(BaseModel):

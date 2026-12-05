@@ -7,6 +7,7 @@ import { formatDate, hasTemplate, LANGS, t, type Lang } from '../i18n'
 import { LIGHT_ORDER, lightOf, TODAY } from '../lib/light'
 import { reminderFor, reminderQrText, upcomingDate } from '../lib/reminder'
 import type { Session, T } from '../types'
+import { PatientInfoSections } from './PatientInfo'
 import { QrCode } from './QrCode'
 
 const DUE_NOW = new Set(['due', 'booster_due', 'catch_up'])
@@ -105,6 +106,7 @@ function SheetCopy({ lang: sheetLang, res, session, canton, branch }: Omit<Props
               {light === 'red' && a.status !== 'doctor_needed' && <p>{T('pt_where_doctor')}</p>}
               <p>{T(`pt_${reason.template}`, reason.params)}</p>
               {a.citations?.[0] && <p className="sheet-source">{T('sheet_source')}: {sourceName(T, a.citations[0])}</p>}
+              <PatientInfoSections T={T} answer={a} />
               <p className="sheet-decides">{T('sheet_decides')}</p>
               {ics && <button type="button" className="no-print" onClick={ics}>{T('reminder_download')}</button>}
             </div>

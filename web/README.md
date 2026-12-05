@@ -25,7 +25,7 @@ Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo 
 | Result | One card per vaccine, sorted red → green → amber → grey. Grey ones the patient didn't ask for are folded away. A hard stop shows once as a referral banner with its source. |
 | Show calculation | The `calculation` steps, then every citation as a verbatim quote with document, page, title and version. |
 | Your answers | Change any answer on the result page: one click, new answer, timer restarts (the jury's "change one fact"). |
-| Patient "Why?" | Plain-language text `pt_<reason template>`, a calendar file (.ics) and a calendar QR for the next dose. |
+| Patient "Why?" | Plain-language text `pt_<reason template>`, the patient info sections (below), a calendar file (.ics) and a calendar QR for the next dose. |
 | Patient sheet | "Patient sheet" on the result page: see the section below. |
 
 **Traffic light** (`src/lib/light.ts`, the only place it's decided):
@@ -131,9 +131,11 @@ Built: `src/components/PatientSheet.tsx`. Everything is made in the browser; not
 - **QR per next dose:** holds the calendar event itself (VCALENDAR/VEVENT, date-only, title like "Shingles vaccine, dose 2", "Bring your vaccination booklet", reminder at 09:00 the day before), never a link. `uqr` (MIT, no dependencies, ~3.7 kB gzipped) draws it as SVG. The QR copy always has DTEND (without it Android shows the event lasting until 01.01.1970). Budget: 412 bytes = QR version 15, error correction M, printed at 5 cm (~0.59 mm a module); the description is dropped if a title would not fit (`tests/ics.test.ts` checks all 8 vaccines × 4 languages: 343–383 bytes, description kept). The dose number comes from the engine's `calc_last_dose` step; without it the title has no number. The .ics download stays.
 - **Phone scan (5 Dec 2026):** iPhone 14 Pro camera: scans, and the calendar entry is correct. Android: the first version (without DTEND) showed 15.12 until 01.01.1970; fixed by always sending DTEND; rescanned on Android: correct. The QR text also decodes byte-exact with an independent decoder (jsQR).
 
+- **Patient info** (`src/components/PatientInfo.tsx`): per vaccine three short sections, *Protects against* (`pt_<v>_benefit`), *What to expect* (`pt_<v>_side_effects` + `pt_general_safety` + "ask your pharmacist") and *Cost* (`pt_cost_<coverage>`, only with a D02/D03 source). Each has its source (title, page, version) under it; a section without a source is not shown. Same text on the sheet, the "Why?" view and the pharmacist's "Patient info" link on each card. Print: compact sizes, a vaccine never splits.
+
 ## Still to do
 
-- [ ] Patient screen: side effects from the official product information (marked `TODO source`)
+- [x] Patient info: protects against / what to expect / cost, sourced (`engine/rules/_patient_info.yaml`)
 - [x] QR code for the reminder (calendar event in the QR, patient sheet)
 - [x] Scan the QR with an iPhone camera (iPhone 14 Pro)
 - [x] Scan the QR with an Android camera (after the DTEND fix)

@@ -1,0 +1,130 @@
+# Official documents added to the GSK data pack's 04_Sources_metadata.xlsx, for the
+# patient information (what a vaccine protects against, what to expect after it).
+# scripts/extract_sources.py reads these rows after the pack's own rows, so they go
+# through the same build: text per page in sources.json, quote check (tests/test_quotes.py),
+# assistant search (all public), the update check (scripts/update_data.py) and
+# scripts/fetch_sources.py.
+#
+# Why: the data pack has no per-vaccine side-effect source (D01 p.43 has one general
+# sentence). These are the BAG/EKIF recommendation documents BAG publishes on its
+# vaccine pages (bag.admin.ch, checked 05.12.2026): vaccine level, no product leaflets,
+# no foreign agencies. BAG no longer publishes separate patient fact sheets for these
+# adult vaccinations; where it does (meningococcal, RSV), the sheet is for children or
+# names products, so the recommendation document is used instead.
+#
+# Public documents only (downloaded from bag.admin.ch). Nothing from the data pack is here.
+# The PDFs sit next to this file. A new version: put the new PDF in place of the old one,
+# change `Date / version` here, then run
+#   python scripts/update_data.py --pdf P05=new.pdf --version P05="…"
+# IDs: P01–P09 German, P11–P19 the French version of the same document (P0n + 10).
+# `vaccine` and `language` are information for people; the build ignores them.
+rows:
+  - {ID: P01, vaccine: influenza, language: de, Public: "yes",
+     File name: BAG_Grippe_Empfehlungen_2011_DE.pdf,
+     Title: "Empfehlungen zur Grippeimpfung (Richtlinien und Empfehlungen)",
+     Publisher / author: "BAG, Arbeitsgruppe Influenza, EKIF",
+     Date / version: "Stand September 2011",
+     Source URL: "https://www.bag.admin.ch/dam/de/sd-web/8JUEkDPgLvD6/grippe-empfehlungen-grippeimpfung.pdf"}
+  - {ID: P02, vaccine: covid19, language: de, Public: "yes",
+     File name: BAG_Covid19_Impfempfehlung_2026_DE.pdf,
+     Title: "Empfehlung für die Covid-19-Impfung: Update 2026",
+     Publisher / author: "BAG, EKIF",
+     Date / version: "Version vom 28.09.2026",
+     Source URL: "https://www.bag.admin.ch/dam/de/sd-web/BTXB12Z7zZk5/Covid_Impfempfehlung_2026_DE_28.09.26_final.pdf"}
+  - {ID: P03, vaccine: dtp, language: de, Public: "yes",
+     File name: BAG_Keuchhusten_Empfehlungen_2017_DE.pdf,
+     Title: "Empfehlungen zur Prävention von Keuchhusten (Richtlinien und Empfehlungen)",
+     Publisher / author: "BAG, EKIF",
+     Date / version: "Stand Januar 2017",
+     Source URL: "https://www.bag.admin.ch/dam/de/sd-web/WAGtyxb4ol01/empfehlungen-keuchhusten.pdf"}
+  - {ID: P04, vaccine: dtp, language: de, Public: "yes",
+     File name: BAG_Bulletin_2011_dT_dTpa_Erwachsene_DE.pdf,
+     Title: "Optimierung der Auffrischimpfungen gegen Diphtherie, Tetanus und Pertussis (dT/dTpa) bei Erwachsenen (Bull BAG 2011; Nr. 51: 1161–1171)",
+     Publisher / author: "BAG, EKIF",
+     Date / version: "Bulletin 51 vom 19. Dezember 2011",
+     Source URL: "https://www.bag.admin.ch/dam/de/sd-web/7xFW0ZVWJtir/optimierung-auffrischimpfung-dtpa-erwachsene.pdf"}
+  - {ID: P05, vaccine: tbe, language: de, Public: "yes",
+     File name: BAG_FSME_Empfehlungen_2024_DE.pdf,
+     Title: "Empfehlungen zur Impfung gegen Frühsommer-Meningoenzephalitis (FSME) (Richtlinien und Empfehlungen)",
+     Publisher / author: "BAG, EKIF",
+     Date / version: "Stand 8. Juli 2024",
+     Source URL: "https://www.bag.admin.ch/dam/de/sd-web/jZECFQkbUHui/empfehlungen-zur-impfung-gegen-fsmeweb.pdf"}
+  - {ID: P06, vaccine: herpes_zoster, language: de, Public: "yes",
+     File name: BAG_Bulletin_2021_Herpes_zoster_DE.pdf,
+     Title: "Neue Empfehlungen zur Impfung gegen Herpes zoster (Bull BAG 2021; Nr. 47)",
+     Publisher / author: "BAG, EKIF",
+     Date / version: "Bulletin 47 vom 22. November 2021",
+     Source URL: "https://www.bag.admin.ch/dam/de/sd-web/cRwM5kqsEniF/impfempfehlung-herpes-zoster.pdf"}
+  - {ID: P07, vaccine: pneumococcal, language: de, Public: "yes",
+     File name: BAG_Bulletin_2024_Pneumokokken_65plus_DE.pdf,
+     Title: "Pneumokokkenimpfung neu für alle Personen ab dem Alter von 65 Jahren als ergänzende Impfung empfohlen (Bull BAG 2024; Nr. 4)",
+     Publisher / author: "BAG, EKIF",
+     Date / version: "Bulletin 4 vom 22. Januar 2024",
+     Source URL: "https://www.bag.admin.ch/dam/de/sd-web/qMNCZMz0rbCu/pneumokokkenimpfung-plus65.pdf"}
+  - {ID: P08, vaccine: meningococcal, language: de, Public: "yes",
+     File name: BAG_Bulletin_2024_Meningokokken_Risiko_DE.pdf,
+     Title: "Meningokokken-Impfung für Personen mit erhöhtem Risiko für eine invasive Erkrankung und Personen mit erhöhtem Expositionsrisiko (Bull BAG 2024; Nr. 7: 8–12)",
+     Publisher / author: "BAG, EKIF",
+     Date / version: "Bulletin 7 vom 12. Februar 2024",
+     Source URL: "https://www.bag.admin.ch/dam/de/sd-web/Xxyz3kSARKxt/4_2024_BAG%20Bull_DE_Risikogruppen%20Meningo.pdf"}
+  - {ID: P09, vaccine: rsv, language: de, Public: "yes",
+     File name: BAG_RSV_Empfehlungen_2026_DE.pdf,
+     Title: "Empfehlungen zur Impfung und Immunisierung gegen das Respiratorische Synzytial-Virus (RSV), Update 2026 (ausführliche Version)",
+     Publisher / author: "BAG, EKIF",
+     Date / version: "Update 2026 vom 28.09.2026",
+     Source URL: "https://www.bag.admin.ch/dam/de/sd-web/96mOU52GAZ3m/richtlinien-und-empfehlungen-RSV-september-2026.pdf"}
+
+  - {ID: P11, vaccine: influenza, language: fr, Public: "yes",
+     File name: OFSP_Grippe_Recommandations_2011_FR.pdf,
+     Title: "Recommandations pour la vaccination contre la grippe (Directives et recommandations)",
+     Publisher / author: "OFSP, CFV",
+     Date / version: "Etat septembre 2011",
+     Source URL: "https://www.bag.admin.ch/dam/fr/sd-web/8JUEkDPgLvD6/grippe-empfehlungen-grippeimpfung.pdf"}
+  - {ID: P12, vaccine: covid19, language: fr, Public: "yes",
+     File name: OFSP_Covid19_Recommandation_2026_FR.pdf,
+     Title: "Recommandation pour la vaccination contre le COVID-19 : mise à jour 2026",
+     Publisher / author: "OFSP, CFV",
+     Date / version: "Version du 28.09.2026",
+     Source URL: "https://www.bag.admin.ch/dam/fr/sd-web/BTXB12Z7zZk5/Covid_Impfempfehlung_2026_FR_28.09.26_final.pdf"}
+  - {ID: P13, vaccine: dtp, language: fr, Public: "yes",
+     File name: OFSP_Coqueluche_Recommandations_2017_FR.pdf,
+     Title: "Recommandations pour la prévention de la coqueluche (Directives et recommandations)",
+     Publisher / author: "OFSP, CFV",
+     Date / version: "Etat janvier 2017",
+     Source URL: "https://www.bag.admin.ch/dam/fr/sd-web/WAGtyxb4ol01/empfehlungen-keuchhusten.pdf"}
+  - {ID: P14, vaccine: dtp, language: fr, Public: "yes",
+     File name: OFSP_Bulletin_2011_dT_dTpa_Adultes_FR.pdf,
+     Title: "Optimisation des rappels vaccinaux contre la diphtérie, le tétanos et la coqueluche (dT/dTpa) chez l’adulte (Bull OFSP 2011; no 51)",
+     Publisher / author: "OFSP, CFV",
+     Date / version: "Bulletin 51 du 19 décembre 2011",
+     Source URL: "https://www.bag.admin.ch/dam/fr/sd-web/Hfne6B9WDTT7/optimierung-auffrischimpfung-dtpa-erwachsene1.pdf"}
+  - {ID: P15, vaccine: tbe, language: fr, Public: "yes",
+     File name: OFSP_FSME_Recommandations_2024_FR.pdf,
+     Title: "Recommandations de vaccination contre la méningo-encéphalite à tiques (FSME) (Directives et recommandations)",
+     Publisher / author: "OFSP, CFV",
+     Date / version: "Etat 8 juillet 2024",
+     Source URL: "https://www.bag.admin.ch/dam/fr/sd-web/jZECFQkbUHui/empfehlungen-zur-impfung-gegen-fsmeweb.pdf"}
+  - {ID: P16, vaccine: herpes_zoster, language: fr, Public: "yes",
+     File name: OFSP_Bulletin_2021_Zona_FR.pdf,
+     Title: "Nouvelles recommandations concernant la vaccination contre le zona (Herpes zoster) (Bull OFSP 2021; no 47)",
+     Publisher / author: "OFSP, CFV",
+     Date / version: "Bulletin 47 du 22 novembre 2021",
+     Source URL: "https://www.bag.admin.ch/dam/fr/sd-web/cRwM5kqsEniF/impfempfehlung-herpes-zoster.pdf"}
+  - {ID: P17, vaccine: pneumococcal, language: fr, Public: "yes",
+     File name: OFSP_Bulletin_2024_Pneumocoques_65plus_FR.pdf,
+     Title: "La vaccination contre les pneumocoques est désormais recommandée comme vaccination complémentaire pour toutes les personnes âgées de 65 ans et plus (Bull OFSP 2024; no 4)",
+     Publisher / author: "OFSP, CFV",
+     Date / version: "Bulletin 4 du 22 janvier 2024",
+     Source URL: "https://www.bag.admin.ch/dam/fr/sd-web/qMNCZMz0rbCu/pneumokokkenimpfung-plus65.pdf"}
+  - {ID: P18, vaccine: meningococcal, language: fr, Public: "yes",
+     File name: OFSP_Bulletin_2024_Meningocoques_Risque_FR.pdf,
+     Title: "Vaccination contre les méningocoques pour les personnes présentant un risque accru (Bull OFSP 2024; no 7)",
+     Publisher / author: "OFSP, CFV",
+     Date / version: "Bulletin 7 du 12 février 2024",
+     Source URL: "https://www.bag.admin.ch/dam/fr/sd-web/oddoi2ikrCEB/1_fr_meningokokken-impfempfehlung-risikopersonen.pdf"}
+  - {ID: P19, vaccine: rsv, language: fr, Public: "yes",
+     File name: OFSP_VRS_Recommandations_2026_FR.pdf,
+     Title: "Recommandations pour la vaccination et l’immunisation contre le virus respiratoire syncytial (VRS), mise à jour 2026 (version détaillée)",
+     Publisher / author: "OFSP, CFV",
+     Date / version: "Mise à jour 2026, publiée le 28.09.2026",
+     Source URL: "https://www.bag.admin.ch/dam/fr/sd-web/96mOU52GAZ3m/richtlinien-und-empfehlungen-RSV-september-2026.pdf"}
