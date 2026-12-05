@@ -488,5 +488,6 @@
   "pt_stop_unknown_status": "Ohne Impfausweis ist Ihr Impfschutz unbekannt. Ihre Ärztin oder Ihr Arzt klärt ihn ab.",
   "pt_tbe_not_recommended_no_exposure": "Ohne Aufenthalt in Zeckengebieten ist die Impfung gegen FSME für Sie nicht nötig.",
   "pt_tbe_recommended_exposed": "Zecken können eine Hirnentzündung (FSME) übertragen. Die Impfung schützt, wenn Sie sich in Risikogebieten aufhalten.",
-  "sheet_print_n": "Drucken / als PDF speichern ({n} Sprachen)"
+  "sheet_print_n": "Drucken / als PDF speichern ({n} Sprachen)",
+  "assistant_no_sourced_answer": "Die offiziellen Dokumente beantworten das nicht eindeutig. Ich weiss es nicht. Hier die passendsten Stellen zum Prüfen."
 }
