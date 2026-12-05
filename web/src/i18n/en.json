@@ -327,8 +327,7 @@
   "calc_product_unassigned": "“{product}”: unclear whether meningococcal ACWY or B. Please check the product in the booklet.",
   "calc_series_men_acwy": "Meningococcal ACWY:",
   "calc_series_men_b": "Meningococcal B:",
-  "dtp_injury_data_conflict": "Contradiction in the official sources: no clear answer on coverage is possible. Both options:",
-  "dtp_injury_option_medical_order": "Option 1 (KLV reference document, p. 4): tetanus booster after injury paid by OKP only “on medical order”.",
-  "dtp_injury_option_pharmacy": "Option 2 (FOPH commentary, p. 4): with complete basic immunisation the pharmacy may give it without a medical order at OKP cost.",
-  "flu_dose_before_window": "Flu vaccination of {date} is before mid-October and does not count for this season. If it was meant for this season (check the season on the label), no further dose is needed."
+  "flu_dose_before_window": "Flu vaccination of {date} is before mid-October and does not count for this season. If it was meant for this season (check the season on the label), no further dose is needed.",
+  "dtp_injury_refer_doctor": "After an injury, refer to a doctor: wound care and tetanus booster there. Basic insurance (OKP) certainly pays the booster only on medical order (KLV reference document, p. 4).",
+  "dtp_injury_sources_differ": "Note: the FOPH commentary (p. 4) also allows the booster in the pharmacy without an order if basic immunisation is complete. The sources contradict each other; the app chooses the safe option."
 }

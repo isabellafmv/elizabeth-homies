@@ -327,8 +327,7 @@
   "calc_product_unassigned": "«{product}»: non è chiaro se meningococco ACWY o B. Verificare il prodotto nel libretto.",
   "calc_series_men_acwy": "Meningococco ACWY:",
   "calc_series_men_b": "Meningococco B:",
-  "dtp_injury_data_conflict": "Contraddizione nelle fonti ufficiali: non è possibile una risposta chiara sull'assunzione dei costi. Entrambe le varianti:",
-  "dtp_injury_option_medical_order": "Variante 1 (documento di riferimento OPre, p. 4): richiamo antitetanico dopo una ferita pagato dall'AOMS solo «su prescrizione medica».",
-  "dtp_injury_option_pharmacy": "Variante 2 (commento UFSP, p. 4): con immunizzazione di base completa la farmacia può somministrarlo senza prescrizione medica a carico dell'AOMS.",
-  "flu_dose_before_window": "La vaccinazione antinfluenzale del {date} è prima di metà ottobre e non conta per questa stagione. Se era destinata a questa stagione (verificare la stagione sull'etichetta), non serve un'altra dose."
+  "flu_dose_before_window": "La vaccinazione antinfluenzale del {date} è prima di metà ottobre e non conta per questa stagione. Se era destinata a questa stagione (verificare la stagione sull'etichetta), non serve un'altra dose.",
+  "dtp_injury_refer_doctor": "Dopo una ferita, indirizzare a un medico: cura della ferita e richiamo antitetanico sul posto. L'AOMS paga il richiamo con certezza solo su prescrizione medica (documento di riferimento OPre, p. 4).",
+  "dtp_injury_sources_differ": "Nota: il commento dell'UFSP (p. 4) consente il richiamo anche in farmacia senza prescrizione se l'immunizzazione di base è completa. Le fonti si contraddicono; l'app sceglie la variante sicura."
 }

@@ -65,12 +65,14 @@ injury:
     reason: dtp_injury_booster
   no_booster:
     reason: dtp_injury_no_booster
-  # The official sources contradict each other: show both options, decide neither.
-  coverage:
-    reason: dtp_injury_data_conflict
-    options:
-      - reason: dtp_injury_option_medical_order   # D02 p.4
-      - reason: dtp_injury_option_pharmacy        # D03 p.4
+  # Booster needed after an injury: the official sources contradict each other on
+  # coverage (D02 p.4 'nach ärztlicher Anordnung', D03 p.4 pharmacy allowed with
+  # complete basic immunisation). Team decision 2026-12-05: resolve to the safe
+  # side. Refer to a doctor (medical order); the pharmacist sees that D03 says
+  # otherwise. An injured person usually needs wound care by a doctor anyway.
+  refer:
+    reason: dtp_injury_refer_doctor
+    note: dtp_injury_sources_differ
     citations: [d02_tetanus_injury_order, d03_post_exposure_tetanus]
 
 citations:
