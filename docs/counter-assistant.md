@@ -63,7 +63,7 @@ For the pharmacist's extra questions at the counter.
      cites**, renumbered `[P1]..`; otherwise all passages found are shown (or "I don't know").
    - **Sent:** the scrubbed question line of the signed outgoing text + public passages as
      `[P1]..[Pn]` + the model's own search requests, a fixed system prompt, `temperature: 0`,
-     no streaming, at most 10 s per call and **25 s for all rounds together** (`llm.BUDGET_S`;
+     no streaming, at most 8 s per call and **18 s for all rounds together** (`llm.BUDGET_S`;
      a call is cut off at its limit, and a round is not started with under 3 s left), so
      `/ask` answers within 30 s,
      `provider: {zdr: true, data_collection: "deny", only: ["mistral"], allow_fallbacks: false}`.

@@ -82,9 +82,9 @@ GOOD = ("Laut BAG-Bulletin sind RSV-Impfungen für nicht-schwangere Erwachsene p
 # --- the exact payload -------------------------------------------------------------
 
 def test_exact_payload():
-    body = llm.payload(f"Question: {QUESTION}", P, "mistralai/mistral-large-2512", "mistral")
+    body = llm.payload(f"Question: {QUESTION}", P, "mistralai/mistral-small-2603", "mistral")
     assert body == {
-        "model": "mistralai/mistral-large-2512",
+        "model": "mistralai/mistral-small-2603",
         "messages": [
             {"role": "system", "content": llm.SYSTEM_PROMPT},
             {"role": "user", "content":
@@ -95,7 +95,7 @@ def test_exact_payload():
                 "RSV-Impfungen für nicht-schwangere Personen."},
         ],
         "temperature": 0,
-        "max_tokens": 300,
+        "max_tokens": 200,
         "stream": False,
         "provider": {"zdr": True, "data_collection": "deny", "only": ["mistral"], "allow_fallbacks": False},
     }
@@ -119,7 +119,7 @@ def test_only_the_question_line_leaves(openrouter):
     assert prep.outgoing_text == "Question: [NAME], geb. [DATE]: warum wird die RSV-Impfung nicht vergütet?"
     (call,) = fake.calls
     user = call["body"]["messages"][1]["content"]
-    found = service._passages(service._query(prep.outgoing_text.removeprefix("Question: ")), 3)
+    found = service._passages(service._query(prep.outgoing_text.removeprefix("Question: ")), service.FIRST_K)
     passages = "\n".join(f"[P{i}] {c.doc_id}, p. {c.page}: {c.quote}" for i, c in enumerate(found, 1))
     assert user == f"{prep.outgoing_text}\n\nPassages:\n{passages}"
     for secret in ("Rochat", "1959", "4402312C", "2004", "Td-pur", "67", "65–69", "NE", "Context", "chronic"):
@@ -149,11 +149,11 @@ def test_good_summary_is_shown_with_exactly_its_sources(openrouter):
     """GOOD cites [P2] then [P1]: shown with those two passages, renumbered in order of use."""
     fake = openrouter(reply=GOOD)
     res, _ = ask()
-    sent = service._passages(service._query(QUESTION), 3)
-    assert len(fake.calls) == 1 and len(sent) == 3
+    sent = service._passages(service._query(QUESTION), service.FIRST_K)
+    assert len(fake.calls) == 1 and len(sent) == service.FIRST_K
     assert res.summary == GOOD.replace("[P2]", "[X]").replace("[P1]", "[P2]").replace("[X]", "[P1]")
     assert res.citations == [sent[1], sent[0]]
-    assert res.model == "mistralai/mistral-large-2512" and res.answer.params == {"n": 2}
+    assert res.model == "mistralai/mistral-small-2603" and res.answer.params == {"n": 2}
     assert res.summary_note is None and res.answer.template == "assistant_answer_passages"
 
 
@@ -210,9 +210,10 @@ def test_missing_key_is_unavailable_and_nothing_is_sent(openrouter, monkeypatch)
 # --- three rounds of searching ---------------------------------------------------------
 
 def test_search_round_sends_only_new_passages_numbered_on(openrouter):
-    fake = openrouter(reply=["SEARCH: Herpes zoster Impfung 65 Jahre", "Zwei Dosen [P4]."])
+    nxt = service.FIRST_K + 1   # first passage of the search, numbered on
+    fake = openrouter(reply=["SEARCH: Herpes zoster Impfung 65 Jahre", f"Zwei Dosen [P{nxt}]."])
     res, _ = ask()
-    first = service._passages(service._query(QUESTION), 3)
+    first = service._passages(service._query(QUESTION), service.FIRST_K)
     found = service._passages("Herpes zoster Impfung 65 Jahre", 3)
     new = [c for c in found if c not in first]
     assert new and len(fake.calls) == 2
@@ -221,10 +222,10 @@ def test_search_round_sends_only_new_passages_numbered_on(openrouter):
     assert second["messages"][2:] == [
         {"role": "assistant", "content": "SEARCH: Herpes zoster Impfung 65 Jahre"},
         {"role": "user", "content": "Passages:\n" + "\n".join(
-            f"[P{i}] {c.doc_id}, p. {c.page}: {c.quote}" for i, c in enumerate(new, 4))},
+            f"[P{i}] {c.doc_id}, p. {c.page}: {c.quote}" for i, c in enumerate(new, nxt))},
     ]
     assert second["provider"]["zdr"] is True
-    # the answer cites [P4]: shown with that one passage, as [P1]
+    # the answer cites [P6]: shown with that one passage, as [P1]
     assert res.summary == "Zwei Dosen [P1]." and res.citations == [new[0]]
 
 
@@ -315,10 +316,10 @@ def test_summary_templates_in_every_language():
 
 # --- the 30-second limit ---------------------------------------------------------------
 
-@pytest.mark.parametrize("per_call, calls", [(9.0, 3), (12.0, 2)])
-def test_rounds_share_one_25_second_budget(openrouter, per_call, calls):
-    """9 s per call: round 3 still starts, capped at the 7 s left. 12 s per call: only 1 s
-    would be left, so round 3 is not started. Either way the timeouts add up to <= 25 s."""
+@pytest.mark.parametrize("per_call, calls", [(7.0, 3), (8.0, 2)])
+def test_rounds_share_one_budget(openrouter, per_call, calls):
+    """7 s per call: round 3 still starts, capped at the 4 s left of 18. 8 s per call: only 2 s
+    would be left, so round 3 is not started. Either way the timeouts add up to <= BUDGET_S."""
     clock = Clock(per_call=per_call)
     fake = openrouter(reply="SEARCH: RSV Kostenübernahme", clock=clock)
     cites = service._passages("RSV Kostenübernahme", 3)
@@ -341,5 +342,8 @@ def test_a_hanging_call_is_cut_off(openrouter, monkeypatch):
     assert res.summary is None and res.citations and res.summary_note.template == "assistant_summary_unavailable"
 
 
-def test_budget_leaves_room_within_30_seconds():
-    assert llm.BUDGET_S <= 25 and llm.TIMEOUT_S <= llm.BUDGET_S
+def test_question_to_answer_fits_in_30_seconds():
+    """Worst case: prepare's local rewrite times out, then every model round runs to the budget."""
+    from assistant import rewrite
+    assert rewrite.TIMEOUT_S + llm.BUDGET_S <= 26  # 4 s left for search, scrubbing, network, UI
+    assert llm.TIMEOUT_S <= llm.BUDGET_S

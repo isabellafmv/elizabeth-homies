@@ -33,7 +33,8 @@ from sources.store import enrich
 QUESTION = llm.QUESTION
 # Signs outgoing text for this process; set ASSISTANT_SECRET when running several workers.
 _KEY = (os.environ.get("ASSISTANT_SECRET") or "").encode() or os.urandom(32)
-MIN_SCORE = 2.0  # below this a hit is noise: say "I don't know" instead
+MIN_SCORE = 2.0
+FIRST_K = 5        # passages in the model's first round (only the cited ones are shown)  # below this a hit is noise: say "I don't know" instead
 
 
 class NotPrepared(ValueError):
@@ -41,11 +42,17 @@ class NotPrepared(ValueError):
 
 
 def warm() -> None:
-    """Load the layer-2 model at startup (GLiNER takes ~12 s), so the first question is fast.
-    A failure is not raised here: prepare reports the layer as unavailable and fails closed."""
+    """Load the local models at startup, so the first question is fast: layer 2 (GLiNER takes
+    ~12 s) and layer 3 (Ollama loads its model on first use). A failure is not raised here:
+    prepare reports the layer as unavailable and fails closed."""
     try:
         detect.detector()
     except detect.DetectorUnavailable:
+        pass
+    try:
+        if (rw := rewrite.rewriter()) is not None:
+            rw.warm()
+    except rewrite.RewriterUnavailable:
         pass
 
 
@@ -142,6 +149,8 @@ def ask(req: AskRequest) -> AskResponse:
     if r.route == "rules":  # defence in depth: never answer "may I vaccinate" from documents
         return AskResponse(answer=Text(template=f"assistant_rules_{r.topic}"), citations=[])
     cites = _passages(_query(question), 3)
+    if llm.configured() == "openrouter":  # more context in round 1, so a second round is rarely needed
+        cites = _passages(_query(question), FIRST_K)
     res = llm.research(req.outgoing_text, cites, lambda terms: _passages(_query(terms), 3))
     if res is None:  # no model configured: the passages are the answer, as before
         return _answer(cites)

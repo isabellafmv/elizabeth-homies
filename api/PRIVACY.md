@@ -60,7 +60,7 @@ back a CyberSeal-style review. Every point refers to code or a test.
   `eu.openrouter.ai` is refused before a request is made.
 - **No logs on our side:** the code that calls the model logs and prints nothing (tested). The API key comes from
   the environment (`.env.example` lists the variables; `.env` is gitignored) and is never written anywhere.
-- **Fails safe:** timeout (10 s per call, 25 s for all rounds), network or HTTP error → "summary unavailable", the passages are still shown.
+- **Fails safe:** timeout (8 s per call, 18 s for all rounds), network or HTTP error → "summary unavailable", the passages are still shown.
   A summary that cites no passage, cites one that wasn't sent, or reads like a verdict is dropped.
 - The data-processing notice must name OpenRouter and the pinned provider while the summary is switched on.
 

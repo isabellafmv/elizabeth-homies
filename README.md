@@ -90,12 +90,19 @@ is dropped if it reads like a rule answer (permission, schedule, due, coverage, 
 and the verbatim passages it cites are always shown below it.
 
 **Model choice (checked 05.12.2026 against OpenRouter's public `/endpoints/zdr` list):**
-`mistralai/mistral-large-2512`, pinned to the provider `mistral` (Mistral's own API, Mistral AI,
-Paris) with `provider.only` and no fallbacks; listed as zero-data-retention, 100 % uptime over
-the last day, no safety retention, $0.50 / $1.50 per million tokens (about 0.1 cent per question).
-Chosen because it is a European provider's own endpoint, follows the strict citation format,
-and handles DE/FR/IT/EN questions. Override with `OPENROUTER_MODEL` / `OPENROUTER_PROVIDER`
-(e.g. `mistralai/mistral-large-4-0`, same provider). Setup: [`.env.example`](.env.example).
+`mistralai/mistral-small-2603`, pinned to the provider `mistral` (Mistral's own API, Mistral AI,
+Paris) with `provider.only` and no fallbacks; listed as zero-data-retention, ~99 % uptime over
+the last day, no safety retention, $0.15 / $0.60 per million tokens (well under 0.1 cent per question).
+Chosen for speed: up to three calls must fit in 18 s, so the small model beats Mistral Large;
+a 3-sentence answer from given passages doesn't need more, and a bad answer is dropped by the
+validation. It is a European provider's own endpoint and handles DE/FR/IT/EN questions.
+Override with `OPENROUTER_MODEL` / `OPENROUTER_PROVIDER` (e.g. `mistralai/mistral-large-2512`,
+same provider, better answers, slower).
+
+**Answer time:** question → answer within 30 s in the worst case: the local rewrite (layer 3) is
+capped at 8 s, all model rounds together at 18 s (≤ 8 s per call, cut off hard). Usually one round
+is enough: the model gets 5 passages up front and answers in at most 200 tokens. The local models
+(GLiNER, Ollama) are loaded at startup, not on the first question. Setup: [`.env.example`](.env.example).
 The default endpoint `openrouter.ai` may route outside Europe; for production set
 `OPENROUTER_BASE_URL=https://eu.openrouter.ai/api/v1` (EU/EEA, UK, Switzerland; Business plan).
 

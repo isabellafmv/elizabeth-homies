@@ -18,7 +18,9 @@ from urllib.parse import urlparse
 
 OLLAMA_URL = os.environ.get("ASSISTANT_OLLAMA_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.environ.get("ASSISTANT_OLLAMA_MODEL", "llama3.2:3b")
-TIMEOUT_S = 20
+TIMEOUT_S = 8          # prepare must leave room for /ask within the 30 s answer time
+KEEP_ALIVE = "30m"      # keep the model loaded between questions
+MAX_WORDS_OUT = 120     # num_predict: a one-line question, not an essay
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 PROMPT = """Rewrite the pharmacist's question below as a short, general question about vaccination.
@@ -45,7 +47,8 @@ class OllamaRewriter:
 
     def rewrite(self, question: str) -> str:
         body = json.dumps({"model": self.model, "prompt": PROMPT.format(question=question), "stream": False,
-                           "options": {"temperature": 0}}).encode()
+                           "keep_alive": KEEP_ALIVE,
+                           "options": {"temperature": 0, "num_predict": MAX_WORDS_OUT}}).encode()
         req = urllib.request.Request(f"{self.url}/api/generate", data=body,
                                      headers={"Content-Type": "application/json"})
         try:
@@ -57,6 +60,18 @@ class OllamaRewriter:
         if not out or len(out) > 3 * len(question) + 200:
             raise RewriterUnavailable("ollama: unusable output")
         return out.splitlines()[0].strip() if "\n" in out else out
+
+
+    def warm(self) -> None:
+        """Load the model into memory now (an empty prompt only loads it), not on the first question."""
+        body = json.dumps({"model": self.model, "prompt": "", "keep_alive": KEEP_ALIVE}).encode()
+        req = urllib.request.Request(f"{self.url}/api/generate", data=body,
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:  # startup only; localhost (checked above)
+                r.read()
+        except Exception as e:
+            raise RewriterUnavailable(f"ollama: {type(e).__name__}") from e
 
 
 def configured() -> str:

@@ -46,15 +46,17 @@ from contracts.models import Citation
 DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 ALLOWED_HOSTS = {"openrouter.ai", "eu.openrouter.ai"}
 # Mistral's own API (Mistral AI, Paris) is listed by OpenRouter as a ZDR provider for
-# this model; see README "Where AI is used" for the check and the alternatives.
-DEFAULT_MODEL = "mistralai/mistral-large-2512"
+# this model; see README "Where AI is used" for the check and the alternatives. Small,
+# not Large: up to three calls must fit in BUDGET_S, and a 3-sentence answer from given
+# passages doesn't need the larger model (the validation catches a bad one).
+DEFAULT_MODEL = "mistralai/mistral-small-2603"
 DEFAULT_PROVIDER = "mistral"
-TIMEOUT_S = 10.0          # per request
-BUDGET_S = 25.0           # hard limit for all rounds together: /ask answers within 30 s
+TIMEOUT_S = 8.0           # per request
+BUDGET_S = 18.0           # hard limit for all rounds together; + prepare's rewrite (8 s) < 30 s
 MIN_ROUND_S = 3.0         # don't start a round with less time than this left
 MAX_ROUNDS = 3            # model calls per question, searches included
 MAX_QUERY = 200           # characters of a model search request
-MAX_TOKENS = 300
+MAX_TOKENS = 200          # 3 cited sentences fit; fewer tokens, faster answer
 NO_ANSWER = "NO_ANSWER"
 QUESTION = "Question: "
 
