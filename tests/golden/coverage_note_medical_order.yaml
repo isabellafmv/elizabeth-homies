@@ -1,0 +1,8 @@
+description: A hard stop (immunodeficiency) -> "covered only with a doctor's order", citing the hard stop's own source.
+source: D03 p.3
+request:
+  profile: {canton: ZH}
+  facts: {age: 55, has_record: "yes", pregnant: "no", immunodeficiency: "yes"}
+  vaccines: [herpes_zoster]
+expect:
+  herpes_zoster: {coverage: medical_order, coverage_note.reason.template: coverage_medical_order, coverage_note.citations.doc_id: {contains: D03}}

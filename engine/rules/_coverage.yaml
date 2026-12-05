@@ -1,0 +1,27 @@
+# WP1: why the answer has its OKP coverage, as one sentence with its source.
+#
+# Every answer gets a `coverage_note` (contracts/models.py: CoverageNote), built in
+# engine/evaluate.py from the answer's final `coverage` and the rule that decided it:
+#   covered        the vaccine's coverage rule (D02 list) + the franchise exemption below
+#   not_covered    a coverage rule that says so itself, with its own citations (RSV: D02, D05)
+#   medical_order  the hard stop / catch-up / injury rule that needs a doctor, with its citations
+#   unknown        no recommendation, no coverage rule applies (or one can't be decided
+#                  yet), or a stop that leaves coverage open: never guessed
+#
+# No percentages or amounts: no source in the pack states the co-payment as a figure.
+outcomes:
+  covered:
+    reason: coverage_covered_no_deductible
+    citations: [d02_no_deductible]
+  not_covered:
+    reason: coverage_not_covered
+  medical_order:
+    reason: coverage_medical_order
+  unknown:
+    reason: coverage_unknown
+
+citations:
+  d02_no_deductible:
+    doc_id: D02
+    page: 2
+    quote: "Seit dem 1. Januar 2026 sind die Impfungen nach Artikel 12a KLV und die dazugehörige Beratung von der Franchise befreit. Der Selbstbehalt für die Versicherten bleibt unverändert."

@@ -5,6 +5,10 @@
       "status": "due",
       "next_date": "2026-12-05",
       "coverage": "not_covered",
+      "coverage_note": {
+        "reason": { "template": "coverage_not_covered", "params": {} },
+        "citations": [{ "doc_id": "D02", "page": 2, "quote": "Es erfolgt keine Kostenübernahme für andere Impfungen oder Impfindikationen ausserhalb der Regelung von Artikel" }]
+      },
       "canton": {
         "permission": "allowed",
         "canton": "ZH",
@@ -29,6 +33,7 @@
       "status": "not_due",
       "next_date": null,
       "coverage": "unknown",
+      "coverage_note": { "reason": { "template": "coverage_unknown", "params": {} }, "citations": [] },
       "canton": {
         "permission": "allowed",
         "canton": "ZH",

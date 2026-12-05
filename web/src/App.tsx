@@ -264,6 +264,14 @@ export default function App() {
     }),
   }))
 
+  // An open fact answered right in a result card: counts as answered (it shows under "Your
+  // answers" and can be changed there), and the timer restarts like any change of answer.
+  const answerFact = (fact: string, value: 'yes' | 'no') => {
+    answer(fact, value)
+    patch(restartTimer())
+    setScreen('questions')
+  }
+
   const changeAnswer = (fact: string, value: 'yes' | 'no') => {
     if ((s.facts as Record<string, string>)[fact] === value) return
     // Back through the questions: if the change opens a question that was skipped
@@ -310,6 +318,7 @@ export default function App() {
       onPatient={(v) => { patch({ patient: v }); setScreen('patient') }}
       onSheet={() => setScreen('sheet')}
       onChangeAnswer={changeAnswer}
+      onAnswerFact={answerFact}
       onChangeBooklet={canEditBooklet ? () => { patch(restartTimer()); setScreen('entry') } : null}
       onChangeEntry={s.manual ? () => { patch(restartTimer()); setScreen('entry') } : null} />
   } else {

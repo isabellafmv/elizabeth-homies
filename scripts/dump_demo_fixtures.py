@@ -34,8 +34,12 @@ CASES = ROOT / "web" / "src" / "demo_cases.json"
 WEB_FIXTURES = ROOT / "web" / "src" / "api" / "fixtures"
 OUT = Path(os.environ.get("NAV_FIXTURES_DIR") or WEB_FIXTURES)
 # Yes/no facts in the key, in this order (mock.ts reads the list from the fixture).
+# Every yes/no fact the engine may ask (api/service.py QUESTION_ORDER without the age): a fact
+# left out would give the same key after it is answered, and mock mode would ask it again forever.
 KEY_FACTS = ["has_record", "pregnant", "immunodeficiency", "chronic_illness",
-             "acute_illness_today", "previous_severe_reaction", "recent_injury"]
+             "acute_illness_today", "previous_severe_reaction", "recent_injury",
+             "wound_clean_superficial", "tbe_exposure", "pcv_risk_condition",
+             "men_risk_condition", "rsv_high_risk", "rsv_very_high_risk"]
 
 
 def request_key(req: dict) -> str:
@@ -74,15 +78,17 @@ def replay(case: dict) -> dict:
     age, birth_date, sex = entry_for(case)
     pending = [i for i, e in enumerate(case["booklet"]) if needs_confirmation(e)]
     answers: list[dict] = []
+    notes: list[dict] = []  # co-administration notes, stored once like the answers
     index: dict[str, int] = {}
+    note_index: dict[str, int] = {}
     states: dict[str, dict] = {}
 
-    def store(a: dict) -> int:
+    def store(a: dict, into: list[dict] = answers, seen: dict[str, int] = index) -> int:
         k = json.dumps(a, sort_keys=True, ensure_ascii=False)
-        if k not in index:
-            index[k] = len(answers)
-            answers.append(a)
-        return index[k]
+        if k not in seen:
+            seen[k] = len(into)
+            into.append(a)
+        return seen[k]
 
     for decisions in itertools.product(("confirmed", "rejected"), repeat=len(pending)):
         decided = dict(zip(pending, decisions))
@@ -105,12 +111,13 @@ def replay(case: dict) -> dict:
                 continue
             res = evaluate(EvaluateRequest(**req)).model_dump(mode="json")
             states[key] = {"answers": [store(a) for a in res["answers"]],
-                           "next_questions": res["next_questions"]}
+                           "next_questions": res["next_questions"],
+                           "coadministration": [store(n, notes, note_index) for n in res["coadministration"]]}
             if res["next_questions"]:
                 q = res["next_questions"][0]
                 queue += [{**yes_no, q: "yes"}, {**yes_no, q: "no"}]
     return {"key_facts": KEY_FACTS, "rules_version": res["rules_version"],
-            "states": states, "answers": answers}
+            "states": states, "answers": answers, "notes": notes}
 
 
 def main(out: Path = OUT) -> None:

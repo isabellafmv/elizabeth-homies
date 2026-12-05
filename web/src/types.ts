@@ -34,6 +34,12 @@ export interface Session {
 
 export const HARD_STOPS = ['pregnant', 'immunodeficiency', 'has_record', 'previous_severe_reaction', 'acute_illness_today']
 
+/** Facts asked as a yes/no question (api/service.py QUESTION_ORDER, without the age). Others
+ *  (birth_date) are typed in on the details step. */
+export const YES_NO_FACTS = new Set(['has_record', 'pregnant', 'immunodeficiency', 'previous_severe_reaction',
+  'acute_illness_today', 'chronic_illness', 'recent_injury', 'wound_clean_superficial', 'tbe_exposure',
+  'pcv_risk_condition', 'men_risk_condition', 'rsv_high_risk', 'rsv_very_high_risk'])
+
 export const freshSession = (): Session => ({
   demo: null,
   manual: false,

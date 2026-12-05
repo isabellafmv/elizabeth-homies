@@ -201,9 +201,6 @@ fieldset.person legend { font-size: 11.5px; font-weight: 500; text-transform: up
 
 /* ---- Results: one table, rows open for the details ------------------------------- */
 .results-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
-.summary-line { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 0; margin: 14px 0 18px; font-size: 14px; }
-.summary-line li { display: flex; align-items: center; gap: 8px; }
-.summary-line b { font: 500 15px var(--mono); }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; background: var(--grey); }
 .dot.green { background: var(--green); }
 .dot.amber { background: var(--amber); }
@@ -215,26 +212,16 @@ fieldset.person legend { font-size: 11.5px; font-weight: 500; text-transform: up
 .referral .sources { margin-top: 8px; }
 
 .vtable { background: var(--sheet); border: 1px solid var(--rule); padding: 0 20px; }
-.vgrid { display: grid; grid-template-columns: 18px minmax(150px, 1.2fr) minmax(170px, 1.5fr) minmax(150px, 1.3fr) minmax(90px, .8fr) 16px; gap: 16px; align-items: baseline; }
-.vhead { font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; padding: 12px 0 9px; border-bottom: 1px solid var(--rule-strong); }
 .result { border-bottom: 1px solid var(--rule); }
 .result:last-child { border-bottom: 0; }
-.result > .vgrid { padding: 12px 0; cursor: pointer; width: 100%; text-align: left; background: none; border: 0; border-radius: 0; font-weight: 400; font-size: 14.5px; }
-.result > .vgrid:hover { background: #faf9f6; }
-.result.open > .vgrid { background: #faf9f6; }
 .result .name { font-weight: 600; }
 .result .name small { display: block; font-weight: 400; color: var(--ink-2); font-size: 12.5px; }
 .result .date { font: 13px var(--mono); font-variant-numeric: tabular-nums; margin-left: 4px; }
-.result .here { font-weight: 500; }
-.result.green .here { color: var(--green); }
-.result.amber .here { color: var(--amber); }
-.result.red .here { color: var(--red); }
-.result.grey .name, .result.grey .rec, .result.grey .here, .result.grey .okp { color: var(--ink-3); font-weight: 400; }
 .chev { color: var(--ink-3); font-size: 11px; transition: transform .15s; justify-self: end; }
 .result.open .chev { transform: rotate(90deg); }
 .warnline { display: block; color: var(--amber); font-size: 12.5px; }
 
-.detail { display: grid; grid-template-columns: 18px 1fr 1fr; gap: 0 16px; padding: 0 0 22px; background: #faf9f6; }
+.detail { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; padding: 0 16px 22px 34px; background: #faf9f6; }
 .detail > div { min-width: 0; }
 .why { margin: 4px 0 8px; }
 .calc { margin: 0; }
@@ -310,10 +297,7 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4500; padding: 0 2p
   #app { padding: 0 14px 40px; }
   .card { padding: 20px; }
   .vtable { padding: 0 12px; }
-  .vgrid { grid-template-columns: 14px 1fr 1fr 14px; }
-  .vgrid > :nth-child(4), .vgrid > :nth-child(5) { display: none; }
   .detail { grid-template-columns: 1fr; padding: 0 0 16px; }
-  .detail > span:first-child { display: none; }
   .entries td:nth-child(3) { display: none; }
   .question { padding: 28px 20px; }
   .question h2 { font-size: 22px; }
@@ -402,10 +386,9 @@ select, input[type="number"], input[type="search"], textarea { border-radius: 14
 button.assistant-open { border: 0; background: rgba(255, 255, 255, .7); }
 
 /* fewer monospace capitals: labels in plain sans, numbers stay mono */
-h4, h3.spaced, .vhead, .answers-panel h3, fieldset.person legend, .question > p.muted, .stepbar {
+h4, h3.spaced, .answers-panel h3, fieldset.person legend, .question > p.muted, .stepbar {
   font-family: var(--sans); text-transform: none; letter-spacing: 0; font-size: 13.5px; font-weight: 500; color: var(--ink-2);
 }
-.vhead { font-size: 12.5px; color: var(--ink-3); }
 .stepbar { font-size: 13px; }
 .stepbar li.now { font-weight: 600; }
 .question > p.muted { color: var(--ink-3); }
@@ -414,10 +397,8 @@ h4, h3.spaced, .vhead, .answers-panel h3, fieldset.person legend, .question > p.
 .cases li { border-bottom: 0; }
 .case { border-radius: 18px; padding: 14px 12px; transition: background .25s, transform .25s; }
 .case:hover:not(:disabled) { transform: translateX(4px); }
-.result > .vgrid { border-radius: 16px; transition: background .25s; }
 .result { border-bottom-color: rgba(0, 0, 0, .06); }
 .detail { background: transparent; }
-.result.open > .vgrid, .result > .vgrid:hover { background: rgba(0, 0, 0, .025); }
 .entries { border-top: 0; }
 .entries td { border-bottom-color: rgba(0, 0, 0, .06); }
 .entries tr.uncertain td { background: #fff3d6; }
@@ -543,7 +524,7 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
 .sheet-head p { margin: 2px 0; }
 .sheet-item { display: flex; gap: 24px; justify-content: space-between; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .sheet-text { flex: 1; min-width: 0; }
-.sheet-text h3 { font-size: 1.2rem; margin-bottom: 4px; }
+.sheet-text h4 { font-size: 1.2rem; margin: 0 0 4px; text-transform: none; letter-spacing: 0; color: inherit; }
 .sheet-status { font-size: 1.05rem; }
 .sheet-date { font-size: 1.1rem; font-weight: 650; }
 .sheet-source { font-size: 0.85rem; color: var(--muted); }
@@ -565,7 +546,7 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
 
 /* ---- Patient sheet: print / "Save as PDF" ----------------------------------- */
 /* A4, black on white, no app chrome; a vaccine never splits across two pages. */
-@page { size: A4; margin: 16mm 15mm; }
+@page { size: A4; margin: 12mm 14mm; }
 @media print {
   :root { background: #fff; color: #000; }
   body { background: #fff; }
@@ -577,7 +558,7 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
   .sheet-head { border-bottom: 1.5pt solid #000; break-after: avoid; page-break-after: avoid; }
   .sheet-head h2 { font-size: 18pt; }
   .sheet-item { border-bottom: 0.75pt solid #000; break-inside: avoid; page-break-inside: avoid; }
-  .sheet-text h3 { font-size: 13pt; }
+  .sheet-text h4 { font-size: 13pt; }
   .sheet-source, .sheet-foot, .sheet-qr figcaption { color: #000; }
   .sheet-foot { break-inside: avoid; page-break-inside: avoid; }
   .sheet-qr svg { width: 5cm; height: 5cm; }
@@ -609,7 +590,7 @@ body[data-step="results"] .ribbon.page span:nth-child(3), body[data-step="patien
 #app > main section > .results-head h2, .sheet-head h2, .assistant > h2, .assistant h2:first-of-type {
   font-family: var(--serif); font-weight: 400; font-size: 40px; letter-spacing: -.01em; line-height: 1.1;
 }
-.mock, .entries td:nth-child(3), .entries .note, .question > p.muted, .summary-line b, .calc ol,
+.mock, .entries td:nth-child(3), .entries .note, .question > p.muted, .calc ol,
 .sources li::before, .reftag, .version, .figlabel, .figcap, .tl .lbl, .tl .today span, .layer, .stepbar,
 code, input[type="number"] {
   font-family: var(--sans); font-variant-numeric: tabular-nums;
@@ -652,3 +633,76 @@ code, input[type="number"] {
 /* Header: the pharmacy's name next to the canton, opens the setup like the canton */
 button.chip.pharmacy b { display: inline-block; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 button.chip.pharmacy b.empty { color: var(--ink-3); font-weight: 400; }
+
+/* ---- Result page: summary sentence, co-administration, groups, chips (result-clarity) ----
+   Every chip has an icon AND words; colour only repeats what they say. */
+.summary-sentence { font-size: 19px; line-height: 1.45; margin: 12px 0 14px; max-width: 70ch; }
+.coadmin-line { margin: 0 0 16px; }
+.coadmin-line .coadmin { background: var(--green-soft); border-radius: 16px; padding: 9px 14px; margin: 0 0 8px; }
+.coadmin-line .coadmin.unknown, .coadmin-line .coadmin.interval_needed { background: var(--amber-soft); }
+.coadmin-line .coadmin p { margin: 0; }
+.coadmin-line details { margin-top: 4px; font-size: 13px; }
+.coadmin-line summary { cursor: pointer; color: var(--ink-2); }
+.coadmin-line .chip-icon { margin-right: 6px; }
+.group + .group { margin-top: 6px; }
+.group > h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 16px 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.group > h3 .count { color: var(--ink-3); font-weight: 400; margin-left: 4px; }
+.group .fold { margin: 8px 0 10px; }
+.result-head { display: grid; grid-template-columns: 18px minmax(140px, 200px) 1fr; grid-template-areas: "dot name chips" ". more more"; gap: 6px 16px; align-items: start;
+  width: 100%; text-align: left; background: none; border: 0; border-radius: 16px; padding: 12px 8px; cursor: pointer; font-weight: 400; font-size: 14.5px; color: inherit; transition: background .25s; }
+.result-head:hover, .result.open > .result-head { background: rgba(0, 0, 0, .025); }
+.result-head .dot { grid-area: dot; margin-top: 6px; }
+.result-head .name { grid-area: name; }
+.result-head .name small { display: block; font-weight: 500; font-size: 12.5px; margin-top: 2px; }
+.result.green .name small { color: var(--green); }
+.result.amber .name small { color: var(--amber); }
+.result.red .name small { color: var(--red); }
+.result.grey .name small { color: var(--ink-3); }
+.result-head .chips { grid-area: chips; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.result-head .more { grid-area: more; font-size: 12.5px; color: var(--ink-3); display: inline-flex; gap: 6px; align-items: center; }
+.chip { display: flex; flex-direction: column; gap: 2px; border-radius: 12px; padding: 6px 10px; background: var(--grey-soft); min-width: 0; }
+.chip-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+.chip-value { font-size: 13.5px; line-height: 1.35; color: var(--ink); }
+.chip-icon { display: inline-block; width: 1.1em; font-weight: 700; }
+.chip.ok { background: var(--green-soft); } .chip.ok .chip-icon { color: var(--green); }
+.chip.warn { background: var(--amber-soft); } .chip.warn .chip-icon { color: var(--amber); }
+.chip.no { background: var(--red-soft); } .chip.no .chip-icon { color: var(--red); }
+.chip.later .chip-icon { color: var(--ink-2); }
+.chip.muted .chip-value { color: var(--ink-2); }
+.chip .date { white-space: nowrap; }
+.chip-hint { display: block; font-size: 12px; color: var(--amber); }
+.result.grey .chip { background: transparent; border: 1px solid var(--rule); }
+.open-fact { margin: 0 8px 12px 42px; padding: 10px 14px; border-radius: 16px; background: var(--amber-soft); }
+.open-fact .tag { margin: 0 0 6px; }
+.open-fact .q { margin: 0 0 8px; font-weight: 500; }
+.open-fact .answers { display: flex; gap: 8px; }
+.open-fact .answers button { min-width: 72px; }
+@media (max-width: 760px) {
+  .result-head { grid-template-columns: 14px 1fr; grid-template-areas: "dot name" "chips chips" "more more"; }
+  .result-head .chips { grid-template-columns: 1fr; }
+  .open-fact { margin-left: 8px; }
+  .detail { grid-template-columns: 1fr; padding-left: 16px; }
+}
+/* Patient sheet: same structure, in the patient's words */
+.sheet-summary { font-size: 1.1rem; margin: 12px 0 8px; }
+.sheet-coadmin .coadmin { background: none; border: 1px solid var(--line); }
+.sheet-group-title { font-size: .95rem; text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 0; padding-bottom: 4px; border-bottom: 2px solid var(--text); }
+.sheet-coverage { font-weight: 500; }
+@media print {
+  .sheet-summary { font-size: 11pt; margin: 4pt 0 3pt; }
+  .sheet-coadmin .coadmin { border: .75pt solid #000; border-radius: 0; padding: 3pt 6pt; margin: 0 0 2pt; }
+  .sheet-group-title { font-size: 9.5pt; margin: 5pt 0 0; border-bottom: 1pt solid #000; break-after: avoid; page-break-after: avoid; }
+  .sheet { font-size: 10pt; line-height: 1.3; }
+  .sheet-head h2 { font-size: 20pt !important; margin: 0; }
+  .sheet-item { padding: 3pt 0; gap: 12pt; }
+  .sheet-text h4 { font-size: 11.5pt; margin: 0 0 1pt; }
+  .sheet-text p { margin: 1pt 0; }
+  .sheet-status, .sheet-date { font-size: 10pt; }
+  .sheet-decides { margin: 4pt 0 0; }
+  .sheet-foot { margin-top: 3pt; font-size: 8.5pt; }
+  .sheet-foot p { margin: 0; }
+  .sheet-qr figcaption { font-size: 7.5pt; line-height: 1.25; }
+  .sheet-head { padding-bottom: 4pt; display: flex; justify-content: space-between; align-items: flex-end; gap: 12pt; }
+  .sheet-head > div { text-align: right; }
+  .sheet-head p { margin: 0; }
+}

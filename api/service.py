@@ -40,6 +40,8 @@ def answer_for(req: EvaluateRequest, v: Vaccine) -> VaccineAnswer:
         and not postponed(a)
     )
     a.citations = _unique(a.citations)
+    if a.coverage_note:
+        a.coverage_note.citations = _unique(a.coverage_note.citations)
     return a
 
 
