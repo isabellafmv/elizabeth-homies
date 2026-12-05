@@ -1,9 +1,12 @@
+import os
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES_DIR = ROOT / "engine" / "rules"
-GENERATED = ROOT / "data" / "generated"
+# Derived data (sources.json, cantons.json, VERSION.json). NAV_DATA_DIR points it elsewhere,
+# e.g. at data/staging while scripts/update_data.py --promote runs the tests against it.
+GENERATED = Path(os.environ.get("NAV_DATA_DIR") or ROOT / "data" / "generated")
 TODAY = date(2026, 12, 5)  # reference date given in the data pack README
 RULES_VERSION = "2026-12-05.wp1-tetanus-safe"  # bump when any rule file changes; logged with every answer
 

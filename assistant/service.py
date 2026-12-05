@@ -28,6 +28,7 @@ from assistant.route import route, rule_topic
 from assistant.scrub import lots_from_history, scrub
 from engine.coadmin import notes_for, sourced_pairs
 from assistant.search import fold, search as bm25
+from assistant.search import index as search_index
 from contracts.models import Citation, Text
 from sources.store import enrich
 
@@ -54,6 +55,15 @@ def warm() -> None:
         if (rw := rewrite.rewriter()) is not None:
             rw.warm()
     except rewrite.RewriterUnavailable:
+        pass
+
+
+def warm_search() -> None:
+    """Build the BM25 index of the public documents at startup. Without data (fresh
+    clone, no `make data`) there is nothing to index; search then fails as before."""
+    try:
+        search_index()
+    except FileNotFoundError:
         pass
 
 

@@ -42,8 +42,10 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSh
     for (const r of a.reasons ?? []) if (r.template.startsWith('stop_')) stops.set(r.template, a.citations ?? [])
   }
 
+  // Which rules and which data answered (audit): page footer and every 'Show calculation'.
+  const versions = `${T('ui_rules_version')}: ${res.rules_version} · ${T('ui_data_version')}: ${res.data_version}`
   const card = ({ a, light }: { a: VaccineAnswer; light: ReturnType<typeof lightOf> }) => (
-    <ResultCard key={a.vaccine} T={T} answer={a} light={light} open={open.has(a.vaccine)} onToggle={() => toggle(a.vaccine)}
+    <ResultCard key={a.vaccine} T={T} answer={a} light={light} versions={versions} open={open.has(a.vaccine)} onToggle={() => toggle(a.vaccine)}
       onPatient={hasPatientText(a) ? () => onPatient(a.vaccine) : null} onReminder={reminderFor(T, a)} />
   )
 
@@ -68,7 +70,7 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSh
         </details>
       )}
       <AnswersPanel T={T} session={session} onChange={onChangeAnswer} onChangeBooklet={onChangeBooklet} onChangeEntry={onChangeEntry} />
-      <p className="version">{T('ui_rules_version')}: {res.rules_version}</p>
+      <p className="version">{versions}</p>
     </section>
   )
 }

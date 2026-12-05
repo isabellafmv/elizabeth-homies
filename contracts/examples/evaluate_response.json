@@ -55,6 +55,7 @@
   ],
   "next_questions": [],
   "rules_version": "2026-12-05.dev",
+  "data_version": "2026-12-05.3f9a1c2b7d",
   "coadministration": [
     {
       "vaccines": ["influenza", "herpes_zoster"],

@@ -1,7 +1,10 @@
 """WP2: keyword search (BM25) over the PUBLIC documents, one entry per page.
 
-Indexed: the official PDFs in sources.json (BAG, KLV, pharmaSuisse). Never the
-booklets, never the GSK-compiled cantonal table (T01): docs/counter-assistant.md.
+Indexed: every document in sources.json marked public (column 'Public' of
+04_Sources_metadata.xlsx, or the D-prefix rule for data built before that column;
+sources.store.is_public). Never the booklets, never the GSK-compiled cantonal table
+(T01): docs/counter-assistant.md. A new public document is searchable after
+scripts/update_data.py --promote and a restart (the index is built at startup).
 Each hit carries a verbatim passage cut out of the page text, so
 sources.store.quote_found() accepts it like any rule citation.
 No model, no vector store: ~90 pages, pure Python, deterministic.
@@ -15,9 +18,8 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 
-from sources.store import docs
+from sources.store import docs, is_public
 
-PUBLIC_DOCS = ("D01", "D02", "D03", "D04", "D05")
 K1, B = 1.5, 0.75
 PASSAGE_CHARS = 420
 
@@ -147,12 +149,16 @@ def passage(text: str, terms: list[str]) -> str:
     return text[start:end].strip()
 
 
+def build_index(d: dict) -> Index:
+    """d: sources.json-shaped {doc_id: {pages: [...], public?}}. Only public documents."""
+    pages = [Page(doc_id, p["page"], p["text"])
+             for doc_id in sorted(d) if is_public(doc_id, d[doc_id]) for p in d[doc_id]["pages"]]
+    return Index(pages)
+
+
 @lru_cache
 def index() -> Index:
-    d = docs()
-    pages = [Page(doc_id, p["page"], p["text"])
-             for doc_id in PUBLIC_DOCS if doc_id in d for p in d[doc_id]["pages"]]
-    return Index(pages)
+    return build_index(docs())
 
 
 def search(query: str, k: int = 5) -> list[Hit]:

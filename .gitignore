@@ -3,6 +3,11 @@ data/raw/*
 !data/raw/.gitkeep
 data/generated/*
 !data/generated/.gitkeep
+# scripts/update_data.py and fetch_sources.py: staged builds, backups, downloads
+data/staging/
+data/previous/
+data/rolled_back/
+data/downloads/
 *.pdf
 *.xlsx
 *.jpg
