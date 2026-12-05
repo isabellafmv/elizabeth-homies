@@ -24,6 +24,21 @@ def norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def pdf_pages(pdf_path: Path) -> list[dict]:
+    """Text per page. Also used by scripts/check_updates.py, so a new version of a
+    document is extracted exactly like the old one."""
+    pages = []
+    # pdftotext (poppler) keeps the reading order of two-column pages, which
+    # quotes depend on; pdfplumber interleaves the columns.
+    for i in range(1, len(PdfReader(pdf_path).pages) + 1):
+        out = subprocess.run(
+            ["pdftotext", "-f", str(i), "-l", str(i), "-enc", "UTF-8", str(pdf_path), "-"],
+            capture_output=True, text=True, check=True,
+        ).stdout
+        pages.append({"page": i, "text": norm(out)})
+    return pages
+
+
 def main(pack: Path) -> None:
     wb = openpyxl.load_workbook(pack / "04_Sources_metadata.xlsx", data_only=True)
     ws = wb["Sources"]
@@ -34,16 +49,7 @@ def main(pack: Path) -> None:
         meta = dict(zip(header, r))
         if not meta.get("ID") or not str(meta["ID"]).startswith("D"):
             continue
-        pdf_path = pack / meta["Folder"] / meta["File name"]
-        pages = []
-        # pdftotext (poppler) keeps the reading order of two-column pages, which
-        # quotes depend on; pdfplumber interleaves the columns.
-        for i in range(1, len(PdfReader(pdf_path).pages) + 1):
-            out = subprocess.run(
-                ["pdftotext", "-f", str(i), "-l", str(i), "-enc", "UTF-8", str(pdf_path), "-"],
-                capture_output=True, text=True, check=True,
-            ).stdout
-            pages.append({"page": i, "text": norm(out)})
+        pages = pdf_pages(pack / meta["Folder"] / meta["File name"])
         docs[meta["ID"]] = {
             "doc_id": meta["ID"],
             "title": meta["Title"],

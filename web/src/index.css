@@ -302,3 +302,27 @@ fieldset.person legend { padding: 0 6px; }
 .person-row input[aria-invalid="true"] { border-color: var(--red); }
 .warn-text { color: #6b4b00; background: var(--amber-soft); border-radius: 8px; padding: 6px 10px; }
 .sr-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- Counter assistant panel (docs/counter-assistant.md) ------------------ */
+button.assistant-open { margin: 0 0 6px auto; display: block; border-radius: 999px; color: var(--accent); font-size: 0.9rem; }
+.assistant { border-left: 5px solid var(--accent); }
+.assistant .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.assistant .row .link { margin: 0; }
+.assistant .segmented { margin: 10px 0 14px; }
+.assistant-form input[type="search"], .assistant-form textarea {
+  font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff;
+}
+.assistant-form textarea { resize: vertical; }
+.assistant-form .inline input { flex: 1; }
+.assistant-preview, .assistant-rules, .assistant-answer { margin-top: 6px; }
+.assistant-rules { background: var(--accent-soft); border-radius: 14px; padding: 12px 16px; }
+pre.outgoing {
+  white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 0.88rem;
+  background: #faf9fb; border: 1px dashed var(--accent); border-radius: 12px; padding: 12px 14px; margin: 8px 0;
+}
+pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius: 4px; padding: 0 2px; font-weight: 650; }
+.assistant-answer .summary .tag { background: var(--grey-soft); color: var(--muted); }
+.layers { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.layer { font-size: 0.78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--grey-soft); color: var(--muted); }
+.layer.applied { background: var(--green-soft); color: var(--green); }
+.layer.unavailable { background: var(--red-soft); color: var(--red); }

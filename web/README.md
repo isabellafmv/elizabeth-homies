@@ -62,6 +62,15 @@ Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo 
 - **No storage:** nothing about the patient is stored. React state only, no localStorage; even the canton is set per session (or `?canton=ZH`). "Clear session" resets it.
 - **Patient text:** each reason template gets a `pt_<template>` text. If there's none, the patient button doesn't show.
 
+## Counter assistant panel (built: `src/components/AssistantPanel.tsx`)
+Design: `docs/counter-assistant.md`. Opened with "Ask the documents" above the page; "Clear session" closes and wipes it. In mock mode it answers with fixed example passages and does not scrub (the scrubber runs in Python: use `npm run dev`). A side panel where the pharmacist asks extra questions:
+- The preview shows which privacy layers ran (1 patterns, 2 local model, 3 local rewrite). If a configured layer isn't running, Send is disabled (fail closed).
+- "Search the documents": show passages verbatim with document, page and version.
+- Ask a question: call `/assistant/prepare`, show **"This is what leaves the pharmacy"** (the exact outgoing text, redactions highlighted) with a Send button, then `/assistant/ask`.
+- Rule questions come back as rule answers (link to the result card), not chatbot text.
+- A visible hint: "No patient details needed; names and dates are removed before sending."
+- The answer always shows its sources; any model-written summary is labelled as such.
+
 ## Patient sheet (print or QR), without storing anything
 - Content per vaccine: status, next date, the plain-language reason (`pt_<reason id>` from i18n), the source name, and "your pharmacist decides with you". No brands. In the patient's language (DE/FR).
 - **Print:** a print stylesheet (`@media print`) on the patient view; the browser's "Save as PDF" covers the PDF case.

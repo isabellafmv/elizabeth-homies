@@ -58,3 +58,19 @@ export interface EvaluateRequest {
   profile: PharmacyProfile; facts: PatientFacts; vaccines?: Vaccine[] | null; today?: string | null
 }
 export interface EvaluateResponse { answers: VaccineAnswer[]; next_questions: string[]; rules_version: string }
+
+// ---- Counter assistant (assistant/models.py; new endpoints, docs/counter-assistant.md) ----
+export interface KnownValues { names?: string[]; dates?: string[]; lots?: string[]; addresses?: string[] }
+export interface PrepareRequest {
+  question: string; canton?: string | null; facts?: PatientFacts; known?: KnownValues; today?: string | null
+}
+export interface Redaction { kind: string; start: number; end: number }
+/** Privacy layer as applied (docs/counter-assistant.md §3.3): 1 patterns, 2 local detection model, 3 local rewrite. */
+export interface Layer { layer: number; name: string; status: 'applied' | 'off' | 'unavailable'; hits?: number }
+export interface PrepareResponse {
+  route: 'rules' | 'model'; topic?: string | null; vaccines?: Vaccine[]; message: Text
+  outgoing_text?: string | null; redactions?: Redaction[]; layers?: Layer[]
+  token?: string | null // null = a configured layer could not run: Send is blocked (fail closed)
+}
+export interface AskResponse { answer: Text; citations: Citation[]; summary?: string | null; model?: string }
+export interface SearchResponse { passages: Citation[] }

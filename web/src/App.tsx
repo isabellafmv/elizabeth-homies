@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { USE_MOCK, evaluate, readBooklet } from './api/client'
 import type { EvaluateRequest, EvaluateResponse, HistoryEntry, PatientFacts, Vaccine } from './api/contracts'
+import { AssistantPanel } from './components/AssistantPanel'
 import { BookletScreen, QuestionScreen } from './components/FlowScreens'
 import { Header } from './components/Header'
 import { PatientScreen, ResultsScreen } from './components/ResultScreens'
@@ -84,6 +85,8 @@ export default function App() {
   const [s, setS] = useState<Session>(boot.session)
   const [res, setRes] = useState<{ key: string; data: EvaluateResponse } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  const [sessionNo, setSessionNo] = useState(0) // remounts the assistant panel on "Clear session"
   const screenRef = useRef(screen)
   useEffect(() => { screenRef.current = screen }, [screen])
 
@@ -140,7 +143,10 @@ export default function App() {
   const fresh = res && res.key === reqKey ? res.data : null
 
   // ---- actions ----------------------------------------------------------------
-  const clear = () => { setS(freshSession()); setRes(null); setError(null); setScreen(canton ? 'start' : 'setup') }
+  const clear = () => {
+    setS(freshSession()); setRes(null); setError(null); setScreen(canton ? 'start' : 'setup')
+    setAssistantOpen(false); setSessionNo((n) => n + 1)
+  }
 
   const startDemo = (c: DemoCase) => {
     const start = demoStart(c, false)
@@ -231,6 +237,12 @@ export default function App() {
         onLang={setLang} onCanton={() => setScreen('setup')} onClear={clear} />
       {USE_MOCK && <p className="mock">{T('mock_badge')}</p>}
       {error && <p className="error" role="alert">{T('ui_api_error')} ({error})</p>}
+      {canton && (assistantOpen
+        ? <AssistantPanel key={sessionNo} T={T} canton={canton} facts={request?.facts ?? null}
+            known={{ dates: s.person?.birth_date ? [s.person.birth_date] : [] }} today={TODAY}
+            onShowResults={fresh ? () => { setScreen('results'); setAssistantOpen(false) } : null}
+            onClose={() => setAssistantOpen(false)} />
+        : <button type="button" className="assistant-open" onClick={() => setAssistantOpen(true)}>{T('assistant_open')}</button>)}
       <main>{body}</main>
     </div>
   )

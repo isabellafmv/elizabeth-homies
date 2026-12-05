@@ -2,7 +2,10 @@
 // no localStorage, no cookies with patient data.
 import type { DemoId } from '../demo'
 import type { BookletRead } from '../lib/person'
-import type { EvaluateRequest, EvaluateResponse, HistoryEntry } from './contracts'
+import { mockAsk, mockPrepare, mockSearch } from './assistantMock'
+import type {
+  AskResponse, EvaluateRequest, EvaluateResponse, HistoryEntry, PrepareRequest, PrepareResponse, SearchResponse,
+} from './contracts'
 import { mockEvaluate } from './mock'
 
 // `npm run dev:mock` (vite --mode mock) -> UI works without the Python API.
@@ -29,4 +32,28 @@ export async function readBooklet(pages: File[]): Promise<BookletRead> {
   if (!r.ok) throw new Error(`read-booklet failed: ${r.status}`)
   const body: HistoryEntry[] | BookletRead = await r.json()
   return Array.isArray(body) ? { person: null, entries: body } : body
+}
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const r = await fetch(`/api${path}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  })
+  if (!r.ok) throw new Error(`${path} failed: ${r.status}`)
+  return r.json()
+}
+
+// ---- Counter assistant (docs/counter-assistant.md) -------------------------------
+/** Verbatim passages from the public documents. */
+export async function assistantSearch(query: string): Promise<SearchResponse> {
+  return USE_MOCK ? mockSearch() : post('/assistant/search', { query })
+}
+
+/** Routes and scrubs the question on the server; sends nothing to any model. */
+export async function assistantPrepare(req: PrepareRequest): Promise<PrepareResponse> {
+  return USE_MOCK ? mockPrepare(req) : post('/assistant/prepare', req)
+}
+
+/** Only after the pharmacist clicked Send on the preview; token proves it came from prepare. */
+export async function assistantAsk(outgoing_text: string, token: string): Promise<AskResponse> {
+  return USE_MOCK ? mockAsk() : post('/assistant/ask', { outgoing_text, token })
 }

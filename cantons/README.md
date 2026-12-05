@@ -37,4 +37,37 @@ Privacy: `api/PRIVACY.md` (no persistence, no patient data in logs, `Cache-Contr
 
 After changing `scripts/build_cantons.py`, rebuild: `python scripts/build_cantons.py data/raw/GSK_Data_Pack`.
 
+## Also owned by WP2: document search, update check, counter-assistant backend
+Design: `docs/counter-assistant.md`. Built (`assistant/`, endpoints in `api/assistant.py`):
+- `assistant/search.py`: BM25 over the public documents only (D01–D05, never the booklets or T01), page level,
+  DE/FR/EN/IT question words mapped to the documents' German terms. Each hit is a verbatim slice of the page.
+  `POST /assistant/search {query}`.
+- `assistant/scrub.py`: session values by exact match (names and their parts, dates in every typed format,
+  lots, addresses), then patterns (dates, AHV, phone, e-mail, insurance/long numbers, addresses, names after a
+  title, lot numbers), exact ages → age band. Coarse context: age band, pharmacy canton, vaccines with dose
+  counts and "about N months ago". Tests: `tests/test_scrub.py` with the five booklets.
+- `assistant/route.py`: rule questions (permission, schedule, co-administration, due, coverage) never leave:
+  they point to the result card. "Why …" and other knowledge questions go to the documents.
+  `POST /assistant/prepare` returns the exact `outgoing_text`, its redactions and an HMAC token;
+  `POST /assistant/ask` accepts only that text, unchanged, and answers with verbatim passages or
+  "I don't know". **No model is wired in** (`summary` is always null, `model: "none"`).
+- Scrubber layers 2 and 3 (`assistant/detect.py`, `assistant/rewrite.py`), off by default:
+  - **Layer 2, local detection model:** `pip install -e '.[pii]'`, `python scripts/fetch_models.py` once, then
+    `ASSISTANT_DETECTOR=gliner uvicorn api.main:app`. GLiNER (`urchade/gliner_multi_pii-v1`, multilingual PII,
+    CPU, ~0.1 s per question, loaded at startup) runs from the local cache only (`local_files_only`). It catches
+    names, streets, towns and employers the session doesn't know → `[NAME]`, `[ADDRESS]`, `[PLACE]`, `[ORG]`.
+  - **Layer 3, local rewrite (stretch):** `ASSISTANT_REWRITER=ollama` (+ `ASSISTANT_OLLAMA_MODEL`, default
+    `llama3.2:3b`). Localhost only; its output goes through layers 1 and 2 again.
+  - **Fail closed:** a configured layer that can't run is reported `unavailable` in `layers`; the preview is shown
+    but no token is issued, so nothing can be sent. Tests: `tests/test_layers.py`.
+- Update check: `python scripts/check_updates.py --pdf D03=new.pdf` (or `--new file.json`, or `--demo`)
+  lists every rule whose cited page changed, whose quote moved or vanished; exit 1 if any.
+
+**Next: local PII detection on top of the scrubber** (`docs/counter-assistant.md` §3.3, layers 2–3):
+1. `assistant/pii_local.py`: GLiNER (PII variant, DE/FR) or Presidio, run locally; its hits become the same
+   placeholders and `redactions` as `scrub.py`. Keep `scrub.py` as layer 1; the model only adds.
+2. Fail closed: model not available → layer 1 + preview only, with a flag the UI shows.
+3. Tests: names and places NOT in the session (spouse, doctor, street) get redacted; layer-1 tests stay green.
+4. Optional layer 3: local ~3B model via Ollama rewrites the question generally; re-run layers 1–2 on its output.
+
 Rules: no patient data in logs or files; don't add a database; the API stays stateless.
