@@ -1,0 +1,16 @@
+booklet_id,page,row,section,date_raw,date_iso,date_precision,date_score,date_alternatives,date_other_readings,vaccine_raw,vaccine_code,product,vaccine_score,source,lot,lot_score,expiry_raw,dose_note,stamp,flags,needs_review,notes
+S07,1,1,other,12.01.2023,2023-01-12,day,1.0,,,"Hepatitis A/B
+Twinrix® Adult
+Ch.-B. AH4626A",HepA+B,Twinrix,0.051,sticker,AH4626A,1.0,,1,stamp,dose_number_noted,True,no date of birth: dates not checked against birth | second reading agrees | lookup: exact
+S07,1,2,other,13/2/23,2023-02-13,day,1.0,,,"Hepatitis A/B
+Twinrix® Adult
+Ch.-B. AH4639B",HepA+B,Twinrix,1.0,sticker,AH4639B,1.0,,2,stamp,dose_number_noted,False,not 13.02.1923 (two-digit year): HepA+B did not exist before 1996-01 | no date of birth: dates not checked against birth | second reading agrees | lookup: exact
+S07,1,3,other,13 Jul 2023,,unreadable,0.0,Jul:0.062,,"Hepatitis A/B
+Twinrix® Adult
+Ch.-B. AH4652C",HepA+B,Twinrix,1.0,sticker,AH4652C,1.0,,3,stamp,dose_number_noted,True,date format not recognised: '13 Jul 2023' | no date of birth: dates not checked against birth | lookup: exact
+S07,2,1,other,13.07.2023,2023-07-13,day,1.0,,,"Typhoid
+Typhim Vi®
+Ch.-B. AH4626A",Typhoid-inj,Typhim Vi,1.0,sticker,AH4626A,1.0,,1,stamp,dose_number_noted,False,no date of birth: dates not checked against birth | second reading agrees | lookup: exact
+S07,2,2,other,13/7/23,2023-07-13,day,1.0,,,"Yellow fever
+Stamaril®
+Ch.-B. AH4626A",YF,Stamaril,0.999,sticker,AH4626A,1.0,,1,stamp,dose_number_noted,False,not 13.07.1923 (two-digit year): YF did not exist before 1937-01 | no date of birth: dates not checked against birth | second reading agrees | lookup: exact | live vaccine

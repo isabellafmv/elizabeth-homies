@@ -5,9 +5,9 @@ dropped: never written to disk or logs. Pick it with READER=hosted.
 """
 from __future__ import annotations
 
-from contracts.models import HistoryEntry
+from contracts.models import BookletRead
 
 
 class HostedReader:
-    def read(self, images: list[bytes]) -> list[HistoryEntry]:
-        raise NotImplementedError("WP3: call the vision model, then reader.normalize")
+    def read(self, images: list[bytes]) -> BookletRead:
+        raise NotImplementedError("WP3: call the vision model, then reader.booklet_map")

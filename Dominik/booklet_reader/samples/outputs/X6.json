@@ -1,0 +1,216 @@
+{
+  "booklet_id": "X6",
+  "language": "fr",
+  "patient": {
+    "last_name": null,
+    "first_name": null,
+    "date_of_birth_raw": null,
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {},
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 1,
+      "section": "other",
+      "date_raw": "11.1.21",
+      "date_iso": "2021-01-11",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Comirnaty(R) EJ6796; 04/2021",
+      "product": "Comirnaty",
+      "vaccine_code": "COVID-19",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 11.01.1921 (two-digit year): COVID-19 did not exist before 2020-12",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "(R",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.586,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "Com",
+              "p": 0.155
+            },
+            {
+              "text": "St",
+              "p": 0.047
+            },
+            {
+              "text": "lot",
+              "p": 0.023
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.586,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.988,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.988,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "none",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 2,
+      "section": "other",
+      "date_raw": "1.2.21",
+      "date_iso": "2021-02-01",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Comirnaty® EJ6788",
+      "product": "Comirnaty",
+      "vaccine_code": "COVID-19",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": ".",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 01.02.1921 (two-digit year): COVID-19 did not exist before 2020-12",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "nat",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.999,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "none",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    }
+  ]
+}

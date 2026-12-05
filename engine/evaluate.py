@@ -448,8 +448,13 @@ def _booster(a: VaccineAnswer, sched: dict, doses: list[HistoryEntry], patient: 
             due.append(add_years(last, band["years"]))
         else:
             # Last dose in childhood: next booster at a fixed age (25).
+            # With a birth date, that birthday is the due date; without one, only "due
+            # already" (age reached) is known.
             calc.append(Text(template="calc_booster_at_age", params={"age": band["at_age"]}))
-            due.append(today if patient.age >= band["at_age"] else None)
+            if patient.birth_date is not None:
+                due.append(add_years(patient.birth_date, band["at_age"]))
+            else:
+                due.append(today if patient.age >= band["at_age"] else None)
 
     if fixed_too_soon:
         a.reasons.append(fixed_too_soon)
@@ -517,11 +522,11 @@ def _injury(a: VaccineAnswer, rules: dict, doses: list[HistoryEntry], patient: P
     if not needed:
         a.reasons.append(Text(template=inj["no_booster"]["reason"]))
         return
-    a.status, a.next_date = "booster_due", today
-    a.reasons.append(Text(template=inj["booster"]["reason"]))
-    # D02 lists the injury booster 'nach ärztlicher Anordnung'; D03 lets pharmacists
-    # give it without an order after complete basic immunisation. Show both, don't pick.
-    a.coverage = "unknown"
-    a.reasons.append(Text(template=inj["coverage"]["reason"]))
-    a.reasons += [Text(template=o["reason"]) for o in inj["coverage"]["options"]]
-    a.citations += citations(rules, inj["coverage"]["citations"])
+    # Booster needed. The sources disagree on whether the pharmacy may give it at OKP
+    # cost (D02 p.4 vs D03 p.4): resolved to the safe side, refer to a doctor, and
+    # tell the pharmacist that D03 says otherwise.
+    ref = inj["refer"]
+    a.status, a.coverage, a.next_date = "doctor_needed", "medical_order", today
+    a.reasons += [Text(template=inj["booster"]["reason"]), Text(template=ref["reason"]),
+                  Text(template=ref["note"])]
+    a.citations += citations(rules, ref["citations"])

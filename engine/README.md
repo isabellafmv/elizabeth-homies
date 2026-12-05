@@ -20,8 +20,9 @@ for women or unknown sex under 55; a stated "yes" always stops), immunodeficienc
 no record, severe reaction to an earlier dose (doctor; asked only when a dose would
 be given), acute illness today (postpone; asked only when a dose would be given). Live vaccine / post-exposure / dT catch-up from
 `National_2027` are covered where they apply (see the comment in `_hard_stops.yaml`).
-Co-administration: three sourced pairs; any other pair of due vaccines is "unknown"
-(never a yes). Returned in `EvaluateResponse.coadministration` and on both cards.
+Co-administration: three sourced pairs; every other pair of the eight (all non-live) gets
+the general rule of D01 p.43 (same visit possible, different sites, check the product
+information); a vaccine outside that list would be "unknown" (never a yes). Returned in `EvaluateResponse.coadministration` and on both cards.
 A booklet entry flagged by the reader (`HistoryEntry.flags`, e.g. wrong page) or read
 below 0.8 confidence counts only once the pharmacist confirmed it.
 
@@ -47,8 +48,9 @@ below 0.8 confidence counts only once the pharmacist confirmed it.
 - `injury:` block (dT only) — tetanus after injury by age today and wound type.
   The official sources contradict each other on coverage: D02 p.4 says "nach
   ärztlicher Anordnung", D03 p.4 allows pharmacists after complete basic
-  immunisation. Coverage is `unknown` and the answer says there is a contradiction
-  in the data and shows both options (no clear answer is given).
+  immunisation. Team decision (2026-12-05): safe side. A needed injury booster gives
+  `doctor_needed` + `medical_order` (refer: wound care and booster at the doctor's),
+  with a note that D03 says otherwise.
 
 ## Follow-up facts (in `PatientFacts`, asked only when a rule needs them)
 `tbe_exposure` (every TBE answer), `pcv_risk_condition`, `men_risk_condition`,
@@ -68,7 +70,7 @@ the start" window was considered and not used: it needs a date no source gives.)
 
 ## Co-administration
 `engine/coadmin.py` returns `EvaluateResponse.coadministration`: sourced pairs from
-`_coadministration.yaml` whose vaccines are both due now. Unlisted pair = no note.
+`_coadministration.yaml` for every pair of vaccines due now: named pair, else general rule (D01 p.43), else "unknown".
 
 ## Known gaps
 - dTpa for regular contacts of infants under 6 months (needs a fact; not paid by OKP).

@@ -15,7 +15,26 @@ def test_health():
 def test_read_booklet_mock():
     r = client.post("/api/read-booklet", files=[("pages", ("p1.jpg", b"fake", "image/jpeg"))])
     assert r.status_code == 200
-    assert r.json()[0]["vaccine"] == "herpes_zoster"
+    assert r.json()["entries"][0]["vaccine"] == "herpes_zoster"
+    assert r.json()["person"] is None
+
+
+def test_read_booklet_samples_returns_person_and_entries(monkeypatch):
+    monkeypatch.setenv("READER", "samples")
+    monkeypatch.setenv("READER_SAMPLE", "B2")
+    body = client.post("/api/read-booklet", files=[("pages", ("p1.jpg", b"fake", "image/jpeg"))]).json()
+    assert body["person"]["birth_date"] == "1959-08-02"
+    assert "last_name" not in body["person"] and "canton" not in body["person"]
+    assert any("wrong_page" in e["flags"] for e in body["entries"])
+
+
+def test_read_booklet_failure_is_an_error_without_patient_data(monkeypatch):
+    class Broken:
+        def read(self, images):
+            raise RuntimeError("Ollama down: Pierre-Alain Rochat")
+    monkeypatch.setattr("api.main.get_reader", lambda: Broken())
+    r = client.post("/api/read-booklet", files=[("pages", ("p1.jpg", b"fake", "image/jpeg"))])
+    assert r.status_code == 502 and r.json() == {"detail": "read_failed"}
 
 
 def test_responses_are_never_cached():

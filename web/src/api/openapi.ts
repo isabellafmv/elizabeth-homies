@@ -49,8 +49,10 @@ export interface paths {
         put?: never;
         /**
          * Read Booklet
-         * @description WP3: booklet photos in, history out. Images stay in memory and are dropped
-         *     when the request ends; the pharmacist confirms low-confidence rows in the UI.
+         * @description WP3: booklet photos in (upload order, personal-data spread first), birth date,
+         *     sex and history out. Images stay in memory and are dropped when the request ends;
+         *     the pharmacist confirms flagged and low-confidence rows in the UI.
+         *     A failed read is an error, never a partial result: the UI asks to enter by hand.
          */
         post: operations["read_booklet_api_read_booklet_post"];
         delete?: never;
@@ -142,11 +144,47 @@ export interface components {
              * @default none
              */
             model?: string;
+            summary_note?: components["schemas"]["Text"] | null;
         };
         /** Body_read_booklet_api_read_booklet_post */
         Body_read_booklet_api_read_booklet_post: {
             /** Pages */
             pages: string[];
+        };
+        /**
+         * BookletPerson
+         * @description The booklet's personal-data page, minimised to what the rules need.
+         *     Never name, address, allergies or canton (the pharmacy's canton counts).
+         */
+        BookletPerson: {
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Sex */
+            sex?: ("f" | "m") | null;
+            /**
+             * Confidence
+             * @default 0
+             */
+            confidence?: number;
+            /** Raw Text */
+            raw_text?: string | null;
+            /**
+             * Flags
+             * @default []
+             */
+            flags?: string[];
+        };
+        /**
+         * BookletRead
+         * @description POST /read-booklet: the personal data (if found) plus one entry per vaccination row.
+         */
+        BookletRead: {
+            person?: components["schemas"]["BookletPerson"] | null;
+            /**
+             * Entries
+             * @default []
+             */
+            entries?: components["schemas"]["HistoryEntry"][];
         };
         /** CantonResult */
         CantonResult: {
@@ -497,6 +535,11 @@ export interface components {
             layers?: components["schemas"]["LayerOut"][];
             /** Token */
             token?: string | null;
+            /**
+             * Coadministration
+             * @default []
+             */
+            coadministration?: components["schemas"]["CoadminNote"][];
         };
         /** RedactionOut */
         RedactionOut: {
@@ -686,7 +729,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HistoryEntry"][];
+                    "application/json": components["schemas"]["BookletRead"];
                 };
             };
             /** @description Validation Error */

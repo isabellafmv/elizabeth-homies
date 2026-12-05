@@ -47,9 +47,10 @@ For the pharmacist's extra questions at the counter.
    "When is dose 2?", "May I give it here?" → answered by the engine (schedule,
    co-administration, canton), with sources. Only knowledge questions ("Why is RSV
    not covered?") go to the model.
-2. **The app writes the patient context, coarsened.** Built from session facts, never
-   typed: age band (e.g. 65–69), relative times ("dose 1 about 2 months ago"),
-   vaccines, pharmacy canton. Never name, birthdate, address, exact dates, lot numbers.
+2. **No patient context is sent.** An earlier version added a coarse context line (age band,
+   canton, dose counts) to the outgoing text. It is gone: the outgoing text is only the scrubbed
+   question line, so the preview shows exactly what leaves. (`scrub.coarse_context` remains,
+   unused, should a local model ever need it.)
 3. **Scrub the typed question locally, before sending:**
    - exact match on the session's known values (name and birthdate from the booklet's
      first page, dates and lot numbers from the history) → `[NAME]`, `[DATE]`, `[LOT]`;
@@ -70,16 +71,57 @@ For the pharmacist's extra questions at the counter.
 4. **Preview:** the UI shows "This is what leaves the pharmacy" (the exact outgoing
    text) with a Send button. Nothing is sent without it.
 5. **Answer only from retrieved passages, with citations.** No passage found → "I don't
-   know, check the product information". Never answers "may I vaccinate"; points to
-   the result card instead. Model: zero-retention API (CH/EU) or a local model. No
-   logs of questions or answers.
+   know, check the product information". Never answers "may I vaccinate";
+   points to the result card instead. The verbatim passages ARE the answer.
+   **Same-visit questions are answered by the rules right away** (`prepare`, nothing is sent):
+   two or more vaccines named ("Grippe mit Covid", "flu and covid", "les deux") → one
+   `CoadminNote` per pair from `engine/rules/_coadministration.yaml`: a pair a source names, else
+   the general rule for non-live vaccines (D01 p.43), else `unknown` ("I don't know, check the
+   product information"). None named ("Was kann ich zusammen impfen?") → the pairs a source
+   names, plus a line that the general rule covers the rest.
+6. **Generate step (optional, `ASSISTANT_LLM=openrouter`, `assistant/llm.py: research`).** After Send,
+   a model looks for the answer in the documents, in at most **3 rounds** (3 model calls):
+   - Round 1: the question + the passages BM25 found for it (possibly none). The model answers
+     with citations, replies `NO_ANSWER`, or asks `SEARCH: <German terms>`. The search runs
+     locally (BM25); only the new passages go back, numbered on (`[P4]`, ...). In round 3 it
+     may no longer search. If it answers, the answer is shown with **exactly the passages it
+     cites**, renumbered `[P1]..`; otherwise all passages found are shown (or "I don't know").
+   - **Sent:** the scrubbed question line of the signed outgoing text + public passages as
+     `[P1]..[Pn]` + the model's own search requests, a fixed system prompt, `temperature: 0`,
+     no streaming, at most 8 s per call and **18 s for all rounds together** (`llm.BUDGET_S`;
+     a call is cut off at its limit, and a round is not started with under 3 s left), so
+     `/ask` answers within 30 s,
+     `provider: {zdr: true, data_collection: "deny", only: ["mistral"], allow_fallbacks: false}`.
+     **Not sent:** PatientFacts, history, session values, names, dates, the context line.
+   - **Prompt:** answer only from the passages; cite every sentence; at most 3 sentences; the
+     question's language; never whether this patient should/may/can be vaccinated, when, or
+     whether it's covered; search with `SEARCH:` while allowed, otherwise exactly `NO_ANSWER`.
+   - **Validated deterministically** (`assistant/service.py: validate_summary`): dropped on
+     `NO_ANSWER`, empty, a sentence without a citation, a citation id not sent, more than 3
+     sentences, wording the router reads as a rule answer (permission, schedule, due, coverage,
+     co-administration), or a sentence its cited passages don't support (`grounded()`): every
+     number, also as a word ("zwei" = 2), must occur in the cited passages, and a German
+     sentence must share at least 60 % of its content words with them.
+   - **Language:** the model answers in German, the documents' language, so the check above
+     can compare words. For a question in French, English or Italian a second call
+     (`llm.translate`) gets ONLY the checked German summary and translates it; the translation is
+     shown only if it has the same sentences, citations and numbers and no rule wording
+     (`service.translation_matches`), else the German is shown with `assistant_summary_in_german`.
+   - **Question catalogue** (`tests/assistant_eval.yaml`, a third unanswerable on purpose):
+     routing checked offline (`tests/test_assistant_eval.py`); with a key,
+     `python scripts/eval_assistant.py` fails if the model shows an answer to a question
+     the documents don't answer. A failed call (timeout, HTTP error, bad host, no key) shows "summary
+     unavailable"; the passages are shown either way.
+   - **Where it runs:** OpenRouter, ZDR enforced on every request. `openrouter.ai` (default) may
+     route outside Europe; production sets `OPENROUTER_BASE_URL=https://eu.openrouter.ai/api/v1`
+     (in-region EU/EEA, UK, CH; Business plan). No other host is accepted. No logs on our side.
 
 ## 4. API (proposal, WP2)
 - `POST /assistant/search {query}` → passages `{doc_id, page, quote, version}`.
 - `POST /assistant/prepare {question, facts}` → `{route: "rules"|"model", outgoing_text, redactions[]}`
   (scrub + coarsen; nothing sent yet).
-- `POST /assistant/ask {outgoing_text}` → `{answer, summary?, citations[]}`.
-  Only accepts text produced by `/prepare`. Stateless; nothing stored.
+- `POST /assistant/ask {outgoing_text, token}` → `{answer, citations[], summary?, model, summary_note?}`.
+  Only accepts text produced by `/prepare`. Stateless; nothing stored. (All paths are served under `/api`.)
 
 ## Hackathon scope
 Must: search panel with passages (1), routing (3.1), coarse context (3.2), exact-match

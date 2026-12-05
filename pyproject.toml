@@ -18,6 +18,8 @@ dev = ["pytest>=8", "httpx>=0.27"]
 data = ["pymupdf4llm>=0.0.17"]
 # Layer 2 of the assistant's scrubber: local personal-data detection (docs/counter-assistant.md)
 pii = ["gliner>=0.2", "sentencepiece>=0.2", "tiktoken>=0.7", "protobuf>=4"]
+# READER=local: Dominik's booklet reader (Dominik/booklet_reader/requirements.txt); also needs Ollama
+reader-local = ["opencv-python-headless>=4", "numpy>=2", "httpx>=0.27", "pymupdf>=1.24"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

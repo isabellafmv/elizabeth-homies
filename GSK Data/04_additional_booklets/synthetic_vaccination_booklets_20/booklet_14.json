@@ -1,0 +1,48 @@
+{
+  "id": "booklet_14",
+  "person_name": "Omar Benali",
+  "date_of_birth": "1990-04-06",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "Hepatitis B",
+      "brand": "Engerix-B 20",
+      "lot_number": "P5123A",
+      "date": "2018-03-12",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis B",
+      "brand": "Engerix-B 20",
+      "lot_number": "P5136B",
+      "date": "2018-04-12",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis B",
+      "brand": "Engerix-B 20",
+      "lot_number": "P5149C",
+      "date": "2018-09-12",
+      "dose": "3",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "M-M-RvaxPro",
+      "lot_number": "P5123A",
+      "date": "2019-02-11",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "M-M-RvaxPro",
+      "lot_number": "P5136B",
+      "date": "2019-03-18",
+      "dose": "2",
+      "legibility": "clear"
+    }
+  ]
+}

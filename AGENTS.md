@@ -44,7 +44,7 @@ verbatim source passage. Full plan: `context/` (if present) and the README.
 The seams between packages: WP1 `engine.evaluate.evaluate_vaccine()` (medical +
 OKP, never looks at the canton) and WP2 `cantons.lookup.permission()` meet only in
 `api/service.py` (which also adds co-administration across vaccines). WP3 produces
-`list[HistoryEntry]`. WP4 only calls `web/src/api/client.ts`; its types come from the
+`BookletRead` (birth date, sex, `list[HistoryEntry]`; `READER=mock|samples|local`). WP4 only calls `web/src/api/client.ts`; its types come from the
 generated `web/src/api/openapi.ts` (`npm run gen:types`), never written by hand.
 
 Engine rules: `schedule.type` picks a handler in `engine/evaluate.py` (`series`, `seasonal`,

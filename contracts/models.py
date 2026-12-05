@@ -63,6 +63,24 @@ class HistoryEntry(BaseModel):
     flags: list[str] = []
 
 
+class BookletPerson(BaseModel):
+    """The booklet's personal-data page, minimised to what the rules need.
+    Never name, address, allergies or canton (the pharmacy's canton counts)."""
+    birth_date: dt.date | None = None   # None = not found, or not read to the day
+    sex: Literal["f", "m"] | None = None
+    confidence: float = Field(default=0.0, ge=0, le=1)  # lowest of birth date and sex
+    raw_text: str | None = None         # birth date as written
+    # "needs_review" = the reader doubts a field. Like a booklet entry, the person
+    # pre-fills the form only without flags and with confidence >= MIN_READ_CONFIDENCE.
+    flags: list[str] = []
+
+
+class BookletRead(BaseModel):
+    """POST /read-booklet: the personal data (if found) plus one entry per vaccination row."""
+    person: BookletPerson | None = None
+    entries: list[HistoryEntry] = []
+
+
 class PatientFacts(BaseModel):
     """Everything the rules may use. Nothing here is persisted."""
     age: int | None = Field(default=None, ge=0, le=130)   # manual entry; birth_date wins when given

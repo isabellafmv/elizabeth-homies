@@ -1,10 +1,10 @@
 // The only place the web app talks to the backend. Nothing is cached or stored:
 // no localStorage, no cookies with patient data.
 import type { DemoId } from '../demo'
-import type { BookletRead } from '../lib/person'
 import { mockAsk, mockPrepare, mockSearch } from './assistantMock'
 import type {
-  AskResponse, EvaluateRequest, EvaluateResponse, HistoryEntry, PrepareRequest, PrepareResponse, SearchResponse,
+  AskResponse, BookletPerson, BookletRead, EvaluateRequest, EvaluateResponse, HistoryEntry, PrepareRequest,
+  PrepareResponse, SearchResponse,
 } from './contracts'
 import { mockEvaluate } from './mock'
 
@@ -24,14 +24,15 @@ export async function evaluate(req: EvaluateRequest, demo: DemoId | null = null)
   return r.json()
 }
 
-/** Today the API returns a bare list; the proposed shape adds the person (lib/person.ts). Both work. */
-export async function readBooklet(pages: File[]): Promise<BookletRead> {
+/** Photos in upload order (personal-data spread first) -> birth date, sex and booklet rows.
+ *  The local reader takes about 20-60 s per photo. A failed read throws: never a partial result. */
+export async function readBooklet(pages: File[]): Promise<{ person: BookletPerson | null; entries: HistoryEntry[] }> {
   const form = new FormData()
   pages.forEach((p) => form.append('pages', p))
   const r = await fetch('/api/read-booklet', { method: 'POST', body: form })
   if (!r.ok) throw new Error(`read-booklet failed: ${r.status}`)
-  const body: HistoryEntry[] | BookletRead = await r.json()
-  return Array.isArray(body) ? { person: null, entries: body } : body
+  const body: BookletRead = await r.json()
+  return { person: body.person ?? null, entries: body.entries ?? [] }
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {

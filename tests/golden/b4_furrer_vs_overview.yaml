@@ -1,0 +1,39 @@
+description: Booklet B4 (Furrer, born 23.01.1981, m, VS, 45). dTpa-IPV 14.09.2006 at 25 -> 20 years -> booster due since 14.09.2026 (the 1996 year-only dT entry confirmed). TBE only 2 doses (2020) -> third dose missing -> catch-up if exposed. ACWY 2005 (travel) does not matter at 45 without risk.
+source: B4_Furrer_p1-2.jpg, B4_Furrer_p3-4.jpg; D01 p.14-15, p.22
+request:
+  profile: {canton: VS}
+  facts:
+    birth_date: "1981-01-23"
+    sex: m
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    previous_severe_reaction: "no"
+    acute_illness_today: "no"
+    recent_injury: "no"
+    chronic_illness: "no"
+    tbe_exposure: "yes"
+    history:
+      - {vaccine: dtp, product: DiTePer Polio, date: "1981-04-03", confidence: 0.9}
+      - {vaccine: dtp, product: DiTePer Polio, date: "1981-06-08", confidence: 0.9}
+      - {vaccine: dtp, product: DiTePer Polio, date: "1981-08-10", confidence: 0.9}
+      - {vaccine: dtp, product: DiTe Polio, date: "1986-05-02", confidence: 0.9}
+      - {vaccine: dtp, raw_text: "1996 dT", date: null, confirmed: true}
+      - {vaccine: dtp, product: Boostrix Polio, date: "2006-09-14", confidence: 0.98, vaccine_code: dTpa-IPV}
+      - {vaccine: tbe, product: Encepur N, date: "2020-04-02", confidence: 0.98}
+      - {vaccine: tbe, product: Encepur N, date: "2020-05-04", confidence: 0.98}
+      - {vaccine: meningococcal, product: Mencevax ACWY, date: "2005-06-22", confidence: 0.9}
+      - {vaccine: covid19, product: Spikevax, date: "2021-05-29", confidence: 0.9}
+      - {vaccine: covid19, product: Spikevax, date: "2021-06-26", confidence: 0.9}
+expect:
+  dtp:
+    status: booster_due
+    next_date: "2026-12-05"
+    coverage: covered
+    canton.permission: allowed
+    may_vaccinate_here: true
+    calculation: {contains: {template: calc_next_date, params: {date: "2026-09-14"}}}
+  tbe: {status: catch_up, coverage: covered, may_vaccinate_here: true}
+  meningococcal: {status: not_due}
+  covid19: {status: not_due}
+  influenza: {status: due, coverage: not_covered}

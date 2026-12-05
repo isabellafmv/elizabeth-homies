@@ -82,7 +82,7 @@ def test_rule_question_never_leaves_the_pharmacy():
     assert r["message"]["template"] == "assistant_rules_permission"
 
 
-def test_prepare_scrubs_and_coarsens():
+def test_prepare_scrubs_and_sends_no_context():
     r = client.post("/api/assistant/prepare", json={
         "question": "Herr Rochat, geb. 02.08.1959, Td-pur Lot 4402312C: warum ist RSV nicht gedeckt?",
         "canton": "NE", "facts": ROCHAT,
@@ -92,7 +92,9 @@ def test_prepare_scrubs_and_coarsens():
     assert r["route"] == "model" and r["token"]
     for secret in ("Rochat", "1959", "4402312C", "2026-10-15", "15.10.2026", "Shingrix", "67"):
         assert secret not in out, out
-    assert "age 65–69" in out and "pharmacy canton NE" in out
+    # The preview is exactly what leaves: the scrubbed question line, no coarse context.
+    assert out.startswith("Question: ") and "\n" not in out
+    assert "Context" not in out and "65–69" not in out and "NE" not in out
     assert {x["kind"] for x in r["redactions"]} >= {"NAME", "DATE", "LOT"}
     for x in r["redactions"]:
         assert out[x["start"]:x["end"]].startswith("[")

@@ -9,6 +9,7 @@ import type { EvaluateRequest, EvaluateResponse, HistoryEntry, PatientFacts, Vac
 import { AssistantPanel } from './components/AssistantPanel'
 import { BookletScreen, QuestionScreen } from './components/FlowScreens'
 import { Header } from './components/Header'
+import { PatientSheet } from './components/PatientSheet'
 import { PatientScreen, ResultsScreen } from './components/ResultScreens'
 import { EntryScreen, SetupScreen, StartScreen } from './components/StartScreens'
 import { DEMO_CASES, needsConfirmation, type DemoCase, type Sex } from './demo'
@@ -51,28 +52,35 @@ function demoStart(c: DemoCase, skip: boolean): { session: Session; screen: Scre
 // Rehearsal shortcuts: ?case=gsk|rochat|morand starts a demo case; &skip=1 confirms
 // every booklet entry and answers every question "no" (screenshots, tests).
 // ?canton=NE&case=manual&age=62&sex=f&want=herpes_zoster,rsv fills the entry form. &lang= sets the language.
-function fromUrl(): { lang: Lang; canton: string | null; screen: Screen; session: Session } {
+// &sheet=1 (with skip=1) opens the patient sheet; &branch= sets the pharmacy branch name printed on it.
+function fromUrl(): { lang: Lang; canton: string | null; branch: string; screen: Screen; session: Session } {
   const params = new URLSearchParams(location.search)
+  const branch = params.get('branch') ?? ''
+  const autoSheet = params.get('sheet') === '1'
   const lang = LANGS.find((l) => l === params.get('lang'))
   const canton = CANTONS.find((c) => c === params.get('canton')) ?? null
   const skip = params.get('skip') === '1'
   const demo = DEMO_CASES.find((c) => c.id === params.get('case'))
-  if (demo) return { lang: lang ?? demo.lang, canton: demo.canton, ...demoStart(demo, skip) }
+  if (demo) {
+    const start = demoStart(demo, skip)
+    return { lang: lang ?? demo.lang, canton: demo.canton, branch, screen: start.screen, session: { ...start.session, autoSheet } }
+  }
   if (params.get('case') === 'manual' && canton) {
     const sex = (['f', 'm'].includes(params.get('sex') ?? '') ? params.get('sex') : 'x') as Sex
     const vaccines = (params.get('want') ?? '').split(',').filter((v): v is Vaccine => VACCINES.includes(v as Vaccine))
     return {
-      lang: lang ?? 'de', canton, screen: 'entry',
-      session: { ...freshSession(), manual: true, autoNo: skip, entry: { age: params.get('age') ?? '', sex, vaccines, error: false }, ...restartTimer() },
+      lang: lang ?? 'de', canton, branch, screen: 'entry',
+      session: { ...freshSession(), manual: true, autoNo: skip, autoSheet, entry: { age: params.get('age') ?? '', sex, vaccines, error: false }, ...restartTimer() },
     }
   }
-  return { lang: lang ?? 'de', canton, screen: canton ? 'start' : 'setup', session: freshSession() }
+  return { lang: lang ?? 'de', canton, branch, screen: canton ? 'start' : 'setup', session: freshSession() }
 }
 
 export default function App() {
   const [boot] = useState(fromUrl)
   const [lang, setLang] = useState<Lang>(boot.lang)
   const [canton, setCanton] = useState<string | null>(boot.canton)
+  const [branch, setBranch] = useState(boot.branch) // pharmacy data, per session like the canton
   const [screen, setScreen] = useState<Screen>(boot.screen)
   const [s, setS] = useState<Session>(boot.session)
   const [res, setRes] = useState<{ key: string; data: EvaluateResponse } | null>(null)
@@ -109,7 +117,7 @@ export default function App() {
     return { profile: { canton, language: lang }, facts, vaccines: s.entry.vaccines.length ? s.entry.vaccines : null, today: TODAY }
   }, [canton, lang, s.facts, s.entry, s.rows, s.person])
 
-  const active = screen === 'questions' || screen === 'results' || screen === 'patient'
+  const active = screen === 'questions' || screen === 'results' || screen === 'patient' || screen === 'sheet'
   // The language never changes the answer, so it isn't part of the key.
   const reqKey = active && request ? JSON.stringify({ ...request, profile: { canton } }) : null
 
@@ -128,7 +136,7 @@ export default function App() {
           if (s.autoNo) answer(next, 'no')
           else if (screenRef.current !== 'questions') setScreen('questions')
         } else if (screenRef.current === 'questions') {
-          setScreen('results')
+          setScreen(s.autoSheet ? 'sheet' : 'results')
           setS((prev) => ({ ...prev, timerStop: prev.timerStop ?? performance.now() }))
         }
       })
@@ -136,7 +144,7 @@ export default function App() {
     return () => { cancelled = true }
     // request is fully described by reqKey
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reqKey, s.demo, s.autoNo, answer])
+  }, [reqKey, s.demo, s.autoNo, s.autoSheet, answer])
 
   const fresh = res && res.key === reqKey ? res.data : null
 
@@ -206,7 +214,7 @@ export default function App() {
 
   let body: ReactNode
   if (screen === 'setup') {
-    body = <SetupScreen T={T} canton={canton} onCanton={(c) => { setCanton(c); setScreen('start') }} />
+    body = <SetupScreen T={T} canton={canton} branch={branch} onBranch={setBranch} onCanton={(c) => { setCanton(c); setScreen('start') }} />
   } else if (screen === 'start') {
     body = <StartScreen T={T} onManual={startManual} onDemo={startDemo} />
   } else if (screen === 'entry') {
@@ -218,10 +226,14 @@ export default function App() {
     body = <QuestionScreen T={T} fact={fresh?.next_questions[0] ?? null} number={s.answered.length + 1} onAnswer={answer} />
   } else if (screen === 'patient' && patientAnswer) {
     body = <PatientScreen T={T} answer={patientAnswer} onBack={() => setScreen('results')} />
+  } else if (screen === 'sheet' && fresh && canton) {
+    body = <PatientSheet lang={lang} res={fresh} session={s} canton={canton} branch={branch}
+      onBack={() => { patch({ autoSheet: false }); setScreen('results') }} />
   } else if (fresh) {
     body = <ResultsScreen T={T} res={fresh} session={s}
       hasPatientText={(a) => Boolean(a.reasons?.[0] && hasTemplate(lang, `pt_${a.reasons[0].template}`))}
       onPatient={(v) => { patch({ patient: v }); setScreen('patient') }}
+      onSheet={() => setScreen('sheet')}
       onChangeAnswer={changeAnswer}
       onChangeBooklet={canEditBooklet ? () => { patch(restartTimer()); setScreen('booklet') } : null}
       onChangeEntry={s.manual ? () => { patch(restartTimer()); setScreen('entry') } : null} />

@@ -1,0 +1,196 @@
+{
+  "booklets": 20,
+  "entries": 113,
+  "cutoff_date": "2026-12-05",
+  "hard_booklets": [
+    "booklet_03",
+    "booklet_06",
+    "booklet_09",
+    "booklet_12",
+    "booklet_15",
+    "booklet_18"
+  ],
+  "validation": "Visual comparison of all images against intended annotations, supported by OCR lot checks; dates and selected dose intervals checked programmatically. Legibility labels are subjective.",
+  "images": [
+    {
+      "id": "booklet_01",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "b57610febf2c385da764082525e19b977d6d7d9f655500778090b00716fb8579",
+      "entries": 2
+    },
+    {
+      "id": "booklet_02",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "75026380bcf877f246c4172b9fd5fc8f581570829db61375d00b4f4484800c04",
+      "entries": 8
+    },
+    {
+      "id": "booklet_03",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "b6638498c8818da93274cc2e65a8886206a6f36a13ababb1605ea18eadf9bf6d",
+      "entries": 4
+    },
+    {
+      "id": "booklet_04",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "c36560fae015d2d77855565cf92b075e2bc731ab0253fbcb140be024d8c2ab4a",
+      "entries": 15
+    },
+    {
+      "id": "booklet_05",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "0f23f08b76f67960b92044c3c61f8c43011d0d26254f112634d4495cbac3f607",
+      "entries": 3
+    },
+    {
+      "id": "booklet_06",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "e8cd9c20695c6008d53b77b8ac0a98d4b2548c431fd57a6f694575e5d165de10",
+      "entries": 6
+    },
+    {
+      "id": "booklet_07",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "2d4fbf63d8fe2bbece25db177b326533adb5cb1f8d091d65405c09ea2cb85667",
+      "entries": 5
+    },
+    {
+      "id": "booklet_08",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "67db5c025e74973022669a09f2f41c95c554e6c3d8ad6169ed1ab8df84b1f030",
+      "entries": 4
+    },
+    {
+      "id": "booklet_09",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "9abe2de4f2e9dbfd9aa038235d574c693c6408d7fc666e210f94d4e834285cc2",
+      "entries": 5
+    },
+    {
+      "id": "booklet_10",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "a208f8a11be1dc66b38ac2281ae662e49c1df866af41bc8ccf44572e8acf1b70",
+      "entries": 4
+    },
+    {
+      "id": "booklet_11",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "916435f4bf53cd12c8363ee4edf5b7e6d767494a66d9aaf347a3b70f463b9be1",
+      "entries": 5
+    },
+    {
+      "id": "booklet_12",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "f88443e5033b8a2608e956aafe32abf685dac6867934c4b2f076c12a9b01c24c",
+      "entries": 7
+    },
+    {
+      "id": "booklet_13",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "11555a1f45b8e11085df7b6cb0acc39fbaf24f4e814496540a87bd2d39c0e2eb",
+      "entries": 6
+    },
+    {
+      "id": "booklet_14",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "dee4a7fa18054762305f9941a02d4ee38a140ecadae6457b81ffb0002d8f23a3",
+      "entries": 5
+    },
+    {
+      "id": "booklet_15",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "42bce1481ea0727b71ff151bdca9b796895077e30c641c7aaf188f91b0248192",
+      "entries": 5
+    },
+    {
+      "id": "booklet_16",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "1dd752b184a82b0d4eb18e13ac03189e32af67a267807aea341ee245f390bc53",
+      "entries": 7
+    },
+    {
+      "id": "booklet_17",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "2e4ad316e9d26d32e384500c57025fff9002afc0eafb47e01585ad52393a049f",
+      "entries": 4
+    },
+    {
+      "id": "booklet_18",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "3c2a9adccbf73c5124e00b8de9f7c15b6d120d4ffd0b7ecc76e04402dd1e2cf0",
+      "entries": 7
+    },
+    {
+      "id": "booklet_19",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "fb7432078ede9703393f4675821ca264b43722ce98d128e22e93dc275da8502b",
+      "entries": 4
+    },
+    {
+      "id": "booklet_20",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "5311788aac628adaf00baeb5c3eb3aa6b10f8ba13906821fa45306ee6a399478",
+      "entries": 7
+    }
+  ]
+}

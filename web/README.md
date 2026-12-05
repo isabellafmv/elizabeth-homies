@@ -10,12 +10,13 @@ npm run dev         # real API via the /api proxy (start `uvicorn api.main:app -
 npm run build       # web/dist; `uvicorn api.main:app` then serves it at / (one process)
 npm run gen:types   # src/api/openapi.ts from the API schema (venv active; no running server needed)
 npm run check:i18n  # every template in DE, FR, EN and IT
+npm test            # unit tests (tests/*.test.ts, Node's own runner): the calendar/QR builder
 npm run build && npm run lint
 ```
 
 ## The flow
 
-Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo case → booklet check → questions → result → patient "Why?".
+Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo case → booklet check → questions → result → patient "Why?" / patient sheet.
 
 | Step | What happens |
 |---|---|
@@ -24,7 +25,8 @@ Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo 
 | Result | One card per vaccine, sorted red → green → amber → grey. Grey ones the patient didn't ask for are folded away. A hard stop shows once as a referral banner with its source. |
 | Show calculation | The `calculation` steps, then every citation as a verbatim quote with document, page, title and version. |
 | Your answers | Change any answer on the result page: one click, new answer, timer restarts (the jury's "change one fact"). |
-| Patient "Why?" | Plain-language text `pt_<reason template>`, a calendar file (.ics) for the next dose. |
+| Patient "Why?" | Plain-language text `pt_<reason template>`, a calendar file (.ics) and a calendar QR for the next dose. |
+| Patient sheet | "Patient sheet" on the result page: see the section below. |
 
 **Traffic light** (`src/lib/light.ts`, the only place it's decided):
 
@@ -37,38 +39,37 @@ Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo 
 
 ## Booklet reader output (input to the confirm screen, step 5)
 
-`POST /read-booklet` (multipart, field `pages`, one file per photo, personal-data page first)
-returns a JSON **list of `HistoryEntry`**, one per vaccination row found. Shape is
-`contracts/models.py` (mirrored in `src/api/contracts.ts`):
+`POST /read-booklet` (multipart, field `pages`, one file per photo or a PDF scan, personal-data
+spread first) returns `BookletRead` = `{person, entries}` (`contracts/models.py`, generated into
+`src/api/openapi.ts`; example `contracts/examples/booklet_read.json`). Which reader answers is
+`READER` on the API (`reader/README.md`): `mock`, `samples` (Dominik's recorded reads) or `local`
+(live vision model, about 20–60 s per photo). A failed read is HTTP 502: the UI shows
+`booklet_read_error` and the pharmacist enters by hand.
+
+**`entries[]`: `HistoryEntry`**, one per vaccination row of one of the eight vaccines:
 
 | Field | Type | Meaning for the UI |
 |---|---|---|
-| `vaccine` | `"influenza" \| "covid19" \| "tbe" \| "herpes_zoster" \| "dtp" \| "pneumococcal" \| "meningococcal" \| "rsv" \| null` | `null` = not identified, or not one of the 8 case vaccines |
-| `product` | string \| null | Brand / text as read (e.g. "Boostrix"). Evidence only, never recommend it |
-| `date` | `YYYY-MM-DD` \| null | `null` = unreadable or only month/year known: ask the pharmacist |
+| `vaccine` | `"influenza" \| "covid19" \| "tbe" \| "herpes_zoster" \| "dtp" \| "pneumococcal" \| "meningococcal" \| "rsv" \| null` | `null` = not identified |
+| `product` | string \| null | Brand as read (e.g. "Boostrix"). Evidence only, never recommend it |
+| `date` | `YYYY-MM-DD` \| null | `null` = unreadable or only month/year known |
 | `dose_no` | int \| null | From notes like "1/2", "1re dose", "2." |
 | `origin` | `"booklet" \| "stated"` | `stated` = pharmacist typed it in from what the patient said |
-| `confidence` | 0–1 | Lowest field score of the row (date and vaccine). **< 0.8 and not confirmed → engine returns `info_missing`**: highlight the row |
-| `confirmed` | bool | Set to `true` when the pharmacist confirms or corrects the row |
-| `raw_text` | string \| null | What the reader saw, e.g. `"14.5.84 \| Td"`: show it next to the parsed values |
+| `confidence` | 0–1 | Lowest of the date and vaccine scores |
+| `confirmed` | bool | Set to `true` when the pharmacist confirms the row |
+| `raw_text` | string \| null | What the reader saw, `"<date> \| <vaccine>"`: shown next to the parsed values |
+| `vaccine_code` | string \| null | Exact type (`dT`, `dTpa`, `PCV13`, `PPV23` …) where a rule needs it |
+| `flags` | list | Why the row waits for the pharmacist; one chip each (`booklet_flag_<flag>`): `illegible, possibly_skipped, implausible_date, unknown_product, wrong_page, patient_reported, copied_entry, year_only, needs_review` |
 
-### Proposed extension (WP3 → WP4, not in `contracts/models.py` yet: agree first)
+A row needs a decision (`demo.ts: needsConfirmation`, same rule as `engine/facts.py: usable`) when
+`vaccine` or `date` is null, `confidence < 0.8`, or it has any flag.
 
-The local reader (`Dominik/booklet_reader/`, moving to `reader/adapters/local.py`) already
-produces more per row and per patient. Useful for the confirm screen and the engine:
+**`person`: `BookletPerson` \| null** — `birth_date`, `sex` (`f`/`m`/null), `confidence`, `raw_text`,
+`flags`. Pre-fills age and sex only when certain (no flags, confidence ≥ 0.8) and only empty fields
+(`lib/person.ts`). Never name or address.
 
-| Field | Type | Why |
-|---|---|---|
-| `page`, `row` | int | Which booklet page/row, so the UI can show the photo crop next to the values |
-| `vaccine_code` | string | Exact type, e.g. `PPV23` vs `PCV13`, `dT` vs `dTpa-IPV`, `MenB` vs `MenACWY`: the pneumococcal, pertussis and meningococcal rules need it. List: `Dominik/booklet_reader/lookup/vaccine_codes.csv` |
-| `date_raw`, `date_precision` | string, `day\|month\|year\|unreadable` | Show "1977 (year only)" instead of an empty date |
-| `field_confidence` | `{date, vaccine, lot, …: {score, needs_review, alternatives:[{text,p}], notes[]}}` | Highlight the uncertain **field**, not the whole row; `alternatives` lets the pharmacist pick "2" or "7" with one tap |
-| `flags` | list: `illegible, year_only, patient_reported, copied_entry, no_stamp, section_mismatch, dose_number_noted, unknown_product, possibly_skipped, implausible_date` | One short warning chip per flag (template ids, DE/FR) |
-| `lot`, `expiry` | string \| null | Shown for checking only; `expiry` is the sticker's EXP, **not** the vaccination date |
-
-Plus once per booklet, a `patient` block: `date_of_birth`, `age` (computed for 05.12.2026),
-`sex` (`f\|m\|unknown`), `canton_hint` (from the address; only a hint, the pharmacy's
-canton is what counts), each with the same `field_confidence`. `age` fills `PatientFacts.age`.
+Still open (WP3 → WP4): per-field confidence and one-tap `alternatives` ("2" or "7"), the photo crop
+next to each row (`page`, `row`, `photo`). The reader has them; the contract does not carry them yet.
 
 ## Files
 
@@ -82,6 +83,8 @@ canton is what counts), each with the same `field_confidence`. `age` fills `Pati
 | `src/api/mock.ts`, `src/api/fixtureKey.ts` | Mock mode: looks answers up in `src/api/fixtures/*.json`, recorded from the real engine by `scripts/dump_demo_fixtures.py`. Anything not recorded gets no verdict. Fixtures are bundled only in mock builds. |
 | `src/demo_cases.json`, `src/demo.ts` | The three demo cases (GSK example, B2 Rochat, B5 Morand); the JSON is shared with the fixture recorder |
 | `src/lib/light.ts` | Engine answer → traffic light |
+| `src/components/PatientSheet.tsx`, `src/components/QrCode.tsx` | Patient sheet (print / PDF) and the QR (SVG from `uqr`) |
+| `src/lib/ics.ts`, `src/lib/reminder.ts` | Calendar event for the next dose: .ics file and QR text; tests in `tests/ics.test.ts` |
 | `src/i18n/{de,fr,en,it}.json` | All visible text, via `t(lang, template, params)`. No free text from any model. |
 | `public/assets/` | Helix background (`scripts/make_helix_svg.py`) and the molecule mark |
 
@@ -92,6 +95,11 @@ canton is what counts), each with the same `field_confidence`. `age` fills `Pati
 | `/?case=rochat` | Starts a demo case (`gsk`, `rochat`, `morand`) |
 | `/?case=rochat&skip=1&lang=de` | Straight to the result: confirms all entries, answers every question "no" |
 | `/?canton=NE&case=manual&age=62&want=herpes_zoster,rsv` | Entry form, pre-filled |
+| `/?case=gsk&skip=1&sheet=1` | GSK example: straight to the patient sheet (DE) |
+| `/?case=rochat&skip=1&sheet=1&branch=Pharmacie%20du%20Lac` | Rochat: patient sheet (FR) with the pharmacy name; shingles dose 2 on 15.12.2026 has a QR |
+| `/?case=morand&skip=1&sheet=1` | Morand: patient sheet (FR); empty until `meningococcal.yaml` exists (no plain-language text yet) |
+
+`&sheet=1` opens the patient sheet once the result is there; `&branch=` sets the pharmacy name printed on it (also on the setup screen; per session, never stored).
 
 ## Rules this folder keeps
 
@@ -106,19 +114,24 @@ Design: `docs/counter-assistant.md`. Opened with "Ask the documents" above the p
 - Ask a question: call `/api/assistant/prepare`, show **"This is what leaves the pharmacy"** (the exact outgoing text, redactions highlighted) with a Send button, then `/api/assistant/ask`.
 - Rule questions come back as rule answers (link to the result card), not chatbot text.
 - A visible hint: "No patient details needed; names and dates are removed before sending."
-- The answer always shows its sources; any model-written summary is labelled as such.
+- The answer always shows its sources, numbered [P1]..[Pn] (with a model answer: exactly the passages it cites). A model summary (when the server has `ASSISTANT_LLM=openrouter`
+  and the summary passed validation) sits above them, labelled "AI summary of the passages below: check the sources";
+  each [Pn] jumps to its passage. If the model call failed, "Summary unavailable" shows and the passages stay the answer.
+  Mock mode shows one canned summary.
 
 ## Patient sheet (print or QR), without storing anything
-- Content per vaccine: status, next date, the plain-language reason (`pt_<reason id>` from i18n), the source name, and "your pharmacist decides with you". No brands. In the patient's language (DE/FR).
-- **Print:** a print stylesheet (`@media print`) on the patient view; the browser's "Save as PDF" covers the PDF case.
-- **QR:** the QR holds the data itself, never a link to stored data. Two options:
-  1. a calendar file (`.ics` text) for the next dose, or
-  2. a link to the static patient page with the answers in the URL fragment (`/patient#<compressed JSON>`). The fragment is never sent to any server, so nothing is stored; the page renders it in the browser.
-- Build the QR in the browser (e.g. a small QR library); no backend call.
+Built: `src/components/PatientSheet.tsx`. Everything is made in the browser; nothing is stored or sent.
+- **Content:** header with pharmacy name + canton (the pharmacy's) and consultation date. Per vaccine the patient asked about or that is due (now or later): vaccine name (never a brand), status (`pt_status_*`), next date, the plain-language reason `pt_<reason template>` (vaccines without one are left out), the source as "title, page" (the first citation; the full list stays on the result card), and "Your pharmacist decides with you". If the canton doesn't allow it here: "given by your doctor" (`pt_where_doctor`). No patient name, birth date or booklet data.
+- **Language:** starts in the UI language; the sheet has its own DE/FR/EN/IT switch (the pharmacist's screen stays as it is).
+- **Print / PDF:** "Print / save as PDF" calls `window.print()`; `@media print` in `src/index.css`: A4, black on white, no app chrome, a vaccine never split across two pages. No PDF library.
+- **QR per next dose:** holds the calendar event itself (VCALENDAR/VEVENT, date-only, title like "Shingles vaccine, dose 2", "Bring your vaccination booklet", reminder at 09:00 the day before), never a link. `uqr` (MIT, no dependencies, ~3.7 kB gzipped) draws it as SVG. The QR copy always has DTEND (without it Android shows the event lasting until 01.01.1970). Budget: 412 bytes = QR version 15, error correction M, printed at 5 cm (~0.59 mm a module); the description is dropped if a title would not fit (`tests/ics.test.ts` checks all 8 vaccines × 4 languages: 343–383 bytes, description kept). The dose number comes from the engine's `calc_last_dose` step; without it the title has no number. The .ics download stays.
+- **Phone scan (5 Dec 2026):** iPhone 14 Pro camera: scans, and the calendar entry is correct. Android: the first version (without DTEND) showed 15.12 until 01.01.1970; fixed by always sending DTEND; rescanned on Android: correct. The QR text also decodes byte-exact with an independent decoder (jsQR).
 
 ## Still to do
 
 - [ ] Patient screen: side effects from the official product information (marked `TODO source`)
-- [ ] QR code for the reminder (bonus); the .ics download works
+- [x] QR code for the reminder (calendar event in the QR, patient sheet)
+- [x] Scan the QR with an iPhone camera (iPhone 14 Pro)
+- [x] Scan the QR with an Android camera (after the DTEND fix)
 - [x] Switch `contracts.ts` to the generated types
 - [ ] Mock mode for Morand shows "rules not built" until `meningococcal.yaml` exists (then `make fixtures`)

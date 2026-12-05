@@ -124,10 +124,40 @@ under `/api` and the built UI at `/`.
 |---|---|---|
 | Rules engine, canton layer (every verdict) | No | Yes, in memory only |
 | Booklet reader (WP3) | Yes, reads images | Yes: zero-retention or local model, images dropped |
-| Document search + counter assistant | Yes, on public documents | No: scrubbed and coarsened on the device, previewed before sending |
+| Document search (BM25) | No | No |
+| Counter assistant: scrubbing (layers 2–3) | Yes, local models only (`ASSISTANT_DETECTOR`, `ASSISTANT_REWRITER`) | Only the typed question, on the API's own machine |
+| Counter assistant: answer from the documents (`ASSISTANT_LLM=openrouter`, off by default) | Yes, via OpenRouter, zero data retention enforced per request; up to 3 rounds of searching the public documents | No: only the scrubbed question line shown in the preview plus public passages. No facts, history, age band or canton |
 | Rule drafting (team, at build time) | Yes, as a helper | No; every quote verified by tests |
 
-Details: [`docs/counter-assistant.md`](docs/counter-assistant.md). Pitch: *AI reads public law, rules read your patient, nothing is kept.*
+The model may search the documents (locally, BM25) up to three rounds, then answers with
+sources. It never decides anything: every sentence must cite a passage that was sent, the answer
+is dropped if it reads like a rule answer (permission, schedule, due, coverage, co-administration),
+and the verbatim passages it cites are always shown below it.
+
+**Model choice (checked 05.12.2026 against OpenRouter's public `/endpoints/zdr` list):**
+`mistralai/mistral-small-2603`, pinned to the provider `mistral` (Mistral's own API, Mistral AI,
+Paris) with `provider.only` and no fallbacks; listed as zero-data-retention, ~99 % uptime over
+the last day, no safety retention, $0.15 / $0.60 per million tokens (well under 0.1 cent per question).
+Chosen for speed: up to three calls must fit in 18 s, so the small model beats Mistral Large;
+a 3-sentence answer from given passages doesn't need more, and a bad answer is dropped by the
+validation. It is a European provider's own endpoint and handles DE/FR/IT/EN questions.
+Override with `OPENROUTER_MODEL` / `OPENROUTER_PROVIDER` (e.g. `mistralai/mistral-large-2512`,
+same provider, better answers, slower).
+
+**Answer time:** question → answer within 30 s in the worst case: the local rewrite (layer 3) is
+capped at 8 s, all model rounds together at 18 s (≤ 8 s per call, cut off hard). Usually one round
+is enough: the model gets 5 passages up front and answers in at most 200 tokens. The local models
+(GLiNER, Ollama) are loaded at startup, not on the first question.
+Measured in [`docs/latency-study/`](docs/latency-study/index.html) (`python scripts/latency_study.py`):
+11 questions × 6 scenarios through the real API, model timings simulated; slowest run 23.0 s,
+including the worst case of a slow rewrite plus a model that keeps searching.
+
+![Latency study: all runs under 30 s](docs/latency-study/chart.png) Setup: [`.env.example`](.env.example).
+The default endpoint `openrouter.ai` may route outside Europe; for production set
+`OPENROUTER_BASE_URL=https://eu.openrouter.ai/api/v1` (EU/EEA, UK, Switzerland; Business plan).
+
+Details: [`docs/counter-assistant.md`](docs/counter-assistant.md), [`api/PRIVACY.md`](api/PRIVACY.md).
+Pitch: *AI reads public law, rules read your patient, nothing is kept.*
 
 ## Layout and owners
 
@@ -153,7 +183,7 @@ For an overview of all four packages, their owners and where they meet, see [`WO
 
 - **WP1 rules:** six vaccines are built; `tbe.yaml` and `meningococcal.yaml` are next (`engine/README.md`). Add reason ids to all four `web/src/i18n/*.json`, a golden case per rule, then `make fixtures`. `pytest -q` checks quotes, templates, goldens and fixtures.
 - **WP2 cantons + API:** `cantons/lookup.py` (conflict resolver, GR follow-up logic, confidence flags), `sources/store.py`, `api/service.py`. Ticking off the WP2 rows in `tests/golden/README.md` is the done check.
-- **WP3 reader:** transcribe `reader/ground_truth/B1…B5.yaml` first, then build `reader/adapters/hosted.py` and `local.py`. Shared clean-up goes in `reader/normalize.py`. `READER=mock|hosted|local` picks the adapter for `/read-booklet`.
+- **WP3 reader:** transcribe `reader/ground_truth/B1…B5.yaml` first, then build `reader/adapters/hosted.py` and `local.py`. Shared clean-up goes in `reader/normalize.py`. `READER=mock|samples|local|hosted` picks the adapter for `/read-booklet`; `local` (Dominik's vision reader, Ollama) is wired in through `reader/booklet_map.py`.
 - **WP4 interface:** `npm run dev:mock` runs the three demo cases on answers recorded from the real engine (`web/src/api/fixtures/`). All text through `t()`; types from `npm run gen:types`.
 
 ## Writing a rule (WP1)

@@ -1,26 +1,15 @@
 // Personal data read from the booklet's first page ("Données personnelles":
 // date of birth, sex). Only certain reads pre-fill the form; anything else is
 // typed in by the pharmacist. Never guessed (e.g. never from the first name).
-//
-// PROPOSAL for the contract (WP3 + all): /read-booklet returns
-// { person: BookletPerson | null, entries: HistoryEntry[] } instead of a bare list.
-// client.readBooklet accepts both shapes, so nothing breaks until then.
-import type { HistoryEntry } from '../api/contracts'
+// Shape: BookletPerson from POST /read-booklet (contracts/models.py, generated types).
+import type { BookletPerson } from '../api/contracts'
 import type { Sex } from '../demo'
 import { MIN_READ_CONFIDENCE } from './constants'
 import type { EntryForm } from '../types'
 
-export interface BookletPerson {
-  birth_date: string | null // null = not found or unreadable
-  sex: 'f' | 'm' | null
-  confidence: number // 0..1, like HistoryEntry
-  raw_text: string | null // what the reader saw
-}
-
-export interface BookletRead { person: BookletPerson | null; entries: HistoryEntry[] }
-
-/** Same threshold as booklet entries (reader/README.md). */
-export const isCertain = (p: BookletPerson | null): boolean => p !== null && p.confidence >= MIN_READ_CONFIDENCE
+/** Same rule as booklet entries (engine/facts.py usable): confident enough and no reader flag. */
+export const isCertain = (p: BookletPerson | null): boolean =>
+  p !== null && (p.confidence ?? 0) >= MIN_READ_CONFIDENCE && (p.flags?.length ?? 0) === 0
 
 /** Age in whole years on `today` (both ISO dates). */
 export function ageAt(birth: string, today: string): number {

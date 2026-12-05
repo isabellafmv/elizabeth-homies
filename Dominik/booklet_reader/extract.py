@@ -20,6 +20,7 @@ import math
 import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -37,6 +38,9 @@ from schema import (REFERENCE_DATE, REVIEW_BELOW, Alternative, Booklet, DatePrec
 
 OLLAMA = os.environ.get("OLLAMA_URL", "http://host.docker.internal:11434")
 MODEL = os.environ.get("VLM_MODEL", "qwen3-vl:8b-instruct")
+# Model calls sent at once. Only faster if Ollama serves them in parallel too
+# (OLLAMA_NUM_PARALLEL >= this); otherwise they queue there and nothing changes.
+PARALLEL = max(1, int(os.environ.get("VLM_PARALLEL", "4")))
 
 S = {"type": "string"}
 SN = {"type": ["string", "null"]}
@@ -172,16 +176,21 @@ def _photo(name: str, data: bytes) -> Photo:
     return Photo(name, data, im.shape[1], im.shape[0])
 
 
-def load_photos(paths: list[str]) -> list[Photo]:
-    """Photos in upload order. A PDF (a scanned booklet) gives one photo per page, rendered
-    at the resolution of the scan it contains."""
+def load_photos(items: list[str | bytes]) -> list[Photo]:
+    """Photos in upload order: file paths (CLI) or raw bytes (API upload: JPEG, PNG or PDF).
+    A PDF (a scanned booklet) gives one photo per page, rendered at the resolution of the
+    scan it contains. Everything stays in memory."""
     out = []
-    for p in paths:
-        if not p.lower().endswith(".pdf"):
-            out.append(_photo(Path(p).name, Path(p).read_bytes()))
+    for n, p in enumerate(items):
+        if isinstance(p, (bytes, bytearray)):
+            name, data, is_pdf = f"photo{n + 1}", bytes(p), bytes(p[:5]) == b"%PDF-"
+        else:
+            name, data, is_pdf = Path(p).name, None, p.lower().endswith(".pdf")
+        if not is_pdf:
+            out.append(_photo(name, data if data is not None else Path(p).read_bytes()))
             continue
         import pymupdf
-        doc = pymupdf.open(p)
+        doc = pymupdf.open(stream=data, filetype="pdf") if data is not None else pymupdf.open(p)
         for i, page in enumerate(doc):
             zoom = 200 / 72
             imgs = page.get_images()
@@ -191,7 +200,7 @@ def load_photos(paths: list[str]) -> list[Photo]:
                 if rects and rects[0].width > 0:
                     zoom = min(max(w / rects[0].width, 1.0), 4.0)
             pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
-            out.append(_photo(f"{Path(p).name}#page{i + 1}", pix.tobytes("png")))
+            out.append(_photo(f"{name}#page{i + 1}", pix.tobytes("png")))
     return out
 
 
@@ -558,23 +567,53 @@ def mark_facing_copies(left: list[dict], right: list[dict]) -> list[str | None]:
     return copies
 
 
-def extract(paths: list[str], booklet_id: str, model: str) -> Booklet:
-    photos = load_photos(paths)
-    patient = read_patient(photos, model)
-    pages_out = []
-    for photo, ph in enumerate(photos):
-        t = time.time()
+def read_photo(ph: Photo, model: str) -> tuple[dict, TokenConfidence]:
+    """Main reading of one photo: both pages, every row."""
+    t = time.time()
+    content, tokens = call_model(ph.data, model)
+    tc = TokenConfidence(content, tokens)
+    try:
+        data = json.loads(content)
+    except json.JSONDecodeError:
+        print(f"  {ph.name}: answer was cut off or not JSON -- retrying once")
         content, tokens = call_model(ph.data, model)
         tc = TokenConfidence(content, tokens)
-        try:
-            data = json.loads(content)
-        except json.JSONDecodeError:
-            print(f"  {ph.name}: answer was cut off or not JSON -- retrying once")
-            content, tokens = call_model(ph.data, model)
-            tc = TokenConfidence(content, tokens)
-            data = json.loads(content)
-        print(f"  {ph.name} ({ph.width}x{ph.height}): {time.time() - t:.0f}s, token probabilities "
-              f"{'ok' if tc.ok else 'MISSING'}")
+        data = json.loads(content)
+    print(f"  {ph.name} ({ph.width}x{ph.height}): {time.time() - t:.0f}s, token probabilities "
+          f"{'ok' if tc.ok else 'MISSING'}")
+    return data, tc
+
+
+def read_dates(ph: Photo, model: str) -> dict | None:
+    """Second, independent reading of the date column on an enlarged copy (see date_pass)."""
+    t = time.time()
+    content, _ = call_model(enlarged(ph), model, DATES_PROMPT, DATES_FORMAT)
+    try:
+        data = json.loads(content)
+    except json.JSONDecodeError:
+        print(f"  {ph.name} date check: answer unusable, skipped")
+        return None
+    print(f"  {ph.name} date check read: {time.time() - t:.0f}s")
+    return data
+
+
+def extract(paths: list[str | bytes], booklet_id: str, model: str = MODEL) -> Booklet:
+    """Photos (paths or bytes, upload order, personal-data spread first) -> Booklet.
+    Entry point for the app's adapter: see output.md. Writes nothing, logs no patient data."""
+    photos = load_photos(paths)
+    # The model calls do not depend on each other (the date of birth is only used in the
+    # checks in code below), so send them all at once; the checks then run in order as before.
+    t = time.time()
+    with ThreadPoolExecutor(max_workers=PARALLEL) as pool:
+        f_patient = pool.submit(read_patient, photos, model)
+        f_pages = [pool.submit(read_photo, ph, model) for ph in photos]
+        f_dates = [pool.submit(read_dates, ph, model) for ph in photos]
+        patient = f_patient.result()
+        readings = [f.result() for f in f_pages]
+        date_readings = [f.result() for f in f_dates]
+    print(f"  model calls: {time.time() - t:.0f}s ({len(photos)} photo(s), up to {PARALLEL} at once)")
+    pages_out = []
+    for photo, (data, tc) in enumerate(readings):
         for pi, pg in enumerate(data.get("pages", [])):
             pages_out.append((pg, pi, tc, photo))
 
@@ -618,9 +657,9 @@ def extract(paths: list[str], booklet_id: str, model: str) -> Booklet:
     for photo, ph in enumerate(photos):
         personal_left = any(pp == photo and pi == 0 and PERSONAL_PAGE.search(pg.get("section_title", ""))
                             for pg, pi, _, pp in pages_out) or photo == 0
-        entries += date_pass(ph, photo, [e for e in entries if e.photo == photo],
+        entries += date_pass(ph, photo, date_readings[photo], [e for e in entries if e.photo == photo],
                              [e.date_raw for e in merged if e.photo == photo] + copies.get(photo, []),
-                             patient.date_of_birth, model, personal_left, page_sections)
+                             patient.date_of_birth, personal_left, page_sections)
         if max(ph.width, ph.height) < LOW_RES:
             for e in entries:
                 if e.photo == photo:
@@ -674,19 +713,14 @@ def compare_dates(e: Entry, raw2: str, dob: date | None):
         e.date_other_readings.append(f"{d2:%d.%m.%Y} (second reading)")
 
 
-def date_pass(ph: Photo, photo: int, photo_entries: list[Entry], absorb: list[str | None], dob: date | None,
-              model: str, personal_left: bool, page_sections: dict[int, Section]) -> list[Entry]:
-    """Second pass on an enlarged copy of the photo that reads only the date column.
+def date_pass(ph: Photo, photo: int, data: dict | None, photo_entries: list[Entry], absorb: list[str | None],
+              dob: date | None, personal_left: bool, page_sections: dict[int, Section]) -> list[Entry]:
+    """Second pass: the date column read on its own (read_dates, an enlarged copy of the photo).
     - Same row found: compare the two date readings (compare_dates).
     - Row only this pass sees: placeholder row, flag possibly_skipped, score 0, nothing guessed.
     Rows merged or dropped as copies of the facing page (absorb: their dates) are consumed
     without a placeholder."""
-    t = time.time()
-    content, _ = call_model(enlarged(ph), model, DATES_PROMPT, DATES_FORMAT)
-    try:
-        data = json.loads(content)
-    except json.JSONDecodeError:
-        print(f"  {ph.name} date check: answer unusable, skipped")
+    if data is None:
         return []
     unmatched, absorbers = list(photo_entries), list(absorb)
     out, seen, n_disagree = [], set(), 0
@@ -736,7 +770,7 @@ def date_pass(ph: Photo, photo: int, photo_entries: list[Entry], absorb: list[st
                     "vaccine": FieldConfidence(score=0.0, needs_review=True,
                                                notes=["not read: fill in from the photo", hint]),
                 }))
-    print(f"  {ph.name} date check: {time.time() - t:.0f}s, {len(out)} possibly skipped row(s), "
+    print(f"  {ph.name} date check: {len(out)} possibly skipped row(s), "
           f"{n_disagree} date(s) newly sent to review")
     return out
 

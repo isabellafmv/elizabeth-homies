@@ -1,0 +1,48 @@
+{
+  "id": "booklet_07",
+  "person_name": "Ines Ferreira",
+  "date_of_birth": "1995-06-27",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "Hepatitis A/B",
+      "brand": "Twinrix Adult",
+      "lot_number": "AH4626A",
+      "date": "2023-01-12",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A/B",
+      "brand": "Twinrix Adult",
+      "lot_number": "AH4639B",
+      "date": "2023-02-13",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A/B",
+      "brand": "Twinrix Adult",
+      "lot_number": "AH4652C",
+      "date": "2023-07-13",
+      "dose": "3",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Typhoid",
+      "brand": "Typhim Vi",
+      "lot_number": "AH4626A",
+      "date": "2023-07-13",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Yellow fever",
+      "brand": "Stamaril",
+      "lot_number": "AH4626A",
+      "date": "2023-07-13",
+      "dose": "1",
+      "legibility": "clear"
+    }
+  ]
+}
