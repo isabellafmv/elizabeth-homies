@@ -1,0 +1,7 @@
+description: GSK example, 55, healthy, ZH, asks for flu. Under 65 without risk factor -> not recommended, not covered (no verdict "due").
+source: GSK deck; D01 p.15; D02 p.6
+request:
+  profile: {canton: ZH}
+  facts: {age: 55, has_record: "yes", pregnant: "no", immunodeficiency: "no", chronic_illness: "no"}
+expect:
+  influenza: {status: not_due, reasons.template: {contains: flu_under65_no_risk}, may_vaccinate_here: false}

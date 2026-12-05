@@ -9,9 +9,9 @@ from datetime import date
 
 from contracts.models import PatientFacts, Text, Vaccine, VaccineAnswer
 from engine.conditions import check_all
-from engine.dates import add_months
 from engine.facts import resolve, usable
 from engine.loader import citations, hard_stops, vaccine_rules
+from engine.schedules import HANDLERS
 
 
 def _hard_stop(facts: dict) -> tuple[dict | None, list[str]]:
@@ -68,50 +68,34 @@ def evaluate_vaccine(v: Vaccine, patient: PatientFacts, today: date) -> VaccineA
         rule_ids=[indication["id"]],
         missing_facts=sorted(set(missing_stop)),
     )
+    if indication["outcome"] == "check_risk_list":
+        # A risk group only the pharmacist can confirm against the cited list: no verdict.
+        answer.status = "info_missing"
+        return answer
     if indication["outcome"] != "recommended":
         return answer
 
-    # 3. Coverage (OKP)
-    answer.coverage = "not_covered"
+    # 3. Coverage (OKP): may differ from the recommendation (RSV: recommended, not paid).
+    #    First true rule wins; an unknown fact leaves coverage 'unknown' and asks.
     for cov in rules.get("coverage", []):
-        ok, _ = check_all(cov["when"], facts)
+        ok, unknown = check_all(cov["when"], facts)
+        if ok is None:
+            answer.missing_facts = sorted(set(answer.missing_facts) | set(unknown))
+            break
         if ok:
             answer.coverage = cov["outcome"]
             answer.citations += citations(rules, cov["citations"])
             answer.rule_ids.append(cov["id"])
             break
 
-    # 4. Schedule: count doses, compute the next date, keep every step for 'Show calculation'
+    # 4. Schedule: the handler named by schedule.type (engine/schedules.py).
     sched = rules["schedule"]
-    doses = sorted(
-        (h for h in patient.history if h.vaccine == v),
-        key=lambda h: (h.date is None, h.date),
-    )
+    doses = sorted((h for h in patient.history if h.vaccine == v),
+                   key=lambda h: (h.date is None, h.date))
     if not all(usable(h) for h in doses):
         answer.status = "info_missing"
         answer.reasons.append(Text(template="history_unclear"))
         return answer
-
-    given = len(doses)
-    calc = [Text(template="calc_doses_found", params={"n": given, "needed": sched["doses"]})]
-    if given == 0:
-        answer.status, answer.next_date = "due", today
-        calc.append(Text(template="calc_start_now", params={"date": today.isoformat()}))
-    elif given >= sched["doses"]:
-        answer.status = "not_due"
-        calc.append(Text(template="calc_series_complete"))
-    else:
-        last = doses[-1].date
-        months = sched["intervals_months"][given - 1]
-        nxt = add_months(last, months)
-        calc += [
-            Text(template="calc_last_dose", params={"date": last.isoformat(), "dose": given}),
-            Text(template="calc_add_interval", params={"months": months}),
-            Text(template="calc_next_date", params={"date": nxt.isoformat()}),
-        ]
-        answer.next_date = max(nxt, today)
-        answer.status = "catch_up" if nxt <= today else "not_due"
-        if sched.get("citation"):
-            answer.citations += citations(rules, [sched["citation"]])
-    answer.calculation = calc
+    HANDLERS[sched.get("type", "series")](sched, rules, v, patient, doses, today, answer)
+    answer.rule_ids.append(f"{v.value}.schedule.{sched.get('type', 'series')}")
     return answer

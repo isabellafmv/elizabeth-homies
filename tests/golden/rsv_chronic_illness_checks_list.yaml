@@ -1,0 +1,7 @@
+description: RSV at 67 with a chronic illness -> risk group only per D05 Table 3 -> the pharmacist checks the list; no verdict.
+source: D05 p.6
+request:
+  profile: {canton: ZH}
+  facts: {age: 67, has_record: "yes", pregnant: "no", immunodeficiency: "no", chronic_illness: "yes"}
+expect:
+  rsv: {status: info_missing, reasons.template: {contains: rsv_check_risk_list}, may_vaccinate_here: false}

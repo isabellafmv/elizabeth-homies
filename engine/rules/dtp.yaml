@@ -1,0 +1,76 @@
+# Diphtheria-tetanus(-pertussis) booster. Schedule type booster_by_age: the age AT
+# the last dose sets the interval to the next booster (D01 p.7). The vaccine_code
+# (dT, dTpa, ...) is not needed here: every tetanus-containing dose counts.
+vaccine: dtp
+
+indications:
+  - id: dtp.adult
+    when: [{fact: age, gte: 16}]
+    outcome: recommended
+    reason: dtp_booster_schedule
+    citations: [d01_dt_interval]
+
+schedule:
+  type: booster_by_age
+  # Fewer than 3 documented doses: primary immunisation incomplete -> catch-up needs
+  # a medical assessment (D03 p.4), not a pharmacy booster.
+  min_doses: 3
+  min_doses_reason: dtp_basic_incomplete
+  min_doses_citations: [d01_dt_basic3, d03_dt_catch_up]
+  age_rule_citation: d01_dt_age_at_dose
+  bands:
+    - {below: 25, next_at_age: 25, citation: d01_dtpa_25}
+    - {from: 25, below: 65, every_years: 20, citation: d01_dt_20_before_65}
+    - {from: 65, every_years: 10, citation: d01_dt_10_from_65}
+
+coverage:
+  - id: dtp.okp.25plus
+    when: [{fact: age, gte: 25}]
+    outcome: covered
+    citations: [d02_dt_25_64, d02_dt_65]
+  - id: dtp.okp.16_24
+    when: [{fact: age, gte: 16}]
+    outcome: covered
+    citations: [d02_dt_16_24]
+
+citations:
+  d01_dt_interval:
+    doc_id: D01
+    page: 7
+    quote: "Zwischen 25 – 64 Jahren werden dT-Auffrischimpfungen im Intervall von 20 Jahren empfohlen, ab 65 Jahren im Intervall von 10 Jahren."
+  d01_dt_age_at_dose:
+    doc_id: D01
+    page: 7
+    quote: "Dabei bestimmt das Alter bei Verabreichung einer Auffrischimpfung das Intervall zur nächsten Auffrischimpfung."
+  d01_dt_20_before_65:
+    doc_id: D01
+    page: 15
+    quote: "Wenn eine Impfdosis vor dem Alter von 65 Jahren verabreicht wurde, gilt ein Intervall von 20 Jahren bis zur nächsten Auffrischimpfung."
+  d01_dt_10_from_65:
+    doc_id: D01
+    page: 15
+    quote: "Aufgrund der reduzierten Persistenz von Antikörpern bei betagten Menschen beträgt das empfohlene Intervall zwischen dT-Impfungen ab dem Alter von 65 Jahren 10 und nicht 20 Jahre."
+  d01_dt_basic3:
+    doc_id: D01
+    page: 15
+    quote: "Für ≥ 65-Jährige mit vollständiger Grundimmunisierung gegen Diphtherie und Tetanus (mindestens 3 Impfdosen) wird eine Auffrischimpfung im Alter von 65 Jahren und anschliessend je eine Impfdosis alle 10 Jahre empfohlen"
+  d01_dtpa_25:
+    doc_id: D01
+    page: 19
+    quote: "Mit 25 Jahren eine einmalige Impfdosis dTpa."
+  d03_dt_catch_up:
+    doc_id: D03
+    page: 4
+    quote: "Nachholimpfungen der Grundimmunisierung gegen Diphtherie, Tetanus und/oder Poliomyelitis erfordern eine strukturierte medizinische Beurteilung des individuellen Impfstatus"
+  d02_dt_16_24:
+    doc_id: D02
+    page: 4
+    quote: "Alter 16–24 Jahre: Auffrischimpfung 1 Dosis alle 10 Jahre (nach letzter Dosis)"
+  d02_dt_25_64:
+    doc_id: D02
+    page: 4
+    quote: "Alter 25–64 Jahre: Auffrischimpfung 1 Dosis alle 20 Jahre (nach letzter Dosis)"
+  d02_dt_65:
+    doc_id: D02
+    page: 4
+    quote: "Personen ab 65 Jahren: Auffrischimpfung 1 Dosis alle 10 Jahre (nach letzter Dosis)"

@@ -1,0 +1,72 @@
+# Pneumococcal (adults from 65). One conjugate dose; how an earlier dose counts
+# depends on its type (HistoryEntry.vaccine_code, D01 p.16). A dose without a type
+# makes the rule ask. Under 65 a risk group is confirmed by the pharmacist.
+vaccine: pneumococcal
+
+indications:
+  - id: pneumo.65
+    when: [{fact: age, gte: 65}]
+    outcome: recommended
+    reason: pneumo_recommended_65
+    citations: [d01_pcv_65]
+  - id: pneumo.under65_risk
+    when: [{fact: age, lt: 65}, {fact: chronic_illness, eq: "yes"}]
+    outcome: check_risk_list
+    reason: pneumo_check_risk_list
+    citations: [d02_pcv_risk]
+  - id: pneumo.under65
+    when: [{fact: age, lt: 65}, {fact: chronic_illness, eq: "no"}]
+    outcome: not_recommended
+    reason: pneumo_under65_no_risk
+    citations: [d01_pcv_65]
+
+schedule:
+  type: series
+  doses: 1
+  citation: d01_pcv_none
+  codes:
+    PCV20: {counts_from_age: 65, citation: d01_pcv_higher}
+    PCV21: {counts_from_age: 65, citation: d01_pcv_higher}
+    PCV13: {then_one_more_after_months: 12, citation: d01_pcv13}
+    PCV15: {then_one_more_after_months: 12, citation: d01_pcv15}
+    PPV23: {then_one_more_after_months: 12, citation: d01_ppv23}
+
+coverage:
+  - id: pneumo.okp.65
+    when: [{fact: age, gte: 65}]
+    outcome: covered
+    citations: [d02_pcv_65]
+
+citations:
+  d01_pcv_65:
+    doc_id: D01
+    page: 15
+    quote: "Seit 2024 wird allen Personen im Alter von ≥ 65 Jahre eine einmalige Impfdosis mit einem zugelassenen und vergüteten konjugierten Pneumokokken-Impfstoff (PCV) als ergänzende Impfung empfohlen"
+  d01_pcv_none:
+    doc_id: D01
+    page: 16
+    quote: "Bisher keine PCV-Impfdosis erhalten: 1 Dosis mit PCV20 oder PCV21 (gleichwertige Impfstoffoptionen)"
+  d01_pcv13:
+    doc_id: D01
+    page: 16
+    quote: "Bisher nur mit PCV13 geimpft: 1 Dosis mit PCV21 oder PCV20, wenn die PCV13-Impfdosis ≥ 1 Jahr zurückliegt."
+  d01_pcv15:
+    doc_id: D01
+    page: 16
+    quote: "Bereits mit PCV15 geimpft: 1 Dosis mit PCV21, wenn die PCV15-Impfdosis ≥ 1 Jahr zurückliegt."
+  d01_pcv_higher:
+    doc_id: D01
+    page: 16
+    quote: "Bereits höher valenter PCV als PCV15 im Alter von ≥ 65 Jahren erhalten: aktuell keine weitere PCV-Impfdosis empfohlen."
+  d01_ppv23:
+    doc_id: D01
+    page: 16
+    quote: "Nur Polysaccharidimpfstoff (PPV23) bisher erhalten (vor ≥ 12 Monaten): 1 Dosis mit einem der höher valenten PCV."
+  d02_pcv_65:
+    doc_id: D02
+    page: 10
+    quote: "Personen ab 65 Jahren Einmalig 1 Dosis eines möglichst hochvalenten konjugierten"
+  d02_pcv_risk:
+    doc_id: D02
+    page: 10
+    quote: "Kostenübernahme der Impfung bei Personen mit einem erhöhten Risiko nur bei Kindern bis 5 Jahre sowie bei Personen ab 18 Jahren."

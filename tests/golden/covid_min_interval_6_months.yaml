@@ -1,0 +1,12 @@
+description: COVID-19 dose on 01.08.2026 -> new season, but at the earliest 6 months after the last dose -> 01.02.2027.
+source: D01 p.16
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history: [{vaccine: covid19, date: "2026-08-01"}]
+expect:
+  covid19: {status: not_due, next_date: "2027-02-01", calculation.template: {contains: calc_interval_min_months}}

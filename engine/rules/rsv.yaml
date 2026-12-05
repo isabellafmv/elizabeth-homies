@@ -1,0 +1,58 @@
+# RSV (adults). Recommended from 75 and for risk groups, but NOT covered by OKP
+# (D05 p.1): coverage differs from the recommendation. Risk groups (D05 Table 3)
+# are confirmed by the pharmacist against the cited list.
+vaccine: rsv
+
+indications:
+  - id: rsv.75
+    when: [{fact: age, gte: 75}]
+    outcome: recommended
+    reason: rsv_recommended_75
+    citations: [d05_rsv_75]
+  - id: rsv.risk
+    when: [{fact: age, gte: 18}, {fact: chronic_illness, eq: "yes"}]
+    outcome: check_risk_list
+    reason: rsv_check_risk_list
+    citations: [d05_rsv_65_high, d05_rsv_18_very_high]
+  - id: rsv.no_risk
+    when: [{fact: age, lt: 75}, {fact: chronic_illness, eq: "no"}]
+    outcome: not_recommended
+    reason: rsv_not_recommended_no_risk
+    citations: [d05_rsv_overview]
+
+schedule:
+  type: series
+  doses: 1
+  citation: d05_rsv_single_dose
+
+coverage:
+  - id: rsv.okp.none
+    when: []
+    outcome: not_covered
+    citations: [d05_rsv_not_covered]
+
+citations:
+  d05_rsv_overview:
+    doc_id: D05
+    page: 1
+    quote: "RSV-Impfungen für Erwachsene ab 75 Jahren, für (nicht-schwangere) Erwachsene ab 18 Jahren mit sehr hohem, und ab 65 Jahren mit hohem Risiko für schwere RSV-Erkrankungen."
+  d05_rsv_75:
+    doc_id: D05
+    page: 6
+    quote: "1. Als ergänzende Impfung für alle Personen ab 75 Jahren."
+  d05_rsv_65_high:
+    doc_id: D05
+    page: 6
+    quote: "2. Als Risikogruppenimpfung für Personen zwischen 65 und 74 Jahren mit einem hohen Risiko für eine schwere RSV-Erkrankung. Dazu gehören: siehe Tabelle 3 (rechte Spalte)."
+  d05_rsv_18_very_high:
+    doc_id: D05
+    page: 6
+    quote: "3. Als Risikogruppenimpfung für Patientinnen und Patienten im Alter von 18 bis 64 Jahren mit einem sehr hohen Risiko für eine schwere RSV-Erkrankung. Dazu gehören: siehe Tabelle 3 (linke Spalte)."
+  d05_rsv_single_dose:
+    doc_id: D05
+    page: 6
+    quote: "Eine einzelne Dosis mit einem zugelassenen Impfstoff gegen RSV, präferentiell vor oder zu Beginn einer RSV-Welle."
+  d05_rsv_not_covered:
+    doc_id: D05
+    page: 1
+    quote: "Für RSV-Impfungen für (nicht-schwangere) Erwachsene besteht aktuell keine Kostenübernahme durch die Grundversicherung."

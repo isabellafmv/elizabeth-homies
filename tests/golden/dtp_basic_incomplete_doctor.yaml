@@ -1,0 +1,13 @@
+description: Fewer than 3 documented dT doses -> primary immunisation not documented -> catch-up needs a medical assessment.
+source: D01 p.15; D03 p.4
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 40
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: dtp, date: "2010-01-01"}
+expect:
+  dtp: {status: doctor_needed, coverage: medical_order, reasons.template: {contains: dtp_basic_incomplete}}

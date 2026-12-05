@@ -19,6 +19,7 @@ indications:
     citations: [d01_hz_65, d01_hz_risk50]
 
 schedule:
+  type: series
   doses: 2
   # interval before dose n+1, in months, with its source
   intervals_months: [2]

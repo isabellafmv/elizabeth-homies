@@ -1,0 +1,52 @@
+# Seasonal influenza. Schedule type seasonal: one dose per season, the season
+# starting mid-October (D01 p.15). Under 65 a risk group is only confirmed by the
+# pharmacist against the cited list: the engine does not guess it from 'chronic_illness'.
+vaccine: influenza
+
+indications:
+  - id: flu.65
+    when: [{fact: age, gte: 65}]
+    outcome: recommended
+    reason: flu_recommended_65
+    citations: [d01_flu_65]
+  - id: flu.under65_risk
+    when: [{fact: age, lt: 65}, {fact: chronic_illness, eq: "yes"}]
+    outcome: check_risk_list
+    reason: flu_check_risk_list
+    citations: [d02_flu_risk_list]
+  - id: flu.under65
+    when: [{fact: age, lt: 65}, {fact: chronic_illness, eq: "no"}]
+    outcome: not_recommended
+    reason: flu_under65_no_risk
+    citations: [d01_flu_65, d02_flu_65]
+
+schedule:
+  type: seasonal
+  season_start: {month: 10, day: 15}
+  citation: d01_flu_season
+  # A dose up to 61 days before the start may already be this season's: ask, don't count it either way.
+  ask_window_days: 61
+
+coverage:
+  - id: flu.okp.65
+    when: [{fact: age, gte: 65}]
+    outcome: covered
+    citations: [d02_flu_65]
+
+citations:
+  d01_flu_65:
+    doc_id: D01
+    page: 15
+    quote: "Die jährliche Impfung gegen saisonale Influenza wird Personen im Alter von ≥ 65 Jahre als ergänzende Impfung primär für den individuellen Schutz empfohlen."
+  d01_flu_season:
+    doc_id: D01
+    page: 15
+    quote: "Die Impfung soll vorzugsweise zwischen Mitte Oktober und dem Beginn der Grippewelle erfolgen."
+  d02_flu_65:
+    doc_id: D02
+    page: 6
+    quote: "Personen ab 65 Jahren 1 Dosis jährlich zur Abdeckung der Grippesaison"
+  d02_flu_risk_list:
+    doc_id: D02
+    page: 7
+    quote: "Personen ab 6 Monaten aufgrund einer der folgenden Indikationen:"

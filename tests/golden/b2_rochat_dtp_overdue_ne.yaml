@@ -1,0 +1,22 @@
+description: Booklet B2 (Rochat, born 02.08.1959, NE). Last dT 07.09.2004 at 45 -> 20-year interval -> booster overdue since 07.09.2024. The 1977 copy-over entry was confirmed by the pharmacist.
+source: B2_Rochat_p1-2.jpg; D01 p.7, p.15; D02 p.4
+request:
+  profile: {canton: NE}
+  facts:
+    age: 67
+    birth_date: "1959-08-02"
+    sex: m
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: dtp, product: rappel Tétanos, date: "1977-01-01", confidence: 0.5, confirmed: true}
+      - {vaccine: dtp, product: Td, date: "1984-05-14", confidence: 0.95, vaccine_code: dT}
+      - {vaccine: dtp, product: Td-pur, date: "2004-09-07", confidence: 0.95, vaccine_code: dT}
+expect:
+  dtp:
+    status: booster_due
+    next_date: "2026-12-05"
+    coverage: covered
+    calculation: {contains: {template: calc_due_since, params: {date: "2024-09-07"}}}
+    calculation.template: {contains: calc_booster_every}

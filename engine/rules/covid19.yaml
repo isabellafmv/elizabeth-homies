@@ -1,0 +1,56 @@
+# COVID-19. Schedule type seasonal, plus the minimum of six months since the last
+# dose (D01 p.16). Under 65 a risk group is confirmed by the pharmacist against the list.
+vaccine: covid19
+
+indications:
+  - id: covid.65
+    when: [{fact: age, gte: 65}]
+    outcome: recommended
+    reason: covid_recommended_65
+    citations: [d01_covid_65]
+  - id: covid.under65_risk
+    when: [{fact: age, gte: 16}, {fact: age, lt: 65}, {fact: chronic_illness, eq: "yes"}]
+    outcome: check_risk_list
+    reason: covid_check_risk_list
+    citations: [d02_covid_risk_list]
+  - id: covid.under65
+    when: [{fact: age, lt: 65}, {fact: chronic_illness, eq: "no"}]
+    outcome: not_recommended
+    reason: covid_under65_no_risk
+    citations: [d01_covid_65]
+
+schedule:
+  type: seasonal
+  season_start: {month: 10, day: 15}
+  citation: d01_covid_season
+  min_interval_months: 6
+  min_interval_citation: d01_covid_6_months
+  ask_window_days: 61
+
+coverage:
+  - id: covid.okp.65
+    when: [{fact: age, gte: 65}]
+    outcome: covered
+    citations: [d02_covid_65]
+
+citations:
+  d01_covid_65:
+    doc_id: D01
+    page: 16
+    quote: "Die Impfung gegen Covid-19 wird jährlich im Herbst / Winter (idealerweise zwischen Mitte Oktober und Dezember) für alle Personen ab 65 Jahren als ergänzende Impfung empfohlen"
+  d01_covid_season:
+    doc_id: D01
+    page: 16
+    quote: "jährlich im Herbst / Winter (idealerweise zwischen Mitte Oktober und Dezember)"
+  d01_covid_6_months:
+    doc_id: D01
+    page: 16
+    quote: "Die Impfung umfasst eine Dosis und erfolgt frühestens sechs Monate nach der letzten Impfung gegen Covid-19 oder bestätigten Infektion mit SARS-CoV-2."
+  d02_covid_65:
+    doc_id: D02
+    page: 17
+    quote: "Personen ab 65 Jahren 1 Dosis im Herbst/Winter"
+  d02_covid_risk_list:
+    doc_id: D02
+    page: 17
+    quote: "Personen ab 16 Jahren aufgrund einer der folgenden Indikationen: 1 Dosis im Herbst/Winter (unabhängig von vorgängiger Anzahl Dosen / Erkrankungen)"

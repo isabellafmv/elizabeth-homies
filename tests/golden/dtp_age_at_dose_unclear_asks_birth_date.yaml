@@ -1,0 +1,15 @@
+description: Only the age (85) is known. The last dT (01.06.2006) was at 64 or 65, which decides 20 vs 10 years -> ask for the birth date instead of guessing.
+source: D01 p.7 (the age at the dose sets the interval)
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 85
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: dtp, date: "1960-01-01"}
+      - {vaccine: dtp, date: "1985-01-01"}
+      - {vaccine: dtp, date: "2006-06-01"}
+expect:
+  dtp: {status: info_missing, missing_facts: {contains: birth_date}, may_vaccinate_here: false}

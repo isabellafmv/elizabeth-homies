@@ -1,0 +1,7 @@
+description: RSV at 76 -> recommended (1 dose) but not covered by basic insurance (coverage differs from the recommendation).
+source: D05 p.1, p.6
+request:
+  profile: {canton: ZH}
+  facts: {age: 76, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  rsv: {status: due, coverage: not_covered, reasons.template: {contains: rsv_recommended_75}}
