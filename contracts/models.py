@@ -55,11 +55,19 @@ class HistoryEntry(BaseModel):
     confidence: float = Field(default=1.0, ge=0, le=1)
     confirmed: bool = False          # pharmacist confirmed a low-confidence read
     raw_text: str | None = None      # what the reader saw, for the confirm screen
+    # Vaccine type as read, where a rule needs it (e.g. "dT", "dTpa", "PCV13", "PCV20",
+    # "PPV23"). None = not read: a rule that needs the type asks instead of guessing.
+    vaccine_code: str | None = None
+    # Reader warnings, e.g. "wrong_page" (entry sits on another vaccine's page).
+    # A flagged entry counts only once the pharmacist confirmed it.
+    flags: list[str] = []
 
 
 class PatientFacts(BaseModel):
     """Everything the rules may use. Nothing here is persisted."""
-    age: int | None = Field(default=None, ge=0, le=130)
+    age: int | None = Field(default=None, ge=0, le=130)   # manual entry; birth_date wins when given
+    birth_date: dt.date | None = None                       # age = full years on `today` (engine/facts.py)
+    sex: Literal["f", "m", "unknown"] = "unknown"           # only gates the pregnancy question
     has_record: YesNoUnknown = "unknown"          # booklet or other documentation present
     pregnant: YesNoUnknown = "unknown"
     immunodeficiency: YesNoUnknown = "unknown"    # incl. immunosuppressive therapy

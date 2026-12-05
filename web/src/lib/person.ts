@@ -7,6 +7,7 @@
 // client.readBooklet accepts both shapes, so nothing breaks until then.
 import type { HistoryEntry } from '../api/contracts'
 import type { Sex } from '../demo'
+import { MIN_READ_CONFIDENCE } from './constants'
 import type { EntryForm } from '../types'
 
 export interface BookletPerson {
@@ -19,7 +20,7 @@ export interface BookletPerson {
 export interface BookletRead { person: BookletPerson | null; entries: HistoryEntry[] }
 
 /** Same threshold as booklet entries (reader/README.md). */
-export const isCertain = (p: BookletPerson | null): boolean => p !== null && p.confidence >= 0.8
+export const isCertain = (p: BookletPerson | null): boolean => p !== null && p.confidence >= MIN_READ_CONFIDENCE
 
 /** Age in whole years on `today` (both ISO dates). */
 export function ageAt(birth: string, today: string): number {
@@ -37,6 +38,12 @@ export function fillFromPerson(entry: EntryForm, p: BookletPerson | null, today:
     sex: entry.sex === 'x' && p.sex ? (p.sex as Sex) : entry.sex,
     error: false,
   }
+}
+
+/** The booklet's birth date, if it was read with certainty and agrees with the age in the form. */
+export function birthDateFor(entry: EntryForm, p: BookletPerson | null, today: string): string | null {
+  if (!isCertain(p) || !p?.birth_date) return null
+  return entry.age !== '' && Number(entry.age) === ageAt(p.birth_date, today) ? p.birth_date : null
 }
 
 export const validAge = (age: string): boolean => {

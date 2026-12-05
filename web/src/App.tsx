@@ -15,7 +15,7 @@ import { DEMO_CASES, needsConfirmation, type DemoCase, type Sex } from './demo'
 import { LANGS, hasTemplate, t, type Lang } from './i18n'
 import { CANTONS, VACCINES } from './lib/constants'
 import { TODAY } from './lib/light'
-import { fillFromPerson, validAge } from './lib/person'
+import { birthDateFor, fillFromPerson, validAge } from './lib/person'
 import { freshSession, type BookletRow, type Decision, type Screen, type Session } from './types'
 
 const restartTimer = () => ({ timerStart: performance.now(), timerStop: null })
@@ -107,9 +107,15 @@ export default function App() {
     const history = s.rows
       .filter((r) => r.decision !== 'rejected')
       .map((r) => ({ ...r.entry, confirmed: r.decision === 'confirmed' || Boolean(r.entry.confirmed) }))
-    const facts: PatientFacts = { ...s.facts, age: s.entry.age === '' ? null : Number(s.entry.age), history }
+    const facts: PatientFacts = {
+      ...s.facts,
+      age: s.entry.age === '' ? null : Number(s.entry.age),
+      birth_date: birthDateFor(s.entry, s.person, TODAY),
+      sex: s.entry.sex === 'x' ? 'unknown' : s.entry.sex,
+      history,
+    }
     return { profile: { canton, language: lang }, facts, vaccines: s.entry.vaccines.length ? s.entry.vaccines : null, today: TODAY }
-  }, [canton, lang, s.facts, s.entry, s.rows])
+  }, [canton, lang, s.facts, s.entry, s.rows, s.person])
 
   const active = screen === 'questions' || screen === 'results' || screen === 'patient'
   // The language never changes the answer, so it isn't part of the key.

@@ -18,10 +18,14 @@ export interface HistoryEntry {
   confidence?: number
   confirmed?: boolean
   raw_text?: string | null
+  vaccine_code?: string | null
+  flags?: string[]
 }
 
 export interface PatientFacts {
   age?: number | null
+  birth_date?: string | null
+  sex?: 'f' | 'm' | 'unknown'
   has_record?: YesNoUnknown
   pregnant?: YesNoUnknown
   immunodeficiency?: YesNoUnknown

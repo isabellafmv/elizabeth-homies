@@ -18,12 +18,12 @@ from pathlib import Path
 import yaml
 
 from contracts.models import (
-    VACCINE_TABLE_NAMES, CantonResult, Citation, HistoryEntry, PatientFacts, Text, Vaccine,
+    VACCINE_TABLE_NAMES, CantonResult, Citation, PatientFacts, Text, Vaccine,
 )
 from engine.config import GENERATED
+from engine.facts import usable
 
 FLAGS_FILE = Path(__file__).with_name("flags.yaml")
-MIN_READ_CONFIDENCE = 0.8  # same threshold as the engine (engine/evaluate.py)
 
 
 @dataclass
@@ -111,14 +111,10 @@ def _confidence(row: dict, canton: str) -> tuple[list[Text], list[Citation], lis
 
 # --- 3. Follow-up-only cantons (GR) -----------------------------------------
 
-def _usable(h: HistoryEntry) -> bool:
-    return h.date is not None and (h.confidence >= MIN_READ_CONFIDENCE or h.confirmed)
-
-
 def _follow_up(row: dict, v: Vaccine, patient: PatientFacts, verdict: CantonVerdict) -> str:
     c = row["canton"]
     doses = [h for h in patient.history if h.vaccine == v]
-    proven = sorted((h for h in doses if _usable(h)), key=lambda h: h.date)
+    proven = sorted((h for h in doses if usable(h)), key=lambda h: h.date)
     if proven:
         verdict.reasons.append(Text(template="canton_follow_up_prior_dose",
                                     params={"canton": c, "date": proven[-1].date.isoformat()}))

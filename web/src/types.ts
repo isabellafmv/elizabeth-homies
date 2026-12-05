@@ -17,7 +17,7 @@ export interface Session {
   demo: DemoId | null
   manual: boolean
   entry: EntryForm
-  facts: Omit<PatientFacts, 'age' | 'history'> // yes/no answers, incl. has_record
+  facts: Omit<PatientFacts, 'age' | 'birth_date' | 'sex' | 'history'> // yes/no answers, incl. has_record
   answered: string[] // facts answered on the question screen, in order (for "Your answers")
   rows: BookletRow[]
   person: BookletPerson | null // personal data read from the booklet, if any

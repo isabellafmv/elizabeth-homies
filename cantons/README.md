@@ -22,7 +22,7 @@ with an exact source, merge WP1 + WP2 into `VaccineAnswer`, and keep the test ru
    "older cantonal text" or "cantonal text is general" → `low_confidence` + a `canton_conf_*` reason
    ("check with the cantonal pharmacist"). Each flag quotes its table cell verbatim.
 4. **Follow-up only** (GR dTpa, pneumococcal, meningococcal): an earlier dose in `facts.history`
-   (readable, confidence ≥ 0.8 or confirmed) → `allowed`; an unclear entry → `uncertain`; none → `follow_up_only`
+   (readable, confidence ≥ `MIN_READ_CONFIDENCE` and no reader flag, or confirmed; `engine/facts.py: usable`) → `allowed`; an unclear entry → `uncertain`; none → `follow_up_only`
    (first dose by a doctor), and `has_record` is asked if unknown.
 5. **Minimum age**: below it → `below_min_age`; age unknown → `age` goes to `missing_facts`.
 

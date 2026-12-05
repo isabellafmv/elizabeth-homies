@@ -10,6 +10,7 @@ from datetime import date
 from contracts.models import PatientFacts, Text, Vaccine, VaccineAnswer
 from engine.conditions import check_all
 from engine.dates import add_months
+from engine.facts import resolve, usable
 from engine.loader import citations, hard_stops, vaccine_rules
 
 
@@ -25,6 +26,7 @@ def _hard_stop(facts: dict) -> tuple[dict | None, list[str]]:
 
 
 def evaluate_vaccine(v: Vaccine, patient: PatientFacts, today: date) -> VaccineAnswer:
+    patient = resolve(patient, today)
     facts = patient.model_dump()
     rules = vaccine_rules(v)
     if rules is None:
@@ -85,7 +87,7 @@ def evaluate_vaccine(v: Vaccine, patient: PatientFacts, today: date) -> VaccineA
         (h for h in patient.history if h.vaccine == v),
         key=lambda h: (h.date is None, h.date),
     )
-    if any(h.date is None or (h.confidence < 0.8 and not h.confirmed) for h in doses):
+    if not all(usable(h) for h in doses):
         answer.status = "info_missing"
         answer.reasons.append(Text(template="history_unclear"))
         return answer

@@ -3,6 +3,7 @@
 // typed-in case; in mock mode (npm run dev:mock) api/mock.ts answers them.
 import type { HistoryEntry, Vaccine, YesNoUnknown } from './api/contracts'
 import type { Lang } from './i18n'
+import { MIN_READ_CONFIDENCE } from './lib/constants'
 import type { BookletPerson } from './lib/person'
 
 export type DemoId = 'gsk' | 'rochat' | 'morand'
@@ -21,7 +22,7 @@ export interface DemoCase {
   person: BookletPerson | null // "Données personnelles" as read from page 1; pre-fills age and sex
 }
 
-// Low-confidence entries (< 0.8) must be confirmed by the pharmacist (reader/README.md).
+// Low-confidence entries (< MIN_READ_CONFIDENCE) must be confirmed by the pharmacist (reader/README.md).
 const B2_ROCHAT: HistoryEntry[] = [
   { vaccine: 'dtp', product: 'rappel Tétanos', date: '1977-01-01', confidence: 0.5, raw_text: '1977 rappel Tétanos (recopié, sans timbre)' },
   { vaccine: 'dtp', product: 'Td', date: '1984-05-14', confidence: 0.95, raw_text: 'Td 14.05.1984' },
@@ -49,6 +50,6 @@ export const DEMO_CASES: DemoCase[] = [
     person: { birth_date: '2007-09-30', sex: 'f', confidence: 0.95, raw_text: 'Date de naissance 30.09.2007 · Sexe F' } },
 ]
 
-/** Booklet entries the pharmacist has to confirm or reject (same threshold as the engine). */
+/** Booklet entries the pharmacist has to confirm or reject (same rule as engine/facts.py usable()). */
 export const needsConfirmation = (e: HistoryEntry): boolean =>
-  e.vaccine == null || e.date == null || (e.confidence ?? 1) < 0.8
+  e.vaccine == null || e.date == null || (e.confidence ?? 1) < MIN_READ_CONFIDENCE || (e.flags?.length ?? 0) > 0

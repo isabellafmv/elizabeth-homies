@@ -6,6 +6,7 @@ from cantons.lookup import assess
 from contracts.models import EvaluateRequest, EvaluateResponse, Vaccine, VaccineAnswer
 from engine.config import RULES_VERSION, TODAY
 from engine.evaluate import evaluate_vaccine
+from engine.facts import resolve
 from sources.store import enrich
 
 # Order in which to ask for missing facts: hard stops first.
@@ -14,9 +15,11 @@ QUESTION_ORDER = ["age", "pregnant", "immunodeficiency", "has_record", "chronic_
 
 
 def answer_for(req: EvaluateRequest, v: Vaccine) -> VaccineAnswer:
-    a = evaluate_vaccine(v, req.facts, req.today or TODAY)
+    today = req.today or TODAY
+    facts = resolve(req.facts, today)  # age from birth_date, the same for both layers
+    a = evaluate_vaccine(v, facts, today)
     # The canton is the PHARMACY's (profile), never the patient's.
-    cv = assess(req.profile.canton, v, req.facts)
+    cv = assess(req.profile.canton, v, facts)
     a.canton = cv.result
     a.reasons += cv.reasons
     a.citations += [cv.result.citation, *cv.citations]
