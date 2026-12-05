@@ -1,0 +1,11 @@
+description: The GSK example at 65 instead of 55, healthy, ZH, wants flu and shingles. Both due, both covered (no deductible, D02 p.2), and they can be given together today (D01 p.43). Demo case `gsk65`.
+source: D01 p.15, p.43; D02 p.2, p.7, p.19
+request:
+  profile: {canton: ZH}
+  facts: {age: 65, sex: unknown, has_record: "yes", immunodeficiency: "no", chronic_illness: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
+  vaccines: [influenza, herpes_zoster]
+expect:
+  influenza: {status: due, may_vaccinate_here: true, coverage: covered, coverage_note.reason.template: coverage_covered_no_deductible, coverage_note.citations.page: {contains: 2}}
+  herpes_zoster: {status: due, may_vaccinate_here: true, coverage: covered, coverage_note.reason.template: coverage_covered_no_deductible, coverage_note.citations.page: {contains: 19}}
+expect_coadministration:
+  - {vaccines: [influenza, herpes_zoster], outcome: same_visit_ok}

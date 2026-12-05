@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Citation, HistoryEntry, VaccineAnswer } from '../api/contracts'
 import { formatDate } from '../i18n'
 import { MIN_READ_CONFIDENCE } from '../lib/constants'
 import { TODAY, type Light } from '../lib/light'
 import { mergeReasons } from '../lib/reasons'
-import type { T } from '../types'
+import { YES_NO_FACTS, type T } from '../types'
+import { YesNoQuestion } from './FlowScreens'
 import { hasPatientInfo } from '../lib/patientInfo'
 import { PatientInfoSections } from './PatientInfo'
 
@@ -19,38 +20,106 @@ interface Props {
   onToggle: () => void
   onPatient: (() => void) | null
   onReminder: (() => void) | null
+  // An open fact of this answer, asked right in the card (result page). None → only listed.
+  onAnswer?: ((fact: string, value: 'yes' | 'no') => void) | null
+  onEnterFact?: (() => void) | null // facts typed in on the details step (birth date)
 }
 
-// One row per vaccine: status dot, what is due, may this pharmacy give it, OKP.
-// The row opens to the reasons, the dose timeline, the calculation and the sources.
-export function ResultCard({ T, answer: a, light, history, figure, versions, open, onToggle, onPatient, onReminder }: Props) {
+const NEEDED = new Set(['due', 'booster_due', 'catch_up'])
+
+type Tone = 'ok' | 'warn' | 'no' | 'later' | 'muted'
+// Icon AND text on every chip, never colour alone. The icon is decoration (aria-hidden).
+const ICON: Record<Tone, string> = { ok: '✓', warn: '!', no: '✕', later: '→', muted: '–' }
+
+function Chip({ label, tone, icon, children }: { label: string; tone: Tone; icon?: string; children: ReactNode }) {
+  return (
+    <span className={`chip ${tone}`}>
+      <span className="chip-label">{label}</span>
+      <span className="chip-value"><span className="chip-icon" aria-hidden="true">{icon ?? ICON[tone]}</span>{children}</span>
+    </span>
+  )
+}
+
+/** Due? — the status in words and the next date. */
+function dueChip(T: T, a: VaccineAnswer) {
   const upcoming = a.next_date && a.next_date > TODAY ? a.next_date : null
+  const tone: Tone = a.status === 'doctor_needed' ? 'no'
+    : a.status === 'info_missing' ? 'warn'
+      : NEEDED.has(a.status) ? 'ok'
+        : upcoming ? 'later' : 'muted'
+  return (
+    <Chip label={T('chip_due')} tone={tone} icon={tone === 'warn' ? '?' : undefined}>
+      {T(`status_${a.status}`)}{upcoming && <span className="date"> {T('chip_from', { date: upcoming })}</span>}
+    </Chip>
+  )
+}
+
+/** Allowed here? — the pharmacy canton's permission, with the low-confidence hint. */
+function hereChip(T: T, a: VaccineAnswer) {
+  const c = a.canton
+  if (!c) return <Chip label={T('chip_here')} tone="muted">{T('chip_no_canton')}</Chip>
+  const tone: Tone = c.permission === 'allowed' ? (c.low_confidence ? 'warn' : 'ok') : c.permission === 'uncertain' ? 'warn' : 'no'
+  return (
+    <Chip label={T('chip_here')} tone={tone} icon={c.permission === 'uncertain' ? '?' : undefined}>
+      {T(`canton_${c.permission}`, { canton: c.canton })}
+      {c.low_confidence && <span className="chip-hint">{T('ui_low_confidence')}</span>}
+    </Chip>
+  )
+}
+
+/** Covered? — the engine's coverage note (template), never a guess. */
+function coveredChip(T: T, a: VaccineAnswer) {
+  const tone: Tone = a.coverage === 'covered' ? 'ok' : a.coverage === 'unknown' ? 'muted' : 'warn'
+  const text = a.coverage_note ? T(a.coverage_note.reason.template, a.coverage_note.reason.params) : T(`coverage_${a.coverage ?? 'unknown'}`)
+  return (
+    <Chip label={T('chip_covered')} tone={tone} icon={a.coverage === 'unknown' ? '?' : a.coverage === 'not_covered' ? '✕' : undefined}>
+      {text}
+    </Chip>
+  )
+}
+
+// One card per vaccine: name, then three chips (Due? · Allowed here? · Covered?). An open fact is
+// asked right in the card. The reasons, dose timeline, calculation and sources are one click away.
+export function ResultCard({ T, answer: a, light, history, figure, versions, open, onToggle, onPatient, onReminder, onAnswer, onEnterFact }: Props) {
   const reasons = mergeReasons(a.reasons ?? [])
   const id = `detail-${a.vaccine}`
+  const missing = a.missing_facts ?? []
   // "Patient info": the same sections as the patient sheet, opened in the card.
   const [info, setInfo] = useState(false)
   const withInfo = hasPatientInfo(a)
+  const coverageCites = a.coverage_note?.citations ?? []
+  const shown = new Set((a.citations ?? []).map((c) => `${c.doc_id}|${c.page}|${c.quote}`))
+  const extraCoverage = coverageCites.filter((c) => !shown.has(`${c.doc_id}|${c.page}|${c.quote}`))
   return (
     <article className={`result ${light}${open ? ' open' : ''}`}>
-      <button type="button" className="vgrid" onClick={onToggle} aria-expanded={open} aria-controls={id}>
+      <button type="button" className="result-head" onClick={onToggle} aria-expanded={open} aria-controls={id}>
         <span className={`dot ${light}`} aria-hidden="true" />
-        <span className="name">{T(`vaccine_${a.vaccine}`)}</span>
-        <span className="rec">
-          {T(`status_${a.status}`)}
-          {upcoming && <span className="date">{formatDate(upcoming)}</span>}
-          {a.missing_facts && a.missing_facts.length > 0 && <span className="warnline">{T('ui_missing')}: {a.missing_facts.map((f) => T(`fact_${f}`)).join(', ')}</span>}
-        </span>
-        <span className="here">
-          {T(`light_${light}`)}
-          {a.canton && a.canton.permission !== 'allowed' && <span className="warnline">{T(`canton_${a.canton.permission}`, { canton: a.canton.canton })}</span>}
-          {a.canton?.low_confidence && <span className="warnline">{T('ui_low_confidence')}</span>}
-        </span>
-        <span className="okp">{a.coverage && a.coverage !== 'unknown' ? T(`coverage_${a.coverage}`) : '–'}</span>
-        <span className="chev" aria-hidden="true">▶</span>
+        <span className="name">{T(`vaccine_${a.vaccine}`)}<small>{T(`light_${light}`)}</small></span>
+        <span className="chips">{dueChip(T, a)}{hereChip(T, a)}{coveredChip(T, a)}</span>
+        <span className="more"><span className="chev" aria-hidden="true">▶</span>{T('card_details')}</span>
       </button>
+      {missing.length > 0 && (
+        <div className="open-fact">
+          <p className="tag warn">{T('card_open_question')}</p>
+          {(() => {
+            const ask = onAnswer ? missing.find((f) => YES_NO_FACTS.has(f)) : undefined
+            const rest = missing.filter((f) => f !== ask)
+            return (
+              <>
+                {ask && onAnswer && <YesNoQuestion T={T} fact={ask} onAnswer={onAnswer} compact />}
+                {rest.length > 0 && (
+                  <p className="q">{rest.map((f) => T(`fact_${f}`)).join(' · ')}
+                    {onEnterFact && <> <button type="button" className="link" onClick={onEnterFact}>{T('change_entry')}</button></>}
+                    {!onEnterFact && <span className="hint"> {T('card_fact_entry_hint')}</span>}
+                  </p>
+                )}
+              </>
+            )
+          })()}
+        </div>
+      )}
       {open && (
         <div className="detail" id={id}>
-          <span />
           <div>
             <h4>{T('why_title')}</h4>
             {reasons.map((r, i) => <p key={i} className="why">{T(r.template, r.params)}</p>)}
@@ -81,7 +150,7 @@ export function ResultCard({ T, answer: a, light, history, figure, versions, ope
           </div>
           <div>
             <h4>{T('sources')}</h4>
-            <SourceList T={T} citations={[...(a.citations ?? []), ...(a.canton ? [a.canton.citation] : [])]} />
+            <SourceList T={T} citations={[...(a.citations ?? []), ...extraCoverage, ...(a.canton ? [a.canton.citation] : [])]} />
             <p className="version">{versions}</p>
           </div>
         </div>

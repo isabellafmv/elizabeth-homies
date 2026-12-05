@@ -2,16 +2,19 @@
 // and as a QR per next dose. Built from the engine's answer in the browser; nothing
 // is stored or sent. No patient name, birth date or booklet data; vaccines only, no brands.
 import { useState } from 'react'
-import type { Citation, EvaluateResponse, VaccineAnswer } from '../api/contracts'
+import type { Citation, EvaluateResponse, Text, VaccineAnswer } from '../api/contracts'
 import { formatDate, hasTemplate, LANGS, t, type Lang } from '../i18n'
-import { LIGHT_ORDER, lightOf, TODAY } from '../lib/light'
+import { lightOf, TODAY, type Group, type Light } from '../lib/light'
 import { reminderFor, reminderQrText, upcomingDate } from '../lib/reminder'
-import type { Session, T } from '../types'
+import { coadminLines, grouped, summarySentence } from '../lib/summary'
 import { dueFrom, notRecommended } from '../lib/patientInfo'
+import type { Session, T } from '../types'
 import { PatientInfoSections } from './PatientInfo'
 import { QrCode } from './QrCode'
+import { CoadminBlock } from './ResultScreens'
 
 const DUE_NOW = new Set(['due', 'booster_due', 'catch_up'])
+const ORDER: Group[] = ['today', 'later', 'doctor', 'clarify', 'nothing']
 
 interface Props {
   lang: Lang
@@ -78,57 +81,76 @@ function SheetCopy({ lang: sheetLang, res, session, canton, branch }: Omit<Props
   const items = res.answers
     .filter((a) => requested.has(a.vaccine) || DUE_NOW.has(a.status) || upcomingDate(a))
     .filter((a) => ptReason(a))
-    .map((a) => ({ a, light: lightOf(a, requested.has(a.vaccine)) }))
-    .sort((x, y) => LIGHT_ORDER[x.light] - LIGHT_ORDER[y.light])
+  // The same headings as the result page (lib/light.ts groupOf), in the patient's words.
+  const groups = grouped(items, requested)
+  const lines = coadminLines(res, groups.today)
 
   return (
     <article className="sheet-copy" lang={sheetLang}>
       <header className="sheet-head">
         <h2>{T('sheet_title')}</h2>
-        <p>{branch.trim() ? T('sheet_pharmacy', { branch: branch.trim(), canton }) : T('sheet_pharmacy_canton', { canton })}</p>
-        <p>{T('sheet_date', { date: formatDate(TODAY) })}</p>
+        <div>
+          <p>{branch.trim() ? T('sheet_pharmacy', { branch: branch.trim(), canton }) : T('sheet_pharmacy_canton', { canton })}</p>
+          <p>{T('sheet_date', { date: formatDate(TODAY) })}</p>
+        </div>
       </header>
 
       {items.length === 0 && <p className="sheet-empty">{T('sheet_empty')}</p>}
+      {items.length > 0 && <p className="sheet-summary">{summarySentence(T, groups, 'sheet_summary')}</p>}
+      {lines.length > 0 && <CoadminBlock T={T} lines={lines} patient />}
 
-      {items.map(({ a, light }) => {
-        const reason = ptReason(a)!
-        const next = upcomingDate(a)
-        const from = dueFrom(a)
-        const qr = reminderQrText(T, a)
-        const ics = reminderFor(T, a)
-        return (
-          <section key={a.vaccine} className="sheet-item">
-            <div className="sheet-text">
-              <h3>{T(`vaccine_${a.vaccine}`)}</h3>
-              {/* One line for "when": the status already says "now"; a later dose or age replaces "not due today". */}
-              {from
-                ? <p className="sheet-status"><strong>{T(from.template, from.params ?? {})}</strong></p>
-                : next && a.status === 'not_due'
-                  ? <p className="sheet-status"><strong>{T('sheet_next_date', { date: next })}</strong></p>
-                  : <p className="sheet-status"><strong>{T(notRecommended(a) ? 'pt_status_not_recommended' : `pt_status_${a.status}`)}</strong></p>}
-              {next && a.status !== 'not_due' && <p className="sheet-date">{T('sheet_next_date', { date: next })}</p>}
-              {light === 'red' && a.status !== 'doctor_needed' && <p>{T('pt_where_doctor')}</p>}
-              <p>{T(`pt_${reason.template}`, reason.params)}</p>
-              {a.citations?.[0] && <p className="sheet-source">{T('sheet_source')}: {sourceName(T, a.citations[0])}</p>}
-              <PatientInfoSections T={T} answer={a} />
-              <p className="sheet-decides">{T('sheet_decides')}</p>
-              {ics && <button type="button" className="no-print" onClick={ics}>{T('reminder_download')}</button>}
-            </div>
-            {qr && next && (
-              <figure className="sheet-qr">
-                <QrCode text={qr} label={T('sheet_qr_label', { date: next })} />
-                <figcaption>{T('sheet_qr_caption')}</figcaption>
-              </figure>
-            )}
-          </section>
-        )
-      })}
+      {ORDER.filter((g) => groups[g].length > 0).map((g) => (
+        <section key={g} className="sheet-group">
+          <h3 className="sheet-group-title">{T(`sheet_group_${g}`)}</h3>
+          {groups[g].map((a) => <SheetItem key={a.vaccine} T={T} a={a} light={lightOf(a, requested.has(a.vaccine))} reason={ptReason(a)!} group={g} />)}
+        </section>
+      ))}
 
+      {items.length > 0 && <p className="sheet-decides">{T('sheet_decides')}</p>}
       <footer className="sheet-foot">
         <p>{T('patient_disclaimer')}</p>
         <p>{T('sheet_privacy')}</p>
       </footer>
     </article>
+  )
+}
+
+/** One vaccine on the sheet: status, date, where, why, source, then protects against / what to expect / cost, QR. */
+function SheetItem({ T, a, light, reason, group }: { T: T; a: VaccineAnswer; light: Light; reason: Text; group: Group }) {
+  const next = upcomingDate(a)
+  const from = dueFrom(a)
+  const qr = reminderQrText(T, a)
+  const ics = reminderFor(T, a)
+  return (
+    <section className="sheet-item">
+      <div className="sheet-text">
+        <h4>{T(`vaccine_${a.vaccine}`)}</h4>
+        {/* One "when" line. "When: now" only where the heading doesn't already say it (Today, At your
+            doctor's); a later dose, or the age it is recommended from, replaces "not due today". */}
+        {from
+          ? <p className="sheet-status"><strong>{T(from.template, from.params ?? {})}</strong></p>
+          : next && a.status === 'not_due'
+            ? <p className="sheet-status"><strong>{T('sheet_next_date', { date: next })}</strong></p>
+            : (
+              <p className="sheet-status"><strong>{T(notRecommended(a) ? 'pt_status_not_recommended' : `pt_status_${a.status}`)}</strong>
+                {next
+                  ? <span className="sheet-date"> · {T('sheet_next_date', { date: next })}</span>
+                  : DUE_NOW.has(a.status) && group !== 'today' && group !== 'doctor' && <span className="sheet-date"> · {T('sheet_now')}</span>}
+              </p>
+            )}
+        {light === 'red' && a.status !== 'doctor_needed' && <p>{T('pt_where_doctor')}</p>}
+        <p>{T(`pt_${reason.template}`, reason.params)}</p>
+        {a.citations?.[0] && <p className="sheet-source">{T('sheet_source')}: {sourceName(T, a.citations[0])}</p>}
+        {/* Protects against · What to expect · Cost (the coverage note with its sources), each sourced. */}
+        <PatientInfoSections T={T} answer={a} />
+        {ics && <button type="button" className="no-print" onClick={ics}>{T('reminder_download')}</button>}
+      </div>
+      {qr && next && (
+        <figure className="sheet-qr">
+          <QrCode text={qr} label={T('sheet_qr_label', { date: next })} />
+          <figcaption>{T('sheet_qr_caption')}</figcaption>
+        </figure>
+      )}
+    </section>
   )
 }

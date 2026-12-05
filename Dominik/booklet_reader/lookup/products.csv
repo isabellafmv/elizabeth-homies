@@ -147,3 +147,92 @@ gelbfieber,,YF,generic,de; live vaccine
 fièvre jaune,,YF,generic,fr; live vaccine
 febbre gialla,,YF,generic,it; live vaccine
 hexavac,Hexavac,DTPa-IPV-Hib-HBV,brand,hexavalent (withdrawn 2005)
+masern,,Measles,generic,de; single vaccine or part of MMR: confirm
+rougeole,,Measles,generic,fr; single vaccine or part of MMR: confirm
+morbillo,,Measles,generic,it; single vaccine or part of MMR: confirm
+measles,,Measles,generic,en; single vaccine or part of MMR: confirm
+mumps,,Mumps,generic,de/en; single vaccine or part of MMR: confirm
+oreillons,,Mumps,generic,fr; single vaccine or part of MMR: confirm
+parotite,,Mumps,generic,it; single vaccine or part of MMR: confirm
+röteln,,Rubella,generic,de; single vaccine or part of MMR: confirm
+rubéole,,Rubella,generic,fr; single vaccine or part of MMR: confirm
+rosolia,,Rubella,generic,it; single vaccine or part of MMR: confirm
+rubella,,Rubella,generic,en; single vaccine or part of MMR: confirm
+m-m-r ii,M-M-R II,MMR,brand,
+mmrv,,MMRV,generic,
+hib,,Hib,generic,
+haemophilus,,Hib,generic,
+haemophilus influenzae,,Hib,generic,
+rotarix,Rotarix,Rotavirus,brand,live oral vaccine
+rotateq,RotaTeq,Rotavirus,brand,live oral vaccine
+rotavirus,,Rotavirus,generic,de/en/fr/it
+bcg,,BCG,generic,live vaccine
+tuberkulose,,BCG,generic,de; live vaccine
+tuberculose,,BCG,generic,fr; live vaccine
+tubercolosi,,BCG,generic,it; live vaccine
+tuberculosis,,BCG,generic,en; live vaccine
+kinderlähmung,,IPV,generic,de
+poliomyelitis,,IPV,generic,de/en
+poliomyélite,,IPV,generic,fr
+poliomielite,,IPV,generic,it
+opv,,OPV,generic,oral polio (live)
+sabin,,OPV,generic,oral polio (live)
+polio oral,,OPV,generic,oral polio (live)
+polio-schluckimpfung,,OPV,generic,de; oral polio (live)
+polio schluckimpfung,,OPV,generic,de; oral polio (live)
+starrkrampf,,T,generic,de
+wundstarrkrampf,,T,generic,de
+rage,,Rabies,generic,fr
+rabbia,,Rabies,generic,it
+cholera,,Cholera-oral,generic,de/en
+choléra,,Cholera-oral,generic,fr
+colera,,Cholera-oral,generic,it
+japanische enzephalitis,,JE,generic,de
+japanese encephalitis,,JE,generic,en
+encéphalite japonaise,,JE,generic,fr
+encefalite giapponese,,JE,generic,it
+hépatite a,,HepA,generic,fr
+hepatite a,,HepA,generic,fr
+hepatite b,,HepB,generic,fr
+epatite a,,HepA,generic,it
+epatite b,,HepB,generic,it
+hépatite a+b,,HepA+B,generic,fr
+epatite a+b,,HepA+B,generic,it
+epatite a e b,,HepA+B,generic,it
+heprecomb,Heprecomb,HepB,brand,
+papillomavirus,,HPV9,generic,valency not stated
+papillomaviren,,HPV9,generic,de; valency not stated
+shingles,,HZ-recombinant,generic,"en; assumes recombinant (non-live), confirm product"
+synflorix,Synflorix,PCV10,brand,
+prevenar 7,Prevenar 7,PCV7,brand,
+prevnar 13,Prevnar 13,PCV13,brand,
+prevnar 20,Prevnar 20,PCV20,brand,
+prevnar,Prevnar,PCV,brand,valency not stated
+pcv7,,PCV7,generic,
+pcv10,,PCV10,generic,
+meningokokken,,Men,generic,de; type not stated
+méningocoques,,Men,generic,fr; type not stated
+meningococchi,,Men,generic,it; type not stated
+meningococcal,,Men,generic,en; type not stated
+meningokokken c,,MenC,generic,de
+méningocoques c,,MenC,generic,fr
+pocken,,Smallpox,generic,de; live vaccine
+variole,,Smallpox,generic,fr; live vaccine
+vaiolo,,Smallpox,generic,it; live vaccine
+smallpox,,Smallpox,generic,en; live vaccine
+imvanex,Imvanex,MVA-BN,brand,
+jynneos,Jynneos,MVA-BN,brand,
+mpox,,MVA-BN,generic,
+monkeypox,,MVA-BN,generic,en
+affenpocken,,MVA-BN,generic,de
+variole du singe,,MVA-BN,generic,fr
+qdenga,Qdenga,Dengue,brand,live vaccine
+dengvaxia,Dengvaxia,Dengue,brand,live vaccine
+dengue,,Dengue,generic,live vaccine
+ixchiq,Ixchiq,Chikungunya-live,brand,live vaccine
+vimkunya,Vimkunya,Chikungunya-VLP,brand,
+chikungunya,,Chikungunya,generic,live or non-live not stated
+fluenz tetra,Fluenz Tetra,Influenza-live,brand,live nasal vaccine
+fluenz,Fluenz,Influenza-live,brand,live nasal vaccine
+flumist,FluMist,Influenza-live,brand,live nasal vaccine
+supemtek,Supemtek,Influenza,brand,

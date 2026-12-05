@@ -44,6 +44,8 @@ def answer_for(req: EvaluateRequest, v: Vaccine) -> VaccineAnswer:
     # Patient sheet text (benefit, side effects): per vaccine, never per patient.
     a.patient_info = [p.model_copy(update={"citations": [enrich(c) for c in p.citations]})
                       for p in patient_info(v)]
+    if a.coverage_note:
+        a.coverage_note.citations = _unique(a.coverage_note.citations)
     return a
 
 

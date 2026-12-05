@@ -22,7 +22,7 @@ Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo 
 |---|---|
 | Booklet check | Entries with confidence < `MIN_READ_CONFIDENCE` (0.8, `src/lib/constants.ts`, mirrors `engine/config.py`), a reader flag, no vaccine or no date must be confirmed or rejected; the reader's `raw_text` is shown. Rejected entries are not sent. Photo upload calls `/api/read-booklet` (off in mock mode). Age, sex and (if certain and consistent with the age) the birth date go to the engine. |
 | Questions | Only the facts in `next_questions`, one at a time, hard stops first (red tag). The engine decides what to ask (e.g. pregnancy only for sex f/unknown under 55; acute illness and earlier severe reactions only when a dose would be given); the UI never fills in an answer itself. When the list is empty the result shows at once and the timer stops. |
-| Result | One card per vaccine, sorted red → green → amber → grey. Grey ones the patient didn't ask for are folded away. A hard stop shows once as a referral banner with its source. |
+| Result | One summary sentence ("Today possible here: … Later: … from …. Doctor needed: …"), then the co-administration line when ≥ 2 vaccines are given today (source behind a tap), then the cards grouped under Vaccinate today / Later / Doctor needed / Clarify first / Nothing to do (`lib/light.ts: groupOf`, `lib/summary.ts`). Grey ones the patient didn't ask for are folded. Each card has three chips, icon + words: Due? · Allowed here? (with the low-confidence hint) · Covered? (`coverage_note`). An open fact is asked right in the card. A hard stop shows once as a referral banner with its source. |
 | Show calculation | The `calculation` steps, then every citation as a verbatim quote with document, page, title and version. |
 | Your answers | Change any answer on the result page: one click, new answer, timer restarts (the jury's "change one fact"). |
 | Patient "Why?" | Plain-language text `pt_<reason template>`, the patient info sections (below), a calendar file (.ics) and a calendar QR for the next dose. |
@@ -36,6 +36,8 @@ Pharmacy setup (canton, set once) → **New consultation** (typed in) or a demo 
 | green | `may_vaccinate_here` and `coverage: covered` |
 | amber | possible here with a catch (not covered, coverage or canton unclear), `info_missing`, a next dose later, or not recommended but requested and allowed here (patient pays) |
 | grey | nothing to do |
+
+**Groups** (`groupOf`, from the light): red → Doctor needed; `info_missing` or open facts → Clarify first; due and possible here → Vaccinate today; postponed today or a later next date → Later; the rest → Nothing to do.
 
 ## Booklet reader output (input to the confirm screen, step 5)
 
@@ -92,12 +94,13 @@ next to each row (`page`, `row`, `photo`). The reader has them; the contract doe
 
 | Link | Does |
 |---|---|
-| `/?case=rochat` | Starts a demo case (`gsk`, `rochat`, `morand`) |
+| `/?case=rochat` | Starts a demo case (`gsk`, `gsk65`, `rochat`, `morand`) |
+| `/?case=gsk65&skip=1&lang=en` | GSK example at 65: flu + shingles both due and covered, "can be given together today" line |
 | `/?case=rochat&skip=1&lang=de` | Straight to the result: confirms all entries, answers every question "no" |
 | `/?canton=NE&case=manual&age=62&want=herpes_zoster,rsv` | Entry form, pre-filled |
 | `/?case=gsk&skip=1&sheet=1` | GSK example: straight to the patient sheet (DE) |
 | `/?case=rochat&skip=1&sheet=1&branch=Pharmacie%20du%20Lac` | Rochat: patient sheet (FR) with the pharmacy name; shingles dose 2 on 15.12.2026 has a QR |
-| `/?case=morand&skip=1&sheet=1` | Morand: patient sheet (FR); empty until `meningococcal.yaml` exists (no plain-language text yet) |
+| `/?case=morand&skip=1&sheet=1` | Morand: patient sheet (FR); meningococcal at the doctor's (not on the VD list) |
 
 `&sheet=1` opens the patient sheet once the result is there; `&branch=` sets the pharmacy name printed on it (also on the setup screen; per session, never stored).
 
@@ -125,7 +128,7 @@ Design: `docs/counter-assistant.md`. Opened with "Ask the documents" above the p
 
 ## Patient sheet (print or QR), without storing anything
 Built: `src/components/PatientSheet.tsx`. Everything is made in the browser; nothing is stored or sent.
-- **Content:** header with pharmacy name + canton (the pharmacy's) and consultation date. Per vaccine the patient asked about or that is due (now or later): vaccine name (never a brand), status (`pt_status_*`), next date, the plain-language reason `pt_<reason template>` (vaccines without one are left out), the source as "title, page" (the first citation; the full list stays on the result card), and "Your pharmacist decides with you". If the canton doesn't allow it here: "given by your doctor" (`pt_where_doctor`). No patient name, birth date or booklet data.
+- **Content:** summary sentence, co-administration line, vaccines grouped like the result page, each with a coverage line (`pt_<coverage_note>`). Header with pharmacy name + canton (the pharmacy's) and consultation date. Per vaccine the patient asked about or that is due (now or later): vaccine name (never a brand), status (`pt_status_*`), next date, the plain-language reason `pt_<reason template>` (vaccines without one are left out), the source as "title, page" (the first citation; the full list stays on the result card), and "Your pharmacist decides with you". If the canton doesn't allow it here: "given by your doctor" (`pt_where_doctor`). No patient name, birth date or booklet data.
 - **Language:** starts in the UI language; the sheet has its own DE/FR/EN/IT switch (the pharmacist's screen stays as it is).
 - **Print / PDF:** "Print / save as PDF" calls `window.print()`; `@media print` in `src/index.css`: A4, black on white, no app chrome, a vaccine never split across two pages. No PDF library.
 - **QR per next dose:** holds the calendar event itself (VCALENDAR/VEVENT, date-only, title like "Shingles vaccine, dose 2", "Bring your vaccination booklet", reminder at 09:00 the day before), never a link. `uqr` (MIT, no dependencies, ~3.7 kB gzipped) draws it as SVG. The QR copy always has DTEND (without it Android shows the event lasting until 01.01.1970). Budget: 412 bytes = QR version 15, error correction M, printed at 5 cm (~0.59 mm a module); the description is dropped if a title would not fit (`tests/ics.test.ts` checks all 8 vaccines × 4 languages: 343–383 bytes, description kept). The dose number comes from the engine's `calc_last_dose` step; without it the title has no number. The .ics download stays.

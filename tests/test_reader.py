@@ -137,6 +137,26 @@ def test_every_doubtful_row_waits_for_the_pharmacist(name):
             assert usable(h.model_copy(update={"confirmed": True})) == (h.date is not None)
 
 
+@pytest.mark.parametrize("name", sorted(p.stem for p in SAMPLES.glob("*.json")))
+def test_every_row_says_where_it_sits_in_the_booklet(name):
+    """The booklet view needs the reader's position of every row: photo, page, row and
+    section exactly as read, with the page on that photo (2*photo+1 left, +2 right)."""
+    raw = [e for e in _sample(name)["entries"] if entry(e) is not None]
+    read = SamplesReader(name).read([])
+    for r, h in zip(raw, read.entries):
+        assert (h.photo, h.page, h.row) == (r["photo"], r["page"], r["row"]), (name, h.raw_text)
+        assert h.section == r["section"]
+        assert h.page in (2 * h.photo + 1, 2 * h.photo + 2)
+
+
+def test_position_fields_are_optional_and_checked():
+    """A reader without positions still works; nonsense positions become unknown."""
+    base = {"vaccine_code": "dT", "date_iso": "2020-01-02", "date_precision": "day"}
+    assert entry(base) is not None and entry(base).row is None
+    odd = entry({**base, "photo": "x", "page": True, "row": -1, "section": "travel"})
+    assert (odd.photo, odd.page, odd.row, odd.section) == (None, None, None, None)
+
+
 def test_samples_reader_by_registry(monkeypatch):
     monkeypatch.setenv("READER_SAMPLE", "B4")
     assert get_reader("samples").read([]).person.birth_date == dt.date(1981, 1, 23)
@@ -166,3 +186,44 @@ def test_local_reader_maps_the_readers_own_booklet_model(monkeypatch):
     assert seen == {"images": [b"photo-1", b"photo-2"], "booklet_id": "upload"}
     assert read == SamplesReader("B2").read([])
     sys.modules.pop("schema", None)
+
+
+def test_field_whose_checks_all_agree_needs_no_review():
+    """Dominik/booklet_reader/extract.py trust_agreeing_checks: the model was unsure (0.6 to
+    0.9) but the field's only note is its agreeing check (second reading of the date, exact
+    vaccine name). On 39 labelled booklets this removed a third of the false alarms and
+    hid no wrong value. Any other note or a review flag keeps the review."""
+    pytest.importorskip("cv2")  # the local reader's image stack (pip install -e '.[reader-local]')
+    import sys
+    sys.path.insert(0, str(SAMPLES.parents[1]))
+    from extract import trust_agreeing_checks
+    from schema import Entry
+    from engine.facts import usable
+
+    def row(date_notes, vac_notes, date_score=0.7, vac_score=0.65, flags=()):
+        return Entry.model_validate({
+            "photo": 0, "page": 3, "row": 1, "section": "influenza", "date_raw": "21.10.2024",
+            "date_iso": "2024-10-21", "date_precision": "day", "source": "sticker",
+            "vaccine_raw": "Vaxigrip Tetra", "product": "Vaxigrip Tetra", "vaccine_code": "Influenza",
+            "flags": list(flags),
+            "confidence": {
+                "date": {"p_model": date_score, "p_check": 1.0, "score": date_score,
+                         "needs_review": True, "notes": date_notes},
+                "vaccine": {"p_model": vac_score, "p_check": 1.0, "score": vac_score,
+                            "needs_review": True, "notes": vac_notes}}})
+
+    e = row(["second reading agrees"], ["lookup: exact"])
+    trust_agreeing_checks(e)
+    assert not e.confidence["date"].needs_review and not e.confidence["vaccine"].needs_review
+    assert e.confidence["date"].score == 0.91 and e.confidence["vaccine"].score == 0.878
+    h = entry(e.model_dump(mode="json"))
+    assert h.flags == [] and usable(h)  # counts without a click: above MIN_READ_CONFIDENCE
+
+    for keep in (row(["no date of birth: dates not checked against birth", "second reading agrees"], ["lookup: exact"]),
+                 row(["second reading agrees", "low-resolution photo (610x327 px): check the date"], ["lookup: exact"]),
+                 row(["second reading agrees"], ["lookup: exact"], flags=["illegible"])):
+        trust_agreeing_checks(keep)
+        assert keep.confidence["date"].needs_review
+    low = row(["second reading agrees"], ["lookup: fuzzy"], date_score=0.55, vac_score=0.7)
+    trust_agreeing_checks(low)
+    assert low.confidence["date"].needs_review and low.confidence["vaccine"].needs_review

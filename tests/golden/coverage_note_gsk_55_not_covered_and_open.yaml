@@ -1,0 +1,9 @@
+description: GSK example (55, healthy, ZH). Flu on request is not covered by its own rule -> "not covered, the patient pays", citing D02. Shingles is not recommended -> coverage is not guessed ("unclear, check"). No co-administration line (only flu is due).
+source: D02 p.7; D01 p.15
+request:
+  profile: {canton: ZH}
+  facts: {age: 55, has_record: "yes", immunodeficiency: "no", chronic_illness: "no", pregnant: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
+  vaccines: [influenza, herpes_zoster]
+expect:
+  influenza: {coverage: not_covered, coverage_note.reason.template: coverage_not_covered, coverage_note.citations.doc_id: {contains: D02}}
+  herpes_zoster: {coverage: unknown, coverage_note.reason.template: coverage_unknown, coverage_note.citations: []}

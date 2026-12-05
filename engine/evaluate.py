@@ -19,6 +19,8 @@ or postpone (acute illness: the medical answer stands, but not today). A stop's
 `ask` says whether its unknown fact is asked always, only when a dose would be
 given, or never.
 Every schedule step is a calc_* template, shown under 'Show calculation'.
+Every answer also gets a coverage_note: its OKP coverage as one template sentence
+with the passages of the rule that decided it (rules/_coverage.yaml).
 """
 from __future__ import annotations
 
@@ -26,12 +28,12 @@ import re
 
 from datetime import date
 
-from contracts.models import HistoryEntry, PatientFacts, Text, Vaccine, VaccineAnswer
+from contracts.models import Citation, Coverage, CoverageNote, HistoryEntry, PatientFacts, Text, Vaccine, VaccineAnswer
 from engine.conditions import check, check_all
 from engine.config import MIN_READ_CONFIDENCE
 from engine.dates import add_months, add_years, age_at, full_years
 from engine.facts import resolve
-from engine.loader import citations, hard_stops, vaccine_rules
+from engine.loader import citations, coverage_rules, hard_stops, vaccine_rules
 
 NEEDED = ("due", "catch_up", "booster_due")
 
@@ -54,6 +56,15 @@ def _hard_stops(facts: dict) -> tuple[dict | None, list[dict], list[str], list[s
         elif ask == "when_indicated":
             if_indicated += unknown
     return None, postpone, always, if_indicated
+
+
+def _set_coverage(a: VaccineAnswer, outcome: Coverage, cites: list[Citation]) -> None:
+    """Set the answer's coverage and say why, with the passages of the rule that decided it."""
+    rules = coverage_rules()
+    o = rules["outcomes"][outcome]
+    a.coverage = outcome
+    a.coverage_note = CoverageNote(reason=Text(template=o["reason"]),
+                                   citations=[*citations(rules, o.get("citations", [])), *cites])
 
 
 def postponed(answer: VaccineAnswer) -> bool:
@@ -116,7 +127,11 @@ def _ages_at(patient: PatientFacts, d: date, today: date) -> tuple[int, int]:
 
 
 def evaluate_vaccine(v: Vaccine, patient: PatientFacts, today: date) -> VaccineAnswer:
-    return _evaluate(v, resolve(patient, today), today)  # birth_date wins over a typed-in age
+    answer = _evaluate(v, resolve(patient, today), today)  # birth_date wins over a typed-in age
+    if answer.coverage_note is None:
+        # Nothing decided the coverage (no recommendation, facts missing): say it is open.
+        _set_coverage(answer, answer.coverage, [])
+    return answer
 
 
 def _evaluate(v: Vaccine, patient: PatientFacts, today: date) -> VaccineAnswer:
@@ -132,11 +147,13 @@ def _evaluate(v: Vaccine, patient: PatientFacts, today: date) -> VaccineAnswer:
     hs = hard_stops()
     stop, postpone, missing_stop, missing_if_indicated = _hard_stops(facts)
     if stop:
-        return VaccineAnswer(
-            vaccine=v, status="doctor_needed", coverage=stop.get("coverage", "medical_order"),
+        answer = VaccineAnswer(
+            vaccine=v, status="doctor_needed",
             reasons=[Text(template=stop["reason"])],
             citations=citations(hs, stop["citations"]), rule_ids=[stop["id"]],
         )
+        _set_coverage(answer, stop.get("coverage", "medical_order"), citations(hs, stop["citations"]))
+        return answer
     answer = _medical(v, patient, facts, rules, today, missing_stop)
 
     # 6. Checks before giving a dose (severe reaction, acute illness): asked, and
@@ -209,12 +226,13 @@ def _medical(v: Vaccine, patient: PatientFacts, facts: dict, rules: dict, today:
             _due_from_age(answer, int(indication["due_from_age"]), patient, facts, rules, today)
         return answer
 
-    # 3. Coverage (OKP). A rule may also state 'not_covered' with its source.
-    answer.coverage = "not_covered"
+    # 3. Coverage (OKP). A rule may also state 'not_covered' with its source. If no
+    #    rule applies (or one can't be decided yet), coverage stays 'unknown': never guessed.
+    _set_coverage(answer, "unknown", [])
     for cov in rules.get("coverage", []):
         ok, _ = check_all(cov["when"], facts)
         if ok:
-            answer.coverage = cov["outcome"]
+            _set_coverage(answer, cov["outcome"], citations(rules, cov["citations"]))
             answer.citations += citations(rules, cov["citations"])
             answer.rule_ids.append(cov["id"])
             if cov.get("reason"):
@@ -448,7 +466,8 @@ def _booster(a: VaccineAnswer, sched: dict, doses: list[HistoryEntry], patient: 
     calc.append(Text(template="calc_doses_found", params={"n": n, "needed": need}))
     if n < need:
         cu = sched["catch_up"]
-        a.status, a.coverage, a.next_date = "doctor_needed", "medical_order", None
+        a.status, a.next_date = "doctor_needed", None
+        _set_coverage(a, "medical_order", citations(rules, cu["citations"]))
         a.reasons = [Text(template=cu["reason"])]
         a.citations += citations(rules, cu["citations"])
         a.rule_ids.append(cu["id"])
@@ -539,7 +558,8 @@ def _injury(a: VaccineAnswer, rules: dict, doses: list[HistoryEntry], patient: P
     if len(doses) < rules["schedule"]["min_doses"]:
         # Post-exposure without complete basic immunisation: medical order (and
         # possibly tetanus immunoglobulin).
-        a.status, a.coverage, a.next_date = "doctor_needed", "medical_order", None
+        a.status, a.next_date = "doctor_needed", None
+        _set_coverage(a, "medical_order", citations(rules, inj["incomplete"]["citations"]))
         a.reasons = [Text(template=inj["incomplete"]["reason"])]
         a.citations += citations(rules, inj["incomplete"]["citations"])
         return
@@ -571,7 +591,8 @@ def _injury(a: VaccineAnswer, rules: dict, doses: list[HistoryEntry], patient: P
     # cost (D02 p.4 vs D03 p.4): resolved to the safe side, refer to a doctor, and
     # tell the pharmacist that D03 says otherwise.
     ref = inj["refer"]
-    a.status, a.coverage, a.next_date = "doctor_needed", "medical_order", today
+    a.status, a.next_date = "doctor_needed", today
+    _set_coverage(a, "medical_order", citations(rules, ref["citations"]))
     a.reasons += [Text(template=inj["booster"]["reason"]), Text(template=ref["reason"]),
                   Text(template=ref["note"])]
     a.citations += citations(rules, ref["citations"])

@@ -61,6 +61,14 @@ class HistoryEntry(BaseModel):
     # Reader warnings, e.g. "wrong_page" (entry sits on another vaccine's page).
     # A flagged entry counts only once the pharmacist confirmed it.
     flags: list[str] = []
+    # Where the reader found the row, so the pharmacist can check it against the physical
+    # booklet (the "as in the booklet" view). Photo = upload order, 0-based; page = 2*photo+1
+    # (left) or +2 (right); row = 1-based from the top; section = the printed page heading.
+    # None = not known (typed in, mock reader). Display only: no rule reads them.
+    photo: int | None = Field(default=None, ge=0)
+    page: int | None = Field(default=None, ge=1)
+    row: int | None = Field(default=None, ge=1)
+    section: Literal["dtp_polio", "mmr", "tbe", "influenza", "other"] | None = None
 
 
 class BookletPerson(BaseModel):
@@ -142,11 +150,19 @@ class PatientInfo(BaseModel):
     citations: list[Citation] = []
 
 
+class CoverageNote(BaseModel):
+    """Why the answer has its OKP coverage: one template sentence plus the passages it
+    rests on (engine/rules/_coverage.yaml). Never a percentage or amount the sources don't state."""
+    reason: Text
+    citations: list[Citation] = []
+
+
 class VaccineAnswer(BaseModel):
     vaccine: Vaccine
     status: Status
     next_date: dt.date | None = None
     coverage: Coverage = "unknown"
+    coverage_note: CoverageNote | None = None  # the coverage, explained (always set by the engine)
     canton: CantonResult | None = None
     may_vaccinate_here: bool = False   # final verdict for the result card
     reasons: list[Text] = []

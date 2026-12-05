@@ -15,6 +15,21 @@
     "person": null
   },
   {
+    "id": "gsk65",
+    "titleKey": "case_gsk65",
+    "canton": "ZH",
+    "lang": "de",
+    "age": 65,
+    "sex": "x",
+    "vaccines": [
+      "influenza",
+      "herpes_zoster"
+    ],
+    "hasRecord": "yes",
+    "booklet": [],
+    "person": null
+  },
+  {
     "id": "rochat",
     "titleKey": "case_rochat",
     "canton": "NE",

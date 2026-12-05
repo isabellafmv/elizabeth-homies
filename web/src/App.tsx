@@ -14,6 +14,7 @@ import { Header } from './components/Header'
 import { Companion } from './components/Companion'
 import { StepBar } from './components/StepBar'
 import { Transition } from './components/Transition'
+import { PatientScan } from './components/PatientScan'
 import { PatientSheet } from './components/PatientSheet'
 import { PatientScreen, ResultsScreen } from './components/ResultScreens'
 import { SetupScreen, StartScreen } from './components/StartScreens'
@@ -59,6 +60,8 @@ function demoStart(c: DemoCase, skip: boolean): { session: Session; screen: Scre
 // ?canton=NE&case=manual&age=62&sex=f&want=herpes_zoster,rsv fills the entry form. &lang= sets the language.
 // &sheet=1 (with skip=1) opens the patient sheet; &branch= sets the pharmacy branch name printed on it;
 // &sheetlangs=de,fr prints it in those languages, one page each (components/PatientSheet.tsx).
+// ?mode=patient opens the patient self-scan (components/PatientScan.tsx); with &case=rochat|morand
+// it reads that demo booklet instead of the camera (rehearsal).
 function fromUrl(): { lang: Lang; canton: string | null; branch: string; screen: Screen; session: Session } {
   const params = new URLSearchParams(location.search)
   const branch = params.get('branch') ?? ''
@@ -84,6 +87,11 @@ function fromUrl(): { lang: Lang; canton: string | null; branch: string; screen:
 
 export default function App() {
   const [boot] = useState(fromUrl)
+  const [patientMode, setPatientMode] = useState(() => new URLSearchParams(location.search).get('mode') === 'patient')
+  const patientDemo = useMemo(() => {
+    const c = DEMO_CASES.find((d) => d.id === new URLSearchParams(location.search).get('case'))
+    return c && c.booklet.length ? { person: c.person ?? null, entries: c.booklet } : null
+  }, [])
   const [lang, setLang] = useState<Lang>(boot.lang)
   const [canton, setCanton] = useState<string | null>(boot.canton)
   const [branch, setBranch] = useState(boot.branch) // pharmacy data, per session like the canton
@@ -264,6 +272,14 @@ export default function App() {
     }),
   }))
 
+  // An open fact answered right in a result card: counts as answered (it shows under "Your
+  // answers" and can be changed there), and the timer restarts like any change of answer.
+  const answerFact = (fact: string, value: 'yes' | 'no') => {
+    answer(fact, value)
+    patch(restartTimer())
+    setScreen('questions')
+  }
+
   const changeAnswer = (fact: string, value: 'yes' | 'no') => {
     if ((s.facts as Record<string, string>)[fact] === value) return
     // Back through the questions: if the change opens a question that was skipped
@@ -286,7 +302,7 @@ export default function App() {
     body = <SetupScreen T={T} canton={canton} branch={branch} onBranch={setBranch} onCanton={setCanton}
       onDone={() => setScreen('start')} />
   } else if (screen === 'start') {
-    body = <StartScreen T={T} onManual={startManual} />
+    body = <StartScreen T={T} onManual={startManual} onPatientScan={() => { clear(); setPatientMode(true) }} />
   } else if (screen === 'booklet') {
     body = <ScanScreen T={T} uploadEnabled={!USE_MOCK && !s.demo} onScan={scan} onNo={noBooklet} />
   } else if (screen === 'questions' && askAge) {
@@ -310,10 +326,28 @@ export default function App() {
       onPatient={(v) => { patch({ patient: v }); setScreen('patient') }}
       onSheet={() => setScreen('sheet')}
       onChangeAnswer={changeAnswer}
+      onAnswerFact={answerFact}
       onChangeBooklet={canEditBooklet ? () => { patch(restartTimer()); setScreen('entry') } : null}
       onChangeEntry={s.manual ? () => { patch(restartTimer()); setScreen('entry') } : null} />
   } else {
     body = <p className="muted">{T('ui_loading')}</p>
+  }
+
+  // The patient self-scan: its own screens, Hygi and a plain header (no canton, no assistant).
+  // It needs the pharmacy's canton, so the setup comes first if none is set.
+  if (patientMode && canton) {
+    return (
+      <div id="app" data-step="patient-scan" className="patient-mode">
+        <div className="ribbon page" aria-hidden="true"><span /><span /><span /></div>
+        <Header T={T} lang={lang} canton={null} branch="" patientMode
+          onLang={setLang} onCanton={() => undefined} onClear={() => setSessionNo((n) => n + 1)} onHome={() => setSessionNo((n) => n + 1)} />
+        <main>
+          <PatientScan key={sessionNo} T={T} lang={lang} canton={canton} demoBooklet={patientDemo}
+            autoStart={sessionNo === 0 && new URLSearchParams(location.search).get('skip') === '1'}
+            onPharmacist={() => { setPatientMode(false); clear() }} />
+        </main>
+      </div>
+    )
   }
 
   return (

@@ -252,6 +252,19 @@ export interface components {
              */
             citations?: components["schemas"]["Citation"][];
         };
+        /**
+         * CoverageNote
+         * @description Why the answer has its OKP coverage: one template sentence plus the passages it
+         *     rests on (engine/rules/_coverage.yaml). Never a percentage or amount the sources don't state.
+         */
+        CoverageNote: {
+            reason: components["schemas"]["Text"];
+            /**
+             * Citations
+             * @default []
+             */
+            citations?: components["schemas"]["Citation"][];
+        };
         /** EvaluateRequest */
         EvaluateRequest: {
             profile: components["schemas"]["PharmacyProfile"];
@@ -316,6 +329,14 @@ export interface components {
              * @default []
              */
             flags?: string[];
+            /** Photo */
+            photo?: number | null;
+            /** Page */
+            page?: number | null;
+            /** Row */
+            row?: number | null;
+            /** Section */
+            section?: ("dtp_polio" | "mmr" | "tbe" | "influenza" | "other") | null;
         };
         /**
          * KnownValues
@@ -652,6 +673,7 @@ export interface components {
              * @enum {string}
              */
             coverage?: "covered" | "not_covered" | "medical_order" | "unknown";
+            coverage_note?: components["schemas"]["CoverageNote"] | null;
             canton?: components["schemas"]["CantonResult"] | null;
             /**
              * May Vaccinate Here

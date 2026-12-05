@@ -26,7 +26,7 @@ export function sourceLines(T: T, citations: Citation[]): string[] {
 export interface CostSection { texts: Text[]; citations: Citation[] }
 
 /** Cost for this patient, on every vaccine:
- *  1. coverage known today (with its OKP source) → covered / not covered / medical order;
+ *  1. coverage known today → the engine's coverage note (sentence + passages), else its OKP sources;
  *  2. recommended only from an age (engine reason coverage_from_age_*) → what OKP pays then;
  *  3. otherwise → the general rule (D02 p.2): OKP pays only the cases KLV Art. 12a lists.
  *  Covered (now or later) adds "no deductible, the usual co-payment" (D02 p.2). */
@@ -37,6 +37,12 @@ export function costSection(a: VaccineAnswer): CostSection | null {
   const withFranchise = (texts: Text[], cites: Citation[]): CostSection =>
     franchise ? { texts: [...texts, franchise.text], citations: [...cites, ...(franchise.citations ?? [])] } : { texts, citations: cites }
 
+  // The engine's coverage note (engine/rules/_coverage.yaml): its sentence and its passages
+  // (covered already cites the franchise exemption, D02 p.2).
+  const note = a.coverage_note
+  if (a.coverage && KNOWN.has(a.coverage) && note && (note.citations ?? []).length) {
+    return { texts: [{ template: `pt_${note.reason.template}`, params: note.reason.params ?? {} }], citations: note.citations ?? [] }
+  }
   if (a.coverage && KNOWN.has(a.coverage) && okp.length) {
     const t = { template: `pt_cost_${a.coverage}`, params: {} }
     return a.coverage === 'covered' ? withFranchise([t], okp) : { texts: [t], citations: okp }

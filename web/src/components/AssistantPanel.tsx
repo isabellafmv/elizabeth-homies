@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { USE_MOCK, assistantAsk, assistantPrepare, assistantSearch, evaluate } from '../api/client'
 import type { AskResponse, Citation, KnownValues, Layer, PatientFacts, PrepareResponse, SummaryPart, VaccineAnswer } from '../api/contracts'
-import type { T } from '../types'
+import { YES_NO_FACTS, type T } from '../types'
 import { ResultCard, SourceList } from './ResultCard'
 import { lightOf } from '../lib/light'
 
@@ -87,12 +87,6 @@ interface Turn {
   error?: string
   busy: boolean
 }
-
-// Facts the pharmacist can answer with yes / no right in the chat (the others are entered
-// on the entry screen: age, birth date, sex).
-const YES_NO_FACTS = new Set(['has_record', 'pregnant', 'immunodeficiency', 'previous_severe_reaction',
-  'acute_illness_today', 'chronic_illness', 'recent_injury', 'wound_clean_superficial', 'tbe_exposure',
-  'pcv_risk_condition', 'men_risk_condition', 'rsv_high_risk', 'rsv_very_high_risk'])
 
 /** The chat: questions and answers one after another, follow-ups ("und Covid?") understood.
  * Kept in this component only, never stored; "Clear session" empties it. */
