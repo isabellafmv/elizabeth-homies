@@ -71,6 +71,10 @@ class PrepareResponse(BaseModel):
     # session's patient at this pharmacy (same as the result card). Never a model. Empty
     # when no vaccine is named or the pharmacy's canton is not set.
     answers: list[VaccineAnswer] = []
+    # topic == "overview" with an age in the question ("eine 65-jährige Frau"): the example facts
+    # `answers` were computed for (age, sex, no documented vaccinations), not the session's patient.
+    # The UI evaluates the cards again with these and never writes an answer into the session.
+    example_facts: PatientFacts | None = None
 
 
 class AskRequest(BaseModel):

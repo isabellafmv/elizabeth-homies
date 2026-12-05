@@ -171,7 +171,7 @@ function TurnView({ T, turn, canton, facts, today, onAnswer, onShowResults }: Tu
             ))}
             {prep.answers && prep.answers.length > 0 && canton && (
               <RuleAnswers T={T} initial={prep.answers} canton={canton} facts={facts} today={today}
-                onAnswer={onAnswer} onShowResults={onShowResults} />
+                example={prep.example_facts ?? null} onAnswer={onAnswer} onShowResults={onShowResults} />
             )}
           </div>
         )}
@@ -212,14 +212,19 @@ interface RuleProps {
   canton: string
   facts: PatientFacts | null
   today: string
+  /** "Welche Impfungen braucht eine 65-Jährige?": the cards are for this example person (age, no
+   * documented vaccinations), not the session's patient. Nothing is asked into the session. */
+  example: PatientFacts | null
   onAnswer: (fact: string, value: 'yes' | 'no') => void
   onShowResults: (() => void) | null
 }
 
 /** The engine's cards for the vaccines asked about. When the session's facts change (e.g. a
  * yes / no given here), the engine is asked again, so the cards always match the session. An
- * open fact is asked right here; the answer goes into the session (the main card sees it too). */
-function RuleAnswers({ T, initial, canton, facts, today, onAnswer, onShowResults }: RuleProps) {
+ * open fact is asked right here; the answer goes into the session (the main card sees it too).
+ * Example cards are evaluated with the example's facts and only say what they depend on. */
+function RuleAnswers({ T, initial, canton, facts: session, today, example, onAnswer, onShowResults }: RuleProps) {
+  const facts = example ?? session
   const [answers, setAnswers] = useState(initial)
   const [versions, setVersions] = useState('')
   const [open, setOpen] = useState<Set<string>>(new Set())
@@ -241,11 +246,11 @@ function RuleAnswers({ T, initial, canton, facts, today, onAnswer, onShowResults
   }, [key, canton, today])
   const toggle = (v: string) => setOpen((o) => { const n = new Set(o); if (n.has(v)) n.delete(v); else n.add(v); return n })
   const missing = [...new Set(answers.flatMap((a) => a.missing_facts ?? []))]
-  const ask = missing.find((f) => YES_NO_FACTS.has(f))
-  const elsewhere = missing.filter((f) => !YES_NO_FACTS.has(f))
+  const ask = example ? undefined : missing.find((f) => YES_NO_FACTS.has(f))
+  const elsewhere = example ? [] : missing.filter((f) => !YES_NO_FACTS.has(f))
   return (
     <>
-      <p>{T('assistant_rules_answer')}</p>
+      {!example && <p>{T('assistant_rules_answer')}</p>}
       {answers.map((a) => (
         <ResultCard key={a.vaccine} T={T} answer={a} light={lightOf(a)} versions={versions} open={open.has(a.vaccine)}
           onToggle={() => toggle(a.vaccine)} onPatient={null} onReminder={null} />
@@ -262,7 +267,10 @@ function RuleAnswers({ T, initial, canton, facts, today, onAnswer, onShowResults
       {!ask && elsewhere.length > 0 && (
         <p className="hint">{T('assistant_fact_in_entry', { facts: elsewhere.map((f) => T(`fact_${f}`)).join(', ') })}</p>
       )}
-      {onShowResults && <div className="actions">
+      {example && missing.length > 0 && (
+        <p className="hint">{T('assistant_overview_depends', { facts: missing.map((f) => T(`fact_${f}`)).join(', ') })}</p>
+      )}
+      {onShowResults && !example && <div className="actions">
         <button type="button" className="link" onClick={onShowResults}>{T('assistant_show_card')}</button></div>}
     </>
   )

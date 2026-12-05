@@ -714,5 +714,9 @@
   "pt_section_benefit": "Protects against",
   "pt_rsv_side_effects": "Most common: short-lived pain, redness or swelling where the injection was given, followed by tiredness, headache, muscle and joint pain (10 to 34 in 100 people), mostly mild. Very rarely, a nerve disease (Guillain-Barré syndrome) was identified as a possible side effect.",
   "pt_cost_medical_order": "Basic health insurance pays only with a doctor's prescription.",
-  "sheet_now": "When: now"
+  "sheet_now": "When: now",
+  "assistant_rules_overview": "Which vaccinations are recommended is decided by the rules: set the pharmacy's canton, then see the result cards.",
+  "assistant_overview_need_age": "Which vaccinations are recommended depends on age. For what age? For example \"65\".",
+  "assistant_overview_example": "Overview from the rules for a person aged {age}, calculated without documented vaccinations (nothing was sent). For a patient, enter the vaccination booklet: the cards then apply to them.",
+  "assistant_overview_depends": "Also depends on: {facts}."
 }
