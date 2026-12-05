@@ -6,7 +6,9 @@ import type { EntryForm, T } from '../types'
 
 
 
-export function SetupScreen({ T, canton, onCanton }: { T: T; canton: string | null; onCanton: (c: string) => void }) {
+interface SetupProps { T: T; canton: string | null; branch: string; onBranch: (b: string) => void; onCanton: (c: string) => void }
+
+export function SetupScreen({ T, canton, branch, onBranch, onCanton }: SetupProps) {
   return (
     <section className="card">
       <h2>{T('setup_title')}</h2>
@@ -16,6 +18,9 @@ export function SetupScreen({ T, canton, onCanton }: { T: T; canton: string | nu
         {CANTONS.map((c) => <option key={c} value={c}>{c}</option>)}
       </select>
       <p className="hint">{T('setup_hint')}</p>
+      <label htmlFor="branch">{T('setup_branch')}</label>
+      <input id="branch" type="text" value={branch} maxLength={60} autoComplete="off" onChange={(e) => onBranch(e.target.value)} />
+      <p className="hint">{T('setup_branch_hint')}</p>
     </section>
   )
 }

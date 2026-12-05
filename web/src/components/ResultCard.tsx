@@ -1,5 +1,6 @@
 import type { Citation, VaccineAnswer } from '../api/contracts'
 import { TODAY, type Light } from '../lib/light'
+import { mergeReasons } from '../lib/reasons'
 import type { T } from '../types'
 
 interface Props {
@@ -24,7 +25,7 @@ export function ResultCard({ T, answer: a, light, open, onToggle, onPatient, onR
           <h3>{T(`vaccine_${a.vaccine}`)}</h3>
           <span className="status">{T(`light_${light}`)}</span>
         </div>
-        {a.reasons?.map((r, i) => <p key={i} className="why">{T(r.template, r.params)}</p>)}
+        {mergeReasons(a.reasons ?? []).map((r, i) => <p key={i} className="why">{T(r.template, r.params)}</p>)}
         <div className="facts">
           <span className="fact">{T(`status_${a.status}`)}</span>
           {upcoming && <span className="fact">{T('ui_next_date', { date: upcoming })}</span>}
@@ -56,13 +57,17 @@ export function ResultCard({ T, answer: a, light, open, onToggle, onPatient, onR
 }
 
 /** Verbatim passage, then document, page, title and version. MOCK placeholders are shown as such. */
-export function SourceList({ T, citations }: { T: T; citations: Citation[] }) {
+/** `idPrefix` numbers the passages [P1]..[Pn] and gives each an id (`${idPrefix}${n}`),
+ * so an assistant summary can link to them. */
+export function SourceList({ T, citations, idPrefix }: { T: T; citations: Citation[]; idPrefix?: string }) {
   return (
     <ul className="sources">
       {citations.map((c, i) => {
         const mock = c.quote.startsWith('MOCK')
         return (
-          <li key={i} className={mock ? 'mock-quote' : ''}>
+          <li key={i} className={mock ? 'mock-quote' : ''} id={idPrefix ? `${idPrefix}${i + 1}` : undefined}
+            tabIndex={idPrefix ? -1 : undefined}>
+            {idPrefix && <span className="pnum">[P{i + 1}] </span>}
             {mock ? <span>{c.quote}</span> : <q>{c.quote}</q>}
             <span className="cite">
               <code>{c.doc_id}</code>

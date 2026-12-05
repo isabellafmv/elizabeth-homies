@@ -27,6 +27,7 @@ Thumbs.db
 # Node
 node_modules/
 dist/
+web/dist/
 build/
 .next/
 npm-debug.log*
@@ -39,6 +40,19 @@ __pycache__/
 venv/
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Model caches and weights (the assistant's local models live in the Hugging Face
+# cache outside the repo; never commit one that lands here)
+.cache/
+models/
+*.safetensors
+*.onnx
+*.gguf
+
+# Scratch files
+*.tmp
 
 # Logs
 *.log

@@ -18,7 +18,7 @@ verbatim source passage. Full plan: `context/` (if present) and the README.
 3. **Unknown → ask, never guess.** Missing facts go to `missing_facts`; unreadable
    booklet fields stay `null` with low confidence.
 4. **No free text in answers.** Reasons and calculation steps are template ids +
-   params, rendered from `web/src/i18n/{de,fr}.json`. Add every new id to BOTH files.
+   params, rendered from `web/src/i18n/{de,fr,en,it}.json`. Add every new id to ALL FOUR files.
 5. **Nothing about the patient is stored or logged.** No database, no files, no
    localStorage, no patient data in logs. Images stay in memory. Patient data never
    goes to a model outside the booklet reader: assistant prompts are scrubbed and
@@ -43,23 +43,37 @@ verbatim source passage. Full plan: `context/` (if present) and the README.
 
 The seams between packages: WP1 `engine.evaluate.evaluate_vaccine()` (medical +
 OKP, never looks at the canton) and WP2 `cantons.lookup.permission()` meet only in
-`api/service.py`. WP3 produces `list[HistoryEntry]`. WP4 only calls `web/src/api/client.ts`.
+`api/service.py` (which also adds co-administration across vaccines). WP3 produces
+`list[HistoryEntry]`. WP4 only calls `web/src/api/client.ts`; its types come from the
+generated `web/src/api/openapi.ts` (`npm run gen:types`), never written by hand.
+
+Engine rules: `schedule.type` picks a handler in `engine/evaluate.py` (`series`, `seasonal`,
+`booster`, `multi`; see `engine/README.md`); hard stops, co-administration and the read-confidence
+threshold (`engine/config.py: MIN_READ_CONFIDENCE`) each live in one place.
 
 ## Commands
 ```bash
 source .venv/bin/activate          # setup: see README "Getting started"
-python scripts/extract_sources.py data/raw/GSK_Data_Pack   # once, needs poppler
-python scripts/build_cantons.py   data/raw/GSK_Data_Pack   # once
+make data                          # once: sources.json, cantons.json, Markdown, fixtures (needs poppler, pymupdf4llm)
 pytest -q                          # must stay green before you hand work back
-uvicorn api.main:app --reload      # API on :8000
-cd web && npm run dev:mock         # UI without API;  npm run build && npm run lint
+make check                         # pytest + web build, lint, i18n
+(cd web && npm run build) && uvicorn api.main:app   # one process: UI at /, API under /api
+uvicorn api.main:app --reload      # dev: API on :8000, with `cd web && npm run dev`
+cd web && npm run dev:mock         # UI without API (engine answers recorded for the demo cases)
+make fixtures                      # after a rule change: re-record the mock fixtures
+make types                         # after a contract change: regenerate web/src/api/openapi.ts
 ```
 
 ## Definition of done for any change
 - `pytest -q` green (with data generated), and `npm run build && npm run lint` if you touched `web/`.
 - A golden case in `tests/golden/` for every new rule or behaviour.
-- Contracts unchanged, or changed together with every user of them.
+- Contracts unchanged, or changed together with every user of them (then `make types`).
+- Rules changed → `make fixtures` (tests/test_fixtures.py fails until you do).
+- `CLAUDE.md` and `AGENTS.md` stay identical (tests/test_docs.py).
 - Don't commit or push unless your human asks.
+
+## Specs
+- Booklet upload / scan UI (WP4 step 5): `docs/guided-scan.md` (proposal, uses existing contracts).
 
 ## Reading the GSK data: use the Markdown, not the PDFs
 
@@ -69,7 +83,7 @@ cd web && npm run dev:mock         # UI without API;  npm run build && npm run l
 - **Cite as file + page.** Use the `<!-- page N -->` marker above the passage. It matches the PDF page.
 - **Open a PDF only to check one page:** a figure (figures are not in the Markdown), a garbled table, or a colour-coded cell.
 - **Canton permissions:** `GSK Data/02_Cantonal_table.xlsx` is the primary source (frozen 2 Dec 2026). The pharmaSuisse Markdown table is a cross-check.
-- **If you change a PDF, regenerate:** `python scripts/pdf_to_markdown.py` (needs `pip install pymupdf4llm`).
+- **If you change a PDF, regenerate:** `make data` (Markdown, sources.json, cantons.json, fixtures).
 
 ## Case rules (from the GSK pack README)
 

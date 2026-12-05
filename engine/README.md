@@ -47,8 +47,9 @@ below 0.8 confidence counts only once the pharmacist confirmed it.
 - `injury:` block (dT only) — tetanus after injury by age today and wound type.
   The official sources contradict each other on coverage: D02 p.4 says "nach
   ärztlicher Anordnung", D03 p.4 allows pharmacists after complete basic
-  immunisation. Coverage is `unknown` and the answer says there is a contradiction
-  in the data and shows both options (no clear answer is given).
+  immunisation. Team decision (2026-12-05): safe side. A needed injury booster gives
+  `doctor_needed` + `medical_order` (refer: wound care and booster at the doctor's),
+  with a note that D03 says otherwise.
 
 ## Follow-up facts (in `PatientFacts`, asked only when a rule needs them)
 `tbe_exposure` (every TBE answer), `pcv_risk_condition`, `men_risk_condition`,
@@ -79,14 +80,13 @@ the start" window was considered and not used: it needs a date no source gives.)
   the UI should show the list next to the question.
 
 ## Writing a rule
-1. Copy `rules/herpes_zoster.yaml` to `rules/<vaccine>.yaml`.
-2. Quotes: find the passage in `data/generated/sources.json` (text per page, already
-   whitespace-normalised) and copy it exactly; page numbers are 1-based PDF pages.
-   D01 Impfplan (recommendations, intervals), D02 KLV reference (what OKP pays),
-   D03 commentary (medical-order cases), D05 RSV bulletin.
-3. New `reason:` / template ids → add to `web/src/i18n/de.json` AND `fr.json`.
-4. Add golden cases in `tests/golden/` (see its README for the target list).
-5. `pytest -q`.
+1. Copy the closest file (`herpes_zoster.yaml` for a series, `dtp.yaml`, `influenza.yaml`).
+2. Quotes: find the passage in `data/generated/sources.json` (text per page, whitespace-normalised) or grep
+   `GSK Data/markdown/`, and copy it exactly; pages are 1-based PDF pages. D01 Impfplan (recommendations,
+   intervals), D02 KLV reference (what OKP pays), D03 commentary (medical-order cases), D05 RSV bulletin.
+3. New `reason:` / `calc_*` ids → `web/src/i18n/{de,fr,en,it}.json` (`tests/test_i18n.py` checks all four),
+   plus `pt_<id>` patient text where it helps.
+4. A golden case in `tests/golden/` per rule; then `python scripts/dump_demo_fixtures.py` (mock mode) and `pytest -q`.
 
 ## Two kinds of "why" per rule
 Every `reason:` id gets a text for the pharmacist (`<id>`) in all four

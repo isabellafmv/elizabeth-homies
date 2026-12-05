@@ -2,7 +2,7 @@ import type { HistoryEntry, PatientFacts, Vaccine } from './api/contracts'
 import type { DemoId, Sex } from './demo'
 import type { BookletPerson } from './lib/person'
 
-export type Screen = 'setup' | 'start' | 'entry' | 'booklet' | 'questions' | 'results' | 'patient'
+export type Screen = 'setup' | 'start' | 'entry' | 'booklet' | 'questions' | 'results' | 'patient' | 'sheet'
 
 /** Render a template in the current language. */
 export type T = (template: string, params?: Record<string, unknown>) => string
@@ -26,6 +26,7 @@ export interface Session {
   timerStop: number | null
   patient: Vaccine | null
   autoNo: boolean // rehearsal shortcut (?skip=1): answer every question "no"
+  autoSheet: boolean // rehearsal shortcut (?sheet=1): open the patient sheet once the result is there
 }
 
 export const HARD_STOPS = ['pregnant', 'immunodeficiency', 'has_record', 'previous_severe_reaction', 'acute_illness_today']
@@ -43,4 +44,5 @@ export const freshSession = (): Session => ({
   timerStop: null,
   patient: null,
   autoNo: false,
+  autoSheet: false,
 })
