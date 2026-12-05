@@ -27,7 +27,7 @@ def _templates() -> set[str]:
                     "pt_section_cost", "pt_info_link", "pt_info_title",
                     "pt_cost_covered", "pt_cost_not_covered", "pt_cost_medical_order",
                     "pt_cost_from_age_covered", "pt_cost_from_age_not_covered",
-                    "pt_status_due_from_age", "pt_status_due_from_date"}
+                    "pt_status_due_from_age", "pt_status_due_from_date", "pt_status_not_recommended"}
 
 
 def test_every_patient_info_template_exists_in_all_four_languages():

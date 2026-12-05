@@ -541,7 +541,7 @@
   "pt_info_link": "Info paziente",
   "pt_info_title": "Informazioni per la paziente / il paziente",
   "pt_cost_covered": "L'assicurazione di base assume i costi di questa vaccinazione.",
-  "pt_cost_not_covered": "Nel suo caso l'assicurazione di base non assume i costi di questa vaccinazione. La paga lei.",
+  "pt_cost_not_covered": "Questa vaccinazione non è coperta dall'assicurazione di base.",
   "pt_cost_medical_order": "L'assicurazione di base assume i costi solo con una prescrizione medica.",
   "pt_general_safety": "Tutte le vaccinazioni raccomandate sono considerate sicure ed efficaci. Le reazioni infiammatorie nel punto d'iniezione sono frequenti, le complicazioni gravi estremamente rare.",
   "pt_influenza_benefit": "Protegge dall'influenza e soprattutto dalle sue complicazioni. Dai 65 anni il rischio di un decorso grave è più alto.",
@@ -567,10 +567,11 @@
   "pt_status_due_from_age": "Da fare dai {age} anni",
   "pt_status_due_from_date": "Da fare dal {date} (a {age} anni)",
   "pt_cost_from_age_covered": "Dai {age} anni l'assicurazione di base assume i costi.",
-  "pt_cost_from_age_not_covered": "Anche dai {age} anni l'assicurazione di base non assume i costi. La paga lei.",
+  "pt_cost_from_age_not_covered": "Anche dai {age} anni questa vaccinazione non è coperta dall'assicurazione di base.",
   "pt_cost_rule": "L'assicurazione di base paga una vaccinazione solo nei casi previsti dall'ordinanza (art. 12a OPre). Altrimenti la paga lei.",
   "pt_cost_franchise": "Non paga la franchigia, solo la consueta aliquota percentuale.",
   "pt_due_from_age": "Raccomandato per tutti dai {age} anni.",
   "pt_coverage_from_age_covered": "Dai {age} anni l'assicurazione di base assume i costi.",
-  "pt_coverage_from_age_not_covered": "Anche dai {age} anni l'assicurazione di base non assume i costi. La paga lei."
+  "pt_coverage_from_age_not_covered": "Anche dai {age} anni questa vaccinazione non è coperta dall'assicurazione di base.",
+  "pt_status_not_recommended": "Attualmente non raccomandato"
 }

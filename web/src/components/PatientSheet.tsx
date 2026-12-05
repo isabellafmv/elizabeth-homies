@@ -7,7 +7,7 @@ import { formatDate, hasTemplate, LANGS, t, type Lang } from '../i18n'
 import { LIGHT_ORDER, lightOf, TODAY } from '../lib/light'
 import { reminderFor, reminderQrText, upcomingDate } from '../lib/reminder'
 import type { Session, T } from '../types'
-import { dueFrom } from '../lib/patientInfo'
+import { dueFrom, notRecommended } from '../lib/patientInfo'
 import { PatientInfoSections } from './PatientInfo'
 import { QrCode } from './QrCode'
 
@@ -106,7 +106,7 @@ function SheetCopy({ lang: sheetLang, res, session, canton, branch }: Omit<Props
                 ? <p className="sheet-status"><strong>{T(from.template, from.params ?? {})}</strong></p>
                 : next && a.status === 'not_due'
                   ? <p className="sheet-status"><strong>{T('sheet_next_date', { date: next })}</strong></p>
-                  : <p className="sheet-status"><strong>{T(`pt_status_${a.status}`)}</strong></p>}
+                  : <p className="sheet-status"><strong>{T(notRecommended(a) ? 'pt_status_not_recommended' : `pt_status_${a.status}`)}</strong></p>}
               {next && a.status !== 'not_due' && <p className="sheet-date">{T('sheet_next_date', { date: next })}</p>}
               {light === 'red' && a.status !== 'doctor_needed' && <p>{T('pt_where_doctor')}</p>}
               <p>{T(`pt_${reason.template}`, reason.params)}</p>

@@ -541,7 +541,7 @@
   "pt_info_link": "Patienteninfo",
   "pt_info_title": "Information für die Patientin / den Patienten",
   "pt_cost_covered": "Die Grundversicherung übernimmt die Kosten dieser Impfung.",
-  "pt_cost_not_covered": "Die Grundversicherung übernimmt die Kosten dieser Impfung für Sie nicht. Sie bezahlen sie selbst.",
+  "pt_cost_not_covered": "Diese Impfung wird nicht von der Grundversicherung übernommen.",
   "pt_cost_medical_order": "Die Grundversicherung übernimmt die Kosten nur mit ärztlicher Verordnung.",
   "pt_general_safety": "Alle empfohlenen Impfungen gelten als sicher und wirksam. Entzündliche Reaktionen an der Einstichstelle sind häufig, schwere Komplikationen äusserst selten.",
   "pt_influenza_benefit": "Schützt vor der Grippe und vor allem vor ihren Komplikationen. Ab 65 Jahren ist das Risiko für einen schweren Verlauf erhöht.",
@@ -567,10 +567,11 @@
   "pt_status_due_from_age": "Fällig ab {age} Jahren",
   "pt_status_due_from_date": "Fällig ab {date} (mit {age} Jahren)",
   "pt_cost_from_age_covered": "Ab {age} Jahren übernimmt die Grundversicherung die Kosten.",
-  "pt_cost_from_age_not_covered": "Auch ab {age} Jahren übernimmt die Grundversicherung die Kosten nicht. Sie bezahlen sie selbst.",
+  "pt_cost_from_age_not_covered": "Auch ab {age} Jahren wird diese Impfung nicht von der Grundversicherung übernommen.",
   "pt_cost_rule": "Die Grundversicherung bezahlt eine Impfung nur in den Fällen, die die Verordnung (KLV Art. 12a) festlegt. Sonst bezahlen Sie sie selbst.",
   "pt_cost_franchise": "Dabei zahlen Sie keine Franchise, nur den üblichen Selbstbehalt.",
   "pt_due_from_age": "Allgemein empfohlen ab {age} Jahren.",
   "pt_coverage_from_age_covered": "Ab {age} Jahren übernimmt die Grundversicherung die Kosten.",
-  "pt_coverage_from_age_not_covered": "Auch ab {age} Jahren übernimmt die Grundversicherung die Kosten nicht. Sie bezahlen sie selbst."
+  "pt_coverage_from_age_not_covered": "Auch ab {age} Jahren wird diese Impfung nicht von der Grundversicherung übernommen.",
+  "pt_status_not_recommended": "Zurzeit nicht empfohlen"
 }

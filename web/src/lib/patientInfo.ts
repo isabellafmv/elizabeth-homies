@@ -58,6 +58,12 @@ export function dueFrom(a: VaccineAnswer): Text | null {
   return { template: r.params?.date ? 'pt_status_due_from_date' : 'pt_status_due_from_age', params: r.params ?? {} }
 }
 
+/** Not due and the engine found no recommendation: a recommended vaccine always gets a coverage
+ *  (engine/evaluate.py, step 3), so `unknown` here means the indication was not_recommended. */
+export function notRecommended(a: VaccineAnswer): boolean {
+  return a.status === 'not_due' && (!a.coverage || a.coverage === 'unknown') && !a.next_date
+}
+
 /** True when there is at least one section to show. */
 export function hasPatientInfo(a: VaccineAnswer): boolean {
   return (a.patient_info ?? []).some((p) => p.section === 'benefit' || p.section === 'side_effects') || costSection(a) !== null

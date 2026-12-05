@@ -541,7 +541,7 @@
   "pt_info_link": "Patient info",
   "pt_info_title": "Information for the patient",
   "pt_cost_covered": "Basic health insurance pays for this vaccination.",
-  "pt_cost_not_covered": "Basic health insurance does not pay for this vaccination in your case. You pay for it yourself.",
+  "pt_cost_not_covered": "This vaccination is not covered by basic health insurance.",
   "pt_cost_medical_order": "Basic health insurance pays only with a doctor's prescription.",
   "pt_general_safety": "All recommended vaccinations are considered safe and effective. Inflammation where the injection was given is common; serious complications are extremely rare.",
   "pt_influenza_benefit": "Protects against flu and above all against its complications. From 65, the risk of severe illness is higher.",
@@ -567,10 +567,11 @@
   "pt_status_due_from_age": "Due from age {age}",
   "pt_status_due_from_date": "Due from {date} (at age {age})",
   "pt_cost_from_age_covered": "From age {age}, basic health insurance pays for it.",
-  "pt_cost_from_age_not_covered": "Even from age {age}, basic health insurance does not pay for it. You pay for it yourself.",
+  "pt_cost_from_age_not_covered": "Even from age {age}, this vaccination is not covered by basic health insurance.",
   "pt_cost_rule": "Basic health insurance pays for a vaccination only in the cases set out in the ordinance (KLV Art. 12a). Otherwise you pay for it yourself.",
   "pt_cost_franchise": "You pay no deductible, only the usual co-payment.",
   "pt_due_from_age": "Recommended for everyone from age {age}.",
   "pt_coverage_from_age_covered": "From age {age}, basic health insurance pays for it.",
-  "pt_coverage_from_age_not_covered": "Even from age {age}, basic health insurance does not pay for it. You pay for it yourself."
+  "pt_coverage_from_age_not_covered": "Even from age {age}, this vaccination is not covered by basic health insurance.",
+  "pt_status_not_recommended": "Not recommended at present"
 }

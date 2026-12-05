@@ -541,7 +541,7 @@
   "pt_info_link": "Info patient",
   "pt_info_title": "Information pour la patiente / le patient",
   "pt_cost_covered": "L'assurance de base prend en charge les coûts de ce vaccin.",
-  "pt_cost_not_covered": "L'assurance de base ne prend pas en charge ce vaccin dans votre cas. Vous le payez vous-même.",
+  "pt_cost_not_covered": "Ce vaccin n'est pas pris en charge par l'assurance de base.",
   "pt_cost_medical_order": "L'assurance de base ne prend en charge les coûts que sur prescription médicale.",
   "pt_general_safety": "Tous les vaccins recommandés sont considérés comme sûrs et efficaces. Les réactions inflammatoires au point d'injection sont fréquentes, les complications graves extrêmement rares.",
   "pt_influenza_benefit": "Protège contre la grippe et surtout contre ses complications. Dès 65 ans, le risque d'une forme grave est plus élevé.",
@@ -567,10 +567,11 @@
   "pt_status_due_from_age": "À faire dès {age} ans",
   "pt_status_due_from_date": "À faire dès le {date} (à {age} ans)",
   "pt_cost_from_age_covered": "Dès {age} ans, l'assurance de base prend en charge les coûts.",
-  "pt_cost_from_age_not_covered": "Même dès {age} ans, l'assurance de base ne prend pas en charge les coûts. Vous le payez vous-même.",
+  "pt_cost_from_age_not_covered": "Même dès {age} ans, ce vaccin n'est pas pris en charge par l'assurance de base.",
   "pt_cost_rule": "L'assurance de base ne paie un vaccin que dans les cas fixés par l'ordonnance (art. 12a OPAS). Sinon, vous le payez vous-même.",
   "pt_cost_franchise": "Vous ne payez pas de franchise, seulement la quote-part habituelle.",
   "pt_due_from_age": "Recommandé pour tous dès {age} ans.",
   "pt_coverage_from_age_covered": "Dès {age} ans, l'assurance de base prend en charge les coûts.",
-  "pt_coverage_from_age_not_covered": "Même dès {age} ans, l'assurance de base ne prend pas en charge les coûts. Vous le payez vous-même."
+  "pt_coverage_from_age_not_covered": "Même dès {age} ans, ce vaccin n'est pas pris en charge par l'assurance de base.",
+  "pt_status_not_recommended": "Pas recommandé actuellement"
 }
