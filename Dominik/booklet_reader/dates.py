@@ -65,6 +65,23 @@ def _make(d, m, y, how, dob) -> list[Reading]:
     return out
 
 
+# Month names and abbreviations (EN / DE / FR / IT), lower case, without dots or accents.
+MONTHS = {}
+for _n, _names in enumerate([
+        "jan januar january janvier janv gen gennaio jaenner jänner", "feb febr februar february fevrier fevr fev febbraio",
+        "mar maer maerz marz march mars marzo", "apr april avril avr aprile", "mai may maggio mag",
+        "jun juni june juin giu giugno", "jul juli july juillet juil lug luglio", "aug august aout ago agosto",
+        "sep sept september septembre set settembre", "okt oct oktober october octobre ott ottobre",
+        "nov november novembre", "dez dec dezember december decembre dic dicembre"], start=1):
+    for _w in _names.split():
+        MONTHS[_w] = _n
+
+
+def _month(word: str) -> int | None:
+    w = word.lower().replace("ä", "ae").translate(str.maketrans("éèêûôîàç", "eeeuoiac")).rstrip(".")
+    return MONTHS.get(w) or MONTHS.get(w.replace("ae", "a"))
+
+
 def readings(raw: str | None, dob: date | None) -> tuple[list[Reading], list[str]]:
     """All readings of a written date that fall between birth and today."""
     if not raw or not raw.strip():
@@ -81,6 +98,19 @@ def readings(raw: str | None, dob: date | None) -> tuple[list[Reading], list[str
         if "?" in y:
             return [], ["year unreadable"]
         return _make(None, mo, y, "as written", dob), []
+    if m := re.fullmatch(r"(\d{4})[./\-](\d{1,2})[./\-](\d{1,2})", t):
+        # ISO order, year first: "2019-05-20"
+        y, mo, d = m.groups()
+        return _make(d, mo, y, "as written", dob), []
+    if m := re.fullmatch(r"(?:([0-9?]{1,2})\.?(?:er|st|nd|rd|th)?\.?)?([^\W\d_]{3,10})\.?,?([0-9?]{2}|[0-9?]{4})", t):
+        # Written month: "23 Sep 2019", "10. Okt. 2019", "1er janvier 2020", "Okt. 2019"
+        d, word, y = m.groups()
+        mo = _month(word)
+        if mo is None:
+            return [], [f"month not recognised: {word!r}"]
+        if "?" in y:
+            return [], ["year unreadable"]
+        return _make(d, str(mo), y, "as written", dob), []
     if re.fullmatch(r"\d{3,8}", t):
         # Digits only: a year, or a date whose dots were left out / not seen.
         out: list[Reading] = []
