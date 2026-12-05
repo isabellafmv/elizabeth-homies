@@ -494,6 +494,7 @@
   "pt_tbe_not_recommended_no_exposure": "Sans séjour dans des zones à tiques, le vaccin contre l'encéphalite à tiques n'est pas nécessaire pour vous.",
   "pt_tbe_recommended_exposed": "Les tiques peuvent transmettre une encéphalite. Le vaccin vous protège si vous séjournez dans des zones à risque.",
   "sheet_print_n": "Imprimer / enregistrer en PDF ({n} langues)",
+  "assistant_no_sourced_answer": "Les documents officiels ne répondent pas clairement à cette question. Je ne sais pas. Voici les passages les plus proches, à vérifier.",
   "pt_side_effects_leaflet": "Les effets indésirables possibles figurent dans la notice d'emballage du vaccin. Votre pharmacie répond à vos questions.",
   "camera_open": "Photographier avec la caméra",
   "camera_first_spread": "Photo de la première double page (nom et date de naissance)",
