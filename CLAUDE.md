@@ -56,6 +56,9 @@ cd web && npm run dev:mock         # UI without API;  npm run build && npm run l
 - Contracts unchanged, or changed together with every user of them.
 - Don't commit or push unless your human asks.
 
+## Specs
+- Booklet upload / scan UI (WP4 step 5): `docs/guided-scan.md` (proposal, uses existing contracts).
+
 ## Reading the GSK data: use the Markdown, not the PDFs
 
 - **Read `GSK Data/markdown/*.md`, never the PDFs in `GSK Data/`.** A PDF costs far more tokens to load than its Markdown version.
