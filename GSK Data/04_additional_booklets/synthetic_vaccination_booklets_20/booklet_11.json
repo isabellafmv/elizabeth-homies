@@ -1,0 +1,48 @@
+{
+  "id": "booklet_11",
+  "person_name": "Elena Popescu",
+  "date_of_birth": "1951-07-09",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Prevenar 13",
+      "lot_number": "T4910A",
+      "date": "2021-09-14",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Pneumovax 23",
+      "lot_number": "T4910A",
+      "date": "2022-09-20",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "VaxigripTetra",
+      "lot_number": "T4910A",
+      "date": "2022-10-11",
+      "dose": "annual",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "VaxigripTetra",
+      "lot_number": "T4923B",
+      "date": "2023-10-12",
+      "dose": "annual",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "VaxigripTetra",
+      "lot_number": "T4936C",
+      "date": "2024-10-15",
+      "dose": "annual",
+      "legibility": "clear"
+    }
+  ]
+}

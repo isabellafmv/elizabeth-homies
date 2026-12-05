@@ -1,0 +1,64 @@
+{
+  "id": "booklet_20",
+  "person_name": "Isabella Garcia",
+  "date_of_birth": "1958-11-05",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "Hepatitis A",
+      "brand": "Havrix 1440",
+      "lot_number": "P5549A",
+      "date": "2018-04-09",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Yellow fever",
+      "brand": "Stamaril",
+      "lot_number": "P5549A",
+      "date": "2018-04-09",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Typhoid",
+      "brand": "Typhim Vi",
+      "lot_number": "P5549A",
+      "date": "2018-04-09",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A",
+      "brand": "Havrix 1440",
+      "lot_number": "P5562B",
+      "date": "2018-10-15",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "COVID-19",
+      "brand": "Spikevax",
+      "lot_number": "P5549A",
+      "date": "2021-03-11",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "COVID-19",
+      "brand": "Spikevax",
+      "lot_number": "P5562B",
+      "date": "2021-04-08",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "COVID-19",
+      "brand": "Spikevax",
+      "lot_number": "P5575C",
+      "date": "2021-11-18",
+      "dose": "booster",
+      "legibility": "clear"
+    }
+  ]
+}

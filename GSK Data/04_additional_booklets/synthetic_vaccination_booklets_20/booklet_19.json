@@ -1,0 +1,40 @@
+{
+  "id": "booklet_19",
+  "person_name": "Hana Novak",
+  "date_of_birth": "1970-05-14",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "Td-IPV",
+      "brand": "Revaxis",
+      "lot_number": "AH5478A",
+      "date": "2014-05-20",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "VaxigripTetra",
+      "lot_number": "AH5478A",
+      "date": "2023-10-04",
+      "dose": "annual",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Td-IPV",
+      "brand": "Revaxis",
+      "lot_number": "AH5491B",
+      "date": "2024-05-21",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "VaxigripTetra",
+      "lot_number": "AH5491B",
+      "date": "2024-10-09",
+      "dose": "annual",
+      "legibility": "clear"
+    }
+  ]
+}

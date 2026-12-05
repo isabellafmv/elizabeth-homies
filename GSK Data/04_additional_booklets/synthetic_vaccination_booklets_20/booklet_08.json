@@ -1,0 +1,40 @@
+{
+  "id": "booklet_08",
+  "person_name": "Yusuf Demir",
+  "date_of_birth": "1984-09-11",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "FSME/TBE",
+      "brand": "FSME-Immun 0.5 ml",
+      "lot_number": "P4697A",
+      "date": "2020-03-12",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "FSME/TBE",
+      "brand": "FSME-Immun 0.5 ml",
+      "lot_number": "P4710B",
+      "date": "2020-04-16",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "FSME/TBE",
+      "brand": "FSME-Immun 0.5 ml",
+      "lot_number": "P4723C",
+      "date": "2021-02-18",
+      "dose": "3",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "FSME/TBE",
+      "brand": "FSME-Immun 0.5 ml",
+      "lot_number": "P4736D",
+      "date": "2024-02-22",
+      "dose": "booster",
+      "legibility": "clear"
+    }
+  ]
+}

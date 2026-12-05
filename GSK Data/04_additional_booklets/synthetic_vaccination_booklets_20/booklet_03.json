@@ -1,0 +1,40 @@
+{
+  "id": "booklet_03",
+  "person_name": "Sofia Rossi",
+  "date_of_birth": "2023-02-15",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "MMR",
+      "brand": "M-M-RvaxPro",
+      "lot_number": "VX4342A",
+      "date": "2024-02-20",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Varicella",
+      "brand": "Varilrix",
+      "lot_number": "VX4342A",
+      "date": "2024-02-20",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "M-M-RvaxPro",
+      "lot_number": "VX4355B",
+      "date": "2024-06-21",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Varicella",
+      "brand": "Varilrix",
+      "lot_number": "VX4355B",
+      "date": "2024-06-21",
+      "dose": "2",
+      "legibility": "clear"
+    }
+  ]
+}

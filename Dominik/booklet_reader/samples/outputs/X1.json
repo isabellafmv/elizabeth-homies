@@ -1,0 +1,431 @@
+{
+  "booklet_id": "X1",
+  "language": "de",
+  "patient": {
+    "last_name": null,
+    "first_name": null,
+    "date_of_birth_raw": null,
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {},
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 1,
+      "section": "other",
+      "date_raw": "4.12.19",
+      "date_iso": "2019-12-04",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Impfstoff ✕ [crosses: Pneumokokken]",
+      "product": null,
+      "vaccine_code": "PCV",
+      "lot": "Nr. 1345688",
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 04.12.1919 (two-digit year): PCV did not exist before 2000-01",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.797,
+          "weakest": " ✕",
+          "alternatives": [
+            {
+              "text": "�",
+              "p": 0.797
+            },
+            {
+              "text": "�",
+              "p": 0.184
+            }
+          ],
+          "p_check": 0.8,
+          "score": 0.638,
+          "needs_review": true,
+          "notes": [
+            "lookup: columns",
+            "vaccine from ticked columns: confirm"
+          ]
+        },
+        "source": {
+          "p_model": 0.143,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "Imp",
+              "p": 0.285
+            },
+            {
+              "text": "St",
+              "p": 0.092
+            },
+            {
+              "text": "v",
+              "p": 0.076
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.143,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 0.651,
+          "weakest": "Ch",
+          "alternatives": [
+            {
+              "text": "1",
+              "p": 0.349
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.651,
+          "needs_review": true,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.996,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.996,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.596,
+          "weakest": "none",
+          "alternatives": [
+            {
+              "text": "stamp",
+              "p": 0.343
+            },
+            {
+              "text": "signature",
+              "p": 0.059
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.596,
+          "needs_review": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 2,
+      "section": "other",
+      "date_raw": "4.12.19",
+      "date_iso": "2019-12-04",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Impfstoff ▲ [crosses: Tetanus, Diphtherie, Pertussis, Poliomylitis, Hib (Haemophilus influenzae b), Hepatitis B]",
+      "product": null,
+      "vaccine_code": "DTPa-IPV-Hib-HBV",
+      "lot": "Nr. 2345678",
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "4",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 04.12.1919 (two-digit year): DTPa-IPV-Hib-HBV did not exist before 2000-01",
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.982,
+          "weakest": " ▲",
+          "alternatives": [
+            {
+              "text": "�",
+              "p": 0.982
+            }
+          ],
+          "p_check": 0.8,
+          "score": 0.786,
+          "needs_review": true,
+          "notes": [
+            "lookup: columns",
+            "vaccine from ticked columns: confirm"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": " ",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.994,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.994,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "none",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 3,
+      "section": "other",
+      "date_raw": "5.2.20",
+      "date_iso": "2020-02-05",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Impfstoff ✕ [crosses: Pneumokokken]",
+      "product": null,
+      "vaccine_code": "PCV",
+      "lot": "Nr. 1546287",
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "5",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 05.02.1920 (two-digit year): PCV did not exist before 2000-01",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "fst",
+          "alternatives": [],
+          "p_check": 0.8,
+          "score": 0.8,
+          "needs_review": true,
+          "notes": [
+            "lookup: columns",
+            "vaccine from ticked columns: confirm"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": " ",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "none",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 4,
+      "section": "other",
+      "date_raw": "9.9.20",
+      "date_iso": "2020-09-09",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Impfstoff ✕ [crosses: Pneumokokken]",
+      "product": null,
+      "vaccine_code": "PCV",
+      "lot": "Nr. 7695812",
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "9",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 09.09.1920 (two-digit year): PCV did not exist before 2000-01",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "Imp",
+          "alternatives": [],
+          "p_check": 0.8,
+          "score": 0.8,
+          "needs_review": true,
+          "notes": [
+            "lookup: columns",
+            "vaccine from ticked columns: confirm"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "Ch",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "none",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    }
+  ]
+}

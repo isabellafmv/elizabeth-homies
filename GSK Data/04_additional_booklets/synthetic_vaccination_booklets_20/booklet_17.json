@@ -1,0 +1,40 @@
+{
+  "id": "booklet_17",
+  "person_name": "Priya Shah",
+  "date_of_birth": "2002-01-16",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "T5336A",
+      "date": "2022-01-20",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Tdap",
+      "brand": "Boostrix",
+      "lot_number": "T5336A",
+      "date": "2022-01-20",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "T5349B",
+      "date": "2022-03-21",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "T5362C",
+      "date": "2022-07-21",
+      "dose": "3",
+      "legibility": "clear"
+    }
+  ]
+}

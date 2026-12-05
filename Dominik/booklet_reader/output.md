@@ -4,6 +4,25 @@ What the local booklet reader returns, and how to turn it into the team contract
 (`contracts.models.HistoryEntry`) for `POST /read-booklet`. The reader is in this folder;
 the adapter is yours to write. Questions: Dominik (WP3).
 
+## 0. Already digitised: test the interface now, without the model
+
+The booklets have already been read. The reader's outputs are in
+[`samples/outputs/`](samples/outputs/), in exactly the format described below (section 2).
+You can build and test the confirm screen and the uncertainty display (per-field `score`,
+`needs_review`, `alternatives`, `date_other_readings`, `flags`) without Ollama or a
+GPU. For example, a mock adapter can load `samples/outputs/B2.json` and apply the mapping in
+section 3.
+
+| Files | Booklets | Reference answers (what is really written) |
+|---|---|---|
+| `B1`–`B5` | The five pack booklets (fictional patients) | `ground_truth/entries.csv`, `patients.csv` |
+| `X1`–`X6` (`X7` follows) | Photos from the web (`X1` synthetic, ticked-column layout), a PDF scan (`X7`) | same files |
+| `S01`–`S20` (follow) | 20 synthetic booklets from the team (`GSK Data/04_additional_booklets/synthetic_vaccination_booklets_20/`) | that folder's `booklet_XX.json` |
+
+`<id>.csv` is the same data, flat, for a spreadsheet. Each file is one run of the model;
+a new run can give slightly different values. To see each photo next to what was read,
+coloured by score: `python3 tools/report.py` (local only, it embeds the photos).
+
 ## 1. Call it
 
 ```python

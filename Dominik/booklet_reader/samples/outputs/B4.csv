@@ -1,0 +1,24 @@
+booklet_id,page,row,section,date_raw,date_iso,date_precision,date_score,date_alternatives,date_other_readings,vaccine_raw,vaccine_code,product,vaccine_score,source,lot,lot_score,expiry_raw,dose_note,stamp,flags,needs_review,notes
+B4,2,1,other,3.4.81,1981-04-03,day,0.969,2:0.031,,DiTe Per Polio,DTP-IPV,,0.928,handwritten,,1.0,,,signature_only,no_stamp,True,second reading agrees | lookup: shorthand
+B4,2,2,other,8.6.81,1981-06-08,day,0.999,,,DiTe Per Polio,DTP-IPV,,0.95,handwritten,,1.0,,,signature_only,no_stamp,False,second reading agrees | lookup: shorthand
+B4,2,3,other,10.8.81,1981-08-10,day,0.998,,,DiTe Per Polio,DTP-IPV,,0.95,handwritten,,1.0,,,signature_only,no_stamp,False,second reading agrees | lookup: shorthand
+B4,2,4,other,1996,1996-01-01,year,0.794,,01.09.1996 (no dots written),dT,dT,,0.943,handwritten,,1.0,,,none,no_stamp;year_only,True,could also be 01.09.1996 (no dots written) | only year known | lookup: shorthand
+B4,2,5,other,14.09.2006,2006-09-14,day,0.995,,,Boostrix® Polio dTpa-IPV Lot: AC208027AB EXP: 04.2008,dTpa-IPV,Boostrix Polio,0.588,sticker,,1.0,,,none,no_stamp,True,second reading agrees | lookup: exact
+B4,3,1,tbe,02.04.2020,2020-04-02,day,1.0,,,"Encepur® N
+FSME / TBE
+Lot: 309741D
+EXP: 10.2021",TBE,Encepur N,0.075,sticker,,1.0,,,stamp,,True,second reading agrees | lookup: exact
+B4,3,2,tbe,04.05.2020,2020-05-04,day,1.0,,,"Encepur® N
+FSME / TBE
+Lot: 309741D
+EXP: 10.2021",TBE,Encepur N,0.999,sticker,,1.0,,,stamp,,False,second reading agrees | lookup: exact
+B4,4,1,other,11.3.02,2002-03-11,day,0.986,,,"Twinrix® 720/20
+Hepatitis A+B
+Lot: AHABB204AE
+EXP: 05.2004",HepA+B,Twinrix,1.0,sticker,,1.0,,,stamp,,False,second reading agrees | lookup: exact
+B4,4,2,other,15.4.02,2002-04-15,day,1.0,,,Twinrix,HepA+B,Twinrix,1.0,handwritten,,1.0,,,stamp,,True,second reading agrees | lookup: exact
+B4,4,3,other,7.10.02,2002-10-07,day,1.0,,,Twinrix,HepA+B,Twinrix,1.0,handwritten,,1.0,,,stamp,,False,second reading agrees | lookup: exact
+B4,4,4,other,22.6.05,2005-06-22,day,1.0,,,Mencevax ACWY (Reise),MenACWY-PS,Mencevax ACWY,0.991,handwritten,,1.0,,,stamp,,False,second reading agrees | lookup: exact
+B4,4,5,other,2.06.2013,2013-06-02,day,0.924,6:0.076,,DUKOR.. 2X,Cholera-oral,Dukoral,0.411,handwritten,,1.0,,,stamp,,True,second reading agrees | lookup: fuzzy | fuzzy: 'dukor' looks like 'dukoral' -- confirm
+B4,4,6,other,29.5.21,2021-05-29,day,1.0,,,Spikevax,COVID-19,Spikevax,0.996,handwritten,,1.0,,,signature_only,no_stamp,False,second reading agrees | lookup: exact
+B4,4,7,other,26.6.21,2021-06-26,day,1.0,,,Spikevax,COVID-19,Spikevax,1.0,handwritten,,1.0,,,signature_only,no_stamp,False,second reading agrees | lookup: exact

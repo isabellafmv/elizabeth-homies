@@ -1,0 +1,64 @@
+{
+  "id": "booklet_16",
+  "person_name": "Noah Dubois",
+  "date_of_birth": "2024-03-10",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Hexyon",
+      "lot_number": "EN5265A",
+      "date": "2024-05-13",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Hexyon",
+      "lot_number": "EN5278B",
+      "date": "2024-07-15",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Hexyon",
+      "lot_number": "EN5291C",
+      "date": "2025-03-17",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "Priorix",
+      "lot_number": "EN5265A",
+      "date": "2025-03-17",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Varicella",
+      "brand": "Varilrix",
+      "lot_number": "EN5265A",
+      "date": "2025-03-17",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "Priorix",
+      "lot_number": "EN5278B",
+      "date": "2025-06-16",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Varicella",
+      "brand": "Varilrix",
+      "lot_number": "EN5278B",
+      "date": "2025-06-16",
+      "dose": "2",
+      "legibility": "clear"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "booklet_15",
+  "person_name": "Zofia Kowalska",
+  "date_of_birth": "2014-12-01",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "FSME/TBE",
+      "brand": "FSME-Immun Junior",
+      "lot_number": "VX5194A",
+      "date": "2023-03-06",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "FSME/TBE",
+      "brand": "FSME-Immun Junior",
+      "lot_number": "VX5207B",
+      "date": "2023-04-17",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "FSME/TBE",
+      "brand": "FSME-Immun Junior",
+      "lot_number": "VX5220C",
+      "date": "2024-02-19",
+      "dose": "3",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "VX5194A",
+      "date": "2025-02-10",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "VX5207B",
+      "date": "2025-08-11",
+      "dose": "2",
+      "legibility": "clear"
+    }
+  ]
+}
