@@ -41,12 +41,15 @@ the step changes.
 A small green snake, a nod to the pharmacy snake. It sits at the bottom right
 and walks the pharmacist through the four steps.
 
-- Round head, big eyes behind round glasses, pink cheeks, a small smile.
+- Head round at the top with a soft point at the chin; big eyes behind round
+  glasses, pink cheeks, a small smile.
 - Sits on a round coil: one continuous snake from the tail round the back of the
   coil, round the front and up the neck. What lies behind is darker, what lies in
   front is light, with a soft gradient between, so the body reads at a glance.
   The neck rises straight into the head; the tail comes out behind the neck and
   ends round.
+- A light, elongated spot on the chest, under the head: it follows the body and
+  tapers to a round tip, like the tail.
 - Hops on every step, tilts its head towards its hint, blinks now and then.
   Happy eyes on the result.
 - The hint bubble sits above Hygi and names the step. "ausblenden" makes Hygi

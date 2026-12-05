@@ -76,6 +76,8 @@ export function Companion({ T, screen, step }: { T: T; screen: Screen; step: str
               <path d="M26 -26 C 12 -32, -34 -36, -34 -20 L -34 -14" className="snake behind" style={{ stroke: 'url(#hygi-coil)' }} />
               <path d="M-34 -20 L -34 -14 C -34 5, 34 5, 34 -14 C 34 -44, -4 -64, -4 -84" className="snake front" />
               <path d="M-26 -88 C -21 -85, -17.5 -84, -17.5 -80 L 9.5 -80 C 9.5 -84, 13 -85, 18 -88 Z" className="neck" />
+              {/* a light, elongated spot on the chest: follows the body, tapers to a round tip like the tail */}
+              <path d="M15.9 -53.5 L15.2 -54.8 L14.4 -56.1 L13.7 -57.4 L12.9 -58.7 L12.2 -59.9 L11.4 -61.2 L10.7 -62.4 L10.0 -63.6 L9.3 -64.8 L8.6 -65.9 L7.9 -67.1 L7.3 -68.2 L6.6 -69.3 L6.0 -70.4 L5.5 -71.4 L4.9 -72.5 L4.4 -73.5 L3.9 -74.5 L3.5 -75.4 L3.1 -76.4 L2.8 -77.3 L2.4 -78.1 L2.2 -79.0 L1.9 -79.8 L1.7 -80.6 L1.5 -81.3 L1.4 -82.1 L1.3 -82.8 L0.9 -84.4 L-0.0 -85.7 L-1.3 -86.8 L-2.8 -87.3 L-4.5 -87.4 L-6.1 -87.0 L-7.4 -86.1 L-8.5 -84.8 L-9.0 -83.3 L-9.1 -81.6 L-8.9 -80.3 L-8.7 -79.0 L-8.3 -77.8 L-7.9 -76.5 L-7.4 -75.3 L-6.9 -74.1 L-6.3 -73.0 L-5.6 -71.8 L-4.9 -70.7 L-4.2 -69.6 L-3.4 -68.6 L-2.6 -67.5 L-1.7 -66.5 L-0.9 -65.4 L0.1 -64.4 L1.0 -63.4 L2.0 -62.5 L3.0 -61.5 L4.0 -60.5 L5.1 -59.5 L6.1 -58.6 L7.2 -57.6 L8.3 -56.7 L9.5 -55.7 L10.6 -54.8 L11.8 -53.9 L12.9 -52.9 L14.1 -52.0 L14.4 -51.7 L14.7 -51.6 L15.1 -51.6 L15.5 -51.6 L15.8 -51.8 L16.0 -52.1 L16.2 -52.5 L16.2 -52.8 L16.1 -53.2 Z" className="belly" />
               <g ref={head}>
                 <g transform="translate(-4 -108)"><Head happy={happy} /></g>
               </g>
@@ -91,7 +93,8 @@ export function Companion({ T, screen, step }: { T: T; screen: Screen; step: str
 function Head({ happy }: { happy: boolean }) {
   return (
     <g className="head">
-      <ellipse cx="0" cy="0" rx="34" ry="28" className="skull" />
+      {/* round at the top, a soft point at the chin */}
+      <path d="M0 -28 C 22 -28, 36 -18, 35 -2 C 35 14, 18 28, 0 33 C -18 28, -35 14, -35 -2 C -36 -18, -22 -28, 0 -28 Z" className="skull" />
       {happy ? (
         <g className="eyes">
           <path d="M-23 0 Q -13 -12 -3 0" className="happy-eye" />
@@ -116,8 +119,8 @@ function Head({ happy }: { happy: boolean }) {
         <ellipse cx="14.5" cy="-2" rx="14.5" ry="16" className="lens" />
         <path d="M-29 -5 L-34 -8 M29 -5 L34 -8" />
       </g>
-      <ellipse cx="-25" cy="14" rx="6" ry="3.6" className="cheek" />
-      <ellipse cx="25" cy="14" rx="6" ry="3.6" className="cheek" />
+      <ellipse cx="-23" cy="13" rx="5.6" ry="3.4" className="cheek" />
+      <ellipse cx="23" cy="13" rx="5.6" ry="3.4" className="cheek" />
       <path d={happy ? 'M-6 15 Q 0 23 6 15' : 'M-4 17 Q 0 21 4 17'} className="smile" />
     </g>
   )
