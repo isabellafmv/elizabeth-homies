@@ -80,6 +80,7 @@ Rules are YAML, one file per vaccine. DE/FR text from fixed templates.
 ## Where each work package starts
 
 Agents (and humans): read `CLAUDE.md` (same as `AGENTS.md`) first, then the README in your package's folder.
+For an overview of all four packages, their owners and where they meet, see [`WORK_PACKAGES.md`](WORK_PACKAGES.md).
 
 - **WP1 rules:** copy `engine/rules/herpes_zoster.yaml` to `influenza.yaml` (then COVID-19, dT(pa), TBE, pneumococcal, meningococcal, RSV). Add the reason ids to `web/src/i18n/de.json` and `fr.json` and a golden case per rule. `pytest -q` checks quotes, templates and goldens.
 - **WP2 cantons + API:** `cantons/lookup.py` (conflict resolver, GR follow-up logic, confidence flags), `sources/store.py`, `api/service.py`. Ticking off the WP2 rows in `tests/golden/README.md` is the done check.

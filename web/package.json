@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:mock": "VITE_USE_MOCK=1 vite",
+    "dev:mock": "vite --mode mock",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "preview": "vite preview",
     "gen:types": "npx --yes openapi-typescript@7 http://localhost:8000/openapi.json -o src/api/openapi.ts"
   },
