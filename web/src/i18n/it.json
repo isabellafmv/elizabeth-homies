@@ -621,5 +621,22 @@
   "guide_p_result": "Fatto! In alto vede se chiedere una consulenza.",
   "guide_p_failed": "Non ha funzionato. Riproviamo?",
   "ps_state_check": "Voce da verificare al banco",
-  "ps_state_doctor": "Da discutere con il medico"
+  "ps_state_doctor": "Da discutere con il medico",
+  "reader_view": "Vista",
+  "reader_view_booklet": "Come nel libretto",
+  "reader_view_table": "Come tabella",
+  "reader_booklet_hint": "Strutturato come il libretto delle vaccinazioni: per ogni foto la pagina sinistra e destra, righe contate dall’alto. Confrontare con il libretto.",
+  "reader_spread": "Foto {n} · pagine {left}–{right}",
+  "reader_page_left": "Pagina {page}, sinistra",
+  "reader_page_right": "Pagina {page}, destra",
+  "reader_page_empty": "Nessuno degli otto vaccini letto su questa pagina.",
+  "reader_row": "Riga {n}",
+  "reader_row_gap": "non ripresa (altro vaccino o non letta)",
+  "reader_no_date": "nessuna data",
+  "reader_unplaced": "Letto senza posizione ({count})",
+  "booklet_section_dtp_polio": "Difterite · Tetano · Pertosse · Polio",
+  "booklet_section_mmr": "Morbillo · Parotite · Rosolia",
+  "booklet_section_tbe": "Encefalite da zecche (TBE)",
+  "booklet_section_influenza": "Influenza",
+  "booklet_section_other": "Altre vaccinazioni"
 }

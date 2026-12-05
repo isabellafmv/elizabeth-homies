@@ -621,5 +621,22 @@
   "guide_p_result": "Done! At the top you see whether to ask for advice.",
   "guide_p_failed": "That didn't work. Shall we try again?",
   "ps_state_check": "Check entry at the counter",
-  "ps_state_doctor": "Discuss with a doctor"
+  "ps_state_doctor": "Discuss with a doctor",
+  "reader_view": "View",
+  "reader_view_booklet": "As in the booklet",
+  "reader_view_table": "As a table",
+  "reader_booklet_hint": "Laid out like the vaccination booklet: for each photo the left and right page, rows counted from the top. Compare with the booklet.",
+  "reader_spread": "Photo {n} · pages {left}–{right}",
+  "reader_page_left": "Page {page}, left",
+  "reader_page_right": "Page {page}, right",
+  "reader_page_empty": "None of the eight vaccines read on this page.",
+  "reader_row": "Row {n}",
+  "reader_row_gap": "not taken over (another vaccine, or not read)",
+  "reader_no_date": "no date",
+  "reader_unplaced": "Read without a position ({count})",
+  "booklet_section_dtp_polio": "Diphtheria · Tetanus · Pertussis · Polio",
+  "booklet_section_mmr": "Measles · Mumps · Rubella",
+  "booklet_section_tbe": "Tick-borne encephalitis (TBE)",
+  "booklet_section_influenza": "Influenza",
+  "booklet_section_other": "Other vaccinations"
 }

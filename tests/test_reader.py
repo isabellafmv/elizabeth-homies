@@ -137,6 +137,26 @@ def test_every_doubtful_row_waits_for_the_pharmacist(name):
             assert usable(h.model_copy(update={"confirmed": True})) == (h.date is not None)
 
 
+@pytest.mark.parametrize("name", sorted(p.stem for p in SAMPLES.glob("*.json")))
+def test_every_row_says_where_it_sits_in_the_booklet(name):
+    """The booklet view needs the reader's position of every row: photo, page, row and
+    section exactly as read, with the page on that photo (2*photo+1 left, +2 right)."""
+    raw = [e for e in _sample(name)["entries"] if entry(e) is not None]
+    read = SamplesReader(name).read([])
+    for r, h in zip(raw, read.entries):
+        assert (h.photo, h.page, h.row) == (r["photo"], r["page"], r["row"]), (name, h.raw_text)
+        assert h.section == r["section"]
+        assert h.page in (2 * h.photo + 1, 2 * h.photo + 2)
+
+
+def test_position_fields_are_optional_and_checked():
+    """A reader without positions still works; nonsense positions become unknown."""
+    base = {"vaccine_code": "dT", "date_iso": "2020-01-02", "date_precision": "day"}
+    assert entry(base) is not None and entry(base).row is None
+    odd = entry({**base, "photo": "x", "page": True, "row": -1, "section": "travel"})
+    assert (odd.photo, odd.page, odd.row, odd.section) == (None, None, None, None)
+
+
 def test_samples_reader_by_registry(monkeypatch):
     monkeypatch.setenv("READER_SAMPLE", "B4")
     assert get_reader("samples").read([]).person.birth_date == dt.date(1981, 1, 23)
