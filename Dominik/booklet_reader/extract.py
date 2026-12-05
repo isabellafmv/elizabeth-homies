@@ -723,11 +723,46 @@ def extract(paths: list[str | bytes], booklet_id: str, model: str = MODEL) -> Bo
                         f"low-resolution photo ({ph.width}x{ph.height} px): check the date in the "
                         f"booklet or take a closer photo")
                     e.confidence["date"].needs_review = True
+    for e in entries:
+        trust_agreeing_checks(e)
     entries.sort(key=lambda e: (e.page, e.row, Flag.possibly_skipped in e.flags))
 
     text = " ".join(pg.get("section_title", "") for pg, *_ in pages_out).lower()
     lang = "fr" if re.search(r"rougeole|tétanos|autres|grippe saisonni|données", text) else "de"
     return Booklet(booklet_id=booklet_id, language=lang, patient=patient, entries=entries)
+
+
+# A field the model was unsure of (score below REVIEW_BELOW) although every check in code
+# agrees: the date's second, independent reading gave the same day, or the vaccine text is
+# exactly a known name. On 39 labelled booklets (488 fields) these made most false alarms
+# (16 % of correct fields flagged) and none of the wrong values: the checks catch those.
+# Only when that check is the field's ONLY note: a missing birth date, a low-resolution
+# photo, a corrected cell, a facing-page vaccine etc. each leave a note and keep the review
+# (X2: "1. Okt." for "10. Okt.", both readings wrong, kept by its low-resolution note).
+CHECKED_REVIEW_BELOW = 0.60
+CHECKED_NOTE = {"date": "second reading agrees", "vaccine": "lookup: exact"}
+ROW_REVIEW_FLAGS = {Flag.illegible, Flag.year_only, Flag.patient_reported, Flag.copied_entry,
+                    Flag.section_mismatch, Flag.unknown_product, Flag.possibly_skipped,
+                    Flag.implausible_date, Flag.corrected}
+
+
+def trust_agreeing_checks(e: Entry) -> None:
+    """Lift the review of a field whose every check agrees, from a model score of
+    CHECKED_REVIEW_BELOW up. Two agreeing readings, each at least s, count as
+    1 - (1 - s)^2 (0.60 -> 0.84): above the engine's MIN_READ_CONFIDENCE (0.8), so the
+    row needs no confirmation either. Below CHECKED_REVIEW_BELOW nothing changes."""
+    if set(e.flags) & ROW_REVIEW_FLAGS:
+        return
+    for field, note in CHECKED_NOTE.items():
+        c = e.confidence.get(field)
+        if c is None or c.notes != [note] or c.p_check != 1.0 or c.score is None:
+            continue
+        if not (CHECKED_REVIEW_BELOW <= c.score < REVIEW_BELOW):
+            continue
+        model = c.score
+        c.score = round(1 - (1 - model) ** 2, 3)
+        c.needs_review = False
+        c.notes.append(f"model unsure ({model:.2f}), every check agrees: no review")
 
 
 def _digits(raw: str | None) -> str:

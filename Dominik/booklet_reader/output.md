@@ -107,7 +107,7 @@ Booklet
 | Field | Meaning |
 |---|---|
 | `score` | 0–1, `p_model × p_check`. Use this one |
-| `needs_review` | `true` = the pharmacist must look at this field (score < 0.90, or a blocking note) |
+| `needs_review` | `true` = the pharmacist must look at this field (score < 0.90, or a blocking note). Exception: a field whose only note is its agreeing check (date: `second reading agrees`, vaccine: `lookup: exact`), no review flag on the row and a score from 0.60: no review, score `1 - (1 - s)²` (0.60 → 0.84), note `model unsure (s), every check agrees: no review` (`extract.trust_agreeing_checks`) |
 | `notes` | Plain-English reasons, e.g. `"second reading '02.07.2021' = 02.07.2021: the readings disagree"`. For logs/debugging, **not for display**: the UI shows template ids only |
 | `alternatives` | `[{text, p}]`: what else the model read for the weakest character |
 | `p_model`, `weakest`, `p_check` | Ingredients of `score` |
