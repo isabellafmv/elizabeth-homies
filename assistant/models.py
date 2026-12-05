@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from contracts.models import Citation, PatientFacts, Text, Vaccine
+from contracts.models import Citation, CoadminNote, PatientFacts, Text, Vaccine
 
 
 class SearchRequest(BaseModel):
@@ -61,6 +61,9 @@ class PrepareResponse(BaseModel):
     redactions: list[RedactionOut] = []
     layers: list[LayerOut] = []
     token: str | None = None     # proves outgoing_text came from /prepare; None = Send blocked (fail closed)
+    # route == "rules", topic == "coadministration": the rules' answer for the vaccines named
+    # (every pair), or every pair a source names when fewer than two are named. Never a model.
+    coadministration: list[CoadminNote] = []
 
 
 class AskRequest(BaseModel):

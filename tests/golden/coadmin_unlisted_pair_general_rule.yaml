@@ -1,0 +1,9 @@
+description: Shingles and pneumococcal both due, pair not named by a source -> general rule for non-live vaccines (D01 p.43) -> same visit possible, at different sites; check the product information.
+source: D01 p.43; engine/rules/_coadministration.yaml (general)
+request:
+  profile: {canton: ZH}
+  facts: {age: 70, sex: m, has_record: "yes", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
+  vaccines: [herpes_zoster, pneumococcal]
+expect:
+  herpes_zoster: {reasons: {contains: {template: coadmin_general_non_live, params: {other: pneumococcal}}}, rule_ids: {contains: coadmin.general_non_live}}
+  pneumococcal: {reasons: {contains: {template: coadmin_general_non_live, params: {other: herpes_zoster}}}}

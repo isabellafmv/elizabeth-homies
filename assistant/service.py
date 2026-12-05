@@ -26,7 +26,8 @@ from assistant.models import (
 )
 from assistant.route import route, rule_topic
 from assistant.scrub import lots_from_history, scrub
-from assistant.search import search as bm25
+from engine.coadmin import notes_for, sourced_pairs
+from assistant.search import fold, search as bm25
 from contracts.models import Citation, Text
 from sources.store import enrich
 
@@ -122,7 +123,10 @@ def scrub_layers(question: str, req: PrepareRequest) -> tuple[str, list[LayerOut
 def prepare(req: PrepareRequest) -> PrepareResponse:
     r = route(req.question)
     if r.route == "rules":
-        # Decided by the engine and the canton layer: point to the result card.
+        # Decided by the engine and the canton layer: point to the result card. Same-visit
+        # questions are answered here too, from the co-administration rules (never a model).
+        if r.topic == "coadministration":
+            return _coadmin_answer(r)
         return PrepareResponse(route="rules", topic=r.topic, vaccines=r.vaccines,
                                message=Text(template=f"assistant_rules_{r.topic}"))
     clean, layers = scrub_layers(req.question, req)
@@ -141,6 +145,17 @@ def prepare(req: PrepareRequest) -> PrepareResponse:
     )
 
 
+def _coadmin_answer(r) -> PrepareResponse:
+    """Two or more vaccines named: every pair (sourced outcome or 'unknown'). Fewer: every
+    pair a source names, so the pharmacist sees what is known; anything else is 'unknown'."""
+    named = len(r.vaccines) >= 2
+    notes = notes_for(r.vaccines) if named else sourced_pairs()
+    notes = [n.model_copy(update={"citations": [enrich(c) for c in n.citations]}) for n in notes]
+    template = "assistant_coadmin_pairs" if named else "assistant_coadmin_known_pairs"
+    return PrepareResponse(route="rules", topic=r.topic, vaccines=r.vaccines,
+                           message=Text(template=template), coadministration=notes)
+
+
 def ask(req: AskRequest) -> AskResponse:
     if not hmac.compare_digest(sign(req.outgoing_text), req.token):
         raise NotPrepared
@@ -157,13 +172,21 @@ def ask(req: AskRequest) -> AskResponse:
     out = _answer(res.passages)
     if res.failed:
         out.summary_note = Text(template="assistant_summary_unavailable")
-    text = validate_summary(res.text or "", len(res.passages))
+    text, note = validate_summary(res.text or "", res.passages), None
+    if text and (lang := question_language(question)) != "de":
+        # Checked in German (the documents' language), then translated; the translation must
+        # match the checked German sentence by sentence, else the German is shown with a note.
+        translated = llm.translate(text, lang)
+        if translation_matches(text, translated):
+            text = " ".join(translated.split())
+        else:
+            note = Text(template="assistant_summary_in_german")
     if text:  # show the answer with exactly the passages it cites, renumbered [P1]..
         used = list(dict.fromkeys(int(i) for i in CITE.findall(text)))
         new_id = {old: n for n, old in enumerate(used, 1)}
         out = _answer([res.passages[i - 1] for i in used])
         out.summary = CITE.sub(lambda m: f"[P{new_id[int(m.group(1))]}]", text)
-        out.model = res.model
+        out.model, out.summary_note = res.model, note
     return out
 
 
@@ -202,20 +225,107 @@ def sentences(text: str) -> list[str]:
     return out
 
 
-def validate_summary(text: str, n_passages: int) -> str | None:
-    """The summary as shown, or None. Dropped when: NO_ANSWER or empty; a sentence without
-    a citation; a citation id that was not sent; more than MAX_SENTENCES; or it reads as a
-    rule answer (permission, schedule, due, coverage, co-administration: the result card's job)."""
-    text = " ".join((text or "").split())
-    if not text or text.upper().strip(" .") == llm.NO_ANSWER or llm.NO_ANSWER in text:
-        return None
+# Grounding: a cited sentence must also say what its passages say. Deterministic. The model
+# answers in German (the documents' language), so numbers AND content words can be checked;
+# a translation is then checked against that German answer (check_summary).
+NUMBER_WORDS = {
+    "eins": "1", "zwei": "2", "drei": "3", "vier": "4",
+    "funf": "5", "sechs": "6", "sieben": "7", "acht": "8", "neun": "9", "zehn": "10", "zwolf": "12",
+    "deux": "2", "trois": "3", "quatre": "4", "cinq": "5", "six": "6", "sept": "7", "huit": "8",
+    "neuf": "9", "dix": "10", "douze": "12", "two": "2", "three": "3", "four": "4", "five": "5",
+    "seven": "7", "eight": "8", "nine": "9", "ten": "10", "twelve": "12", "tre": "3",
+    "quattro": "4", "cinque": "5", "sette": "7", "otto": "8", "nove": "9", "dieci": "10",
+    "dodici": "12",
+}  # not "eine" (article), "due" (English) or "sei" (German): they are words, not numbers
+GERMAN = {"der",  # function words: not content "die", "das", "und", "ist", "sind", "nicht", "mit", "fur", "bei", "wird", "werden",
+          "eine", "ein", "den", "dem", "von", "zu", "im", "auf", "nach", "ab", "oder"}
+MIN_WORD = 5            # shorter words are mostly function words
+MIN_OVERLAP = 0.6       # share of a sentence's content words found in its passages
+
+
+def _numbers(text: str) -> set[str]:
+    words = re.findall(r"\d+(?:[.,]\d+)?|[a-z]+", fold(text))
+    return {NUMBER_WORDS.get(w, w).replace(",", ".") for w in words
+            if w[0].isdigit() or w in NUMBER_WORDS}
+
+
+def _stems(text: str) -> set[str]:
+    return {w[:MIN_WORD] for w in re.findall(r"[a-z]+", fold(text)) if len(w) >= MIN_WORD}
+
+
+def grounded(sentence: str, passages: list[Citation]) -> bool:
+    """Every number of the sentence occurs in its passages, and the sentence shares most of
+    its content words with them (it is German, like the passages: llm.SYSTEM_PROMPT rule 4).
+    Number words count as numbers ('zwei' = 2)."""
+    body = CITE.sub(" ", sentence)
+    source = " ".join(c.quote for c in passages)
+    if not _numbers(body) <= _numbers(source):
+        return False
+    words = re.findall(r"[a-z]+", fold(body))
+    content = {w[:MIN_WORD] for w in words if len(w) >= MIN_WORD and w not in NUMBER_WORDS and w not in GERMAN}
+    return not content or len(content & _stems(source)) / len(content) >= MIN_OVERLAP
+
+
+def _checked(text: str, passages: list[Citation]) -> tuple[list[str] | None, str]:
     parts = sentences(text)
-    if not parts or len(parts) > MAX_SENTENCES:
-        return None
+    if not parts:
+        return None, "empty"
+    if len(parts) > MAX_SENTENCES:
+        return None, "too_long"
     for sentence in parts:
         ids = [int(i) for i in CITE.findall(sentence)]
-        if not ids or any(not 1 <= i <= n_passages for i in ids):
-            return None
+        if not ids:
+            return None, "uncited"
+        if any(not 1 <= i <= len(passages) for i in ids):
+            return None, "bad_id"
+        if not grounded(sentence, [passages[i - 1] for i in ids]):
+            return None, "ungrounded"
     if rule_topic(CITE.sub(" ", text)):
-        return None
-    return text
+        return None, "rule_like"
+    return parts, "ok"
+
+
+def check_summary(text: str, passages: list[Citation]) -> tuple[str | None, str]:
+    """(German summary or None, reason). Checked against the passages: citations, numbers,
+    content words, rule wording. Reasons: ok, no_answer, empty, too_long, uncited, bad_id,
+    ungrounded, rule_like."""
+    text = " ".join((text or "").split())
+    if not text or llm.NO_ANSWER in text:
+        return None, "no_answer" if text else "empty"
+    parts, reason = _checked(text, passages)
+    return (text, "ok") if parts else (None, reason)
+
+
+def translation_matches(german: str, translation: str | None) -> bool:
+    """A translation of a checked German summary is shown only if it has the same sentences
+    with the same citations and the same numbers, and no rule wording (coverage words excepted:
+    the router's are stricter in other languages, "rembours*", and the German passed that check)."""
+    if not translation:
+        return False
+    g, t = sentences(german), sentences(" ".join(translation.split()))
+    if len(g) != len(t):
+        return False
+    for gs, ts in zip(g, t):
+        if CITE.findall(gs) != CITE.findall(ts) or _numbers(CITE.sub(" ", gs)) != _numbers(CITE.sub(" ", ts)):
+            return False
+    return rule_topic(CITE.sub(" ", translation)) in (None, "coverage")
+
+
+# Question language, deterministic: function words. German is the default (and the documents').
+LANG_WORDS = {
+    "fr": {"le", "la", "les", "est", "des", "une", "quel", "quelle", "pourquoi", "comment", "peut", "faut", "pas", "du", "au"},
+    "it": {"il", "lo", "gli", "della", "perche", "quale", "come", "sono", "puo", "non", "una"},
+    "en": {"the", "is", "are", "what", "why", "how", "which", "does", "can", "of", "for", "after"},
+    "de": {"der", "die", "das", "ist", "wie", "warum", "welche", "wird", "werden", "und", "fur", "ab", "gilt"},
+}
+
+
+def question_language(question: str) -> str:
+    words = set(re.findall(r"[a-z]+", fold(question)))
+    best = max(LANG_WORDS, key=lambda lang: len(words & LANG_WORDS[lang]))
+    return best if words & LANG_WORDS[best] else "de"
+
+
+def validate_summary(text: str, passages: list[Citation]) -> str | None:
+    """The summary as shown, or None: see check_summary. Any doubt -> passages only."""
+    return check_summary(text, passages)[0]
