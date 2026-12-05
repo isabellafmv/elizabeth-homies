@@ -555,3 +555,9 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
 .results-head h2::before { content: none; }
 .results-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 @media print { .companion, .companion-peek, .stepbar, .ribbon { display: none !important; } }
+
+/* On the result, colour means status: the blobs there are only blue and paler,
+   so their yellow and pink never look like "with a note" or "doctor needed". */
+body[data-step="results"] .ribbon.page, body[data-step="patient"] .ribbon.page, body[data-step="sheet"] .ribbon.page { opacity: .24; }
+body[data-step="results"] .ribbon.page span:nth-child(2), body[data-step="patient"] .ribbon.page span:nth-child(2), body[data-step="sheet"] .ribbon.page span:nth-child(2) { background: linear-gradient(100deg, #6f8cff, #a9b8ff); }
+body[data-step="results"] .ribbon.page span:nth-child(3), body[data-step="patient"] .ribbon.page span:nth-child(3), body[data-step="sheet"] .ribbon.page span:nth-child(3) { background: linear-gradient(100deg, #8fa6ff, #c4cfff); }
