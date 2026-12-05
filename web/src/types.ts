@@ -8,7 +8,8 @@ export type Screen = 'setup' | 'start' | 'entry' | 'booklet' | 'questions' | 're
 export type T = (template: string, params?: Record<string, unknown>) => string
 
 export type Decision = 'certain' | 'pending' | 'confirmed' | 'rejected'
-export interface BookletRow { entry: HistoryEntry; decision: Decision }
+/** original: the reader's values, kept when the pharmacist edits the row (undo restores them). */
+export interface BookletRow { entry: HistoryEntry; decision: Decision; original?: HistoryEntry }
 
 export interface EntryForm { age: string; sex: Sex; vaccines: Vaccine[]; error: boolean }
 
@@ -22,6 +23,7 @@ export interface Session {
   rows: BookletRow[]
   person: BookletPerson | null // personal data read from the booklet, if any
   hasBooklet: boolean
+  detailsDone: boolean // the details step (age, sex, booklet check) was confirmed once
   timerStart: number | null
   timerStop: number | null
   patient: Vaccine | null
@@ -29,10 +31,6 @@ export interface Session {
   autoSheet: boolean // rehearsal shortcut (?sheet=1): open the patient sheet once the result is there
 }
 
-// Asked for every answer (ask: always in engine/rules/_hard_stops.yaml), so the booklet
-// cannot make them unnecessary: they may be answered while the booklet is being read.
-// The engine still decides whether each is asked (next_questions).
-export const EARLY_QUESTIONS = ['pregnant', 'immunodeficiency']
 export const HARD_STOPS = ['pregnant', 'immunodeficiency', 'has_record', 'previous_severe_reaction', 'acute_illness_today']
 
 export const freshSession = (): Session => ({
@@ -44,6 +42,7 @@ export const freshSession = (): Session => ({
   rows: [],
   person: null,
   hasBooklet: false,
+  detailsDone: false,
   timerStart: null,
   timerStop: null,
   patient: null,

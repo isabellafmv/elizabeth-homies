@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Screen, T } from '../types'
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-const STEPS = ['entry', 'booklet', 'questions', 'results'] as const
+const STEPS = ['booklet', 'questions', 'entry', 'results'] as const
 
 export function Companion({ T, screen, step }: { T: T; screen: Screen; step: string }) {
   const [small, setSmall] = useState(false)

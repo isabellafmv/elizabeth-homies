@@ -1,28 +1,14 @@
-// Booklet check and the counter questions.
+// The consultation: booklet scan (1), questions while it is read (2), details and booklet check (3).
 import { useState } from 'react'
+import type { Vaccine } from '../api/contracts'
 import type { Sex } from '../demo'
 import { formatDate } from '../i18n'
-import { MIN_READ_CONFIDENCE } from '../lib/constants'
+import { MIN_READ_CONFIDENCE, VACCINES } from '../lib/constants'
 import { TODAY } from '../lib/light'
 import type { BookletPerson } from '../api/contracts'
 import { ageAt, isCertain } from '../lib/person'
 import type { BookletRow, Decision, EntryForm, T } from '../types'
 import { HARD_STOPS } from '../types'
-
-interface BookletProps {
-  T: T
-  rows: BookletRow[]
-  entry: EntryForm
-  person: BookletPerson | null
-  uploadEnabled: boolean
-  onEntry: (e: EntryForm) => void
-  onUpload: (files: File[]) => Promise<void>
-  onDecide: (index: number, d: Decision) => void
-  onDone: () => void
-  early: string[] // safety questions to answer while the booklet is read
-  facts: Record<string, string>
-  onAnswer: (fact: string, value: 'yes' | 'no') => void
-}
 
 /** Age and sex: read from the booklet's first page if certain, otherwise typed in here. */
 function PersonFields({ T, entry, person, onEntry }: { T: T; entry: EntryForm; person: BookletPerson | null; onEntry: (e: EntryForm) => void }) {
@@ -56,101 +42,161 @@ function PersonFields({ T, entry, person, onEntry }: { T: T; entry: EntryForm; p
   )
 }
 
-export function BookletScreen({ T, rows, entry, person, uploadEnabled, onEntry, onUpload, onDecide, onDone, early, facts, onAnswer }: BookletProps) {
-  const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const open = rows.filter((r) => r.decision === 'pending').length
-
-  const upload = async (files: FileList | null) => {
-    if (!files?.length) return
-    setBusy(true)
-    setFailed(false)
-    try {
-      await onUpload([...files])
-    } catch {
-      setFailed(true)
-    } finally {
-      setBusy(false)
-    }
-  }
-
+/** Step 1: is there a booklet? With one, the photos are chosen here and read in the
+ *  background while the questions are asked (step 2). */
+export function ScanScreen({ T, uploadEnabled, onScan, onNo }: {
+  T: T
+  uploadEnabled: boolean
+  onScan: (files: File[]) => void
+  onNo: () => void
+}) {
   return (
     <section className="card">
-      <h2>{T('booklet_title')}</h2>
-      <div className="upload">
-        <label className="button">
-          {T('booklet_upload')}
-          <input type="file" accept="image/*,application/pdf" multiple capture="environment" disabled={!uploadEnabled || busy}
-            onChange={(e) => upload(e.target.files)} />
-        </label>
-        <p className="hint">{busy ? T('booklet_reading') : T(uploadEnabled ? 'booklet_upload_hint_api' : 'booklet_upload_hint')}</p>
-        {uploadEnabled && !busy && <p className="hint">{T('booklet_upload_order_hint')}</p>}
-        {failed && <p className="error" role="alert">{T('booklet_read_error')}</p>}
+      <h2>{T('entry_booklet')}</h2>
+      <div className="answers upload">
+        {uploadEnabled ? (
+          <label className="button big">
+            {T('entry_booklet_yes')}
+            <input type="file" accept="image/*,application/pdf" multiple capture="environment"
+              onChange={(e) => { if (e.target.files?.length) onScan([...e.target.files]) }} />
+          </label>
+        ) : <button type="button" className="big" onClick={() => onScan([])}>{T('entry_booklet_yes')}</button>}
+        <button type="button" className="big primary" onClick={onNo}>{T('entry_booklet_no')}</button>
       </div>
-      {early.length > 0 && (
-        <div className="early">
-          <p className="early-title">{T(busy ? 'booklet_meanwhile' : 'booklet_meanwhile_done')}</p>
-          <ul>
-            {early.map((f) => (
-              <li key={f}>
-                <span>{T(`fact_${f}`)}</span>
-                <div className="segmented" role="group">
-                  {(['yes', 'no'] as const).map((v) => (
-                    <button key={v} type="button" className={facts[f] === v ? 'active' : ''} aria-pressed={facts[f] === v}
-                      onClick={() => onAnswer(f, v)}>{T(v)}</button>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <p className="hint">{T(uploadEnabled ? 'booklet_upload_order_hint' : 'booklet_upload_hint')}</p>
+      <p className="hint">{T('entry_booklet_no_hint')}</p>
+    </section>
+  )
+}
+
+interface DetailsProps {
+  T: T
+  rows: BookletRow[]
+  entry: EntryForm
+  person: BookletPerson | null
+  hasBooklet: boolean
+  reading: boolean
+  readFailed: boolean
+  onEntry: (e: EntryForm) => void
+  onDecide: (index: number, d: Decision) => void
+  onEdit: (index: number, fix: { date: string | null; vaccine: Vaccine | null }) => void
+  onDone: () => void
+}
+
+/** The pharmacist types the value from the booklet: date and vaccine of one row. */
+function RowEditor({ T, date, vaccine, onSave, onCancel }: {
+  T: T; date: string | null; vaccine: Vaccine | null
+  onSave: (fix: { date: string | null; vaccine: Vaccine | null }) => void; onCancel: () => void
+}) {
+  const [d, setD] = useState(date ?? '')
+  const [v, setV] = useState<string>(vaccine ?? '')
+  return (
+    <div className="row-editor">
+      <label>{T('booklet_edit_date')}
+        <input type="date" value={d} max={TODAY} onChange={(e) => setD(e.target.value)} />
+      </label>
+      <label>{T('col_vaccine')}
+        <select value={v} onChange={(e) => setV(e.target.value)}>
+          <option value="">{T('booklet_unidentified')}</option>
+          {VACCINES.map((x) => <option key={x} value={x}>{T(`vaccine_${x}`)}</option>)}
+        </select>
+      </label>
+      <div className="actions">
+        <button type="button" className="ok" onClick={() => onSave({ date: d || null, vaccine: (v || null) as Vaccine | null })}>{T('booklet_save')}</button>
+        <button type="button" onClick={onCancel}>{T('booklet_cancel')}</button>
+      </div>
+    </div>
+  )
+}
+
+/** Step 3: age and sex (from the booklet if certain, else typed in), the vaccines wanted,
+ *  and the booklet entries the reader was unsure about. */
+export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, readFailed, onEntry, onDecide, onEdit, onDone }: DetailsProps) {
+  const open = rows.filter((r) => r.decision === 'pending').length
+  const [editing, setEditing] = useState<number | null>(null)
+  const toggle = (v: Vaccine) => onEntry({
+    ...entry,
+    vaccines: entry.vaccines.includes(v) ? entry.vaccines.filter((x) => x !== v) : [...entry.vaccines, v],
+  })
+  return (
+    <section className="card entry">
+      <h2>{T('guide_step_entry')}</h2>
       <PersonFields T={T} entry={entry} person={person} onEntry={onEntry} />
-      <p>{T('booklet_hint')}</p>
-      {rows.length === 0 && <p className="hint">{T('booklet_empty')}</p>}
-      <table className="entries">
-        <tbody>
-          {rows.map(({ entry: e, decision }, i) => (
-            <tr key={i} className={decision === 'certain' ? '' : 'uncertain'}>
-              <td>{e.date ? formatDate(e.date) : <span className="error">{T('booklet_no_date')}</span>}</td>
-              <td>
-                <strong>{e.vaccine ? T(`vaccine_${e.vaccine}`) : T('booklet_unidentified')}</strong>
-                {e.dose_no ? ` · ${T('booklet_dose', { n: e.dose_no })}` : ''}
-                <br /><span className="muted">{e.product}</span>
-              </td>
-              <td className="muted">
-                <span className={`gauge${(e.confidence ?? 1) < MIN_READ_CONFIDENCE ? ' low' : ''}`} aria-hidden="true">
-                  <i style={{ width: `${Math.round((e.confidence ?? 1) * 100)}%` }} />
-                </span>
-                {T('booklet_confidence', { pct: Math.round((e.confidence ?? 1) * 100) })}
-              </td>
-              <td>
-                {e.raw_text && <p className="note">{T('booklet_seen', { text: e.raw_text })}</p>}
-                {(e.flags?.length ?? 0) > 0 && (
-                  <p className="flags">{e.flags?.map((f) => <span key={f} className="tag warn">{T(`booklet_flag_${f}`)}</span>)}</p>
-                )}
-                {decision === 'pending' && (
-                  <div className="actions">
-                    <button type="button" className="ok" onClick={() => onDecide(i, 'confirmed')}>{T('booklet_confirm')}</button>
-                    <button type="button" onClick={() => onDecide(i, 'rejected')}>{T('booklet_reject')}</button>
-                  </div>
-                )}
-                {(decision === 'confirmed' || decision === 'rejected') && (
-                  <div className="actions">
-                    <span className={`tag ${decision === 'confirmed' ? 'ok' : 'no'}`}>
-                      {T(decision === 'confirmed' ? 'booklet_confirmed' : 'booklet_rejected')}
-                    </span>
-                    <button type="button" className="link" onClick={() => onDecide(i, 'pending')}>{T('booklet_undo')}</button>
-                  </div>
-                )}
-              </td>
-            </tr>
+      <fieldset>
+        <legend>{T('entry_requested')}</legend>
+        <div className="chips">
+          {VACCINES.map((v) => (
+            <button key={v} type="button" className={entry.vaccines.includes(v) ? 'active' : ''}
+              aria-pressed={entry.vaccines.includes(v)} onClick={() => toggle(v)}>{T(`vaccine_${v}`)}</button>
           ))}
-        </tbody>
-      </table>
+        </div>
+        <p className="hint">{T('entry_requested_hint')}</p>
+      </fieldset>
+      {hasBooklet && (
+        <>
+          <h3 className="spaced">{T('booklet_title')}</h3>
+          {reading && <p className="hint">{T('booklet_reading')}</p>}
+          {readFailed && <p className="error" role="alert">{T('booklet_read_error')}</p>}
+          {!reading && <p>{T('booklet_hint')}</p>}
+          {!reading && rows.length === 0 && <p className="hint">{T('booklet_empty')}</p>}
+          <table className="entries">
+            <tbody>
+              {rows.map(({ entry: e, decision, original }, i) => (
+                <tr key={i} className={decision === 'certain' ? '' : 'uncertain'}>
+                  <td>{e.date ? formatDate(e.date) : <span className="error">{T('booklet_no_date')}</span>}</td>
+                  <td>
+                    <strong>{e.vaccine ? T(`vaccine_${e.vaccine}`) : T('booklet_unidentified')}</strong>
+                    {e.dose_no ? ` · ${T('booklet_dose', { n: e.dose_no })}` : ''}
+                    <br /><span className="muted">{e.product}</span>
+                  </td>
+                  <td className="muted">
+                    <span className={`gauge${(e.confidence ?? 1) < MIN_READ_CONFIDENCE ? ' low' : ''}`} aria-hidden="true">
+                      <i style={{ width: `${Math.round((e.confidence ?? 1) * 100)}%` }} />
+                    </span>
+                    {T('booklet_confidence', { pct: Math.round((e.confidence ?? 1) * 100) })}
+                  </td>
+                  <td>
+                    {e.raw_text && <p className="note">{T('booklet_seen', { text: e.raw_text })}</p>}
+                    {(e.flags?.length ?? 0) > 0 && (
+                      <p className="flags">{e.flags?.map((f) => <span key={f} className="tag warn">{T(`booklet_flag_${f}`)}</span>)}</p>
+                    )}
+                    {editing === i ? (
+                      <RowEditor T={T} date={e.date ?? null} vaccine={e.vaccine ?? null}
+                        onSave={(fix) => { onEdit(i, fix); setEditing(null) }} onCancel={() => setEditing(null)} />
+                    ) : (
+                      <>
+                        {decision === 'pending' && (
+                          <div className="actions">
+                            <button type="button" className="ok" onClick={() => onDecide(i, 'confirmed')}>{T('booklet_confirm')}</button>
+                            <button type="button" onClick={() => setEditing(i)}>{T('booklet_edit')}</button>
+                            <button type="button" onClick={() => onDecide(i, 'rejected')}>{T('booklet_reject')}</button>
+                          </div>
+                        )}
+                        {(decision === 'confirmed' || decision === 'rejected') && (
+                          <div className="actions">
+                            <span className={`tag ${decision === 'confirmed' ? 'ok' : 'no'}`}>
+                              {T(original ? 'booklet_edited' : decision === 'confirmed' ? 'booklet_confirmed' : 'booklet_rejected')}
+                            </span>
+                            <button type="button" className="link" onClick={() => onDecide(i, 'pending')}>{T('booklet_undo')}</button>
+                          </div>
+                        )}
+                        {decision === 'certain' && (
+                          <div className="actions">
+                            <button type="button" className="link" onClick={() => setEditing(i)}>{T('booklet_edit')}</button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
       <div className="footer">
         {open ? <span className="muted">{T('booklet_todo', { n: open })}</span> : <span />}
-        <button type="button" className="primary" disabled={open > 0} onClick={onDone}>{T('booklet_done')}</button>
+        <button type="button" className="primary" disabled={open > 0 || reading} onClick={onDone}>{T('booklet_done')}</button>
       </div>
     </section>
   )
@@ -160,15 +206,17 @@ interface QuestionProps {
   T: T
   fact: string | null // null while the engine is answering
   number: number
+  reading: boolean // the booklet is still being read in the background
   onAnswer: (fact: string, value: 'yes' | 'no') => void
 }
 
 /** One question at a time: only facts the engine still needs, hard stops first. */
-export function QuestionScreen({ T, fact, number, onAnswer }: QuestionProps) {
+export function QuestionScreen({ T, fact, number, reading, onAnswer }: QuestionProps) {
   if (!fact) return <section className="card question"><p className="muted">{T('ui_loading')}</p></section>
   return (
     <section className="card question">
       <p className="muted">{T('question_progress', { n: number })}</p>
+      {reading && <p className="hint">{T('booklet_reading')}</p>}
       {HARD_STOPS.includes(fact) && <span className="tag no">{T('hard_stop_badge')}</span>}
       <h2>{T(`fact_${fact}`)}</h2>
       <div className="answers">
