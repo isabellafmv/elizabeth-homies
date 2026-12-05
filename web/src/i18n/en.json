@@ -437,5 +437,6 @@
   "assistant_clear_chat": "Clear chat",
   "assistant_score": "Agreement with the sources: {score} %",
   "assistant_score_general": "Agreement with the passages found: {score} %. Not backed, please check.",
-  "assistant_score_sentence": "This sentence: {score} % of its terms and numbers are in the sources"
+  "assistant_score_sentence": "This sentence: {score} % of its terms and numbers are in the sources",
+  "assistant_emergency": "Acute reaction after a vaccination: follow your pharmacy's emergency plan, in an emergency call 144. The treatment is not in the official documents, so there is no AI summary here."
 }

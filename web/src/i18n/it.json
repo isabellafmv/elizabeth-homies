@@ -437,5 +437,6 @@
   "assistant_clear_chat": "Cancellare la conversazione",
   "assistant_score": "Concordanza con le fonti: {score} %",
   "assistant_score_general": "Concordanza con i passaggi trovati: {score} %. Non supportato, da verificare.",
-  "assistant_score_sentence": "Questa frase: il {score} % dei suoi termini e numeri si trova nelle fonti"
+  "assistant_score_sentence": "Questa frase: il {score} % dei suoi termini e numeri si trova nelle fonti",
+  "assistant_emergency": "Reazione acuta dopo una vaccinazione: seguite il piano d'emergenza della vostra farmacia, in caso d'emergenza tel. 144. Il trattamento non figura nei documenti ufficiali, quindi qui non c'è un riassunto IA."
 }

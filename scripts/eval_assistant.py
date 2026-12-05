@@ -12,7 +12,7 @@ say something they don't. Answerable questions without a `doc` answer are report
 failed. General answers are printed in full: read them, the checks can't verify them.
 Exit code 1 on any failure.
 
-    ASSISTANT_LLM=openrouter OPENROUTER_API_KEY=... python scripts/eval_assistant.py
+    ASSISTANT_LLM=openrouter OPENROUTER_API_KEY=... python scripts/eval_assistant.py [catalogue.yaml]
 """
 from __future__ import annotations
 
@@ -33,7 +33,8 @@ def main() -> int:
     if llm.configured() != "openrouter":
         print("No model configured: set ASSISTANT_LLM=openrouter and OPENROUTER_API_KEY.")
         return 2
-    cases = [c for c in yaml.safe_load(CATALOGUE.read_text())["questions"] if c["route"] == "model"]
+    catalogue = Path(sys.argv[1]) if len(sys.argv) > 1 else CATALOGUE
+    cases = [c for c in yaml.safe_load(catalogue.read_text())["questions"] if c["route"] == "model"]
     failed, answered, unavailable, general = [], 0, 0, 0
     for c in cases:
         prep = service.prepare(PrepareRequest(question=c["q"]))
@@ -43,6 +44,9 @@ def main() -> int:
         # The same steps as service.ask, kept apart so the report can say WHY there is no answer.
         question = prep.outgoing_text.split("\n", 1)[0].removeprefix(service.QUESTION)
         cites = service._passages(service._query(question), service.FIRST_K)
+        if service.EMERGENCY.search(service.fold(question)):
+            print(f"{'ok  ' if not c['answerable'] else 'miss'}  [-      ] {c['q']}\n      -> (no answer: emergency note, passages only)")
+            continue
         res = llm.research(prep.outgoing_text, cites, lambda t: service._passages(service._query(t), 3))
         kind = "-"
         if res.failed:
@@ -60,10 +64,10 @@ def main() -> int:
             text = text.removeprefix(llm.GENERAL).strip()
         if kind == "-" and not res.failed:
             summary, reason = service.check_summary(text, res.passages)
-            if summary and not service.on_topic(summary, res.passages, vaccines_in(question)):
+            if summary and not service.on_topic(summary, res.passages, vaccines_in(question), question):
                 summary, reason = None, "off_topic (cited passages are about another vaccine)"
             elif summary:
-                summary = service.on_topic(summary, res.passages, vaccines_in(question))
+                summary = service.on_topic(summary, res.passages, vaccines_in(question), question)
             kind = "doc" if summary else "-"
         if summary and (lang := service.question_language(question)) != "de":
             translated = llm.translate(summary, lang)
