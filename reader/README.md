@@ -26,7 +26,7 @@ or confirmed) → questions → result.
 | `READER` | What it does | Needs |
 |---|---|---|
 | `mock` (default) | Returns `ground_truth/$READER_MOCK_BOOKLET.yaml` | nothing |
-| `samples` | Returns the recorded read of `$READER_SAMPLE` (`B1`–`B5`, `X1`–`X7`; default `B2`), whatever photo is uploaded | nothing |
+| `samples` | Returns the recorded read of `$READER_SAMPLE` (`B1`–`B5`, `X1`–`X6`; default `B2`), whatever photo is uploaded | nothing |
 | `local` | Reads the uploaded photos / PDF with the local vision model | `pip install -e '.[reader-local]'`, Ollama with `qwen3-vl:8b-instruct` (`Dominik/booklet_reader/README.md` → Setup). `OLLAMA_URL` defaults to `http://localhost:11434` |
 
 ```bash

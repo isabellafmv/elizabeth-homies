@@ -1,7 +1,7 @@
 """Recorded outputs of the local reader (Dominik/booklet_reader/samples/outputs/<id>.json,
 fictional booklets), mapped exactly like a live read. Shows the real reader's output,
 uncertainty included, in the UI without Ollama. Ignores the uploaded images.
-Pick it with READER=samples, the booklet with READER_SAMPLE (B1-B5, X1-X7; default B2).
+Pick it with READER=samples, the booklet with READER_SAMPLE (B1-B5, X1-X6; default B2).
 """
 from __future__ import annotations
 

@@ -9,4 +9,4 @@ services:
     volumes:
       - .:/app                                                   # code + data/ (outputs)
       - "../../GSK Data/03_Vaccination_booklets:/data/booklets:ro" # original pack photos
-      - "../../GSK Data/04_additional_booklets:/data/extra:ro"     # extra photos + PDF (X1-X7)
+      - "../../GSK Data/04_additional_booklets:/data/extra:ro"     # extra photos (X1-X6)

@@ -16,11 +16,11 @@ section 3.
 | Files | Booklets | Reference answers (what is really written) |
 |---|---|---|
 | `B1`–`B5` | The five pack booklets (fictional patients) | `ground_truth/entries.csv`, `patients.csv` |
-| `X1`–`X7` | Photos from the web (`X1` synthetic, ticked-column layout), a PDF scan (`X7`) | same files |
+| `X1`–`X6` | Photos from the web (`X1` synthetic, ticked-column layout) | same files |
 | `S01`–`S20` | 20 synthetic booklets from the team (`GSK Data/04_additional_booklets/synthetic_vaccination_booklets_20/`) | that folder's `booklet_XX.json` |
 | `S21`–`S27` | 7 synthetic yellow booklets (`…/synthetic_yellow_vaccination_booklets_7/`): crossed-out dates (`S22`, `S26`: flag `corrected`), tables across both pages, brand and disease in separate columns | that folder's `booklet_XX.json` |
 
-`B1`, `B3`–`B5`, `X1`–`X7`, `S01` and `S21`–`S27` come from the current reader (with `brand_raw`,
+`B1`, `B3`–`B5`, `X1`–`X6`, `S01` and `S21`–`S27` come from the current reader (with `brand_raw`,
 `crossed_out` and the `corrected` flag); `B2` and `S02`–`S20` from the run before (without those fields).
 
 `<id>.csv` is the same data, flat, for a spreadsheet. Each file is one run of the model;
