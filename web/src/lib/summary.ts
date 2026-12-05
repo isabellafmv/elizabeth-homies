@@ -3,7 +3,7 @@
 // vaccines given today. All from the engine's answer; text only through templates.
 import type { Citation, EvaluateResponse, Vaccine, VaccineAnswer } from '../api/contracts'
 import type { T } from '../types'
-import { GROUPS, groupOf, TODAY, type Group } from './light'
+import { GROUPS, groupOf, TODAY, type Group } from './light.ts'
 
 export type Grouped = Record<Group, VaccineAnswer[]>
 
