@@ -198,6 +198,7 @@
   "entry_booklet_no_hint": "Sans carnet ni autre documentation, une évaluation médicale est nécessaire.",
   "booklet_upload_hint_api": "Téléversez les photos de toutes les pages. Les images restent en mémoire et ne sont pas enregistrées.",
   "booklet_reading": "Lecture du carnet …",
+  "booklet_reading_continue": "Le carnet est encore en lecture. Vous pouvez continuer : ses entrées seront vérifiées ici avant le résultat.",
   "booklet_read_error": "Le carnet n’a pas pu être lu. Merci de vérifier les inscriptions à la main.",
   "booklet_seen": "Lu : « {text} »",
   "booklet_unidentified": "Vaccin non reconnu",

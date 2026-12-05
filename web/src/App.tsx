@@ -110,6 +110,9 @@ export default function App() {
   useEffect(() => { screenRef.current = screen }, [screen])
   const detailsRef = useRef(s.detailsDone)
   useEffect(() => { detailsRef.current = s.detailsDone }, [s.detailsDone])
+  // The booklet rows still need a look: the details were confirmed while it was being read.
+  const uncheckedRef = useRef(false)
+  useEffect(() => { uncheckedRef.current = s.hasBooklet && !s.bookletChecked }, [s.hasBooklet, s.bookletChecked])
 
   const T = useCallback((k: string, p?: Record<string, unknown>) => t(lang, k, p), [lang])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
@@ -166,8 +169,8 @@ export default function App() {
         } else if (data.next_questions.includes('age') && !s.autoNo) {
           // stays on the question screen: the age card (see render)
         } else if (screenRef.current === 'questions') {
-          if (!detailsRef.current && !s.autoNo) {
-            setScreen('entry')
+          if ((!detailsRef.current || uncheckedRef.current) && !s.autoNo) {
+            setScreen('entry') // the details, or the booklet check they left for later
           } else {
             setScreen(s.autoSheet ? 'sheet' : 'results')
             setS((prev) => ({ ...prev, timerStop: prev.timerStop ?? performance.now() }))
@@ -225,12 +228,14 @@ export default function App() {
   }
 
   // Step 3 done: the engine is asked again; questions the age or the booklet opened come next.
+  // No waiting for the booklet: confirmed while it is still read, its rows are checked once
+  // the questions are through, before the result.
   const detailsDone = () => {
     if (!validAge(s.entry.age)) {
       patch({ entry: { ...s.entry, error: true } })
       return
     }
-    patch({ detailsDone: true })
+    patch({ detailsDone: true, bookletChecked: !reading })
     setScreen('questions')
   }
   // Back to "open" also undoes a hand correction: the reader's values come back.
@@ -292,7 +297,7 @@ export default function App() {
       reading={reading} onAnswer={answer} />
   } else if (screen === 'entry') {
     body = <DetailsScreen T={T} rows={s.rows} entry={s.entry} person={s.person} hasBooklet={s.hasBooklet}
-      reading={reading} readFailed={readFailed} onEntry={(entry) => patch({ entry })} onDecide={decide} onEdit={editRow}
+      reading={reading} waitForRead={reading && s.detailsDone} readFailed={readFailed} onEntry={(entry) => patch({ entry })} onDecide={decide} onEdit={editRow}
       onDone={detailsDone} />
   } else if (screen === 'patient' && patientAnswer) {
     body = <PatientScreen T={T} answer={patientAnswer} onBack={() => setScreen('results')} />

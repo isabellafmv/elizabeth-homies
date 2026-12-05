@@ -184,6 +184,7 @@
   "entry_booklet_no_hint": "Without a booklet or other documentation, a medical assessment is needed.",
   "booklet_upload_hint_api": "Upload photos of all pages. The images stay in memory and are not saved.",
   "booklet_reading": "Reading the booklet …",
+  "booklet_reading_continue": "The booklet is still being read. You can continue: its entries are checked here before the result.",
   "booklet_read_error": "The booklet could not be read. Please check the entries by hand.",
   "booklet_seen": "Read: “{text}”",
   "booklet_unidentified": "Vaccine not recognised",

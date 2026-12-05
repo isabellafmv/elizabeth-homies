@@ -24,6 +24,7 @@ export interface Session {
   person: BookletPerson | null // personal data read from the booklet, if any
   hasBooklet: boolean
   detailsDone: boolean // the details step (age, sex, booklet check) was confirmed once
+  bookletChecked: boolean // ... after the booklet was read (it may be confirmed while still reading)
   timerStart: number | null
   timerStop: number | null
   patient: Vaccine | null
@@ -43,6 +44,7 @@ export const freshSession = (): Session => ({
   person: null,
   hasBooklet: false,
   detailsDone: false,
+  bookletChecked: false,
   timerStart: null,
   timerStop: null,
   patient: null,

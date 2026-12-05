@@ -184,6 +184,7 @@
   "entry_booklet_no_hint": "Senza libretto né altra documentazione è necessaria una valutazione medica.",
   "booklet_upload_hint_api": "Caricare le foto di tutte le pagine. Le immagini restano in memoria e non vengono salvate.",
   "booklet_reading": "Lettura del libretto …",
+  "booklet_reading_continue": "Il libretto è ancora in lettura. Può continuare: le voci saranno verificate qui prima del risultato.",
   "booklet_read_error": "Il libretto non ha potuto essere letto. Verificare le iscrizioni a mano.",
   "booklet_seen": "Letto: «{text}»",
   "booklet_unidentified": "Vaccino non riconosciuto",

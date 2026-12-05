@@ -198,6 +198,7 @@
   "entry_booklet_no_hint": "Ohne Impfausweis oder andere Dokumentation braucht es eine ärztliche Abklärung.",
   "booklet_upload_hint_api": "Fotos aller Seiten hochladen. Die Bilder bleiben im Speicher und werden nicht gespeichert.",
   "booklet_reading": "Impfausweis wird gelesen …",
+  "booklet_reading_continue": "Das Büchlein wird noch gelesen. Sie können weitermachen: Die Einträge werden vor dem Resultat hier geprüft.",
   "booklet_read_error": "Der Impfausweis konnte nicht gelesen werden. Einträge bitte von Hand prüfen.",
   "booklet_seen": "Gelesen: «{text}»",
   "booklet_unidentified": "Impfstoff nicht erkannt",

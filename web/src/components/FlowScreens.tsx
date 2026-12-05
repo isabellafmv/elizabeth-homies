@@ -91,6 +91,7 @@ interface DetailsProps {
   person: BookletPerson | null
   hasBooklet: boolean
   reading: boolean
+  waitForRead: boolean // second visit: only the booklet check is left, it needs the rows
   readFailed: boolean
   onEntry: (e: EntryForm) => void
   onDecide: (index: number, d: Decision) => void
@@ -137,7 +138,7 @@ function RowEditor({ T, date, vaccine, onSave, onCancel }: {
 
 /** Step 3: age and sex (from the booklet if certain, else typed in), the vaccines wanted,
  *  and the booklet entries the reader was unsure about. */
-export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, readFailed, onEntry, onDecide, onEdit, onDone }: DetailsProps) {
+export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, waitForRead, readFailed, onEntry, onDecide, onEdit, onDone }: DetailsProps) {
   const open = rows.filter((r) => r.decision === 'pending').length
   const [editing, setEditing] = useState<number | null>(null)
   const toggle = (v: Vaccine) => onEntry({
@@ -161,7 +162,7 @@ export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, rea
       {hasBooklet && (
         <>
           <h3 className="spaced">{T('booklet_title')}</h3>
-          {reading && <p className="hint">{T('booklet_reading')}</p>}
+          {reading && <p className="hint">{T(waitForRead ? 'booklet_reading' : 'booklet_reading_continue')}</p>}
           {readFailed && <p className="error" role="alert">{T('booklet_read_error')}</p>}
           {!reading && <p>{T('booklet_hint')}</p>}
           {!reading && rows.length === 0 && <p className="hint">{T('booklet_empty')}</p>}
@@ -234,7 +235,7 @@ export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, rea
       )}
       <div className="footer">
         {open ? <span className="muted">{T('booklet_todo', { n: open })}</span> : <span />}
-        <button type="button" className="primary" disabled={open > 0 || reading} onClick={onDone}>{T('booklet_done')}</button>
+        <button type="button" className="primary" disabled={open > 0 || waitForRead} onClick={onDone}>{T('booklet_done')}</button>
       </div>
     </section>
   )
