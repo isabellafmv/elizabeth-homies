@@ -323,6 +323,7 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4500; padding: 0 2p
 @keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.025); } }
 .snake { fill: none; stroke: #34b36c; stroke-width: 22; stroke-linecap: round; }
 .head .skull { fill: #34b36c; }
+.tail, .neck { fill: #34b36c; }
 .head .eye { fill: #fff; }
 .head .pupil { fill: #1c1c1a; }
 .head .glint { fill: #fff; }
@@ -422,7 +423,7 @@ fieldset.person { border: 0; background: rgba(0, 0, 0, .025); border-radius: 18p
 .card { position: relative; overflow: hidden; }
 .hero { position: relative; isolation: isolate; }
 .hero .kicker { margin: 0 auto 4px; max-width: none; }
-.ribbon { position: absolute; inset: -140px -60px auto auto; width: 620px; height: 520px; z-index: -1; pointer-events: none; filter: blur(40px) saturate(1.3); opacity: .42; }
+.ribbon { position: absolute; inset: -140px -230px auto auto; width: 620px; height: 520px; z-index: -1; pointer-events: none; filter: blur(40px) saturate(1.3); opacity: .42; }
 .ribbon span { position: absolute; border-radius: 50%; animation: drift 16s ease-in-out infinite alternate; }
 .ribbon span:nth-child(1) { width: 360px; height: 180px; left: 120px; top: 160px; background: linear-gradient(100deg, #1d3fd6, #7b5cff); transform: rotate(-28deg); }
 .ribbon span:nth-child(2) { width: 320px; height: 150px; left: 230px; top: 230px; background: linear-gradient(100deg, #ff6fa3, #ffb36b); transform: rotate(-38deg); animation-duration: 19s; animation-delay: -6s; }
@@ -452,3 +453,23 @@ fieldset.person { border: 0; background: rgba(0, 0, 0, .025); border-radius: 18p
 .case-go { align-self: flex-end; font-size: 18px; color: var(--ink); transition: transform .3s; }
 .case:hover .case-go { transform: translateX(4px); }
 @media (max-width: 760px) { .cases { grid-template-columns: 1fr; } }
+
+/* Hygi never covers content: the hint sits above Hygi in one narrow column at the
+   right, and where the margin is too small for it, the page keeps that column free. */
+.companion { flex-direction: column; align-items: flex-end; gap: 0; right: 12px; }
+.companion-bubble { margin: 0 6px -4px 0; max-width: 184px; font-size: 13px; padding: 10px 12px 8px; }
+.companion-figure { width: 112px; height: 130px; }
+@media (min-width: 761px) and (max-width: 1499px) {
+  #app { --gutter: max(24px, calc(180px - (100vw - 1140px) / 2)); padding-right: var(--gutter); }
+  #app > header.top { margin-right: calc(24px - var(--gutter)); }
+}
+@media (max-width: 760px) { .companion-bubble { max-width: 170px; margin: 0 10px -4px 0; } .companion-figure { width: 84px; height: 98px; } }
+
+/* Blobs on the following pages: fixed in the page margins, behind the white cards,
+   so they never sit under text. Their position moves with each step. */
+.ribbon.page { position: fixed; inset: auto; top: -120px; right: -260px; width: 620px; height: 520px; z-index: -1; opacity: .34; transition: top 1.2s cubic-bezier(.2, .8, .2, 1), right 1.2s cubic-bezier(.2, .8, .2, 1); }
+body[data-step="booklet"] .ribbon.page { top: 30vh; right: -300px; }
+body[data-step="questions"] .ribbon.page { top: -60px; right: -220px; }
+body[data-step="results"] .ribbon.page, body[data-step="patient"] .ribbon.page { top: 55vh; right: -280px; }
+@media (max-width: 760px) { .ribbon.page { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ribbon span { animation: none; } .ribbon.page { transition: none; } }

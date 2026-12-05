@@ -237,6 +237,10 @@ export default function App() {
 
   return (
     <div id="app" data-step={screen}>
+      {/* the colour blobs of the start page, in the margins of every following page (behind the cards) */}
+      {screen !== 'start' && screen !== 'setup' && (
+        <div className="ribbon page" aria-hidden="true"><span /><span /><span /></div>
+      )}
       <Header T={T} lang={lang} canton={canton} timerStart={s.timerStart} timerStop={s.timerStop}
         onLang={setLang} onCanton={() => setScreen('setup')} onClear={clear} />
       {USE_MOCK && <p className="mock">{T('mock_badge')}</p>}

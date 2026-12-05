@@ -58,7 +58,11 @@ export function Companion({ T, screen, step }: { T: T; screen: Screen; step: str
           <g ref={body}>
             <g className="idle">
               {/* body: a soft S from the tail at the right, coiled once, up to the neck */}
-              <path d="M46 -4 C 20 2, -42 2, -42 -16 C -42 -34, 34 -30, 34 -50 C 34 -66, 0 -70, -4 -84" className="snake" />
+              <path d="M28 -2 C 6 2, -42 2, -42 -16 C -42 -34, 34 -30, 34 -50 C 34 -64, -4 -60, -4 -84" className="snake" />
+              {/* the neck widens softly into the head */}
+              <path d="M-25 -86 C -19 -82, -15 -80, -15 -76 L 7 -76 C 7 -80, 11 -82, 17 -86 Z" className="neck" />
+              {/* the tail thins out gently and ends round */}
+              <path d="M27 -13 C 40 -13, 51 -13, 60 -13 A 3.5 3.5 0 0 1 60.5 -6 C 50 -4, 40 9, 27 9 Z" className="tail" />
               <g ref={head}>
                 <g transform="translate(-4 -108)"><Head happy={happy} /></g>
               </g>
