@@ -32,6 +32,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -47,6 +50,8 @@ ALLOWED_HOSTS = {"openrouter.ai", "eu.openrouter.ai"}
 DEFAULT_MODEL = "mistralai/mistral-large-2512"
 DEFAULT_PROVIDER = "mistral"
 TIMEOUT_S = 10.0          # per request
+BUDGET_S = 25.0           # hard limit for all rounds together: /ask answers within 30 s
+MIN_ROUND_S = 3.0         # don't start a round with less time than this left
 MAX_ROUNDS = 3            # model calls per question, searches included
 MAX_QUERY = 200           # characters of a model search request
 MAX_TOKENS = 300
@@ -74,7 +79,7 @@ class Research:
     model: str                       # model id that wrote it
     passages: list[Citation]         # every passage sent, in [P1]..[Pn] order
     rounds: int = 0                  # model calls made
-    failed: bool = False             # configuration, network, timeout or HTTP error: "summary unavailable"
+    failed: bool = False             # configuration, network, timeout, HTTP error or out of time
 
 
 class LLMUnavailable(Exception):
@@ -158,12 +163,13 @@ def search_terms(text: str) -> str | None:
 
 
 def research(outgoing_text: str, passages: list[Citation], search: Callable[[str], list[Citation]],
-             transport: Transport | None = None) -> Research | None:
+             transport: Transport | None = None, clock: Callable[[], float] = time.monotonic) -> Research | None:
     """None when no model is configured (passages only, as before). Otherwise at most
-    MAX_ROUNDS model calls; `search` runs locally. Never raises: a failure sets `failed`
-    and keeps the passages found so far."""
+    MAX_ROUNDS model calls within BUDGET_S seconds in all; `search` runs locally. Never
+    raises: a failure or running out of time sets `failed` and keeps the passages found so far."""
     if configured() != "openrouter":
         return None
+    deadline = clock() + BUDGET_S
     sent = list(passages)
     out = Research(text=None, model="none", passages=sent)
     try:
@@ -176,8 +182,12 @@ def research(outgoing_text: str, passages: list[Citation], search: Callable[[str
         messages = payload(outgoing_text, sent, cfg["model"], cfg["provider"])["messages"]
         http = transport or UrllibTransport()
         for rnd in range(1, MAX_ROUNDS + 1):
+            left = deadline - clock()
+            if left < MIN_ROUND_S:
+                raise LLMUnavailable("out_of_time")
             out.rounds = rnd
-            text, out.model = _call(http, cfg, headers, body(messages, cfg["model"], cfg["provider"]))
+            text, out.model = _call(http, cfg, headers, body(messages, cfg["model"], cfg["provider"]),
+                                    min(TIMEOUT_S, left))
             terms = search_terms(text)
             if terms is None:              # an answer or NO_ANSWER: validated by the caller
                 out.text = text
@@ -194,9 +204,18 @@ def research(outgoing_text: str, passages: list[Citation], search: Callable[[str
     return out
 
 
-def _call(http: Transport, cfg: dict, headers: dict, req: dict) -> tuple[str, str]:
+_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="llm")
+
+
+def _call(http: Transport, cfg: dict, headers: dict, req: dict, timeout: float) -> tuple[str, str]:
+    """One request, hard-capped at `timeout` seconds. The socket timeout alone only bounds each
+    read, so the call runs in a worker and we stop waiting at the limit (the worker ends on its own
+    socket timeout; its answer is discarded)."""
+    fut = _POOL.submit(http.post, f"{cfg['base_url']}/chat/completions", headers, req, timeout)
     try:
-        status, data = http.post(f"{cfg['base_url']}/chat/completions", headers, req, TIMEOUT_S)
+        status, data = fut.result(timeout=timeout)
+    except FutureTimeout as e:
+        raise LLMUnavailable("timeout") from e
     except (OSError, TimeoutError, ValueError) as e:  # URLError, socket timeout, bad JSON
         raise LLMUnavailable("transport") from e
     if status != 200:

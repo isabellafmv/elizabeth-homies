@@ -57,7 +57,8 @@ Design: `docs/counter-assistant.md`. Built (`assistant/`, endpoints in `api/assi
   gives a model on OpenRouter up to 3 rounds; it may reply `SEARCH: <terms>` (run locally through BM25, new passages
   sent numbered on) before answering in at most 3 sentences, every sentence citing `[Pn]`. Only the scrubbed question
   line and passages are sent (exact bodies in `llm.payload()` / `llm.follow_up()`, asserted by `tests/test_llm.py`).
-  The answer is shown with exactly the passages it cites, renumbered. Every request carries
+  The answer is shown with exactly the passages it cites, renumbered. Time: ≤ 10 s per call, ≤ 25 s for all
+  rounds (`BUDGET_S`, hard cut-off in a worker thread), so `/ask` answers within 30 s. Every request carries
   `provider: {zdr: true, data_collection: "deny", only: ["mistral"]}`; only `openrouter.ai` / `eu.openrouter.ai` are
   accepted. `assistant/service.py: validate_summary()` drops it on NO_ANSWER, a sentence without a citation, an
   unknown citation id, more than 3 sentences, or rule-like wording (`route.rule_topic`). A failed call adds

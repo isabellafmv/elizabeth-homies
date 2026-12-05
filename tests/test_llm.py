@@ -5,6 +5,7 @@ mode must fall back to the verbatim passages; only a clean, cited, non-verdict
 summary is shown."""
 import copy
 import datetime as dt
+import time
 
 import pytest
 
@@ -21,15 +22,30 @@ P = [
 ]
 
 
+class Clock:
+    """A fake monotonic clock: each model call 'takes' `per_call` seconds."""
+
+    def __init__(self, per_call):
+        self.now, self.per_call = 0.0, per_call
+
+    def __call__(self):
+        return self.now
+
+
 class Fake:
     """Records every request (a deep copy of the body). Answers with `reply` (text, or a list:
     one per call, the last repeats), `status`, or raises `error` (from call `fail_at`, 1-based)."""
 
-    def __init__(self, reply="", status=200, error=None, fail_at=1):
+    def __init__(self, reply="", status=200, error=None, fail_at=1, clock=None, sleep=0.0):
         self.replies = reply if isinstance(reply, list) else [reply]
         self.status, self.error, self.fail_at, self.calls = status, error, fail_at, []
+        self.clock, self.sleep = clock, sleep
 
     def post(self, url, headers, body, timeout):
+        if self.clock:
+            self.clock.now += self.clock.per_call
+        if self.sleep:
+            time.sleep(self.sleep)
         self.calls.append({"url": url, "headers": headers, "body": copy.deepcopy(body), "timeout": timeout})
         n = len(self.calls)
         if self.error and n >= self.fail_at:
@@ -295,3 +311,35 @@ def test_summary_templates_in_every_language():
         keys = json.loads((i18n / f"{lang}.json").read_text())
         for tid in ("assistant_ai_summary", "assistant_summary_unavailable", "assistant_go_to_passage"):
             assert tid in keys, f"{lang}: {tid}"
+
+
+# --- the 30-second limit ---------------------------------------------------------------
+
+@pytest.mark.parametrize("per_call, calls", [(9.0, 3), (12.0, 2)])
+def test_rounds_share_one_25_second_budget(openrouter, per_call, calls):
+    """9 s per call: round 3 still starts, capped at the 7 s left. 12 s per call: only 1 s
+    would be left, so round 3 is not started. Either way the timeouts add up to <= 25 s."""
+    clock = Clock(per_call=per_call)
+    fake = openrouter(reply="SEARCH: RSV Kostenübernahme", clock=clock)
+    cites = service._passages("RSV Kostenübernahme", 3)
+    res = llm.research("Question: RSV?", cites, lambda q: [], transport=fake, clock=clock)
+    assert len(fake.calls) == calls and res.passages == cites and res.text is None
+    starts = [0.0] + [per_call * i for i in range(1, calls)]
+    for start, call in zip(starts, fake.calls):
+        assert call["timeout"] == pytest.approx(min(llm.TIMEOUT_S, llm.BUDGET_S - start))
+        assert start + call["timeout"] <= llm.BUDGET_S
+    assert res.failed == (calls < llm.MAX_ROUNDS)
+
+
+def test_a_hanging_call_is_cut_off(openrouter, monkeypatch):
+    """A response slower than the timeout is abandoned at the timeout, whatever the socket does."""
+    monkeypatch.setattr(llm, "TIMEOUT_S", 0.2)
+    fake = openrouter(reply=GOOD, sleep=1.0)
+    t0 = time.monotonic()
+    res, _ = ask()
+    assert time.monotonic() - t0 < 0.9
+    assert res.summary is None and res.citations and res.summary_note.template == "assistant_summary_unavailable"
+
+
+def test_budget_leaves_room_within_30_seconds():
+    assert llm.BUDGET_S <= 25 and llm.TIMEOUT_S <= llm.BUDGET_S
