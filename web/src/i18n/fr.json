@@ -327,8 +327,7 @@
   "calc_product_unassigned": "« {product} » : méningocoques ACWY ou B ? Veuillez vérifier le produit dans le carnet.",
   "calc_series_men_acwy": "Méningocoques ACWY :",
   "calc_series_men_b": "Méningocoques B :",
-  "dtp_injury_data_conflict": "Contradiction dans les sources officielles : aucune réponse claire n'est possible concernant la prise en charge. Les deux variantes :",
-  "dtp_injury_option_medical_order": "Variante 1 (document de référence OPAS, p. 4) : rappel antitétanique après blessure pris en charge par l'AOS seulement « sur prescription médicale ».",
-  "dtp_injury_option_pharmacy": "Variante 2 (commentaire de l'OFSP, p. 4) : si la primovaccination est complète, la pharmacie peut l'administrer sans prescription à la charge de l'AOS.",
-  "flu_dose_before_window": "Le vaccin contre la grippe du {date} date d'avant la mi-octobre et ne compte pas pour cette saison. S'il était destiné à cette saison (vérifier la saison sur l'étiquette), aucune autre dose n'est nécessaire."
+  "flu_dose_before_window": "Le vaccin contre la grippe du {date} date d'avant la mi-octobre et ne compte pas pour cette saison. S'il était destiné à cette saison (vérifier la saison sur l'étiquette), aucune autre dose n'est nécessaire.",
+  "dtp_injury_refer_doctor": "Après une blessure, orienter vers un médecin : soins de la plaie et rappel antitétanique sur place. L'AOS ne prend le rappel en charge de façon certaine que sur prescription médicale (document de référence OPAS, p. 4).",
+  "dtp_injury_sources_differ": "Remarque : le commentaire de l'OFSP (p. 4) permet aussi le rappel en pharmacie sans prescription si la primovaccination est complète. Les sources se contredisent ; l'application choisit la variante sûre."
 }

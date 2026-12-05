@@ -47,8 +47,9 @@ below 0.8 confidence counts only once the pharmacist confirmed it.
 - `injury:` block (dT only) — tetanus after injury by age today and wound type.
   The official sources contradict each other on coverage: D02 p.4 says "nach
   ärztlicher Anordnung", D03 p.4 allows pharmacists after complete basic
-  immunisation. Coverage is `unknown` and the answer says there is a contradiction
-  in the data and shows both options (no clear answer is given).
+  immunisation. Team decision (2026-12-05): safe side. A needed injury booster gives
+  `doctor_needed` + `medical_order` (refer: wound care and booster at the doctor's),
+  with a note that D03 says otherwise.
 
 ## Follow-up facts (in `PatientFacts`, asked only when a rule needs them)
 `tbe_exposure` (every TBE answer), `pcv_risk_condition`, `men_risk_condition`,
