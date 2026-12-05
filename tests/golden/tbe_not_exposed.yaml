@@ -1,0 +1,12 @@
+description: 40, no exposure to a TBE risk area -> not needed.
+source: D01 p.22
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 40
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    tbe_exposure: "no"
+expect:
+  tbe: {status: not_due, may_vaccinate_here: false}

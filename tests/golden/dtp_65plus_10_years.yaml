@@ -15,4 +15,4 @@ expect:
   dtp:
     status: not_due
     next_date: "2027-03-01"
-    calculation: {contains: {template: calc_booster_every, params: {years: 10}}}
+    calculation: {contains: {template: calc_add_years, params: {years: 10}}}

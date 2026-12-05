@@ -1,0 +1,56 @@
+{
+  "id": "booklet_06",
+  "person_name": "Jakub Nowak",
+  "date_of_birth": "2008-11-19",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "R4555A",
+      "date": "2025-01-10",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Hepatitis B",
+      "brand": "Engerix-B 20",
+      "lot_number": "R4555A",
+      "date": "2025-02-03",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Hepatitis B",
+      "brand": "Engerix-B 20",
+      "lot_number": "R4568B",
+      "date": "2025-03-03",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "R4568B",
+      "date": "2025-03-10",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "R4581C",
+      "date": "2025-07-10",
+      "dose": "3",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Hepatitis B",
+      "brand": "Engerix-B 20",
+      "lot_number": "R4581C",
+      "date": "2025-08-04",
+      "dose": "3",
+      "legibility": "hard"
+    }
+  ]
+}

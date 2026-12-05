@@ -1,0 +1,8 @@
+booklet_id,page,row,section,date_raw,date_iso,date_precision,date_score,date_alternatives,date_other_readings,vaccine_raw,vaccine_code,product,vaccine_score,source,lot,lot_score,expiry_raw,dose_note,stamp,flags,needs_review,notes
+B2,2,1,dtp_polio,1977,1977-01-01,year,0.799,,01.09.1977 (no dots written),rappel Tétanos (recopié),T,,0.993,handwritten,,1.0,,,signature_only,copied_entry;no_stamp;year_only,True,could also be 01.09.1977 (no dots written) | only year known | lookup: exact | fr
+B2,2,2,dtp_polio,14.5.84,1984-05-14,day,1.0,,,Td,dT,,0.95,handwritten,,1.0,,,stamp,,False,second reading agrees | lookup: shorthand
+B2,2,3,dtp_polio,07.09.2004,2004-09-07,day,1.0,,,Td-pur® Diphtérie-Tétanos Lot: 4402312C EXP: 06.2006,dT,Td-pur,0.999,sticker,,1.0,,,stamp,,False,second reading agrees | lookup: exact
+B2,3,1,influenza,21.10.2024,2024-10-21,day,1.0,,,Vaxigrip Tetra® Grippe 2024/25 Lot: X3K521V,Influenza,Vaxigrip Tetra,0.988,sticker,X3K521V,1.0,06.2025,,stamp,,True,second reading agrees | lookup: exact
+B2,3,2,influenza,03.11.2025,2025-11-03,day,1.0,,,Vaxigrip® Grippe 2025/26 Lot: Y1M207V,Influenza,Vaxigrip,1.0,sticker,Y1M207V,1.0,06.2026,,stamp,,False,second reading agrees | lookup: exact
+B2,3,3,influenza,03.11.2025,2025-11-03,day,1.0,,,Spikevax LP.8.1 lot 3008471,COVID-19,Spikevax,0.997,handwritten,3008471,1.0,,,stamp,section_mismatch,True,second reading agrees | lookup: exact | section_mismatch: COVID-19 written in 'influenza' section
+B2,4,1,other,15.10.2026,2026-10-15,day,1.0,,,Shingrix® Zona (Herpès zoster) Lot: AZOSE21BB,HZ-recombinant,Shingrix,1.0,sticker,AZOSE21BB,1.0,03.2028,1re dose,stamp,dose_number_noted,False,second reading agrees | lookup: exact

@@ -1,0 +1,15 @@
+description: The same flagged shingles dose 1, now confirmed by the pharmacist -> it counts; dose 2 was due 2 months later -> catch-up.
+source: contracts/README.md (flags); D01 p.15 (2 doses, 2 months apart)
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    previous_severe_reaction: "no"
+    acute_illness_today: "no"
+    history:
+      - {vaccine: herpes_zoster, date: "2026-06-01", confidence: 0.95, flags: [wrong_page], confirmed: true}
+expect:
+  herpes_zoster: {status: catch_up, may_vaccinate_here: true}

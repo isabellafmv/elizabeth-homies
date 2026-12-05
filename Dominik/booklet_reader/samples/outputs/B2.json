@@ -1,0 +1,726 @@
+{
+  "booklet_id": "B2",
+  "language": "fr",
+  "patient": {
+    "last_name": "Rochat",
+    "first_name": "Pierre-Alain",
+    "date_of_birth_raw": "02.08.1959",
+    "date_of_birth": "1959-08-02",
+    "sex": "m",
+    "postcode": "2000",
+    "city": "Neuchâtel",
+    "canton": "NE",
+    "allergies_raw": null,
+    "confidence": {
+      "date_of_birth": {
+        "p_model": 1.0,
+        "weakest": "0",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "sex": {
+        "p_model": 1.0,
+        "weakest": "m",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "postcode_city": {
+        "p_model": 0.999,
+        "weakest": "â",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 0.999,
+        "needs_review": false,
+        "notes": []
+      },
+      "last_name": {
+        "p_model": 1.0,
+        "weakest": "och",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "first_name": {
+        "p_model": 1.0,
+        "weakest": "ierre",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "allergies": {
+        "p_model": 1.0,
+        "weakest": " null",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      }
+    },
+    "age_years": 67
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "dtp_polio",
+      "date_raw": "1977",
+      "date_iso": "1977-01-01",
+      "date_precision": "year",
+      "date_other_readings": [
+        "01.09.1977 (no dots written)"
+      ],
+      "source": "handwritten",
+      "vaccine_raw": "rappel Tétanos (recopié)",
+      "product": null,
+      "vaccine_code": "T",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "signature_only",
+      "flags": [
+        "copied_entry",
+        "no_stamp",
+        "year_only"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.999,
+          "weakest": "9",
+          "alternatives": [],
+          "p_check": 0.8,
+          "score": 0.799,
+          "needs_review": true,
+          "notes": [
+            "could also be 01.09.1977 (no dots written)",
+            "only year known"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.993,
+          "weakest": "é",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.993,
+          "needs_review": true,
+          "notes": [
+            "lookup: exact",
+            "fr"
+          ]
+        },
+        "source": {
+          "p_model": 0.996,
+          "weakest": "hand",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.996,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.999,
+          "weakest": "signature",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "dtp_polio",
+      "date_raw": "14.5.84",
+      "date_iso": "1984-05-14",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "handwritten",
+      "vaccine_raw": "Td",
+      "product": null,
+      "vaccine_code": "dT",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": ".",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "Td",
+          "alternatives": [],
+          "p_check": 0.95,
+          "score": 0.95,
+          "needs_review": false,
+          "notes": [
+            "lookup: shorthand"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "hand",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.993,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.993,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 3,
+      "section": "dtp_polio",
+      "date_raw": "07.09.2004",
+      "date_iso": "2004-09-07",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Td-pur® Diphtérie-Tétanos Lot: 4402312C EXP: 06.2006",
+      "product": "Td-pur",
+      "vaccine_code": "dT",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "0",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.999,
+          "weakest": "Td",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.989,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.989,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 1,
+      "page": 3,
+      "row": 1,
+      "section": "influenza",
+      "date_raw": "21.10.2024",
+      "date_iso": "2024-10-21",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Vaxigrip Tetra® Grippe 2024/25 Lot: X3K521V",
+      "product": "Vaxigrip Tetra",
+      "vaccine_code": "Influenza",
+      "lot": "X3K521V",
+      "expiry_raw": "06.2025",
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.988,
+          "weakest": " Grip",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.988,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.129,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "EXP",
+              "p": 0.201
+            },
+            {
+              "text": "V",
+              "p": 0.18
+            },
+            {
+              "text": "v",
+              "p": 0.053
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.129,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "X",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": 0.928,
+          "weakest": "0",
+          "alternatives": [
+            {
+              "text": "EXP",
+              "p": 0.072
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.928,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.999,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.997,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.997,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 1,
+      "page": 3,
+      "row": 2,
+      "section": "influenza",
+      "date_raw": "03.11.2025",
+      "date_iso": "2025-11-03",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Vaxigrip® Grippe 2025/26 Lot: Y1M207V",
+      "product": "Vaxigrip",
+      "vaccine_code": "Influenza",
+      "lot": "Y1M207V",
+      "expiry_raw": "06.2026",
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "5",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "V",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "Y",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": 1.0,
+          "weakest": "6",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 1,
+      "page": 3,
+      "row": 3,
+      "section": "influenza",
+      "date_raw": "03.11.2025",
+      "date_iso": "2025-11-03",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "handwritten",
+      "vaccine_raw": "Spikevax LP.8.1 lot 3008471",
+      "product": "Spikevax",
+      "vaccine_code": "COVID-19",
+      "lot": "3008471",
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [
+        "section_mismatch"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "5",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.997,
+          "weakest": "v",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.997,
+          "needs_review": true,
+          "notes": [
+            "lookup: exact",
+            "section_mismatch: COVID-19 written in 'influenza' section"
+          ]
+        },
+        "source": {
+          "p_model": 0.757,
+          "weakest": "written",
+          "alternatives": [
+            {
+              "text": "writing",
+              "p": 0.242
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.757,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "3",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": 1.0,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.999,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 1,
+      "page": 4,
+      "row": 1,
+      "section": "other",
+      "date_raw": "15.10.2026",
+      "date_iso": "2026-10-15",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Shingrix® Zona (Herpès zoster) Lot: AZOSE21BB",
+      "product": "Shingrix",
+      "vaccine_code": "HZ-recombinant",
+      "lot": "AZOSE21BB",
+      "expiry_raw": "03.2028",
+      "dose_note": "1re dose",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": ".",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "ing",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": 1.0,
+          "weakest": "0",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.987,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.987,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    }
+  ]
+}

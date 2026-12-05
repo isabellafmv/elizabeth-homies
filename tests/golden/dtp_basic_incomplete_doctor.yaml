@@ -10,4 +10,4 @@ request:
     history:
       - {vaccine: dtp, date: "2010-01-01"}
 expect:
-  dtp: {status: doctor_needed, coverage: medical_order, reasons.template: {contains: dtp_basic_incomplete}}
+  dtp: {status: doctor_needed, coverage: medical_order, reasons.template: {contains: dtp_catch_up_needs_order}}

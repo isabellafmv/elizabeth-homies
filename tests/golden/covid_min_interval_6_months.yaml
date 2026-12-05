@@ -9,4 +9,4 @@ request:
     immunodeficiency: "no"
     history: [{vaccine: covid19, date: "2026-08-01"}]
 expect:
-  covid19: {status: not_due, next_date: "2027-02-01", calculation.template: {contains: calc_interval_min_months}}
+  covid19: {status: not_due, next_date: "2027-02-01", calculation.template: {contains: calc_add_interval}}

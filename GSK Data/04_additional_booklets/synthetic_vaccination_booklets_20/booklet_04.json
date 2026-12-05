@@ -1,0 +1,128 @@
+{
+  "id": "booklet_04",
+  "person_name": "Lucas Nguyen",
+  "date_of_birth": "2019-05-20",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Infanrix hexa",
+      "lot_number": "EN4413A",
+      "date": "2019-07-22",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Prevenar 13",
+      "lot_number": "EN4413A",
+      "date": "2019-07-22",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Infanrix hexa",
+      "lot_number": "EN4426B",
+      "date": "2019-09-23",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Prevenar 13",
+      "lot_number": "EN4426B",
+      "date": "2019-09-23",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Infanrix hexa",
+      "lot_number": "EN4439C",
+      "date": "2020-05-25",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Prevenar 13",
+      "lot_number": "EN4439C",
+      "date": "2020-05-25",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "Priorix",
+      "lot_number": "EN4413A",
+      "date": "2020-05-25",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Varicella",
+      "brand": "Varilrix",
+      "lot_number": "EN4413A",
+      "date": "2020-05-25",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "Priorix",
+      "lot_number": "EN4426B",
+      "date": "2020-09-28",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Varicella",
+      "brand": "Varilrix",
+      "lot_number": "EN4426B",
+      "date": "2020-09-28",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A",
+      "brand": "Havrix 720",
+      "lot_number": "EN4413A",
+      "date": "2023-06-01",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A",
+      "brand": "Havrix 720",
+      "lot_number": "EN4426B",
+      "date": "2023-12-04",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "DTaP-IPV",
+      "brand": "Infanrix-IPV",
+      "lot_number": "EN4413A",
+      "date": "2024-06-03",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "VaxigripTetra",
+      "lot_number": "EN4413A",
+      "date": "2024-10-01",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "VaxigripTetra",
+      "lot_number": "EN4426B",
+      "date": "2024-11-05",
+      "dose": "2",
+      "legibility": "clear"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "booklet_18",
+  "person_name": "Daniel Okafor",
+  "date_of_birth": "1988-08-22",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "FSME/TBE",
+      "brand": "Encepur Adults",
+      "lot_number": "R5407A",
+      "date": "2020-02-10",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "FSME/TBE",
+      "brand": "Encepur Adults",
+      "lot_number": "R5420B",
+      "date": "2020-03-23",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "FSME/TBE",
+      "brand": "Encepur Adults",
+      "lot_number": "R5433C",
+      "date": "2021-02-22",
+      "dose": "3",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Hepatitis A/B",
+      "brand": "Twinrix Adult",
+      "lot_number": "R5407A",
+      "date": "2023-01-09",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Hepatitis A/B",
+      "brand": "Twinrix Adult",
+      "lot_number": "R5420B",
+      "date": "2023-02-13",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A/B",
+      "brand": "Twinrix Adult",
+      "lot_number": "R5433C",
+      "date": "2023-07-17",
+      "dose": "3",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "FSME/TBE",
+      "brand": "Encepur Adults",
+      "lot_number": "R5446D",
+      "date": "2024-02-26",
+      "dose": "booster",
+      "legibility": "clear"
+    }
+  ]
+}

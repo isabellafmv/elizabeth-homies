@@ -8,11 +8,9 @@ from datetime import date
 
 from contracts.models import HistoryEntry, PatientFacts
 from engine.config import MIN_READ_CONFIDENCE
+from engine.dates import full_years
 
-
-def years_between(start: date, end: date) -> int:
-    """Full years from start to end (age on `end` for someone born on `start`)."""
-    return end.year - start.year - ((end.month, end.day) < (start.month, start.day))
+years_between = full_years  # full years from start to end (age on `end` for someone born on `start`)
 
 
 def resolve(patient: PatientFacts, today: date) -> PatientFacts:

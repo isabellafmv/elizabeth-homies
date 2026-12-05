@@ -7,7 +7,7 @@ Images are processed in memory and dropped; never saved, never logged.
 - `base.py` — `BookletReader` protocol: `read(images: list[bytes]) -> list[HistoryEntry]`.
 - `adapters/mock.py` — returns `ground_truth/<booklet>.yaml` (default; lets WP2/WP4 work now).
 - `adapters/hosted.py` — TODO: hosted vision model, zero data retention, demo on fictional booklets.
-- `adapters/local.py` — TODO: barcode decode + small OCR model (self-hosting proof).
+- `adapters/local.py` — TODO: wrap the local reader (`Dominik/booklet_reader/`, Ollama + qwen3-vl). What it returns and how to map it to `HistoryEntry`: `Dominik/booklet_reader/output.md`.
 - `registry.py` — `READER=mock|hosted|local` env var picks the adapter used by `POST /read-booklet`.
 - `normalize.py` — shared, deterministic: `parse_date`, product/page-heading lookups. Extend here.
 - `products.yaml` — product → vaccine and page heading → vaccine maps.

@@ -1,0 +1,16 @@
+description: 40, exposed, 3 TBE doses in 2014 -> booster due (every 10 years).
+source: D01 p.22
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 40
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    tbe_exposure: "yes"
+    history:
+      - {vaccine: tbe, date: "2014-03-01"}
+      - {vaccine: tbe, date: "2014-04-01"}
+      - {vaccine: tbe, date: "2014-10-01"}
+expect:
+  tbe: {status: booster_due, next_date: "2026-12-05"}

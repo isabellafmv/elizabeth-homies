@@ -1,52 +1,83 @@
-# Seasonal influenza. Schedule type seasonal: one dose per season, the season
-# starting mid-October (D01 p.15). Under 65 a risk group is only confirmed by the
-# pharmacist against the cited list: the engine does not guess it from 'chronic_illness'.
+# Seasonal influenza. One dose per season.
+# Pregnancy and immunodeficiency are caught first by the hard stops (doctor needed).
 vaccine: influenza
 
 indications:
-  - id: flu.65
+  - id: flu.age65
     when: [{fact: age, gte: 65}]
     outcome: recommended
     reason: flu_recommended_65
     citations: [d01_flu_65]
-  - id: flu.under65_risk
-    when: [{fact: age, lt: 65}, {fact: chronic_illness, eq: "yes"}]
-    outcome: check_risk_list
-    reason: flu_check_risk_list
-    citations: [d02_flu_risk_list]
-  - id: flu.under65
-    when: [{fact: age, lt: 65}, {fact: chronic_illness, eq: "no"}]
-    outcome: not_recommended
-    reason: flu_under65_no_risk
-    citations: [d01_flu_65, d02_flu_65]
-
-schedule:
-  type: seasonal
-  season_start: {month: 10, day: 15}
-  citation: d01_flu_season
-  # A dose up to 61 days before the start may already be this season's: ask, don't count it either way.
-  ask_window_days: 61
+  # 'chronic_illness' stands for the chronic conditions listed in D01 p.25 and
+  # D02 p.7-8 (heart, lung, liver, kidney, spleen, neuromuscular, diabetes with
+  # organ effects, BMI >= 40 ...). The UI should show that list with the question.
+  - id: flu.chronic
+    when: [{fact: chronic_illness, eq: "yes"}]
+    outcome: recommended
+    reason: flu_recommended_chronic
+    citations: [d01_flu_chronic]
+  # Everyone else may have it on request (D01 p.25), but OKP does not pay.
+  - id: flu.on_request
+    when: [{fact: chronic_illness, eq: "no"}]
+    outcome: recommended
+    reason: flu_on_request
+    citations: [d01_flu_anyone]
 
 coverage:
-  - id: flu.okp.65
+  - id: flu.okp65
     when: [{fact: age, gte: 65}]
     outcome: covered
     citations: [d02_flu_65]
+  - id: flu.okp_chronic
+    when: [{fact: chronic_illness, eq: "yes"}]
+    outcome: covered
+    citations: [d02_flu_risk]
+  - id: flu.not_covered
+    when: [{fact: chronic_illness, eq: "no"}]
+    outcome: not_covered
+    reason: flu_not_covered_on_request
+    citations: [d02_no_other_indications, d03_pharmacist_art12a]
+
+schedule:
+  type: seasonal
+  # The season starts in mid-October (D01 p.15). A dose from then on counts for
+  # this season. The sources give no other date, so a dose earlier in the same
+  # year is not counted but shown to the pharmacist (dose_before_window).
+  window_start: "10-15"
+  dose_before_window:
+    reason: flu_dose_before_window
+  citations: [d01_flu_timing, d02_flu_65]
 
 citations:
   d01_flu_65:
     doc_id: D01
     page: 15
     quote: "Die jährliche Impfung gegen saisonale Influenza wird Personen im Alter von ≥ 65 Jahre als ergänzende Impfung primär für den individuellen Schutz empfohlen."
-  d01_flu_season:
+  d01_flu_timing:
     doc_id: D01
     page: 15
     quote: "Die Impfung soll vorzugsweise zwischen Mitte Oktober und dem Beginn der Grippewelle erfolgen."
+  d01_flu_chronic:
+    doc_id: D01
+    page: 25
+    quote: "Personen (ab dem Alter von 6 Monaten) mit einer oder mehreren der folgenden chronischen Erkrankungen:"
+  d01_flu_anyone:
+    doc_id: D01
+    page: 25
+    quote: "Die Grippeimpfung kann auch für alle Personen in Betracht gezogen werden, die ihr Risiko für eine Grippe aus privaten und / oder beruflichen Gründen vermindern möchten."
   d02_flu_65:
     doc_id: D02
     page: 6
     quote: "Personen ab 65 Jahren 1 Dosis jährlich zur Abdeckung der Grippesaison"
-  d02_flu_risk_list:
+  d02_flu_risk:
     doc_id: D02
     page: 7
     quote: "Personen ab 6 Monaten aufgrund einer der folgenden Indikationen:"
+  d02_no_other_indications:
+    doc_id: D02
+    page: 2
+    quote: "Es erfolgt keine Kostenübernahme für andere Impfungen oder Impfindikationen ausserhalb der Regelung von Artikel"
+  d03_pharmacist_art12a:
+    doc_id: D03
+    page: 3
+    quote: "ohne ärztliche Anordnung prophylaktische Impfungen (Impfstoff und Verimpfung) und die Impfberatung nach Artikel"

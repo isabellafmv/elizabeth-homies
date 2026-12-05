@@ -1,0 +1,7 @@
+description: 18 without meningococcal dose -> ACWY catch-up until the 20th birthday, covered.
+source: D01 p.14; D02 p.12
+request:
+  profile: {canton: BE}
+  facts: {age: 18, has_record: "yes", pregnant: "no", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
+expect:
+  meningococcal: {status: due, coverage: covered, may_vaccinate_here: true}

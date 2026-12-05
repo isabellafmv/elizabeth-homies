@@ -1,0 +1,32 @@
+{
+  "id": "booklet_05",
+  "person_name": "Ananya Patel",
+  "date_of_birth": "2012-08-03",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "T4484A",
+      "date": "2025-09-08",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Tdap",
+      "brand": "Boostrix",
+      "lot_number": "T4484A",
+      "date": "2025-09-08",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "HPV",
+      "brand": "Gardasil 9",
+      "lot_number": "T4497B",
+      "date": "2026-03-09",
+      "dose": "2",
+      "legibility": "clear"
+    }
+  ]
+}

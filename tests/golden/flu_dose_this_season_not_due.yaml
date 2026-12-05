@@ -9,4 +9,4 @@ request:
     immunodeficiency: "no"
     history: [{vaccine: influenza, date: "2026-10-20"}]
 expect:
-  influenza: {status: not_due, next_date: "2027-10-15", calculation.template: {contains: calc_dose_this_season}}
+  influenza: {status: not_due, next_date: "2027-10-15", calculation.template: {contains: calc_season_dose_found}}

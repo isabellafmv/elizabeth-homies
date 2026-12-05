@@ -9,6 +9,13 @@
   "acute_illness_today": "no",
   "previous_severe_reaction": "no",
   "recent_injury": "no",
+  "wound_clean_superficial": "unknown",
+  "tbe_exposure": "yes",
+  "pcv_risk_condition": "unknown",
+  "men_risk_condition": "unknown",
+  "rsv_high_risk": "unknown",
+  "rsv_very_high_risk": "unknown",
+  "birth_date": null,
   "history": [
     {
       "vaccine": "dtp",

@@ -1,0 +1,48 @@
+{
+  "id": "booklet_09",
+  "person_name": "Mei Tanaka",
+  "date_of_birth": "1978-03-02",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "COVID-19",
+      "brand": "Comirnaty",
+      "lot_number": "VX4768A",
+      "date": "2021-05-12",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "COVID-19",
+      "brand": "Comirnaty",
+      "lot_number": "VX4781B",
+      "date": "2021-06-02",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "COVID-19",
+      "brand": "Comirnaty",
+      "lot_number": "VX4794C",
+      "date": "2021-12-08",
+      "dose": "booster",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "Influvac Tetra",
+      "lot_number": "VX4768A",
+      "date": "2023-10-10",
+      "dose": "annual",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "Influvac Tetra",
+      "lot_number": "VX4781B",
+      "date": "2024-10-15",
+      "dose": "annual",
+      "legibility": "clear"
+    }
+  ]
+}

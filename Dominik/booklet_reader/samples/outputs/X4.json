@@ -1,0 +1,289 @@
+{
+  "booklet_id": "X4",
+  "language": "de",
+  "patient": {
+    "last_name": null,
+    "first_name": null,
+    "date_of_birth_raw": null,
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {},
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 1,
+      "section": "influenza",
+      "date_raw": "02.03.2021",
+      "date_iso": "2021-03-02",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "COMIRNATY®",
+      "product": "Comirnaty",
+      "vaccine_code": "COVID-19",
+      "lot": "EP9598",
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "signature_only",
+      "flags": [
+        "no_stamp",
+        "section_mismatch"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.915,
+          "weakest": "3",
+          "alternatives": [
+            {
+              "text": "2",
+              "p": 0.044
+            },
+            {
+              "text": "7",
+              "p": 0.041
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.915,
+          "needs_review": true,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees",
+            "low-resolution photo (554x554 px): check the date in the booklet or take a closer photo"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.999,
+          "weakest": "N",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": true,
+          "notes": [
+            "lookup: exact",
+            "section_mismatch: COVID-19 written in 'influenza' section"
+          ]
+        },
+        "source": {
+          "p_model": 0.509,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "COM",
+              "p": 0.101
+            },
+            {
+              "text": "v",
+              "p": 0.066
+            },
+            {
+              "text": "St",
+              "p": 0.062
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.509,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "EP",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.97,
+          "weakest": " null",
+          "alternatives": [
+            {
+              "text": " \"",
+              "p": 0.027
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.97,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.561,
+          "weakest": "signature",
+          "alternatives": [
+            {
+              "text": "stamp",
+              "p": 0.242
+            },
+            {
+              "text": "none",
+              "p": 0.196
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.561,
+          "needs_review": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "other",
+      "date_raw": "?",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "?",
+      "product": null,
+      "vaccine_code": null,
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "signature_only",
+      "flags": [
+        "illegible",
+        "no_stamp",
+        "unknown_product"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.097,
+          "weakest": " \"?",
+          "alternatives": [
+            {
+              "text": " null",
+              "p": 0.524
+            },
+            {
+              "text": " \"\",\n",
+              "p": 0.234
+            },
+            {
+              "text": " \"",
+              "p": 0.145
+            }
+          ],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "date format not recognised: '?'",
+            "no date of birth: dates not checked against birth",
+            "low-resolution photo (554x554 px): check the date in the booklet or take a closer photo"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.882,
+          "weakest": " \"?",
+          "alternatives": [
+            {
+              "text": " \"",
+              "p": 0.084
+            },
+            {
+              "text": " null",
+              "p": 0.021
+            }
+          ],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "lookup: none",
+            "no match"
+          ]
+        },
+        "source": {
+          "p_model": 0.767,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "none",
+              "p": 0.097
+            },
+            {
+              "text": "hand",
+              "p": 0.056
+            },
+            {
+              "text": "signature",
+              "p": 0.036
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.767,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 0.383,
+          "weakest": " null",
+          "alternatives": [
+            {
+              "text": " \"?",
+              "p": 0.599
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.383,
+          "needs_review": true,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.981,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.981,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.723,
+          "weakest": "signature",
+          "alternatives": [
+            {
+              "text": "none",
+              "p": 0.256
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.723,
+          "needs_review": true,
+          "notes": []
+        }
+      }
+    }
+  ]
+}

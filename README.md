@@ -17,6 +17,10 @@ is the pharmacy's, not the patient's. *Every answer has a receipt.*
 
 The GSK data pack for the *Trusted Vaccine Navigator* case is in [`GSK Data/`](GSK%20Data/). For readable Markdown versions of the official PDFs, with page markers for citations, start at [`GSK Data/markdown/README.md`](GSK%20Data/markdown/README.md). The pack is team-internal, so don't share it outside this repo.
 
+## Specs
+
+- **[docs/guided-scan.md](docs/guided-scan.md):** proposal for the booklet upload step (WP4): first double page fixed, the rest in any order with a checklist. Built on the existing `contracts/`.
+
 ## For AI agents (Claude Code, Copilot, Cursor, …)
 
 To save tokens, **read the Markdown versions in [`GSK Data/markdown/`](GSK%20Data/markdown/), not the PDFs.** A PDF loads as page images plus text, so it costs a lot more tokens than the same content as Markdown.
@@ -119,7 +123,7 @@ Pitch: *AI reads public law, rules read your patient, nothing is kept.*
 | Folder | What | Owner |
 |---|---|---|
 | `contracts/` | Shared data shapes (Pydantic) + one JSON example each in `examples/`. Change only together. | all |
-| `engine/` | Medical + insurance rules. `rules/*.yaml`, one file per vaccine; `_hard_stops.yaml` first; `_coadministration.yaml`; schedule handlers in `schedules.py`. | WP1 |
+| `engine/` | Medical + insurance rules. `rules/*.yaml`, one file per vaccine; `_hard_stops.yaml` first; `_coadministration.yaml`; schedule handlers in `evaluate.py`. | WP1 |
 | `cantons/` | Pharmacy canton permission, min. age, follow-up-only, conflict/confidence flags. | WP2 |
 | `sources/` | Source text per page; enriches citations; quote check. | WP2 |
 | `api/` | `service.py` merges WP1 + WP2 (+ co-administration); `main.py` is the stateless HTTP layer under `/api` (`/api/evaluate`, `/api/read-booklet`, `/api/assistant/*`) and serves `web/dist` at `/`. | WP2 |
@@ -146,8 +150,8 @@ For an overview of all four packages, their owners and where they meet, see [`WO
 Indications are checked top to bottom; the first rule whose conditions are all
 true wins; if a condition's fact is unknown the engine stops and returns it in
 `missing_facts` (the UI asks it). `schedule.type` picks how the next date is
-worked out: `series`, `booster_by_age` (dT: the age at the last dose sets the
-interval) or `seasonal` (influenza, COVID-19). Every rule lists citation ids; every citation is
+worked out: `series`, `seasonal` (influenza, COVID-19), `booster` (dT: the age at
+the last dose sets the interval) or `multi` (meningococcal ACWY + B). Every rule lists citation ids; every citation is
 `{doc_id, page, quote}` and `tests/test_quotes.py` fails if the quote isn't on
 that page of the PDF. Reason texts are template ids (e.g. `hz_recommended_65`)
 rendered from `web/src/i18n/{de,fr,en,it}.json`; `tests/test_i18n.py` fails if a
@@ -155,12 +159,14 @@ language is missing one. Details: `engine/README.md`.
 
 ## Status
 
-Rules built for **herpes zoster, dT, influenza, COVID-19, RSV and pneumococcal**
-(indication, OKP coverage, schedule with Show calculation steps, canton permission),
-with hard stops (under 16, pregnancy, immunodeficiency, no record, anaphylaxis,
-acute illness → postpone) and co-administration (flu + shingles, RSV + flu/COVID-19).
-**TBE and meningococcal** still answer "I don't know" until their rule files exist.
-B2 Rochat's dT (last 07.09.2004 at 45) comes out overdue since 07.09.2024.
+WP1 rules exist for **all eight vaccines** (indication, hard stops, OKP coverage,
+schedule with Show calculation steps; seasonal flu/COVID-19, dT boosters by age at
+the last dose, tetanus after injury). Canton permission incl. NE min. age 65 (WP2).
+Some branches ask for facts that are not in `PatientFacts` yet (TBE exposure,
+specific risk lists): see "Facts the rules ask for" in `engine/README.md`.
+
+Note for WP1 from the booklets: B2 Rochat's last dT was 07.09.2004 at age 45, so
+the 20-year booster was due in 2024 (D01: 25–64 every 20 years, from 65 every 10).
 
 ## Demo
 
