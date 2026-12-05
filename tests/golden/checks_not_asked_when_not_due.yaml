@@ -1,0 +1,7 @@
+description: Nothing would be given (shingles not recommended at 55) -> the pre-vaccination checks are not asked.
+source: D01 p.15, p.43
+request:
+  profile: {canton: ZH}
+  facts: {age: 55, sex: m, has_record: "yes", immunodeficiency: "no"}
+expect:
+  herpes_zoster: {status: not_due, missing_facts: []}

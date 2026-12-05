@@ -1,0 +1,14 @@
+description: Only one dT dose documented -> catch-up of basic immunisation -> medical order.
+source: D03 p.4; National_2027
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 40
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    recent_injury: "no"
+    history:
+      - {vaccine: dtp, date: "2005-04-01"}
+expect:
+  dtp: {status: doctor_needed, coverage: medical_order, may_vaccinate_here: false}

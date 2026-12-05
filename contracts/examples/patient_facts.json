@@ -1,5 +1,7 @@
 {
   "age": 67,
+  "birth_date": "1959-08-02",
+  "sex": "m",
   "has_record": "yes",
   "pregnant": "no",
   "immunodeficiency": "no",
@@ -7,7 +9,26 @@
   "acute_illness_today": "no",
   "previous_severe_reaction": "no",
   "recent_injury": "no",
+  "wound_clean_superficial": "unknown",
+  "tbe_exposure": "yes",
+  "pcv_risk_condition": "unknown",
+  "men_risk_condition": "unknown",
+  "rsv_high_risk": "unknown",
+  "rsv_very_high_risk": "unknown",
+  "birth_date": null,
   "history": [
+    {
+      "vaccine": "dtp",
+      "product": "Td-pur",
+      "date": "2004-09-07",
+      "dose_no": null,
+      "origin": "booklet",
+      "confidence": 0.95,
+      "confirmed": false,
+      "raw_text": "Td-pur 07.09.2004",
+      "vaccine_code": "dT",
+      "flags": []
+    },
     {
       "vaccine": "herpes_zoster",
       "product": "Shingrix",
@@ -16,7 +37,9 @@
       "origin": "booklet",
       "confidence": 0.98,
       "confirmed": false,
-      "raw_text": "Shingrix 15.10.2026"
+      "raw_text": "Shingrix 15.10.2026",
+      "vaccine_code": null,
+      "flags": []
     },
     {
       "vaccine": null,
@@ -26,7 +49,11 @@
       "origin": "booklet",
       "confidence": 0.3,
       "confirmed": false,
-      "raw_text": "illegible entry, influenza page, row 3"
+      "raw_text": "illegible entry, influenza page, row 3",
+      "vaccine_code": null,
+      "flags": [
+        "unreadable"
+      ]
     }
   ]
 }

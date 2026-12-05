@@ -1,0 +1,7 @@
+description: 15 years old -> pharmacists vaccinate without a medical order from 16 only -> doctor needed.
+source: D03 p.3
+request:
+  profile: {canton: ZH}
+  facts: {age: 15, sex: m, has_record: "yes", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
+expect:
+  dtp: {status: doctor_needed, reasons.template: {contains: stop_under16}, may_vaccinate_here: false}

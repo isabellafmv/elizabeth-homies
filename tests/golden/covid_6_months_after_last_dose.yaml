@@ -1,0 +1,13 @@
+description: 70, COVID dose on 01.07.2026 -> next dose not before 01.01.2027 (6 months).
+source: D01 p.16
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: covid19, date: "2026-07-01"}
+expect:
+  covid19: {status: not_due, next_date: "2027-01-01", may_vaccinate_here: false}

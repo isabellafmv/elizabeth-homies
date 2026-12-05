@@ -1,0 +1,12 @@
+description: Flu dose on 20.09.2026, before the cited season start (mid-October) -> not counted for this season; the answer shows the earlier dose to the pharmacist (no source gives another date).
+source: D01 p.15
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history: [{vaccine: influenza, date: "2026-09-20"}]
+expect:
+  influenza: {status: due, reasons: {contains: {template: flu_dose_before_window, params: {date: "2026-09-20"}}}}

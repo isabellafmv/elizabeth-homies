@@ -1,0 +1,10 @@
+description: GR allows only follow-up doses of dTpa in pharmacies. No earlier dose documented -> first dose by a doctor.
+source: T01 row GR|Diphtheria-tetanus-pertussis booster (± polio)
+request:
+  profile: {canton: GR}
+  facts: {age: 40, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  dtp:
+    canton.permission: follow_up_only
+    may_vaccinate_here: false
+    reasons.template: {contains: canton_follow_up_first_dose}

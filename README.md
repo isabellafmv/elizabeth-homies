@@ -62,6 +62,17 @@ cd web && npm run gen:types        # TS types from the running API
 Python (FastAPI + Pydantic, stateless, no database) and TypeScript (React + Vite).
 Rules are YAML, one file per vaccine. DE/FR text from fixed templates.
 
+## Where AI is used (and where not)
+
+| Part | Uses AI? | Sees patient data? |
+|---|---|---|
+| Rules engine, canton layer (every verdict) | No | Yes, in memory only |
+| Booklet reader (WP3) | Yes, reads images | Yes: zero-retention or local model, images dropped |
+| Document search + counter assistant | Yes, on public documents | No: scrubbed and coarsened on the device, previewed before sending |
+| Rule drafting (team, at build time) | Yes, as a helper | No; every quote verified by tests |
+
+Details: [`docs/counter-assistant.md`](docs/counter-assistant.md). Pitch: *AI reads public law, rules read your patient, nothing is kept.*
+
 ## Layout and owners
 
 | Folder | What | Owner |
@@ -74,12 +85,15 @@ Rules are YAML, one file per vaccine. DE/FR text from fixed templates.
 | `reader/` | Booklet reader interface, adapters (`mock`, `hosted`, `local`), `normalize.py`, product/page maps, `ground_truth/`. | WP3 |
 | `web/` | Counter UI, result card, Show calculation, DE/FR templates, patient PDF/QR. | WP4 |
 | `tests/golden/` | One YAML per case: request + expected answer. Target list in its README. | all |
+| `assistant/` | Document search, scrubber, routing for the counter assistant (to build). | WP2 |
+| `docs/` | Design notes (`counter-assistant.md`). | all |
 | `scripts/` | Data pack → `data/generated/*.json`. | WP2 |
 | `context/` | Planning notes. | — |
 
 ## Where each work package starts
 
 Agents (and humans): read `CLAUDE.md` (same as `AGENTS.md`) first, then the README in your package's folder.
+For an overview of all four packages, their owners and where they meet, see [`WORK_PACKAGES.md`](WORK_PACKAGES.md).
 
 - **WP1 rules:** copy `engine/rules/herpes_zoster.yaml` to `influenza.yaml` (then COVID-19, dT(pa), TBE, pneumococcal, meningococcal, RSV). Add the reason ids to `web/src/i18n/de.json` and `fr.json` and a golden case per rule. `pytest -q` checks quotes, templates and goldens.
 - **WP2 cantons + API:** `cantons/lookup.py` (conflict resolver, GR follow-up logic, confidence flags), `sources/store.py`, `api/service.py`. Ticking off the WP2 rows in `tests/golden/README.md` is the done check.
@@ -98,9 +112,11 @@ language is missing one.
 
 ## Status
 
-Working end to end for **herpes zoster** (indication, hard stops, OKP coverage,
-2-dose schedule with Show calculation steps, canton permission incl. NE min. age 65).
-The other seven vaccines return "I don't know" until their rule files exist.
+WP1 rules exist for **all eight vaccines** (indication, hard stops, OKP coverage,
+schedule with Show calculation steps; seasonal flu/COVID-19, dT boosters by age at
+the last dose, tetanus after injury). Canton permission incl. NE min. age 65 (WP2).
+Some branches ask for facts that are not in `PatientFacts` yet (TBE exposure,
+specific risk lists): see "Facts the rules ask for" in `engine/README.md`.
 
 Note for WP1 from the booklets: B2 Rochat's last dT was 07.09.2004 at age 45, so
 the 20-year booster was due in 2024 (D01: 25–64 every 20 years, from 65 every 10).

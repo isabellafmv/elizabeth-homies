@@ -1,0 +1,16 @@
+description: 25 years old, last tetanus dose 01.06.2025 -> dTpa at 25 needs 2 years' gap -> not today.
+source: D01 p.14
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 25
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    recent_injury: "no"
+    history:
+      - {vaccine: dtp, date: "2002-03-01"}
+      - {vaccine: dtp, date: "2006-03-01"}
+      - {vaccine: dtp, date: "2025-06-01"}
+expect:
+  dtp: {status: not_due, may_vaccinate_here: false}

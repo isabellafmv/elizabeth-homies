@@ -1,0 +1,15 @@
+description: GR follow-up only, but the booklet shows an earlier dTpa dose -> this is a follow-up dose, allowed in the pharmacy.
+source: T01 row GR|Diphtheria-tetanus-pertussis booster (± polio)
+request:
+  profile: {canton: GR}
+  facts:
+    age: 40
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: dtp, date: "2015-03-04", dose_no: 1, confidence: 0.95}
+expect:
+  dtp:
+    canton.permission: allowed
+    reasons.template: {contains: canton_follow_up_prior_dose}

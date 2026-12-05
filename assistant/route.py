@@ -1,0 +1,72 @@
+"""WP2: send rule questions to the rules, only knowledge questions to the model path.
+
+"When is dose 2?", "Flu and shingles today?", "May I give it here?", "Is it covered
+for her?" are decided by the engine and the canton layer: the answer is the result
+card, never a chatbot. "Why is RSV not covered?" is a knowledge question: it is
+answered from document passages. Keyword rules in DE/FR/EN/IT, no model.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from assistant.search import fold
+from contracts.models import Vaccine
+
+# Explanation questions go to the documents even if they mention a rule topic.
+WHY = re.compile(r"^\s*(warum|wieso|weshalb|why|pourquoi|perche|wozu|was bedeutet|what does|qu'est-ce que)\b")
+
+# topic -> patterns on the folded question (accents removed, lower case)
+TOPICS: list[tuple[str, re.Pattern]] = [
+    ("permission", re.compile(
+        r"\b(darf ich|durfen wir|darf man|duerfen|may i|can i (give|vaccinate)|am i allowed|allowed here|"
+        r"erlaubt|zugelassen in der apotheke|hier impfen|puis-je|peut-on|ai-je le droit|autorise|"
+        r"posso|si puo|e consentito|consentit)\w*")),
+    ("coadministration", re.compile(
+        r"\b(gleichzeitig|zusammen|am selben tag|same (day|visit)|together|at the same time|"
+        r"en meme temps|le meme jour|ensemble|lo stesso giorno|insieme|contemporaneamente)\b")),
+    ("schedule", re.compile(
+        r"\b(wann|when|quand|quando)\b.*\b(dosis|dose|impfung|impfen|booster|auffrisch\w*|rappel|richiamo|"
+        r"next|nachste|prochaine|prossima|vaccin\w*)|"
+        r"\b(nachste dosis|zweite dosis|dose 2|2\. dosis|next dose|second dose|deuxieme dose|"
+        r"prochaine dose|seconda dose|prossima dose)\b")),
+    ("due", re.compile(
+        r"\b(fallig|faellig|is (she|he|it) due|due for|braucht (sie|er)|needs? (a |the )?(booster|vaccin)|"
+        r"a-t-(il|elle) besoin|doit-(il|elle)|ha bisogno)\b")),
+    ("coverage", re.compile(
+        r"\b(bezahlt|ubernimmt|uebernimmt|kasse|krankenkasse|covered|reimbursed|rembours\w*|rimbors\w*|"
+        r"okp|lamal|kvg|grundversicherung|pays?)\b")),
+]
+
+VACCINE_WORDS = {
+    Vaccine.influenza: r"grippe|influenza|flu",
+    Vaccine.covid19: r"covid|corona|sars",
+    Vaccine.tbe: r"fsme|tbe|zecke|tique|zecca|encephalit",
+    Vaccine.herpes_zoster: r"zoster|gurtelrose|shingles|zona|fuoco di sant",
+    Vaccine.dtp: r"tetanus|tetanos|tetano|diphther|dipht|pertussis|keuchhusten|coqueluche|pertosse|dtpa|\bdt\b|\btd\b",
+    Vaccine.pneumococcal: r"pneumo",
+    Vaccine.meningococcal: r"mening",
+    Vaccine.rsv: r"\brsv\b|\bvrs\b|synzytial|syncytial",
+}
+
+
+@dataclass(frozen=True)
+class Route:
+    route: str               # "rules" | "model"
+    topic: str | None        # rule topic when route == "rules"
+    vaccines: list[Vaccine]
+
+
+def vaccines_in(question: str) -> list[Vaccine]:
+    q = fold(question)
+    return [v for v, pat in VACCINE_WORDS.items() if re.search(pat, q)]
+
+
+def route(question: str) -> Route:
+    q = fold(question)
+    vs = vaccines_in(question)
+    if not WHY.search(q):
+        for topic, pat in TOPICS:
+            if pat.search(q):
+                return Route("rules", topic, vs)
+    return Route("model", None, vs)

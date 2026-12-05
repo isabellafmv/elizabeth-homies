@@ -1,0 +1,7 @@
+description: TBE depends on living in / visiting a risk area; the pharmacy's canton says nothing about that -> ask.
+source: D01 p.22
+request:
+  profile: {canton: ZH}
+  facts: {age: 40, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  tbe: {status: info_missing, missing_facts: [tbe_exposure], may_vaccinate_here: false}

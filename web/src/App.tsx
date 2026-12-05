@@ -1,71 +1,247 @@
-import { useState } from 'react'
-import { evaluate } from './api/client'
-import type { EvaluateResponse, PatientFacts, YesNoUnknown } from './api/contracts'
-import { ResultCard } from './components/ResultCard'
-import { t, type Lang } from './i18n'
-import './App.css'
+// Vaccine Navigator, WP4: the counter flow.
+// setup (canton, once) -> start -> entry or demo case -> booklet check -> questions -> result -> patient.
+// The engine decides everything; this file only collects facts, asks what the
+// engine still needs (next_questions, hard stops first) and shows the answer.
+// Nothing about the patient is stored: React state only. "Clear session" drops it.
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { USE_MOCK, evaluate, readBooklet } from './api/client'
+import type { EvaluateRequest, EvaluateResponse, HistoryEntry, PatientFacts, Vaccine } from './api/contracts'
+import { AssistantPanel } from './components/AssistantPanel'
+import { BookletScreen, QuestionScreen } from './components/FlowScreens'
+import { Header } from './components/Header'
+import { PatientScreen, ResultsScreen } from './components/ResultScreens'
+import { EntryScreen, SetupScreen, StartScreen } from './components/StartScreens'
+import { DEMO_CASES, needsConfirmation, type DemoCase, type Sex } from './demo'
+import { LANGS, hasTemplate, t, type Lang } from './i18n'
+import { CANTONS, VACCINES } from './lib/constants'
+import { TODAY } from './lib/light'
+import { birthDateFor, fillFromPerson, validAge } from './lib/person'
+import { freshSession, type BookletRow, type Decision, type Screen, type Session } from './types'
 
-const CANTONS = ['AG', 'AI', 'AR', 'BE', 'BL', 'BS', 'FR', 'GE', 'GL', 'GR', 'JU', 'LU', 'NE', 'NW',
-  'OW', 'SG', 'SH', 'SO', 'SZ', 'TG', 'TI', 'UR', 'VD', 'VS', 'ZG', 'ZH']
-const YNU: YesNoUnknown[] = ['unknown', 'yes', 'no']
-const QUESTIONS = ['has_record', 'pregnant', 'immunodeficiency'] as const
+const restartTimer = () => ({ timerStart: performance.now(), timerStop: null })
 
-// Minimal end-to-end shell: pharmacy canton -> facts -> result cards.
-// WP4 replaces this with the real counter flow (adaptive questions, booklet
-// upload + confirm, patient 'Why?' screen, QR reminder, timer).
-export default function App() {
-  const [lang, setLang] = useState<Lang>('de')
-  const [canton, setCanton] = useState('ZH')
-  const [facts, setFacts] = useState<PatientFacts>({ age: 55 })
-  const [result, setResult] = useState<EvaluateResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
+const rowsFrom = (entries: HistoryEntry[], autoConfirm = false): BookletRow[] => entries.map((entry) => ({
+  entry,
+  decision: !needsConfirmation(entry) ? 'certain' : autoConfirm ? 'confirmed' : 'pending',
+}))
 
-  const run = async () => {
-    setError(null)
-    try {
-      setResult(await evaluate({ profile: { canton, language: lang }, facts }))
-    } catch (e) {
-      setError(String(e))
+/** A demo case as a fresh session: its canton, language, facts and booklet. */
+function demoStart(c: DemoCase, skip: boolean): { session: Session; screen: Screen } {
+  const rows = rowsFrom(c.booklet, skip)
+  // With a booklet, age and sex come from its first page (as the reader would return them).
+  const entry = c.person
+    ? fillFromPerson({ age: '', sex: 'x', vaccines: c.vaccines, error: false }, c.person, TODAY)
+    : { age: String(c.age), sex: c.sex, vaccines: c.vaccines, error: false }
+  return {
+    session: {
+      ...freshSession(),
+      demo: c.id,
+      entry,
+      facts: { has_record: c.hasRecord },
+      rows,
+      person: c.person,
+      hasBooklet: rows.length > 0,
+      autoNo: skip,
+      ...restartTimer(),
+    },
+    screen: rows.length && !skip ? 'booklet' : 'questions',
+  }
+}
+
+// Rehearsal shortcuts: ?case=gsk|rochat|morand starts a demo case; &skip=1 confirms
+// every booklet entry and answers every question "no" (screenshots, tests).
+// ?canton=NE&case=manual&age=62&sex=f&want=herpes_zoster,rsv fills the entry form. &lang= sets the language.
+function fromUrl(): { lang: Lang; canton: string | null; screen: Screen; session: Session } {
+  const params = new URLSearchParams(location.search)
+  const lang = LANGS.find((l) => l === params.get('lang'))
+  const canton = CANTONS.find((c) => c === params.get('canton')) ?? null
+  const skip = params.get('skip') === '1'
+  const demo = DEMO_CASES.find((c) => c.id === params.get('case'))
+  if (demo) return { lang: lang ?? demo.lang, canton: demo.canton, ...demoStart(demo, skip) }
+  if (params.get('case') === 'manual' && canton) {
+    const sex = (['f', 'm'].includes(params.get('sex') ?? '') ? params.get('sex') : 'x') as Sex
+    const vaccines = (params.get('want') ?? '').split(',').filter((v): v is Vaccine => VACCINES.includes(v as Vaccine))
+    return {
+      lang: lang ?? 'de', canton, screen: 'entry',
+      session: { ...freshSession(), manual: true, autoNo: skip, entry: { age: params.get('age') ?? '', sex, vaccines, error: false }, ...restartTimer() },
     }
   }
-  // 'Forget': everything lives in React state only, so clearing state clears it all.
-  const clear = () => { setFacts({}); setResult(null); setError(null) }
+  return { lang: lang ?? 'de', canton, screen: canton ? 'start' : 'setup', session: freshSession() }
+}
+
+export default function App() {
+  const [boot] = useState(fromUrl)
+  const [lang, setLang] = useState<Lang>(boot.lang)
+  const [canton, setCanton] = useState<string | null>(boot.canton)
+  const [screen, setScreen] = useState<Screen>(boot.screen)
+  const [s, setS] = useState<Session>(boot.session)
+  const [res, setRes] = useState<{ key: string; data: EvaluateResponse } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  const [sessionNo, setSessionNo] = useState(0) // remounts the assistant panel on "Clear session"
+  const screenRef = useRef(screen)
+  useEffect(() => { screenRef.current = screen }, [screen])
+
+  const T = useCallback((k: string, p?: Record<string, unknown>) => t(lang, k, p), [lang])
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
+
+  const patch = (p: Partial<Session>) => setS((prev) => ({ ...prev, ...p }))
+
+  const answer = useCallback((fact: string, value: 'yes' | 'no') => setS((prev) => ({
+    ...prev,
+    facts: { ...prev.facts, [fact]: value },
+    answered: prev.answered.includes(fact) ? prev.answered : [...prev.answered, fact],
+  })), [])
+
+  // ---- the request: everything the engine may use --------------------------
+  const request = useMemo<EvaluateRequest | null>(() => {
+    if (!canton) return null
+    const history = s.rows
+      .filter((r) => r.decision !== 'rejected')
+      .map((r) => ({ ...r.entry, confirmed: r.decision === 'confirmed' || Boolean(r.entry.confirmed) }))
+    const facts: PatientFacts = {
+      ...s.facts,
+      age: s.entry.age === '' ? null : Number(s.entry.age),
+      birth_date: birthDateFor(s.entry, s.person, TODAY),
+      sex: s.entry.sex === 'x' ? 'unknown' : s.entry.sex,
+      history,
+    }
+    return { profile: { canton, language: lang }, facts, vaccines: s.entry.vaccines.length ? s.entry.vaccines : null, today: TODAY }
+  }, [canton, lang, s.facts, s.entry, s.rows, s.person])
+
+  const active = screen === 'questions' || screen === 'results' || screen === 'patient'
+  // The language never changes the answer, so it isn't part of the key.
+  const reqKey = active && request ? JSON.stringify({ ...request, profile: { canton } }) : null
+
+  // Ask the engine whenever a fact changes. When the answer arrives: ask the next
+  // open question, or, once nothing can change the answer, go straight to the result.
+  useEffect(() => {
+    if (!reqKey || !request) return
+    let cancelled = false
+    evaluate(request, s.demo)
+      .then((data) => {
+        if (cancelled) return
+        setRes({ key: reqKey, data })
+        setError(null)
+        const next = data.next_questions[0]
+        if (next) {
+          if (s.autoNo) answer(next, 'no')
+          else if (screenRef.current !== 'questions') setScreen('questions')
+        } else if (screenRef.current === 'questions') {
+          setScreen('results')
+          setS((prev) => ({ ...prev, timerStop: prev.timerStop ?? performance.now() }))
+        }
+      })
+      .catch((e) => { if (!cancelled) setError(String(e)) })
+    return () => { cancelled = true }
+    // request is fully described by reqKey
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reqKey, s.demo, s.autoNo, answer])
+
+  const fresh = res && res.key === reqKey ? res.data : null
+
+  // ---- actions ----------------------------------------------------------------
+  const clear = () => {
+    setS(freshSession()); setRes(null); setError(null); setScreen(canton ? 'start' : 'setup')
+    setAssistantOpen(false); setSessionNo((n) => n + 1)
+  }
+
+  const startDemo = (c: DemoCase) => {
+    const start = demoStart(c, false)
+    setCanton(c.canton) // the demo was prepared for this pharmacy's canton
+    setLang(c.lang)
+    setS(start.session)
+    setScreen(start.screen)
+  }
+
+  const startManual = () => {
+    setS({ ...freshSession(), manual: true, ...restartTimer() })
+    setScreen('entry')
+  }
+
+  const submitEntry = (booklet: boolean) => {
+    // With a booklet, age and sex may come from it: they can be typed in after the scan.
+    if ((!booklet || s.entry.age !== '') && !validAge(s.entry.age)) {
+      patch({ entry: { ...s.entry, error: true } })
+      return
+    }
+    // booklet = documentation present (D03 p.3). Sex goes to the engine, which decides
+    // whether pregnancy is asked (engine/rules/_hard_stops.yaml).
+    patch({ facts: { ...s.facts, has_record: booklet ? 'yes' : 'no' }, hasBooklet: booklet })
+    setScreen(booklet ? 'booklet' : 'questions')
+  }
+
+  const upload = async (files: File[]) => {
+    const { person, entries } = await readBooklet(files)
+    setS((prev) => ({
+      ...prev,
+      rows: [...prev.rows, ...rowsFrom(entries)],
+      person: person ?? prev.person,
+      entry: fillFromPerson(prev.entry, person, TODAY),
+    }))
+  }
+
+  const bookletDone = () => {
+    if (!validAge(s.entry.age)) {
+      patch({ entry: { ...s.entry, error: true } })
+      return
+    }
+    setScreen('questions')
+  }
+  const decide = (i: number, d: Decision) => setS((prev) => ({
+    ...prev, rows: prev.rows.map((r, j) => (j === i ? { ...r, decision: d } : r)),
+  }))
+
+  const changeAnswer = (fact: string, value: 'yes' | 'no') => {
+    if ((s.facts as Record<string, string>)[fact] === value) return
+    // Back through the questions: if the change opens a question that was skipped
+    // before (a hard stop flipped to "no"), it is asked now; otherwise straight to the result.
+    setS((prev) => ({ ...prev, facts: { ...prev.facts, [fact]: value }, ...restartTimer() }))
+    setScreen('questions')
+  }
+
+  // ---- render -------------------------------------------------------------------
+  const patientAnswer = fresh?.answers.find((a) => a.vaccine === s.patient)
+  const canEditBooklet = s.rows.some((r) => r.decision !== 'certain')
+
+  let body: ReactNode
+  if (screen === 'setup') {
+    body = <SetupScreen T={T} canton={canton} onCanton={(c) => { setCanton(c); setScreen('start') }} />
+  } else if (screen === 'start') {
+    body = <StartScreen T={T} onManual={startManual} onDemo={startDemo} />
+  } else if (screen === 'entry') {
+    body = <EntryScreen T={T} entry={s.entry} onChange={(entry) => patch({ entry })} onSubmit={submitEntry} />
+  } else if (screen === 'booklet') {
+    body = <BookletScreen T={T} rows={s.rows} entry={s.entry} person={s.person} uploadEnabled={!USE_MOCK && !s.demo}
+      onEntry={(entry) => patch({ entry })} onUpload={upload} onDecide={decide} onDone={bookletDone} />
+  } else if (screen === 'questions') {
+    body = <QuestionScreen T={T} fact={fresh?.next_questions[0] ?? null} number={s.answered.length + 1} onAnswer={answer} />
+  } else if (screen === 'patient' && patientAnswer) {
+    body = <PatientScreen T={T} answer={patientAnswer} onBack={() => setScreen('results')} />
+  } else if (fresh) {
+    body = <ResultsScreen T={T} res={fresh} session={s}
+      hasPatientText={(a) => Boolean(a.reasons?.[0] && hasTemplate(lang, `pt_${a.reasons[0].template}`))}
+      onPatient={(v) => { patch({ patient: v }); setScreen('patient') }}
+      onChangeAnswer={changeAnswer}
+      onChangeBooklet={canEditBooklet ? () => { patch(restartTimer()); setScreen('booklet') } : null}
+      onChangeEntry={s.manual ? () => { patch(restartTimer()); setScreen('entry') } : null} />
+  } else {
+    body = <p className="muted">{T('ui_loading')}</p>
+  }
 
   return (
-    <main>
-      <header className="bar">
-        <h1>{t(lang, 'ui_title')}</h1>
-        <label>{t(lang, 'ui_canton')}{' '}
-          <select value={canton} onChange={(e) => setCanton(e.target.value)}>
-            {CANTONS.map((c) => <option key={c}>{c}</option>)}
-          </select>
-        </label>
-        <button type="button" onClick={() => setLang(lang === 'de' ? 'fr' : 'de')}>{lang === 'de' ? 'FR' : 'DE'}</button>
-        <button type="button" className="clear" onClick={clear}>{t(lang, 'ui_clear_session')}</button>
-      </header>
-
-      <section className="facts">
-        <label>{t(lang, 'fact_age')}{' '}
-          <input type="number" min={0} max={130} value={facts.age ?? ''}
-            onChange={(e) => setFacts({ ...facts, age: e.target.value === '' ? null : Number(e.target.value) })} />
-        </label>
-        {QUESTIONS.map((q) => (
-          <label key={q}>{t(lang, `fact_${q}`)}{' '}
-            <select value={facts[q] ?? 'unknown'} onChange={(e) => setFacts({ ...facts, [q]: e.target.value as YesNoUnknown })}>
-              {YNU.map((v) => <option key={v} value={v}>{t(lang, `ynu_${v}`)}</option>)}
-            </select>
-          </label>
-        ))}
-        <button type="button" onClick={run}>{t(lang, 'ui_check')}</button>
-      </section>
-
-      {error && <p className="error">{error}</p>}
-      {result && (
-        <section className="results">
-          {result.answers.map((a) => <ResultCard key={a.vaccine} answer={a} lang={lang} />)}
-          <p className="version">{t(lang, 'ui_rules_version')}: {result.rules_version}</p>
-        </section>
-      )}
-    </main>
+    <div id="app">
+      <Header T={T} lang={lang} canton={canton} timerStart={s.timerStart} timerStop={s.timerStop}
+        onLang={setLang} onCanton={() => setScreen('setup')} onClear={clear} />
+      {USE_MOCK && <p className="mock">{T('mock_badge')}</p>}
+      {error && <p className="error" role="alert">{T('ui_api_error')} ({error})</p>}
+      {canton && (assistantOpen
+        ? <AssistantPanel key={sessionNo} T={T} canton={canton} facts={request?.facts ?? null}
+            known={{ dates: s.person?.birth_date ? [s.person.birth_date] : [] }} today={TODAY}
+            onShowResults={fresh ? () => { setScreen('results'); setAssistantOpen(false) } : null}
+            onClose={() => setAssistantOpen(false)} />
+        : <button type="button" className="assistant-open" onClick={() => setAssistantOpen(true)}>{T('assistant_open')}</button>)}
+      <main>{body}</main>
+    </div>
   )
 }

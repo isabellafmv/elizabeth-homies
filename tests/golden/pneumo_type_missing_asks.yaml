@@ -1,0 +1,12 @@
+description: Pneumococcal at 70, earlier dose without a vaccine type -> PCV vs PPV23 decides the answer -> ask, don't guess.
+source: D01 p.16
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history: [{vaccine: pneumococcal, date: "2020-05-01"}]
+expect:
+  pneumococcal: {status: info_missing, reasons.template: {contains: history_type_unclear}, may_vaccinate_here: false}

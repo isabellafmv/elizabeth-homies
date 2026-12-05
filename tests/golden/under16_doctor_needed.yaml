@@ -1,0 +1,7 @@
+description: 15 years old -> OKP pays pharmacy vaccination only from 16 -> doctor.
+source: D03 p.3
+request:
+  profile: {canton: ZH}
+  facts: {age: 15, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  meningococcal: {status: doctor_needed, may_vaccinate_here: false}

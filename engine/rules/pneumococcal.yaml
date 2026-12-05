@@ -1,0 +1,108 @@
+# Pneumococcal (conjugate vaccine, PCV). One dose; earlier doses count by type.
+# Under 16, pregnancy and immunodeficiency are caught first by the hard stops.
+#
+# 'pcv_risk_condition' = one of the specific conditions in D01 p.26-27 / D02 p.11
+# (e.g. heart failure NYHA III/IV, COPD GOLD 3, liver cirrhosis, asplenia, kidney
+# failure, diabetes with organ effects, coeliac disease, cochlear implant). It is
+# narrower than 'chronic_illness', so it is asked only when chronic_illness is yes.
+vaccine: pneumococcal
+
+indications:
+  - id: pcv.age65
+    when: [{fact: age, gte: 65}]
+    outcome: recommended
+    reason: pcv_recommended_65
+    citations: [d01_pcv_65]
+  - id: pcv.no_chronic
+    when: [{fact: age, lt: 65}, {fact: chronic_illness, eq: "no"}]
+    outcome: not_recommended
+    reason: pcv_not_recommended_no_risk
+    citations: [d01_pcv_65, d01_pcv_risk]
+  - id: pcv.risk
+    when: [{fact: age, gte: 18}, {fact: age, lt: 65}, {fact: pcv_risk_condition, eq: "yes"}]
+    outcome: recommended
+    reason: pcv_recommended_risk
+    citations: [d01_pcv_risk]
+  - id: pcv.no_risk
+    when: [{fact: age, lt: 65}, {fact: pcv_risk_condition, eq: "no"}]
+    outcome: not_recommended
+    reason: pcv_not_recommended_no_risk
+    citations: [d01_pcv_65, d01_pcv_risk]
+  # 16-17 with a risk condition: recommended (D01) but OKP pays for risk groups
+  # only up to 5 and from 18 (D02 p.10), so: recommended, not covered.
+  - id: pcv.risk_16_17
+    when: [{fact: age, lt: 18}, {fact: pcv_risk_condition, eq: "yes"}]
+    outcome: recommended
+    reason: pcv_recommended_risk
+    citations: [d01_pcv_risk]
+
+coverage:
+  - id: pcv.okp65
+    when: [{fact: age, gte: 65}]
+    outcome: covered
+    citations: [d02_pcv_65]
+  - id: pcv.okp_risk
+    when: [{fact: age, gte: 18}, {fact: pcv_risk_condition, eq: "yes"}]
+    outcome: covered
+    citations: [d02_pcv_risk_ages, d02_pcv_risk]
+  - id: pcv.not_covered_16_17
+    when: [{fact: age, lt: 18}]
+    outcome: not_covered
+    citations: [d02_pcv_risk_ages]
+
+schedule:
+  type: series
+  doses: 1
+  intervals_months: []
+  citation: d01_pcv_none
+  # How an earlier dose counts depends on its type (HistoryEntry.vaccine_code,
+  # D01 p.16). A dose without a type, or a type the source does not name, makes
+  # the rule ask; it never guesses.
+  codes:
+    PCV20: {counts_from_age: 65, citation: d01_pcv_higher}
+    PCV21: {counts_from_age: 65, citation: d01_pcv_higher}
+    PCV13: {then_one_more_after_months: 12, citation: d01_pcv13}
+    PCV15: {then_one_more_after_months: 12, citation: d01_pcv15}
+    PPV23: {then_one_more_after_months: 12, citation: d01_ppv23}
+
+citations:
+  d01_pcv_65:
+    doc_id: D01
+    page: 15
+    quote: "Seit 2024 wird allen Personen im Alter von ≥ 65 Jahre eine einmalige Impfdosis"
+  d01_pcv_risk:
+    doc_id: D01
+    page: 26
+    quote: "Personen mit den im Folgenden definierten Risikofaktoren haben ein erhöhtes Risiko für eine IPE, ihnen wird die Impfung mit einem konjugierten Pneumokokkenimpfstoff (PCV) empfohlen"
+  d01_pcv_none:
+    doc_id: D01
+    page: 16
+    quote: "Bisher keine PCV-Impfdosis erhalten: 1 Dosis mit PCV20 oder PCV21 (gleichwertige Impfstoffoptionen)"
+  d01_pcv13:
+    doc_id: D01
+    page: 16
+    quote: "Bisher nur mit PCV13 geimpft: 1 Dosis mit PCV21 oder PCV20, wenn die PCV13-Impfdosis ≥ 1 Jahr zurückliegt."
+  d01_pcv15:
+    doc_id: D01
+    page: 16
+    quote: "Bereits mit PCV15 geimpft: 1 Dosis mit PCV21, wenn die PCV15-Impfdosis ≥ 1 Jahr zurückliegt."
+  d01_pcv_higher:
+    doc_id: D01
+    page: 16
+    quote: "Bereits höher valenter PCV als PCV15 im Alter von ≥ 65 Jahren erhalten: aktuell keine weitere PCV-Impfdosis empfohlen."
+  d01_ppv23:
+    doc_id: D01
+    page: 16
+    quote: "Nur Polysaccharidimpfstoff (PPV23) bisher erhalten (vor ≥ 12 Monaten): 1 Dosis mit einem der höher valenten PCV."
+  d02_pcv_65:
+    doc_id: D02
+    page: 10
+    quote: "Personen ab 65 Jahren Einmalig 1 Dosis"
+  d02_pcv_risk_ages:
+    doc_id: D02
+    page: 10
+    quote: "Kostenübernahme der Impfung bei Personen mit einem erhöhten Risiko nur bei Kindern bis 5 Jahre sowie bei Personen ab 18 Jahren."
+  d02_pcv_risk:
+    doc_id: D02
+    page: 11
+    quote: "Personen bis 5 Jahre und ab 18 Jahren aufgrund einer der folgenden Indikationen:"

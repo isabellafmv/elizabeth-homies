@@ -1,0 +1,7 @@
+description: Woman, 70 -> pregnancy not asked (age >= 55); everything else answered -> may vaccinate (shingles, ZH).
+source: D03 p.4; D01 p.15
+request:
+  profile: {canton: ZH}
+  facts: {age: 70, sex: f, has_record: "yes", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
+expect:
+  herpes_zoster: {status: due, missing_facts: [], may_vaccinate_here: true}

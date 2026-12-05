@@ -1,0 +1,75 @@
+"""Request/response shapes of the /assistant endpoints (docs/counter-assistant.md §4).
+
+New endpoints only: nothing in contracts/models.py changes. The web app mirrors
+these in web/src/api/assistant.ts.
+"""
+from __future__ import annotations
+
+import datetime as dt
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from contracts.models import Citation, PatientFacts, Text, Vaccine
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=500)
+    k: int = Field(default=5, ge=1, le=10)
+
+
+class SearchResponse(BaseModel):
+    passages: list[Citation]     # verbatim, with document, page, title, version
+
+
+class KnownValues(BaseModel):
+    """Values the session already holds, to be removed by exact match. Never sent anywhere."""
+    names: list[str] = []
+    dates: list[dt.date] = []
+    lots: list[str] = []
+    addresses: list[str] = []
+
+
+class PrepareRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+    canton: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")  # the pharmacy's
+    facts: PatientFacts = PatientFacts()
+    known: KnownValues = KnownValues()
+    today: dt.date | None = None
+
+
+class RedactionOut(BaseModel):
+    kind: str                    # NAME, DATE, LOT, AHV, PHONE, EMAIL, NUMBER, ADDRESS, AGE
+    start: int                   # position in outgoing_text
+    end: int
+
+
+class LayerOut(BaseModel):
+    """One privacy layer of docs/counter-assistant.md §3.3, as applied to this question."""
+    layer: int                   # 1 rules + patterns, 2 local detection model, 3 local rewrite
+    name: str                    # "patterns", "gliner", "ollama"
+    status: Literal["applied", "off", "unavailable"]
+    hits: int = 0                # placeholders this layer added
+
+
+class PrepareResponse(BaseModel):
+    route: Literal["rules", "model"]
+    topic: str | None = None     # rule topic when route == "rules"
+    vaccines: list[Vaccine] = []
+    message: Text                # what to tell the pharmacist (template id)
+    outgoing_text: str | None = None   # exactly what would leave the pharmacy (route == "model")
+    redactions: list[RedactionOut] = []
+    layers: list[LayerOut] = []
+    token: str | None = None     # proves outgoing_text came from /prepare; None = Send blocked (fail closed)
+
+
+class AskRequest(BaseModel):
+    outgoing_text: str = Field(min_length=1, max_length=2000)
+    token: str
+
+
+class AskResponse(BaseModel):
+    answer: Text                 # template id: passages found / I don't know
+    citations: list[Citation]    # the answer IS these verbatim passages
+    summary: str | None = None   # model-written summary, labelled in the UI; None without a model
+    model: str = "none"          # which model wrote `summary` ("none" = passages only)

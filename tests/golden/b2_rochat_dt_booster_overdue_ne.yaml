@@ -1,0 +1,25 @@
+description: Booklet B2 (Rochat, born 02.08.1959, NE). dT entries 1977 (year only, confirmed), 14.05.1984, 07.09.2004. Last dose at 45 -> 20-year interval -> booster due since 07.09.2024. Flu 2024 and 2025 and a COVID dose (Spikevax, written on the flu page) 03.11.2025 -> both due this season.
+source: B2_Rochat_p1-2.jpg, B2_Rochat_p3-4.jpg; D01 p.14-15; D01 p.16 (COVID 6 months)
+request:
+  profile: {canton: NE}
+  facts:
+    previous_severe_reaction: "no"
+    acute_illness_today: "no"
+    age: 67
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    recent_injury: "no"
+    history:
+      - {vaccine: dtp, raw_text: "1977 rappel Tétanos (recopié)", date: null, confirmed: true}
+      - {vaccine: dtp, product: Td, date: "1984-05-14"}
+      - {vaccine: dtp, product: Td-pur, date: "2004-09-07"}
+      - {vaccine: influenza, product: Vaxigrip Tetra, date: "2024-10-21"}
+      - {vaccine: influenza, product: Vaxigrip, date: "2025-11-03"}
+      - {vaccine: covid19, product: Spikevax, date: "2025-11-03"}
+      - {vaccine: herpes_zoster, product: Shingrix, date: "2026-10-15", dose_no: 1}
+expect:
+  dtp: {status: booster_due, next_date: "2026-12-05", coverage: covered, canton.permission: allowed, may_vaccinate_here: true}
+  influenza: {status: due, coverage: covered, may_vaccinate_here: true}
+  covid19: {status: due, coverage: covered, may_vaccinate_here: true}
+  herpes_zoster: {status: not_due, next_date: "2026-12-15"}

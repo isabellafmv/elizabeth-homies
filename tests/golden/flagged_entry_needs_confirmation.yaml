@@ -1,0 +1,13 @@
+description: Shingles dose 1 read with high confidence but flagged by the reader (wrong page) -> it does not count until the pharmacist confirms it; once confirmed, dose 2 is due.
+source: contracts/README.md (flags); D01 p.15 (2 doses, 2 months apart)
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: herpes_zoster, date: "2026-06-01", confidence: 0.95, flags: [wrong_page]}
+expect:
+  herpes_zoster: {status: info_missing, reasons.template: {contains: history_unclear}, may_vaccinate_here: false}

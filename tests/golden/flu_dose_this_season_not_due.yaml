@@ -1,0 +1,12 @@
+description: Flu dose on 20.10.2026 is inside this season (from 15.10.2026) -> not due until next season.
+source: D01 p.15
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history: [{vaccine: influenza, date: "2026-10-20"}]
+expect:
+  influenza: {status: not_due, next_date: "2027-10-15", calculation.template: {contains: calc_season_dose_found}}

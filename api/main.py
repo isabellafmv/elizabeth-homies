@@ -4,16 +4,38 @@ Run: uvicorn api.main:app --reload
 """
 from __future__ import annotations
 
-from fastapi import FastAPI, UploadFile
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from api import service
+from api.assistant import router as assistant_router
+from assistant.service import warm as warm_assistant
 from contracts.models import EvaluateRequest, EvaluateResponse, HistoryEntry
 from engine.config import RULES_VERSION
 from reader.registry import get_reader
 
-app = FastAPI(title="Vaccine Navigator", version=RULES_VERSION)
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    warm_assistant()  # loads the local detection model if ASSISTANT_DETECTOR is set
+    yield
+
+
+app = FastAPI(title="Vaccine Navigator", version=RULES_VERSION, lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def no_store(request: Request, call_next):
+    """Answers contain patient facts: no browser or proxy may cache them (api/PRIVACY.md)."""
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+app.include_router(assistant_router)
 
 
 @app.get("/health")

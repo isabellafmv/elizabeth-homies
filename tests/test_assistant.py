@@ -1,0 +1,159 @@
+"""Counter assistant: search, routing, /assistant endpoints, update check.
+Needs data/generated/sources.json (skipped otherwise)."""
+import copy
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api.main import app
+from assistant.route import TOPICS, route
+from assistant.search import PUBLIC_DOCS, search
+from assistant.update_check import compare
+from contracts.models import Citation, Vaccine
+from sources.store import docs, quote_found
+
+client = TestClient(app)
+ROOT = Path(__file__).resolve().parents[1]
+I18N = ROOT / "web" / "src" / "i18n"
+ROCHAT = {
+    "age": 67, "has_record": "yes",
+    "history": [{"vaccine": "herpes_zoster", "product": "Shingrix", "date": "2026-10-15", "dose_no": 1,
+                 "raw_text": "Shingrix (1re dose) 15.10.2026"},
+                {"vaccine": "dtp", "product": "Td-pur", "date": "2004-09-07", "raw_text": "Td-pur Lot: 4402312C"}],
+}
+
+
+# --- search -------------------------------------------------------------------
+
+@pytest.mark.parametrize("q", ["Why is RSV not covered?", "zona à partir de 65 ans", "Schwangere Impfung Apotheke",
+                               "Tetanus Auffrischimpfung Erwachsene", "pharmacist vaccination 16 years OKP"])
+def test_search_passages_are_verbatim_and_public(q):
+    hits = search(q, 5)
+    assert hits
+    for h in hits:
+        assert h.doc_id in PUBLIC_DOCS  # never the booklets or the GSK table (T01)
+        assert quote_found(Citation(doc_id=h.doc_id, page=h.page, quote=h.quote)), (q, h)
+
+
+def test_search_finds_the_right_page():
+    top = search("Herpes Zoster 65 Jahre 2 Dosen", 3)
+    assert any(h.doc_id == "D01" and h.page == 15 for h in top)
+    first = search("Schwangere ärztlich angeordnet", 1)[0]
+    assert (first.doc_id, first.page) == ("D03", 4)
+
+
+# --- routing --------------------------------------------------------------------
+
+@pytest.mark.parametrize("q,topic", [
+    ("Kann sie heute Grippe und Gürtelrose zusammen bekommen?", "coadministration"),
+    ("When is dose 2 of shingles?", "schedule"),
+    ("Quand est la prochaine dose de rappel tétanos ?", "schedule"),
+    ("Darf ich hier gegen Pneumokokken impfen?", "permission"),
+    ("Puis-je vacciner contre le zona ici ?", "permission"),
+    ("Posso vaccinare contro l'influenza?", "permission"),
+    ("Is she due for a tetanus booster?", "due"),
+    ("Is the flu shot covered for her?", "coverage"),
+])
+def test_rule_questions_go_to_the_rules(q, topic):
+    r = route(q)
+    assert (r.route, r.topic) == ("rules", topic)
+
+
+@pytest.mark.parametrize("q", ["Why is RSV not covered?", "Pourquoi le vaccin RSV n'est-il pas remboursé ?",
+                               "What are the side effects of the RSV vaccine?", "Wie lange schützt die FSME-Impfung?"])
+def test_knowledge_questions_go_to_the_documents(q):
+    assert route(q).route == "model"
+
+
+def test_vaccines_detected():
+    assert route("Grippe und Gürtelrose zusammen?").vaccines == [Vaccine.influenza, Vaccine.herpes_zoster]
+
+
+# --- endpoints ---------------------------------------------------------------------
+
+def test_rule_question_never_leaves_the_pharmacy():
+    r = client.post("/assistant/prepare", json={"question": "Darf ich Herrn Rochat hier gegen Zona impfen?",
+                                                "canton": "NE", "facts": ROCHAT}).json()
+    assert r["route"] == "rules" and r["topic"] == "permission"
+    assert r["outgoing_text"] is None and r["token"] is None
+    assert r["message"]["template"] == "assistant_rules_permission"
+
+
+def test_prepare_scrubs_and_coarsens():
+    r = client.post("/assistant/prepare", json={
+        "question": "Herr Rochat, geb. 02.08.1959, Td-pur Lot 4402312C: warum ist RSV nicht gedeckt?",
+        "canton": "NE", "facts": ROCHAT,
+        "known": {"names": ["Pierre-Alain Rochat"], "dates": ["1959-08-02"]},
+    }).json()
+    out = r["outgoing_text"]
+    assert r["route"] == "model" and r["token"]
+    for secret in ("Rochat", "1959", "4402312C", "2026-10-15", "15.10.2026", "Shingrix", "67"):
+        assert secret not in out, out
+    assert "age 65–69" in out and "pharmacy canton NE" in out
+    assert {x["kind"] for x in r["redactions"]} >= {"NAME", "DATE", "LOT"}
+    for x in r["redactions"]:
+        assert out[x["start"]:x["end"]].startswith("[")
+
+
+def test_ask_answers_with_verbatim_passages():
+    prep = client.post("/assistant/prepare", json={"question": "Warum wird die RSV-Impfung nicht vergütet?"}).json()
+    r = client.post("/assistant/ask", json={"outgoing_text": prep["outgoing_text"], "token": prep["token"]})
+    body = r.json()
+    assert r.status_code == 200 and body["answer"]["template"] == "assistant_answer_passages"
+    assert body["model"] == "none" and body["summary"] is None
+    assert body["citations"] and all(quote_found(Citation(**c)) for c in body["citations"])
+    assert r.headers["cache-control"] == "no-store"
+
+
+def test_ask_refuses_text_not_from_prepare():
+    prep = client.post("/assistant/prepare", json={"question": "Warum ist RSV nicht gedeckt?"}).json()
+    tampered = prep["outgoing_text"] + " Name: Pierre-Alain Rochat"
+    r = client.post("/assistant/ask", json={"outgoing_text": tampered, "token": prep["token"]})
+    assert r.status_code == 400
+
+
+def test_ask_says_i_dont_know_without_a_passage():
+    prep = client.post("/assistant/prepare", json={"question": "xyzzy quux blorf"}).json()
+    body = client.post("/assistant/ask", json={"outgoing_text": prep["outgoing_text"], "token": prep["token"]}).json()
+    assert body["answer"]["template"] == "assistant_no_passage" and body["citations"] == []
+
+
+def test_search_endpoint():
+    r = client.post("/assistant/search", json={"query": "Herpes Zoster 65 Jahre"}).json()
+    assert r["passages"] and r["passages"][0]["version"]
+
+
+# --- update check ---------------------------------------------------------------------
+
+def test_unchanged_documents_flag_nothing():
+    assert compare(docs(), docs()) == []
+
+
+def test_changed_page_flags_the_rules_that_cite_it():
+    new = {"D03": copy.deepcopy(docs()["D03"])}
+    p4 = next(p for p in new["D03"]["pages"] if p["page"] == 4)
+    p4["text"] = p4["text"].replace("ärztlich angeordnet", "in der Apotheke verabreicht")
+    found = {(f.change, tuple(f.passage.rule_ids)) for f in compare(docs(), new)}
+    assert ("quote_missing", ("stop.pregnancy", "stop.pregnancy_stated")) in found
+
+
+def test_moved_quote_is_reported_with_its_new_page():
+    new = {"D03": copy.deepcopy(docs()["D03"])}
+    pages = {p["page"]: p for p in new["D03"]["pages"]}
+    pages[4]["text"], pages[5]["text"] = pages[5]["text"], pages[4]["text"]
+    moved = [f for f in compare(docs(), new) if f.change == "quote_moved"]
+    assert moved and moved[0].new_pages == [5]
+
+
+# --- text ---------------------------------------------------------------------------------
+
+def test_assistant_templates_in_every_language():
+    ids = {f"assistant_rules_{t}" for t, _ in TOPICS} | {
+        "assistant_preview_ready", "assistant_answer_passages", "assistant_no_passage", "assistant_layer_unavailable",
+        "assistant_layer_1", "assistant_layer_2", "assistant_layer_3", "assistant_layer_status_applied",
+        "assistant_layer_status_off", "assistant_layer_status_unavailable"}
+    for lang in ("de", "fr", "en", "it"):
+        keys = set(json.loads((I18N / f"{lang}.json").read_text()))
+        assert not ids - keys, f"{lang}.json is missing {sorted(ids - keys)}"

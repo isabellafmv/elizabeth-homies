@@ -1,13 +1,20 @@
 // The only place the web app talks to the backend. Nothing is cached or stored:
 // no localStorage, no cookies with patient data.
-import type { EvaluateRequest, EvaluateResponse, HistoryEntry } from './contracts'
-import mockResponse from '../../../contracts/examples/evaluate_response.json'
+import type { DemoId } from '../demo'
+import type { BookletRead } from '../lib/person'
+import { mockAsk, mockPrepare, mockSearch } from './assistantMock'
+import type {
+  AskResponse, EvaluateRequest, EvaluateResponse, HistoryEntry, PrepareRequest, PrepareResponse, SearchResponse,
+} from './contracts'
+import { mockEvaluate } from './mock'
 
-// VITE_USE_MOCK=1 npm run dev  -> UI works without the Python API (WP4 at H0).
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === '1'
+// `npm run dev:mock` (vite --mode mock) -> UI works without the Python API.
+// VITE_USE_MOCK=1 still works too.
+export const USE_MOCK = import.meta.env.MODE === 'mock' || import.meta.env.VITE_USE_MOCK === '1'
 
-export async function evaluate(req: EvaluateRequest): Promise<EvaluateResponse> {
-  if (USE_MOCK) return mockResponse as EvaluateResponse
+/** `demo` only matters in mock mode: it picks the engine answers recorded for that demo case (api/mock.ts). */
+export async function evaluate(req: EvaluateRequest, demo: DemoId | null = null): Promise<EvaluateResponse> {
+  if (USE_MOCK) return mockEvaluate(req, demo)
   const r = await fetch('/api/evaluate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -17,10 +24,36 @@ export async function evaluate(req: EvaluateRequest): Promise<EvaluateResponse> 
   return r.json()
 }
 
-export async function readBooklet(pages: File[]): Promise<HistoryEntry[]> {
+/** Today the API returns a bare list; the proposed shape adds the person (lib/person.ts). Both work. */
+export async function readBooklet(pages: File[]): Promise<BookletRead> {
   const form = new FormData()
   pages.forEach((p) => form.append('pages', p))
   const r = await fetch('/api/read-booklet', { method: 'POST', body: form })
   if (!r.ok) throw new Error(`read-booklet failed: ${r.status}`)
+  const body: HistoryEntry[] | BookletRead = await r.json()
+  return Array.isArray(body) ? { person: null, entries: body } : body
+}
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const r = await fetch(`/api${path}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  })
+  if (!r.ok) throw new Error(`${path} failed: ${r.status}`)
   return r.json()
+}
+
+// ---- Counter assistant (docs/counter-assistant.md) -------------------------------
+/** Verbatim passages from the public documents. */
+export async function assistantSearch(query: string): Promise<SearchResponse> {
+  return USE_MOCK ? mockSearch() : post('/assistant/search', { query })
+}
+
+/** Routes and scrubs the question on the server; sends nothing to any model. */
+export async function assistantPrepare(req: PrepareRequest): Promise<PrepareResponse> {
+  return USE_MOCK ? mockPrepare(req) : post('/assistant/prepare', req)
+}
+
+/** Only after the pharmacist clicked Send on the preview; token proves it came from prepare. */
+export async function assistantAsk(outgoing_text: string, token: string): Promise<AskResponse> {
+  return USE_MOCK ? mockAsk() : post('/assistant/ask', { outgoing_text, token })
 }
