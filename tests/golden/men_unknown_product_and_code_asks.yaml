@@ -1,0 +1,13 @@
+description: A meningococcal dose with neither a known product nor a vaccine code can't be put in the ACWY or B series -> ask, never guess.
+source: D01 p.14
+request:
+  profile: {canton: BE}
+  facts:
+    age: 18
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: meningococcal, product: Menevo, date: "2019-06-04", confirmed: true}
+expect:
+  meningococcal: {status: info_missing, calculation.template: {contains: calc_product_unassigned}}
