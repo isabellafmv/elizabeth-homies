@@ -68,6 +68,7 @@ def main() -> int:
                 summary, reason = None, "off_topic (cited passages are about another vaccine)"
             elif summary:
                 summary = service.on_topic(summary, res.passages, vaccines_in(question), question)
+            summary = service.without_brands(summary)
             kind = "doc" if summary else "-"
         if summary and (lang := service.question_language(question)) != "de":
             translated = llm.translate(summary, lang)
