@@ -2,6 +2,6 @@ description: 45 with a chronic illness -> flu recommended and paid by OKP.
 source: D01 p.25; D02 p.7
 request:
   profile: {canton: ZH}
-  facts: {age: 45, has_record: "yes", pregnant: "no", immunodeficiency: "no", chronic_illness: "yes"}
+  facts: {age: 45, has_record: "yes", pregnant: "no", immunodeficiency: "no", chronic_illness: "yes", previous_severe_reaction: "no", acute_illness_today: "no"}
 expect:
   influenza: {status: due, coverage: covered, may_vaccinate_here: true}

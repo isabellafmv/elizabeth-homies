@@ -1,0 +1,9 @@
+description: 70, flu and shingles both due -> same visit is fine (D01 p.43), shown on both cards. Answers the GSK question "allowed together?".
+source: D01 p.43
+request:
+  profile: {canton: ZH}
+  facts: {age: 70, sex: m, has_record: "yes", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
+  vaccines: [influenza, herpes_zoster]
+expect:
+  influenza: {reasons: {contains: {template: coadmin_flu_hz, params: {other: herpes_zoster}}}}
+  herpes_zoster: {reasons: {contains: {template: coadmin_flu_hz, params: {other: influenza}}}, rule_ids: {contains: coadmin.influenza+herpes_zoster}}

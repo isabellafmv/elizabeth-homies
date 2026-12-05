@@ -21,20 +21,24 @@ Target: 20 to 30 cases by H2. ✓ = file exists.
 | B3 Zbinden (BE) — to transcribe | B3 | WP3 |
 | B4 Furrer (VS) — to transcribe | B4 | WP3 |
 | B5 Morand (VD, FR) — to transcribe | B5 | WP3 |
-| ✓ Pregnant → doctor needed (every vaccine) | D03 p.4 | WP1 |
+| ✓ Pregnant → doctor needed (every vaccine); asked only for women / unknown sex under 55 | D03 p.4 | WP1 |
 | ✓ No booklet, unknown status → doctor needed | D03 p.3 | WP1 |
+| ✓ Severe reaction to an earlier dose → doctor needed | D01 p.43 | WP1 |
+| ✓ Acute illness today → postpone (not today) | D01 p.43 | WP1 |
 | ✓ Post-exposure tetanus after injury (complete / incomplete basic) | D01 p.42, D03 p.4 | WP1 |
 | — Live vaccine → medical order: none of the 8 is live; Zostavax not counted instead | D01 p.15 | WP1 |
 | ✓ Catch-up of basic dT/polio → medical order | D03 p.4 | WP1 |
 | ✓ RSV 75+: recommended but not covered | D05 p.6, p.11 | WP1 |
-| Pneumococcal ZH vs NE: different permission | T01 | WP2 |
-| NE shingles min. age / conflict with pharmaSuisse shown | T01 | WP2 |
-| GR dTpa follow-up only: first dose → not here | T01 | WP2 |
-| GR dTpa follow-up only: dose in booklet → allowed | T01 | WP2 |
-| GL 2020 text → low confidence | T01 | WP2 |
-| AI / JU pharmaSuisse only → low confidence | T01 | WP2 |
-| GE pre-2027 prescription text → low confidence | T01 | WP2 |
-| ✓ Flu + shingles same visit → co-administration answer (`tests/test_coadmin.py`) | D01 p.43 | WP1 |
+| ✓ Pneumococcal by earlier dose type (PCV13/15, PCV20/21, PPV23, type missing) | D01 p.16 | WP1 |
+| ✓ Pneumococcal ZH vs NE: different permission | T01 | WP2 |
+| ✓ NE shingles min. age / conflict with pharmaSuisse shown | T01 | WP2 |
+| ✓ GR dTpa follow-up only: first dose → not here | T01 | WP2 |
+| ✓ GR dTpa follow-up only: dose in booklet → allowed | T01 | WP2 |
+| ✓ GR dTpa follow-up only: unclear booklet entry → uncertain | T01 | WP2 |
+| ✓ GL 2020 text → low confidence | T01 | WP2 |
+| ✓ AI / JU pharmaSuisse only → low confidence | T01 | WP2 |
+| ✓ GE pre-2027 prescription text → low confidence | T01 | WP2 |
+| ✓ Flu + shingles same visit; unlisted pair → "unknown" (`tests/test_coadmin.py`) | D01 p.43 | WP1 |
 | Same answer in DE and FR (template ids identical) | — | WP4 |
 | ✓ Under 16 → doctor needed | D03 p.3 | WP1 |
 | ✓ dT age at last dose unclear (24 or 25) → asks birth date | D01 p.14 | WP1 |

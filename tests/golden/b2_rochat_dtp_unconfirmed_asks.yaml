@@ -1,0 +1,15 @@
+description: Same booklet, but the low-confidence 1977 entry is not confirmed yet -> ask, don't count it.
+source: B2_Rochat_p1-2.jpg
+request:
+  profile: {canton: NE}
+  facts:
+    birth_date: "1959-08-02"
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: dtp, date: "1977-01-01", confidence: 0.5}
+      - {vaccine: dtp, date: "1984-05-14", confidence: 0.95}
+      - {vaccine: dtp, date: "2004-09-07", confidence: 0.95}
+expect:
+  dtp: {status: info_missing, reasons.template: {contains: history_unclear}, may_vaccinate_here: false}

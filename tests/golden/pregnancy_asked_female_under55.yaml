@@ -1,0 +1,7 @@
+description: Woman, 30, pregnancy not yet answered -> asked; "may vaccinate" stays no until it is.
+source: D03 p.4
+request:
+  profile: {canton: ZH}
+  facts: {age: 30, sex: f, has_record: "yes", immunodeficiency: "no", previous_severe_reaction: "no", acute_illness_today: "no", history: [{vaccine: dtp, date: "2000-01-01"}, {vaccine: dtp, date: "2005-01-01"}, {vaccine: dtp, date: "2010-01-01"}]}
+expect:
+  dtp: {missing_facts: {contains: pregnant}, may_vaccinate_here: false}

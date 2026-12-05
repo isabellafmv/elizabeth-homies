@@ -1,0 +1,10 @@
+description: Demo pair with NE. Same person, pharmacy in Zürich -> pneumococcal allowed in the pharmacy.
+source: T01 row ZH|Pneumococcal
+request:
+  profile: {canton: ZH}
+  facts: {age: 40, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  pneumococcal:
+    canton.permission: allowed
+    canton.low_confidence: false
+    canton.conflict_note: null

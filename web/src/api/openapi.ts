@@ -4,6 +4,66 @@
  */
 
 export interface paths {
+    "/assistant/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Search
+         * @description Verbatim passages from the public documents, with document, page and version.
+         */
+        post: operations["search_assistant_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/prepare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare
+         * @description Route the question; scrub and coarsen it. Sends nothing.
+         */
+        post: operations["prepare_assistant_prepare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description Only text produced by /prepare, unchanged, is accepted.
+         */
+        post: operations["ask_assistant_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -63,6 +123,26 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AskRequest */
+        AskRequest: {
+            /** Outgoing Text */
+            outgoing_text: string;
+            /** Token */
+            token: string;
+        };
+        /** AskResponse */
+        AskResponse: {
+            answer: components["schemas"]["Text"];
+            /** Citations */
+            citations: components["schemas"]["Citation"][];
+            /** Summary */
+            summary?: string | null;
+            /**
+             * Model
+             * @default none
+             */
+            model?: string;
+        };
         /** Body_read_booklet_read_booklet_post */
         Body_read_booklet_read_booklet_post: {
             /** Pages */
@@ -81,7 +161,7 @@ export interface components {
              * Low Confidence
              * @default false
              */
-            low_confidence: boolean;
+            low_confidence?: boolean;
             /** Conflict Note */
             conflict_note?: string | null;
             citation: components["schemas"]["Citation"];
@@ -119,7 +199,7 @@ export interface components {
              * Citations
              * @default []
              */
-            citations: components["schemas"]["Citation"][];
+            citations?: components["schemas"]["Citation"][];
         };
         /** EvaluateRequest */
         EvaluateRequest: {
@@ -142,7 +222,7 @@ export interface components {
              * Coadministration
              * @default []
              */
-            coadministration: components["schemas"]["CoadminNote"][];
+            coadministration?: components["schemas"]["CoadminNote"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -163,19 +243,72 @@ export interface components {
              * @default booklet
              * @enum {string}
              */
-            origin: "booklet" | "stated";
+            origin?: "booklet" | "stated";
             /**
              * Confidence
              * @default 1
              */
-            confidence: number;
+            confidence?: number;
             /**
              * Confirmed
              * @default false
              */
-            confirmed: boolean;
+            confirmed?: boolean;
             /** Raw Text */
             raw_text?: string | null;
+            /** Vaccine Code */
+            vaccine_code?: string | null;
+            /**
+             * Flags
+             * @default []
+             */
+            flags?: string[];
+        };
+        /**
+         * KnownValues
+         * @description Values the session already holds, to be removed by exact match. Never sent anywhere.
+         */
+        KnownValues: {
+            /**
+             * Names
+             * @default []
+             */
+            names?: string[];
+            /**
+             * Dates
+             * @default []
+             */
+            dates?: string[];
+            /**
+             * Lots
+             * @default []
+             */
+            lots?: string[];
+            /**
+             * Addresses
+             * @default []
+             */
+            addresses?: string[];
+        };
+        /**
+         * LayerOut
+         * @description One privacy layer of docs/counter-assistant.md §3.3, as applied to this question.
+         */
+        LayerOut: {
+            /** Layer */
+            layer: number;
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "off" | "unavailable";
+            /**
+             * Hits
+             * @default 0
+             */
+            hits?: number;
         };
         /**
          * PatientFacts
@@ -184,91 +317,97 @@ export interface components {
         PatientFacts: {
             /** Age */
             age?: number | null;
+            /** Birth Date */
+            birth_date?: string | null;
+            /**
+             * Sex
+             * @default unknown
+             * @enum {string}
+             */
+            sex?: "f" | "m" | "unknown";
             /**
              * Has Record
              * @default unknown
              * @enum {string}
              */
-            has_record: "yes" | "no" | "unknown";
+            has_record?: "yes" | "no" | "unknown";
             /**
              * Pregnant
              * @default unknown
              * @enum {string}
              */
-            pregnant: "yes" | "no" | "unknown";
+            pregnant?: "yes" | "no" | "unknown";
             /**
              * Immunodeficiency
              * @default unknown
              * @enum {string}
              */
-            immunodeficiency: "yes" | "no" | "unknown";
+            immunodeficiency?: "yes" | "no" | "unknown";
             /**
              * Chronic Illness
              * @default unknown
              * @enum {string}
              */
-            chronic_illness: "yes" | "no" | "unknown";
+            chronic_illness?: "yes" | "no" | "unknown";
             /**
              * Acute Illness Today
              * @default unknown
              * @enum {string}
              */
-            acute_illness_today: "yes" | "no" | "unknown";
+            acute_illness_today?: "yes" | "no" | "unknown";
             /**
              * Previous Severe Reaction
              * @default unknown
              * @enum {string}
              */
-            previous_severe_reaction: "yes" | "no" | "unknown";
+            previous_severe_reaction?: "yes" | "no" | "unknown";
             /**
              * Recent Injury
              * @default unknown
              * @enum {string}
              */
-            recent_injury: "yes" | "no" | "unknown";
+            recent_injury?: "yes" | "no" | "unknown";
             /**
              * Wound Clean Superficial
              * @default unknown
              * @enum {string}
              */
-            wound_clean_superficial: "yes" | "no" | "unknown";
+            wound_clean_superficial?: "yes" | "no" | "unknown";
             /**
              * Tbe Exposure
              * @default unknown
              * @enum {string}
              */
-            tbe_exposure: "yes" | "no" | "unknown";
+            tbe_exposure?: "yes" | "no" | "unknown";
             /**
              * Pcv Risk Condition
              * @default unknown
              * @enum {string}
              */
-            pcv_risk_condition: "yes" | "no" | "unknown";
+            pcv_risk_condition?: "yes" | "no" | "unknown";
             /**
              * Men Risk Condition
              * @default unknown
              * @enum {string}
              */
-            men_risk_condition: "yes" | "no" | "unknown";
+            men_risk_condition?: "yes" | "no" | "unknown";
             /**
              * Rsv High Risk
              * @default unknown
              * @enum {string}
              */
-            rsv_high_risk: "yes" | "no" | "unknown";
+            rsv_high_risk?: "yes" | "no" | "unknown";
             /**
              * Rsv Very High Risk
              * @default unknown
              * @enum {string}
              */
-            rsv_very_high_risk: "yes" | "no" | "unknown";
-            /** Birth Date */
-            birth_date?: string | null;
+            rsv_very_high_risk?: "yes" | "no" | "unknown";
             /**
              * History
              * @default []
              */
-            history: components["schemas"]["HistoryEntry"][];
+            history?: components["schemas"]["HistoryEntry"][];
         };
         /**
          * PharmacyProfile
@@ -281,13 +420,105 @@ export interface components {
              * Branch Name
              * @default
              */
-            branch_name: string;
+            branch_name?: string;
             /**
              * Language
              * @default de
              * @enum {string}
              */
-            language: "de" | "fr" | "it" | "en";
+            language?: "de" | "fr" | "it" | "en";
+        };
+        /** PrepareRequest */
+        PrepareRequest: {
+            /** Question */
+            question: string;
+            /** Canton */
+            canton?: string | null;
+            /**
+             * @default {
+             *       "sex": "unknown",
+             *       "has_record": "unknown",
+             *       "pregnant": "unknown",
+             *       "immunodeficiency": "unknown",
+             *       "chronic_illness": "unknown",
+             *       "acute_illness_today": "unknown",
+             *       "previous_severe_reaction": "unknown",
+             *       "recent_injury": "unknown",
+             *       "wound_clean_superficial": "unknown",
+             *       "tbe_exposure": "unknown",
+             *       "pcv_risk_condition": "unknown",
+             *       "men_risk_condition": "unknown",
+             *       "rsv_high_risk": "unknown",
+             *       "rsv_very_high_risk": "unknown",
+             *       "history": []
+             *     }
+             */
+            facts?: components["schemas"]["PatientFacts"];
+            /**
+             * @default {
+             *       "names": [],
+             *       "dates": [],
+             *       "lots": [],
+             *       "addresses": []
+             *     }
+             */
+            known?: components["schemas"]["KnownValues"];
+            /** Today */
+            today?: string | null;
+        };
+        /** PrepareResponse */
+        PrepareResponse: {
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "rules" | "model";
+            /** Topic */
+            topic?: string | null;
+            /**
+             * Vaccines
+             * @default []
+             */
+            vaccines?: components["schemas"]["Vaccine"][];
+            message: components["schemas"]["Text"];
+            /** Outgoing Text */
+            outgoing_text?: string | null;
+            /**
+             * Redactions
+             * @default []
+             */
+            redactions?: components["schemas"]["RedactionOut"][];
+            /**
+             * Layers
+             * @default []
+             */
+            layers?: components["schemas"]["LayerOut"][];
+            /** Token */
+            token?: string | null;
+        };
+        /** RedactionOut */
+        RedactionOut: {
+            /** Kind */
+            kind: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+        };
+        /** SearchRequest */
+        SearchRequest: {
+            /** Query */
+            query: string;
+            /**
+             * K
+             * @default 5
+             */
+            k?: number;
+        };
+        /** SearchResponse */
+        SearchResponse: {
+            /** Passages */
+            passages: components["schemas"]["Citation"][];
         };
         /**
          * Text
@@ -300,7 +531,7 @@ export interface components {
              * Params
              * @default {}
              */
-            params: {
+            params?: {
                 [key: string]: string | number | null;
             };
         };
@@ -324,38 +555,38 @@ export interface components {
              * @default unknown
              * @enum {string}
              */
-            coverage: "covered" | "not_covered" | "medical_order" | "unknown";
+            coverage?: "covered" | "not_covered" | "medical_order" | "unknown";
             canton?: components["schemas"]["CantonResult"] | null;
             /**
              * May Vaccinate Here
              * @default false
              */
-            may_vaccinate_here: boolean;
+            may_vaccinate_here?: boolean;
             /**
              * Reasons
              * @default []
              */
-            reasons: components["schemas"]["Text"][];
+            reasons?: components["schemas"]["Text"][];
             /**
              * Calculation
              * @default []
              */
-            calculation: components["schemas"]["Text"][];
+            calculation?: components["schemas"]["Text"][];
             /**
              * Citations
              * @default []
              */
-            citations: components["schemas"]["Citation"][];
+            citations?: components["schemas"]["Citation"][];
             /**
              * Missing Facts
              * @default []
              */
-            missing_facts: string[];
+            missing_facts?: string[];
             /**
              * Rule Ids
              * @default []
              */
-            rule_ids: string[];
+            rule_ids?: string[];
         };
         /** ValidationError */
         ValidationError: {
@@ -379,6 +610,105 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    search_assistant_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prepare_assistant_prepare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepareResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_assistant_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;

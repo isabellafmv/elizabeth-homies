@@ -1,0 +1,15 @@
+description: Only the age (81) is known. The last dT (01.06.2010) was at 64 or 65; 10 years means due since 2020, 20 years means due in 2030. That decides the answer -> ask for the birth date instead of guessing.
+source: D01 p.7 (the age at the dose sets the interval)
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 81
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: dtp, date: "1960-01-01"}
+      - {vaccine: dtp, date: "1985-01-01"}
+      - {vaccine: dtp, date: "2010-06-01"}
+expect:
+  dtp: {status: info_missing, missing_facts: {contains: birth_date}, may_vaccinate_here: false}

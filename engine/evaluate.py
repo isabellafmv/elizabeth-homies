@@ -11,7 +11,13 @@ Flow: hard stops -> indications (first true wins, unknown fact stops and asks)
   multi     several series under one vaccine (meningococcal ACWY + B); each
             booklet entry is assigned to a series by its product name
 An indication may carry its own `schedule` (e.g. risk groups), else the
-vaccine's default `schedule` is used.
+vaccine's default `schedule` is used. A `series` may count earlier doses by
+type (`codes`, pneumococcal): every dose then needs HistoryEntry.vaccine_code.
+
+Hard stops (rules/_hard_stops.yaml) either need a doctor (the answer stops there)
+or postpone (acute illness: the medical answer stands, but not today). A stop's
+`ask` says whether its unknown fact is asked always, only when a dose would be
+given, or never.
 Every schedule step is a calc_* template, shown under 'Show calculation'.
 """
 from __future__ import annotations
@@ -20,22 +26,38 @@ from datetime import date
 
 from contracts.models import HistoryEntry, PatientFacts, Text, Vaccine, VaccineAnswer
 from engine.conditions import check, check_all
+from engine.config import MIN_READ_CONFIDENCE
 from engine.dates import add_months, add_years, age_at, full_years
+from engine.facts import resolve
 from engine.loader import citations, hard_stops, vaccine_rules
 
-# Below this reader confidence an entry must be confirmed by the pharmacist.
-CONFIDENT = 0.8
+NEEDED = ("due", "catch_up", "booster_due")
 
 
-def _hard_stop(facts: dict) -> tuple[dict | None, list[str]]:
-    hs = hard_stops()
-    missing: list[str] = []
-    for stop in hs["hard_stops"]:
+def _hard_stops(facts: dict) -> tuple[dict | None, list[dict], list[str], list[str]]:
+    """First doctor stop that applies (or None), postpone stops that apply, facts to
+    ask for every answer, facts to ask only when a dose would be given."""
+    always: list[str] = []
+    if_indicated: list[str] = []
+    postpone: list[dict] = []
+    for stop in hard_stops()["hard_stops"]:
         ok, unknown = check_all(stop["when"], facts)
+        if ok and stop.get("effect", "doctor_needed") == "doctor_needed":
+            return stop, [], [], []
         if ok:
-            return stop, []
-        missing += unknown
-    return None, missing
+            postpone.append(stop)
+        ask = stop.get("ask", "always")
+        if ask == "always":
+            always += unknown
+        elif ask == "when_indicated":
+            if_indicated += unknown
+    return None, postpone, always, if_indicated
+
+
+def postponed(answer: VaccineAnswer) -> bool:
+    """A postpone stop fired (e.g. acute illness today): the medical answer stands, but not today."""
+    ids = {s["id"] for s in hard_stops()["hard_stops"] if s.get("effect") == "postpone"}
+    return bool(ids & set(answer.rule_ids))
 
 
 def _product_key(p: str | None) -> str:
@@ -58,7 +80,9 @@ def _doses(patient: PatientFacts, v: Vaccine, sched: dict, calc: list[Text]) -> 
 
 
 def _unclear(h: HistoryEntry, allow_undated: bool = False) -> bool:
-    if h.confidence < CONFIDENT and not h.confirmed:
+    """Read without certainty, or flagged by the reader (e.g. wrong page), and not
+    confirmed by the pharmacist: the entry does not count, the answer asks."""
+    if (h.confidence < MIN_READ_CONFIDENCE or h.flags) and not h.confirmed:
         return True
     if h.date is None:
         return not (allow_undated and h.confirmed)
@@ -81,7 +105,19 @@ def _band(bands: list[dict], age: int) -> dict | None:
     return None
 
 
+def _ages_at(patient: PatientFacts, d: date, today: date) -> tuple[int, int]:
+    """Age at a past date: exact with birth_date, else one of two values."""
+    if patient.birth_date:
+        a = full_years(patient.birth_date, d)
+        return a, a
+    return age_at(d, patient.age, today)
+
+
 def evaluate_vaccine(v: Vaccine, patient: PatientFacts, today: date) -> VaccineAnswer:
+    return _evaluate(v, resolve(patient, today), today)  # birth_date wins over a typed-in age
+
+
+def _evaluate(v: Vaccine, patient: PatientFacts, today: date) -> VaccineAnswer:
     facts = patient.model_dump()
     rules = vaccine_rules(v)
     if rules is None:
@@ -91,15 +127,30 @@ def evaluate_vaccine(v: Vaccine, patient: PatientFacts, today: date) -> VaccineA
         )
 
     # 1. Hard stops (doctor needed whatever the vaccine)
-    stop, missing_stop = _hard_stop(facts)
+    hs = hard_stops()
+    stop, postpone, missing_stop, missing_if_indicated = _hard_stops(facts)
     if stop:
-        hs = hard_stops()
         return VaccineAnswer(
-            vaccine=v, status="doctor_needed", coverage="medical_order",
+            vaccine=v, status="doctor_needed", coverage=stop.get("coverage", "medical_order"),
             reasons=[Text(template=stop["reason"])],
             citations=citations(hs, stop["citations"]), rule_ids=[stop["id"]],
         )
+    answer = _medical(v, patient, facts, rules, today, missing_stop)
 
+    # 6. Checks before giving a dose (severe reaction, acute illness): asked, and
+    #    applied, only when a dose would be given.
+    if answer.status in NEEDED:
+        answer.missing_facts = sorted(set(answer.missing_facts) | set(missing_if_indicated))
+        for p in postpone:
+            answer.reasons.append(Text(template=p["reason"]))
+            answer.citations += citations(hs, p["citations"])
+            answer.rule_ids.append(p["id"])
+    return answer
+
+
+def _medical(v: Vaccine, patient: PatientFacts, facts: dict, rules: dict, today: date,
+             missing_stop: list[str]) -> VaccineAnswer:
+    """Indication, coverage, schedule and injury for one vaccine, once no doctor stop applies."""
     # 2. Indication: first rule that is true wins; an unknown fact stops and asks.
     indication, missing = None, list(missing_stop)
     for rule in rules["indications"]:
@@ -143,7 +194,9 @@ def evaluate_vaccine(v: Vaccine, patient: PatientFacts, today: date) -> VaccineA
     calc: list[Text] = []
     doses = _doses(patient, v, sched, calc)
     kind = sched.get("type", "series")
-    if kind == "series":
+    if kind == "series" and "codes" in sched:
+        _series_by_code(answer, sched, doses, patient, today, rules, calc)
+    elif kind == "series":
         _series(answer, sched, doses, today, rules, calc)
     elif kind == "multi":
         _multi(answer, sched, doses, today, rules, calc)
@@ -204,6 +257,56 @@ def _series(a: VaccineAnswer, sched: dict, doses: list[HistoryEntry], today: dat
     ]
     a.next_date = max(nxt, today)
     a.status = "catch_up" if nxt <= today else "not_due"
+
+
+def _series_by_code(a: VaccineAnswer, sched: dict, doses: list[HistoryEntry], patient: PatientFacts,
+                    today: date, rules: dict, calc: list[Text]) -> None:
+    """Earlier doses of different types (D01 p.16 for pneumococcal). Every dose needs
+    a type the source names; otherwise ask, never guess."""
+    if any(_unclear(h) for h in doses):
+        return _history_unclear(a)
+    if sched.get("citation"):
+        a.citations += citations(rules, [sched["citation"]])
+    calc.append(Text(template="calc_doses_found", params={"n": len(doses), "needed": sched["doses"]}))
+    if not doses:
+        a.status, a.next_date = "due", today
+        calc.append(Text(template="calc_start_now", params={"date": today.isoformat()}))
+        return
+    codes = sched["codes"]
+    complete, top_up = False, []
+    for h in doses:
+        rule = codes.get(h.vaccine_code or "")
+        if rule is None:  # no type read, or a type the source does not name
+            a.status, a.next_date = "info_missing", None
+            a.reasons.append(Text(template="history_type_unclear", params={"date": h.date.isoformat()}))
+            return
+        calc.append(Text(template="calc_dose_type", params={"date": h.date.isoformat(), "code": h.vaccine_code}))
+        a.citations += citations(rules, [rule["citation"]])
+        if "counts_from_age" in rule:
+            lo, hi = _ages_at(patient, h.date, today)
+            if lo < rule["counts_from_age"] <= hi:
+                a.status, a.next_date = "info_missing", None
+                a.reasons.append(Text(template="history_age_at_dose_unclear", params={"date": h.date.isoformat()}))
+                _add_missing(a, "birth_date")
+                return
+            if hi < rule["counts_from_age"]:  # the source only covers a dose from this age on
+                a.status, a.next_date = "info_missing", None
+                a.reasons.append(Text(template="history_dose_before_age",
+                                      params={"date": h.date.isoformat(), "age": rule["counts_from_age"]}))
+                return
+            complete = True
+        else:
+            top_up.append((h, rule["then_one_more_after_months"]))
+    if complete:
+        a.status = "not_due"
+        calc.append(Text(template="calc_series_complete"))
+        return
+    h, months = top_up[-1]
+    nxt = add_months(h.date, months)
+    calc += [Text(template="calc_add_interval", params={"months": months}),
+             Text(template="calc_next_date", params={"date": nxt.isoformat()})]
+    a.next_date = max(nxt, today)
+    a.status = "due" if nxt <= today else "not_due"
 
 
 # How the series of a 'multi' schedule combine into one status: the most
@@ -310,10 +413,7 @@ def _booster(a: VaccineAnswer, sched: dict, doses: list[HistoryEntry], patient: 
         return _history_unclear(a)
     a.citations += citations(rules, sched["citations"])
     last = dated[-1].date
-    if patient.birth_date:
-        lo = hi = full_years(patient.birth_date, last)
-    else:
-        lo, hi = age_at(last, patient.age, today)
+    lo, hi = _ages_at(patient, last, today)
     calc += [
         Text(template="calc_last_dose", params={"date": last.isoformat(), "dose": n}),
         Text(template="calc_age_at_dose", params={"age": str(lo) if lo == hi else f"{lo}–{hi}"}),

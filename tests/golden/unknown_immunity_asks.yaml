@@ -1,6 +1,6 @@
-description: Facts missing -> the engine asks instead of guessing.
+description: Facts missing -> the engine asks instead of guessing. At 70 pregnancy is not asked (sex unknown, but age >= 55); since a dose would be given, the pre-vaccination checks (severe reaction, acute illness) are asked too.
 request:
   profile: {canton: ZH}
   facts: {age: 70}
 expect:
-  herpes_zoster: {status: due, missing_facts: [has_record, immunodeficiency, pregnant], may_vaccinate_here: false}
+  herpes_zoster: {status: due, missing_facts: [acute_illness_today, has_record, immunodeficiency, previous_severe_reaction], may_vaccinate_here: false}

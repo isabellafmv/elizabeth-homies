@@ -3,6 +3,8 @@ source: B2_Rochat_p1-2.jpg, B2_Rochat_p3-4.jpg; D01 p.14-15; D01 p.16 (COVID 6 m
 request:
   profile: {canton: NE}
   facts:
+    previous_severe_reaction: "no"
+    acute_illness_today: "no"
     age: 67
     has_record: "yes"
     pregnant: "no"

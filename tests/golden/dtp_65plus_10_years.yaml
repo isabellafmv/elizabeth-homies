@@ -1,0 +1,18 @@
+description: dT given at 67 -> from 65 the interval is 10 years, so the next booster is 01.03.2027 (not 2037).
+source: D01 p.7, p.15
+request:
+  profile: {canton: ZH}
+  facts:
+    birth_date: "1950-01-01"
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: dtp, date: "1970-01-01"}
+      - {vaccine: dtp, date: "1990-01-01"}
+      - {vaccine: dtp, date: "2017-03-01"}
+expect:
+  dtp:
+    status: not_due
+    next_date: "2027-03-01"
+    calculation: {contains: {template: calc_add_years, params: {years: 10}}}

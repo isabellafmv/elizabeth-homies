@@ -2,7 +2,7 @@ description: GSK slide example. 55, healthy, Zürich, asks for flu and shingles.
 source: GSK deck slide 10; D01 p.25 (flu for anyone who wants it); D02 p.2 (no cover outside Art. 12a); D01 p.15
 request:
   profile: {canton: ZH}
-  facts: {age: 55, has_record: "yes", pregnant: "no", immunodeficiency: "no", chronic_illness: "no"}
+  facts: {age: 55, has_record: "yes", pregnant: "no", immunodeficiency: "no", chronic_illness: "no", previous_severe_reaction: "no", acute_illness_today: "no"}
 expect:
   influenza: {status: due, coverage: not_covered, may_vaccinate_here: true}
   herpes_zoster: {status: not_due, may_vaccinate_here: false}

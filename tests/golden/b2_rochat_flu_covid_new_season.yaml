@@ -1,0 +1,16 @@
+description: Booklet B2 (Rochat, 67, NE). Flu and COVID-19 last on 03.11.2025 (last season) -> due this season (from 15.10.2026), both covered from 65.
+source: B2_Rochat_p3-4.jpg; D01 p.15, p.16; D02 p.6, p.17
+request:
+  profile: {canton: NE}
+  facts:
+    birth_date: "1959-08-02"
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: influenza, date: "2024-10-21", confidence: 0.95}
+      - {vaccine: influenza, date: "2025-11-03", confidence: 0.95}
+      - {vaccine: covid19, date: "2025-11-03", confidence: 0.95, confirmed: true}
+expect:
+  influenza: {status: due, coverage: covered, calculation.template: {contains: calc_no_season_dose}}
+  covid19: {status: due, coverage: covered, calculation.template: {contains: calc_no_season_dose}}

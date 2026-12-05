@@ -1,0 +1,12 @@
+description: Pneumococcal, PCV20 given at 66 -> no further PCV dose recommended.
+source: D01 p.16
+request:
+  profile: {canton: ZH}
+  facts:
+    birth_date: "1955-03-01"
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history: [{vaccine: pneumococcal, date: "2021-06-01", vaccine_code: PCV20}]
+expect:
+  pneumococcal: {status: not_due, calculation.template: {contains: calc_series_complete}}

@@ -1,0 +1,10 @@
+description: "JU: no cantonal text found, pharmaSuisse overview only -> low confidence."
+source: T01 sheet Cantons, row JU
+request:
+  profile: {canton: JU}
+  facts: {age: 40, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  influenza:
+    canton.permission: allowed
+    canton.low_confidence: true
+    reasons.template: {contains: canton_conf_pharmasuisse_only}

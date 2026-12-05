@@ -1,0 +1,12 @@
+description: Pneumococcal at 70. Only PPV23 (2020) before -> one PCV dose (>= 12 months later) -> due. Uses HistoryEntry.vaccine_code.
+source: D01 p.16
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 70
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history: [{vaccine: pneumococcal, date: "2020-05-01", vaccine_code: PPV23}]
+expect:
+  pneumococcal: {status: due, coverage: covered, calculation.template: {contains: calc_dose_type}}

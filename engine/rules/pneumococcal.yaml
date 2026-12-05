@@ -1,4 +1,4 @@
-# Pneumococcal (conjugate vaccine, PCV). One dose.
+# Pneumococcal (conjugate vaccine, PCV). One dose; earlier doses count by type.
 # Under 16, pregnancy and immunodeficiency are caught first by the hard stops.
 #
 # 'pcv_risk_condition' = one of the specific conditions in D01 p.26-27 / D02 p.11
@@ -54,13 +54,16 @@ schedule:
   type: series
   doses: 1
   intervals_months: []
-  citation: d01_pcv_65
-  # One earlier dose found: done, unless it was PCV13/PCV15 (then one more dose
-  # with a higher-valent PCV after >= 1 year, D01 p.16). The booklet product is
-  # evidence only, so the pharmacist checks it; we say so with the source.
-  complete:
-    reason: pcv_check_earlier_product
-    citations: [d01_pcv_after_pcv13]
+  citation: d01_pcv_none
+  # How an earlier dose counts depends on its type (HistoryEntry.vaccine_code,
+  # D01 p.16). A dose without a type, or a type the source does not name, makes
+  # the rule ask; it never guesses.
+  codes:
+    PCV20: {counts_from_age: 65, citation: d01_pcv_higher}
+    PCV21: {counts_from_age: 65, citation: d01_pcv_higher}
+    PCV13: {then_one_more_after_months: 12, citation: d01_pcv13}
+    PCV15: {then_one_more_after_months: 12, citation: d01_pcv15}
+    PPV23: {then_one_more_after_months: 12, citation: d01_ppv23}
 
 citations:
   d01_pcv_65:
@@ -71,10 +74,26 @@ citations:
     doc_id: D01
     page: 26
     quote: "Personen mit den im Folgenden definierten Risikofaktoren haben ein erhöhtes Risiko für eine IPE, ihnen wird die Impfung mit einem konjugierten Pneumokokkenimpfstoff (PCV) empfohlen"
-  d01_pcv_after_pcv13:
+  d01_pcv_none:
     doc_id: D01
     page: 16
-    quote: "1 Dosis mit PCV21 oder PCV20, wenn die PCV13-Impfdosis ≥ 1 Jahr zurückliegt."
+    quote: "Bisher keine PCV-Impfdosis erhalten: 1 Dosis mit PCV20 oder PCV21 (gleichwertige Impfstoffoptionen)"
+  d01_pcv13:
+    doc_id: D01
+    page: 16
+    quote: "Bisher nur mit PCV13 geimpft: 1 Dosis mit PCV21 oder PCV20, wenn die PCV13-Impfdosis ≥ 1 Jahr zurückliegt."
+  d01_pcv15:
+    doc_id: D01
+    page: 16
+    quote: "Bereits mit PCV15 geimpft: 1 Dosis mit PCV21, wenn die PCV15-Impfdosis ≥ 1 Jahr zurückliegt."
+  d01_pcv_higher:
+    doc_id: D01
+    page: 16
+    quote: "Bereits höher valenter PCV als PCV15 im Alter von ≥ 65 Jahren erhalten: aktuell keine weitere PCV-Impfdosis empfohlen."
+  d01_ppv23:
+    doc_id: D01
+    page: 16
+    quote: "Nur Polysaccharidimpfstoff (PPV23) bisher erhalten (vor ≥ 12 Monaten): 1 Dosis mit einem der höher valenten PCV."
   d02_pcv_65:
     doc_id: D02
     page: 10

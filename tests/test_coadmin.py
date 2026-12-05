@@ -1,5 +1,5 @@
-"""Co-administration notes are reported only for sourced pairs whose vaccines
-are both due now. Runs without the data pack."""
+"""Co-administration notes for every pair of vaccines that are both due now: a
+sourced pair gives its outcome, an unlisted pair 'unknown'. Runs without the data pack."""
 from contracts.models import Vaccine, VaccineAnswer
 from engine.coadmin import coadministration
 
@@ -18,6 +18,7 @@ def test_no_note_when_one_not_due():
     assert coadministration([answer(Vaccine.influenza, "due"), answer(Vaccine.herpes_zoster, "not_due")]) == []
 
 
-def test_unlisted_pair_not_reported():
-    # dT + flu is not named by a source: no note, the UI says 'check the product information'.
-    assert coadministration([answer(Vaccine.influenza, "due"), answer(Vaccine.dtp, "booster_due")]) == []
+def test_unlisted_pair_unknown():
+    # dT + flu is not named by a source: 'unknown', never a yes; the UI says 'check the product information'.
+    notes = coadministration([answer(Vaccine.influenza, "due"), answer(Vaccine.dtp, "booster_due")])
+    assert [(n.outcome, n.reason.template, n.citations) for n in notes] == [("unknown", "coadmin_unknown", [])]
