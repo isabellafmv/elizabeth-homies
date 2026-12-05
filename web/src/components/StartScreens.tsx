@@ -31,6 +31,7 @@ export function StartScreen({ T, onManual }: { T: T; onManual: () => void }) {
   return (
     <section className="card">
       <div className="hero">
+        <div className="ribbon" aria-hidden="true"><span /><span /><span /></div>
         <p className="kicker">{T('start_kicker')}</p>
         <h2 className="display">
           <RotatingText texts={VACCINES.map((v) => T(`short_${v}`))} effect="blur" rotationInterval={2200}

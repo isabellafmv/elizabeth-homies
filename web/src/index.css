@@ -422,10 +422,17 @@ fieldset.person { border: 0; background: rgba(0, 0, 0, .025); border-radius: 18p
 @media (max-width: 760px) { .hero h2.display { font-size: 52px !important; } }
 
 
-/* ---- Stripe touches: two-tone lead, guide lines, bento cases ------ */
+/* ---- Stripe touches: flowing colour ribbon, two-tone lead, guide lines, bento cases ------ */
 .card { position: relative; overflow: hidden; }
 .hero { position: relative; isolation: isolate; }
 .hero .kicker { margin: 0 auto 4px; max-width: none; }
+.ribbon { position: absolute; inset: -140px -230px auto auto; width: 620px; height: 520px; z-index: -1; pointer-events: none; filter: blur(40px) saturate(1.3); opacity: .42; }
+.ribbon span { position: absolute; border-radius: 50%; animation: drift 16s ease-in-out infinite alternate; }
+.ribbon span:nth-child(1) { width: 360px; height: 180px; left: 120px; top: 160px; background: linear-gradient(100deg, #1d3fd6, #7b5cff); transform: rotate(-28deg); }
+.ribbon span:nth-child(2) { width: 320px; height: 150px; left: 230px; top: 230px; background: linear-gradient(100deg, #ff6fa3, #ffb36b); transform: rotate(-38deg); animation-duration: 19s; animation-delay: -6s; }
+.ribbon span:nth-child(3) { width: 260px; height: 120px; left: 300px; top: 120px; background: linear-gradient(100deg, #ffd23f, #ff8fa8); transform: rotate(-20deg); animation-duration: 22s; animation-delay: -11s; }
+@keyframes drift { 0% { translate: 0 0; rotate: 0deg; } 50% { translate: -40px 30px; rotate: 8deg; } 100% { translate: 30px -20px; rotate: -6deg; } }
+.ribbon.left { inset: auto auto -160px -120px; }
 .lead2 { font-size: 21px; line-height: 1.4; max-width: 34ch !important; color: var(--ink-3); letter-spacing: -.01em; }
 .lead2 b { color: var(--ink); font-weight: 500; }
 
@@ -461,6 +468,14 @@ fieldset.person { border: 0; background: rgba(0, 0, 0, .025); border-radius: 18p
 }
 @media (max-width: 760px) { .companion-bubble { max-width: 170px; margin: 0 10px -4px 0; } .companion-figure { width: 84px; height: 98px; } }
 
+/* Blobs on the following pages: fixed in the page margins, behind the white cards,
+   so they never sit under text. Their position moves with each step. */
+.ribbon.page { position: fixed; inset: auto; top: -120px; right: -260px; width: 620px; height: 520px; z-index: -1; opacity: .34; transition: top 1.2s cubic-bezier(.2, .8, .2, 1), right 1.2s cubic-bezier(.2, .8, .2, 1); }
+body[data-step="booklet"] .ribbon.page { top: 30vh; right: -300px; }
+body[data-step="questions"] .ribbon.page { top: -60px; right: -220px; }
+body[data-step="results"] .ribbon.page, body[data-step="patient"] .ribbon.page, body[data-step="sheet"] .ribbon.page { top: 55vh; right: -280px; }
+@media (max-width: 760px) { .ribbon.page { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ribbon span { animation: none; } .ribbon.page { transition: none; } }
 
 /* "General questions about vaccines": answered from the official documents, top left */
 button.assistant-open { margin: 0 auto 18px 0; display: flex; width: fit-content; align-items: center; gap: 8px; padding-left: 10px; }
@@ -544,7 +559,13 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
 :root { --muted: var(--ink-3); --line: var(--rule); --text: var(--ink); --radius: 28px; --shadow: none; --brand-gradient: var(--accent); }
 .results-head h2::before { content: none; }
 .results-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-@media print { .companion, .companion-peek, .stepbar { display: none !important; } }
+@media print { .companion, .companion-peek, .stepbar, .ribbon { display: none !important; } }
+
+/* On the result, colour means status: the blobs there are only blue and paler,
+   so their yellow and pink never look like "with a note" or "doctor needed". */
+body[data-step="results"] .ribbon.page, body[data-step="patient"] .ribbon.page, body[data-step="sheet"] .ribbon.page { opacity: .24; }
+body[data-step="results"] .ribbon.page span:nth-child(2), body[data-step="patient"] .ribbon.page span:nth-child(2), body[data-step="sheet"] .ribbon.page span:nth-child(2) { background: linear-gradient(100deg, #6f8cff, #a9b8ff); }
+body[data-step="results"] .ribbon.page span:nth-child(3), body[data-step="patient"] .ribbon.page span:nth-child(3), body[data-step="sheet"] .ribbon.page span:nth-child(3) { background: linear-gradient(100deg, #8fa6ff, #c4cfff); }
 
 /* Hygi sits on a coil: one snake, darker where it lies behind */
 .snake.front, .snake.behind { stroke-width: 27; }
