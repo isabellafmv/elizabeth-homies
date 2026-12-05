@@ -49,7 +49,7 @@ def test_b2_sample_maps_like_output_md():
     read = SamplesReader("B2").read([])
     tet = _by_code(read, "T")[0]  # "1977 | rappel Tétanos (recopié)": year only, copied
     assert tet.vaccine == Vaccine.dtp and tet.date is None
-    assert {"copied_entry", "year_only", "needs_review"} <= set(tet.flags)
+    assert {"copied_entry", "year_only", "review_date"} <= set(tet.flags)  # the date is doubted
     assert "no_stamp" not in tet.flags  # info only: would block the row for nothing
     dts = _by_code(read, "dT")
     assert [e.date for e in dts] == [dt.date(1984, 5, 14), dt.date(2004, 9, 7)]
@@ -74,12 +74,15 @@ def test_vaccines_outside_the_eight_are_dropped_unidentified_kept():
 
 
 def test_confidence_is_lowest_of_date_and_vaccine_and_review_flags():
+    """The flag names the doubted field, so the pharmacist knows what to check."""
     row = {"vaccine_code": "dTpa", "date_iso": "2020-03-01", "date_precision": "day",
            "date_raw": "1.3.20", "vaccine_raw": "Boostrix", "flags": [],
            "confidence": {"date": {"score": 0.97, "needs_review": False},
                           "vaccine": {"score": 0.85, "needs_review": True}}}
     h = entry(row)
-    assert h.confidence == 0.85 and h.flags == ["needs_review"] and h.date == dt.date(2020, 3, 1)
+    assert h.confidence == 0.85 and h.flags == ["review_vaccine"] and h.date == dt.date(2020, 3, 1)
+    row["confidence"]["date"]["needs_review"] = True
+    assert entry(row).flags == ["review_date", "review_vaccine"]
     del row["confidence"]["vaccine"]
     assert entry(row).confidence == 0.0  # missing score counts as not read
     row.update(date_precision="month", date_iso="2020-03-01")
@@ -90,7 +93,7 @@ def test_struck_through_date_shows_both_and_waits():
     """Synthetic booklet 22: "06.05.2023" struck through, "08.05.2023" written below. The
     reader (extract.mark_corrected) flags the row "corrected" and needs_review, keeps the
     whole cell in date_raw and the old date in crossed_out; the confirm screen shows both
-    dates, the old one struck through. The flag reaches the contract as needs_review."""
+    dates, the old one struck through. Both fields reach the contract as review flags."""
     from engine.facts import usable
     row = {"vaccine_code": "PCV13", "date_iso": "2023-05-08", "date_precision": "day",
            "date_raw": "06.05.2023 08.05.2023", "vaccine_raw": "Pneumococcal Prevenar 13",
@@ -100,7 +103,7 @@ def test_struck_through_date_shows_both_and_waits():
     h = entry(row)
     struck = "".join(c + "̶" for c in "06.05.2023")
     assert h.raw_text == f"{struck} 08.05.2023 | Pneumococcal Prevenar 13"
-    assert h.flags == ["needs_review"] and h.date == dt.date(2023, 5, 8)
+    assert h.flags == ["review_date", "review_vaccine"] and h.date == dt.date(2023, 5, 8)
     assert not usable(h)
     # The row held the crossed-out date: the reader cleared it, the pharmacist picks.
     old = entry({**row, "date_iso": None, "date_precision": "unreadable"})
