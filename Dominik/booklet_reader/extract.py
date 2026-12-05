@@ -32,7 +32,7 @@ import httpx
 import numpy as np
 
 import dates
-from lookup.lookup import match, match_columns
+from lookup.lookup import match, match_columns, normalise
 from schema import (REFERENCE_DATE, REVIEW_BELOW, Alternative, Booklet, DatePrecision, Entry,
                     FieldConfidence, Flag, Patient, Section, Sex, Source)
 
@@ -58,6 +58,7 @@ FORMAT = {
                 "properties": {
                     "date_as_written": S,
                     "vaccine_as_written": S,
+                    "brand": SN,
                     "source": {"type": "string", "enum": ["sticker", "handwritten", "both"]},
                     "lot": SN,
                     "sticker_expiry": SN,
@@ -66,8 +67,8 @@ FORMAT = {
                     "illegible": {"type": "boolean"},
                     "ticked_columns": {"type": "array", "maxItems": 12, "items": S},
                 },
-                "required": ["date_as_written", "vaccine_as_written", "source", "stamp", "illegible",
-                             "ticked_columns"]}},
+                "required": ["date_as_written", "vaccine_as_written", "brand", "source",
+                             "stamp", "illegible", "ticked_columns"]}},
         },
         "required": ["section_title", "rows"]}}},
     "required": ["pages"],
@@ -81,8 +82,12 @@ table row from top to bottom. Skip empty rows. The personal-data page (titled "I
 "Persönliche Angaben" or "Données personnelles": name, birth date, address) has no
 vaccination table: return it with rows: [].
 - date_as_written: the date in the Datum/Date column exactly as written. Do not reformat.
-- vaccine_as_written: the vaccine from the sticker and/or handwriting, exactly as written,
-  including any handwritten remark in that cell (e.g. "lt. Pat.", "recopié", "(Reise)").
+  If a date is struck through and a new date written next to it, give only the new date here.
+- vaccine_as_written: the vaccine or disease as written in the vaccine / "Impfung gegen" /
+  "Vaccination against" cell, exactly as written, including any handwritten remark in that
+  cell (e.g. "lt. Pat.", "recopié", "(Reise)").
+- brand: the product name printed on the sticker or written in the brand / "Handelsname"
+  column (e.g. "Prevenar 13", "Boostrix", "Twinrix Adult"), without the lot. null if none.
 - lot: the lot / Ch.-B. number if present.
 - sticker_expiry: the "EXP:" value on the sticker. It is NOT the vaccination date.
 - dose_note: dose numbering or remarks like "1/2", "1re dose", "2.", "Booster", "Auffrischung".
@@ -111,8 +116,9 @@ PATIENT_FORMAT = {
     "required": ["found", *PATIENT_KEYS.values()],
 }
 PATIENT_PROMPT = """This photo shows an open Swiss vaccination booklet. Find the personal-data page
-("Persönliche Angaben" / "Données personnelles"). If it is not in the photo, set found=false
-and everything else null. Otherwise copy each handwritten value exactly as written, next to
+("Persönliche Angaben" / "Données personnelles"). Only that page counts: a name or birth date
+on a sticker or in the header of a vaccination-table page does not. If the personal-data page
+is not in the photo, set found=false and everything else null. Otherwise copy each handwritten value exactly as written, next to
 its printed label (German / French):
 - Name: value next to "Name" / "Nom" (the surname)
 - Vorname: value next to "Vorname" / "Prénom"
@@ -130,16 +136,24 @@ DATES_FORMAT = {
         "type": "object",
         "properties": {"rows": {"type": "array", "maxItems": 12, "items": {
             "type": "object",
-            "properties": {"date_as_written": S, "vaccine_first_word": S},
-            "required": ["date_as_written", "vaccine_first_word"]}}},
+            # Order matters (generated in this order): the whole cell first, then whether
+            # something in it is struck through, then the valid date.
+            "properties": {"date_cell": S, "date_struck_through": {"type": "boolean"}, "date_as_written": S,
+                           "vaccine_first_word": S},
+            "required": ["date_cell", "date_struck_through", "date_as_written", "vaccine_first_word"]}}},
         "required": ["rows"]}}},
     "required": ["pages"],
 }
 DATES_PROMPT = """This photo shows two pages of a Swiss vaccination booklet. For each page (LEFT page
 first, then RIGHT page), go down the vaccination table and list EVERY filled row, top to
 bottom. For each row give only:
-- date_as_written: the Datum/Date cell exactly as written ("?" for unreadable characters,
-  "" if the cell is empty but the row has a vaccine)
+- date_cell: EVERYTHING written in the Datum/Date cell, line by line, separated by " / ".
+  Include text that is struck through (a line drawn through it): a corrected cell can hold
+  an old, crossed-out date and a new date.
+- date_struck_through: true if any text in the Date cell has a line drawn through it.
+- date_as_written: the date in the Datum/Date cell exactly as written ("?" for unreadable
+  characters, "" if the cell is empty but the row has a vaccine). If a date is struck
+  through and a new date written next to it, give only the new date.
 - vaccine_first_word: the first word of the vaccine cell
 Do not skip any filled row. Do not list empty rows. A page without a vaccination table
 (the personal-data page) has rows: []."""
@@ -169,11 +183,28 @@ class Photo:
     height: int
 
 
+MAX_SIDE = 2048   # phone photos (~4000 px) are scaled down to this: 5-10x faster, same detail as the pack photos
+
+
 def _photo(name: str, data: bytes) -> Photo:
-    im = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    """Decode once and hand the model exactly what a person sees:
+    - EXIF rotation applied: phones store photos sideways plus a rotation tag, which the model
+      server ignores, so it would read the booklet on its side ("biTePer" for "DiTePer").
+    - Long side at most MAX_SIDE px.
+    Photos that need neither (pack scans, PDF pages) are passed on byte for byte."""
+    buf = np.frombuffer(data, np.uint8)
+    im = cv2.imdecode(buf, cv2.IMREAD_COLOR)                    # applies the EXIF rotation
     if im is None:
-        raise ValueError(f"{name}: not an image")
-    return Photo(name, data, im.shape[1], im.shape[0])
+        raise ValueError(f"{name}: not an image (JPEG or PNG expected; HEIC is not supported)")
+    stored = cv2.imdecode(buf, cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
+    rotated = stored.shape != im.shape or not np.array_equal(stored, im)
+    k = MAX_SIDE / max(im.shape[:2])
+    if not rotated and k >= 1:
+        return Photo(name, data, im.shape[1], im.shape[0])
+    if k < 1:
+        im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    ok, out = cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 92])   # also drops all EXIF metadata
+    return Photo(name, out.tobytes(), im.shape[1], im.shape[0])
 
 
 def load_photos(items: list[str | bytes]) -> list[Photo]:
@@ -398,14 +429,23 @@ def clean_optional(v: str | None) -> str | None:
 def build_entry(row: dict, photo: int, page_no: int, row_no: int, section: Section, path: tuple,
                 tc: TokenConfidence, dob: date | None) -> Entry:
     row = dict(row)
-    for k in ("lot", "sticker_expiry", "dose_note"):
+    for k in ("lot", "sticker_expiry", "dose_note", "brand"):
         row[k] = clean_optional(row.get(k))
     if row["lot"]:
         row["lot"] = LOT_PREFIX.sub("", row["lot"]) or None
+    brand = row["brand"]
+    if brand:   # the lot sometimes comes along: "Prevenar 13 Lot: FK61786"
+        brand = re.split(r"\b(?:lot|ch\.?-?b\.?|exp)\b", brand, maxsplit=1, flags=re.I)[0].strip(" :,;") or None
     flags: set[Flag] = set()
     conf: dict[str, FieldConfidence] = {}
     date_raw, vac_raw = row.get("date_as_written"), row.get("vaccine_as_written")
     expiry = row.get("sticker_expiry")
+    vac_only = vac_raw
+    # Brand and the "vaccination against" text are read separately; the lookup sees both
+    # ("Pneumococcal" + "Prevenar 13" -> PCV13). Names pointing to different vaccines lower
+    # the score in the lookup.
+    if brand and normalise(brand) not in normalise(vac_raw or ""):
+        vac_raw = f"{vac_raw} {brand}".strip() if vac_raw else brand
 
     m = match(vac_raw, section.value)
     ticks = [t.strip() for t in row.get("ticked_columns") or [] if t and t.strip()]
@@ -431,8 +471,14 @@ def build_entry(row: dict, photo: int, page_no: int, row_no: int, section: Secti
     alias_bits = (m.matched or "").lower()
     keep = (lambda tok: (x := re.sub(r"[^0-9a-zà-ÿ]", "", tok.lower())) != "" and x in alias_bits) \
         if m.matched else None
-    conf["vaccine"] = finish(tc.field(path + ("vaccine_as_written",), keep), m.score,
-                             [f"lookup: {m.method}"] + m.notes, m.method in {"fuzzy", "none", "columns"})
+    # Token probabilities of the field the matched name came from (brand or vaccine cell).
+    alias = normalise(m.matched or "")
+    in_brand = bool(brand and alias and alias in normalise(brand))
+    in_vac = bool(alias and alias in normalise(vac_only or ""))
+    fields = [f for f, use in (("vaccine_as_written", in_vac or not in_brand), ("brand", in_brand)) if use]
+    fcs = [tc.field(path + (f,), keep) for f in fields]
+    fc = min(fcs, key=lambda c: c.p_model if c.p_model is not None else 1.0)
+    conf["vaccine"] = finish(fc, m.score, [f"lookup: {m.method}"] + m.notes, m.method in {"fuzzy", "none", "columns"})
     if m.method == "none":
         flags.add(Flag.unknown_product)
     if any(n.startswith("section_mismatch") for n in m.notes):
@@ -460,7 +506,8 @@ def build_entry(row: dict, photo: int, page_no: int, row_no: int, section: Secti
 
     src = row.get("source") or "handwritten"
     return Entry(photo=photo, page=page_no, row=row_no, section=section, date_raw=date_raw, date_iso=dt,
-                 date_precision=prec, date_other_readings=others, source=Source(src), vaccine_raw=vac_raw, product=m.product,
+                 date_precision=prec, date_other_readings=others, source=Source(src), vaccine_raw=vac_raw,
+                 brand_raw=brand, product=m.product,
                  vaccine_code=m.code, lot=row.get("lot"), expiry_raw=expiry,
                  dose_note=row.get("dose_note"), stamp=row.get("stamp"),
                  flags=sorted(flags, key=lambda f: f.value), confidence=conf)
@@ -549,12 +596,21 @@ def mark_facing_copies(left: list[dict], right: list[dict]) -> list[str | None]:
     vaccine is not given twice on one day. Mark it, keep its crossed columns on the left row.
     -> dates of the copies (so the date check does not report them as skipped)."""
     used, copies = set(), []
+
+    def same_text(r_vac: str, x: dict) -> bool:
+        # The copy may be shorter: "Infanrix" on the right for "Infanrix hexa Ch.-B.: A21.." on the left.
+        texts = [_key(x.get("vaccine_as_written")), _key(x.get("brand"))]
+        return any(t and (t == r_vac or (len(r_vac) >= 4 and t.startswith(r_vac))) for t in texts)
+
     for r in right:
         d = _key(r.get("date_as_written"))
-        lot_r, vac_r = _key(r.get("lot"), True), _key(r.get("vaccine_as_written"))
+        lot_r = _key(r.get("lot"), True)
+        vac_r = _key(r.get("vaccine_as_written")) or _key(r.get("brand"))
+        # Same date and same lot; or the right row has no lot and repeats the left row's vaccine
+        # (a table running across both pages: the right half holds only dose and stamp).
         i = next((i for i, x in enumerate(left) if i not in used and d and _key(x.get("date_as_written")) == d
                   and ((lot_r and _key(x.get("lot"), True) == lot_r)
-                       or (not lot_r and not _key(x.get("lot"), True) and vac_r and _key(x.get("vaccine_as_written")) == vac_r))),
+                       or (not lot_r and vac_r and same_text(vac_r, x)))),
                  None)
         if i is None:
             continue
@@ -713,6 +769,62 @@ def compare_dates(e: Entry, raw2: str, dob: date | None):
         e.date_other_readings.append(f"{d2:%d.%m.%Y} (second reading)")
 
 
+# Dates inside one Date cell; a 2-digit year must not be the start of another date ("23.07. 24.07.2023").
+CELL_DATE = re.compile(r"\d{1,2}\s*[./]\s*\d{1,2}\s*[./]\s*\d{4}(?!\d)|"
+                       r"\d{1,2}\s*[./]\s*\d{1,2}\s*[./]\s*\d{2}(?!\d|\s*[./]\s*\d)|"
+                       r"\d{1,2}\.?\s*[^\W\d_]{3,10}\.?\s*\d{4}")
+
+
+def mark_corrected(r: dict, photo_entries: list[Entry], dob: date | None, page_rows: list[dict]) -> list[Entry]:
+    """The second reading saw a struck-through date in a Date cell ("06.05.2023" crossed out,
+    "08.05.2023" written below). The main reading often takes the crossed-out date with full
+    confidence. Every row of this photo dated with a date from that cell and with the same
+    vaccine word is flagged `corrected`; both dates are kept (date_raw = the whole cell,
+    crossed_out = the old date). A row holding the old date loses its date: the pharmacist
+    picks, nothing is guessed."""
+    cell = re.sub(r"\s+", " ", re.sub(r"\s*/\s+", " ", (r.get("date_cell") or "").strip()))
+    new_raw = (r.get("date_as_written") or "").strip()
+    new_day = dates.resolve(new_raw, dob)[0] if new_raw else None
+    found = [(m.group(), dates.resolve(m.group(), dob)[0]) for m in CELL_DATE.finditer(cell)]
+    cell_days = {d for _, d in found if d} | ({new_day} if new_day else set())
+    old = [raw for raw, d in found if d and d != new_day]
+    if new_day is None or new_day not in {d for _, d in found}:
+        old = []  # which date is the new one is not known: show the cell, strike nothing
+    elif not old:   # the old date has no full date of its own ("23.07." above "24.07. 2023")
+        rest = cell
+        for raw, d in found:
+            rest = rest.replace(raw, " ") if d == new_day else rest
+        rest = rest.strip(" /")
+        old = [rest] if re.search(r"\d", rest) else []
+    # The model sometimes writes two neighbouring cells as one "struck" cell ("12.4.99 / 17.5.99"
+    # for two FSME doses). Then the "old" date is another row's date on this page: no correction.
+    others = {dates.resolve(x.get("date_as_written") or "", dob)[0] for x in page_rows if x is not r}
+    if any(d in others for raw, d in found if d and d != new_day):
+        return []
+    crossed = " ".join(old) or None
+    hits = []
+    word = (r.get("vaccine_first_word") or "").strip().lower()[:6]
+    for e in photo_entries:
+        if e.source == Source.unknown or not word or word not in (e.vaccine_raw or "").lower():
+            continue
+        if not (e.date_iso in cell_days or (new_raw and same_row_date(e.date_raw, new_raw, dob))):
+            continue
+        if Flag.corrected not in e.flags:
+            e.flags = sorted(set(e.flags) | {Flag.corrected}, key=lambda f: f.value)
+        e.crossed_out = crossed
+        e.date_other_readings += [f"{x} (crossed out)" for x in old] + \
+            ([f"{new_raw} (new date)"] if new_day else [f"{raw} (in a corrected cell)" for raw, d in found if d])
+        if e.date_iso and e.date_iso != new_day:
+            e.date_iso, e.date_precision = None, DatePrecision.unreadable
+        e.date_raw = cell or e.date_raw
+        for k in ("date", "vaccine"):
+            e.confidence[k].needs_review = True
+            e.confidence[k].notes.append(f"date cell corrected ('{cell}', struck through: {crossed or '?'}): "
+                                         f"check which date counts")
+        hits.append(e)
+    return hits
+
+
 def date_pass(ph: Photo, photo: int, data: dict | None, photo_entries: list[Entry], absorb: list[str | None],
               dob: date | None, personal_left: bool, page_sections: dict[int, Section]) -> list[Entry]:
     """Second pass: the date column read on its own (read_dates, an enlarged copy of the photo).
@@ -722,12 +834,18 @@ def date_pass(ph: Photo, photo: int, data: dict | None, photo_entries: list[Entr
     without a placeholder."""
     if data is None:
         return []
-    unmatched, absorbers = list(photo_entries), list(absorb)
+    handled = {id(r): mark_corrected(r, photo_entries, dob, pg.get("rows", [])) for pg in data.get("pages", [])
+               for r in pg.get("rows", []) if r.get("date_struck_through")}
+    corrected = {id(e) for hits in handled.values() for e in hits}
+    # Rows of a corrected cell are settled: neither compared again nor reported as skipped.
+    unmatched, absorbers = [e for e in photo_entries if id(e) not in corrected], list(absorb)
     out, seen, n_disagree = [], set(), 0
     for pi, pg in enumerate(data.get("pages", [])):
         for ri, r in enumerate(pg.get("rows", [])):
             raw = (r.get("date_as_written") or "").strip()
             word = (r.get("vaccine_first_word") or "").strip()
+            if handled.get(id(r)):
+                continue
             if not raw and not word or (pi, raw, word) in seen:
                 continue
             seen.add((pi, raw, word))
@@ -751,6 +869,14 @@ def date_pass(ph: Photo, photo: int, data: dict | None, photo_entries: list[Entr
             ab = next((x for x in absorbers if raw and same_row_date(x, raw, dob)), None)
             if ab is not None:
                 absorbers.remove(ab)
+                continue
+            # Right half of a table running across both pages: same date as a left-page row of
+            # this photo and the same vaccine word (or none). The same vaccine twice on one day
+            # is not a skipped row.
+            if pi == 1 and raw and any(
+                    e.page == 2 * photo + 1 and same_row_date(e.date_raw, raw, dob)
+                    and (not word or word.lower() in (e.vaccine_raw or "").lower())
+                    for e in photo_entries):
                 continue
             if not DATE_LIKE.search(raw):
                 continue   # no date: a column header or note, not a skipped vaccination

@@ -26,11 +26,13 @@ DEFAULT = ROOT / "../../GSK Data/04_additional_booklets/synthetic_vaccination_bo
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--labels", default=str(DEFAULT))
+    ap.add_argument("--first", type=int, default=1)
+    ap.add_argument("--last", type=int, default=20)
     a = ap.parse_args()
     labels = Path(a.labels)
     st = defaultdict(lambda: defaultdict(int))
     lines, per_booklet = [], []
-    for i in range(1, 21):
+    for i in range(a.first, a.last + 1):
         lab = json.loads((labels / f"booklet_{i:02d}.json").read_text(encoding="utf-8"))
         out_path = ROOT / f"data/outputs/S{i:02d}.json"
         if not out_path.exists():
