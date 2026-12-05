@@ -76,7 +76,7 @@ Rules:
 SEARCH: <search terms>
 on one line, with German search terms (the documents are in German). You get the passages found.
 You have {MAX_ROUNDS} turns in all, searches included.
-7. If the documents do not answer the question (after searching, or clearly off their topic, e.g. how a vaccine works), answer from reliable general medical knowledge: reply with
+7. If the documents do not answer the question (after searching, or clearly off their topic, e.g. how a vaccine works), answer from reliable general medical knowledge. Never do this for what a passage you got says: answer that from the passage, with its citation (rules 1-2). Reply with
 GENERAL: <answer>
 in German, at most 3 sentences, without citations. Never invent figures, doses, dates or Swiss rules you are not sure of; rule 5 still applies. Name vaccines, never products or brands.
 8. Only if you do not know the answer reliably, reply exactly NO_ANSWER and nothing else."""

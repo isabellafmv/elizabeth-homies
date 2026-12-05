@@ -486,3 +486,26 @@ def test_only_question_and_earlier_question_lines_may_leave():
     assert llm.question_line(ok) == ok
     with pytest.raises(llm.LLMUnavailable):
         llm.question_line("Question: x\nContext: age 67, NE")   # any other line: refused
+
+
+# --- an uncited answer about what the passages say gets their source, else no answer ---
+
+def test_uncited_answer_the_passages_support_is_shown_with_its_source(openrouter):
+    # GOOD without its citations, labelled GENERAL: the passages support it, so it is sourced.
+    openrouter(reply="GENERAL: " + service.CITE.sub("", GOOD).replace(" .", "."))
+    res, _ = ask()
+    assert res.summary_source == "documents" and res.summary and res.citations
+    assert all(service.CITE.search(x) for x in service.sentences(res.summary))
+
+
+def test_unsourced_answer_about_a_vaccine_is_not_shown(openrouter):
+    openrouter(reply="GENERAL: Bei der RSV-Impfung treten oft leichte Kopfschmerzen auf.")
+    res, _ = ask()    # QUESTION is about RSV: no general knowledge about one of the eight vaccines
+    assert res.summary is None and res.citations     # "I don't know" + the passages found
+
+
+def test_off_topic_sources_are_removed_from_a_sentence():
+    covid = Citation(doc_id="D01", page=30, quote="Covid-19: Minimalabstand von 6 Monaten zur letzten Impfung.")
+    pcv = Citation(doc_id="D01", page=12, quote="Pneumokokken: Minimalabstand 6 Monate zwischen Dosis 2 und 3.")
+    text = "Der Minimalabstand beträgt 6 Monate [P1][P2]."
+    assert service.on_topic(text, [covid, pcv], vaccines_in("Covid Abstand?")) == "Der Minimalabstand beträgt 6 Monate [P1]."
