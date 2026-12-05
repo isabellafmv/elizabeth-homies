@@ -20,7 +20,7 @@ import { LANGS, hasTemplate, t, type Lang } from './i18n'
 import { CANTONS, VACCINES } from './lib/constants'
 import { TODAY } from './lib/light'
 import { birthDateFor, fillFromPerson, validAge } from './lib/person'
-import { freshSession, type BookletRow, type Decision, type Screen, type Session } from './types'
+import { freshSession, type BookletRow, type Decision, type Screen, type Session, EARLY_QUESTIONS } from './types'
 
 const restartTimer = () => ({ timerStart: performance.now(), timerStop: null })
 
@@ -121,7 +121,11 @@ export default function App() {
     return { profile: { canton, language: lang }, facts, vaccines: s.entry.vaccines.length ? s.entry.vaccines : null, today: TODAY }
   }, [canton, lang, s.facts, s.entry, s.rows, s.person])
 
+  // While the booklet is read (20-60 s a photo), the engine is already asked: its safety
+  // questions can be answered in the meantime.
+  const [reading, setReading] = useState(false)
   const active = screen === 'questions' || screen === 'results' || screen === 'patient' || screen === 'sheet'
+    || (screen === 'booklet' && reading)
   // The language never changes the answer, so it isn't part of the key.
   const reqKey = active && request ? JSON.stringify({ ...request, profile: { canton } }) : null
 
@@ -138,7 +142,7 @@ export default function App() {
         const next = data.next_questions[0]
         if (next) {
           if (s.autoNo) answer(next, 'no')
-          else if (screenRef.current !== 'questions') setScreen('questions')
+          else if (screenRef.current !== 'questions' && screenRef.current !== 'booklet') setScreen('questions')
         } else if (screenRef.current === 'questions') {
           setScreen(s.autoSheet ? 'sheet' : 'results')
           setS((prev) => ({ ...prev, timerStop: prev.timerStop ?? performance.now() }))
@@ -184,7 +188,9 @@ export default function App() {
   }
 
   const upload = async (files: File[]) => {
-    const { person, entries } = await readBooklet(files)
+    setReading(true)
+    const read = await readBooklet(files).finally(() => setReading(false))
+    const { person, entries } = read
     setS((prev) => ({
       ...prev,
       rows: [...prev.rows, ...rowsFrom(entries)],
@@ -227,7 +233,9 @@ export default function App() {
     body = <EntryScreen T={T} entry={s.entry} onChange={(entry) => patch({ entry })} onSubmit={submitEntry} />
   } else if (screen === 'booklet') {
     body = <BookletScreen T={T} rows={s.rows} entry={s.entry} person={s.person} uploadEnabled={!USE_MOCK && !s.demo}
-      onEntry={(entry) => patch({ entry })} onUpload={upload} onDecide={decide} onDone={bookletDone} />
+      onEntry={(entry) => patch({ entry })} onUpload={upload} onDecide={decide} onDone={bookletDone}
+      early={EARLY_QUESTIONS.filter((f) => s.answered.includes(f) || (reading && fresh?.next_questions.includes(f)))}
+      facts={s.facts as Record<string, string>} onAnswer={answer} />
   } else if (screen === 'questions') {
     body = <QuestionScreen T={T} fact={fresh?.next_questions[0] ?? null} number={s.answered.length + 1} onAnswer={answer} />
   } else if (screen === 'patient' && patientAnswer) {

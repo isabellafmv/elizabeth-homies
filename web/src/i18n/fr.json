@@ -437,5 +437,7 @@
   "assistant_clear_chat": "Effacer la conversation",
   "assistant_score": "Concordance avec les sources : {score} %",
   "assistant_score_general": "Concordance avec les passages trouvés : {score} %. Non étayé, à vérifier.",
-  "assistant_score_sentence": "Cette phrase : {score} % de ses termes et chiffres figurent dans les sources"
+  "assistant_score_sentence": "Cette phrase : {score} % de ses termes et chiffres figurent dans les sources",
+  "booklet_meanwhile": "Pendant la lecture du carnet : les questions de sécurité.",
+  "booklet_meanwhile_done": "Questions de sécurité (répondues, modifiables ici)."
 }

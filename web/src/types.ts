@@ -29,6 +29,10 @@ export interface Session {
   autoSheet: boolean // rehearsal shortcut (?sheet=1): open the patient sheet once the result is there
 }
 
+// Asked for every answer (ask: always in engine/rules/_hard_stops.yaml), so the booklet
+// cannot make them unnecessary: they may be answered while the booklet is being read.
+// The engine still decides whether each is asked (next_questions).
+export const EARLY_QUESTIONS = ['pregnant', 'immunodeficiency']
 export const HARD_STOPS = ['pregnant', 'immunodeficiency', 'has_record', 'previous_severe_reaction', 'acute_illness_today']
 
 export const freshSession = (): Session => ({
