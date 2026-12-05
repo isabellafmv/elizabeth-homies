@@ -439,5 +439,6 @@
   "assistant_score_general": "Agreement with the passages found: {score} %. Not backed, please check.",
   "assistant_score_sentence": "This sentence: {score} % of its terms and numbers are in the sources",
   "booklet_meanwhile": "While the booklet is being read: the safety questions.",
-  "booklet_meanwhile_done": "Safety questions (answered, can be changed here)."
+  "booklet_meanwhile_done": "Safety questions (answered, can be changed here).",
+  "home_label": "To the start page (new consultation)"
 }

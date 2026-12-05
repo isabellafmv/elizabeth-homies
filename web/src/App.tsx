@@ -162,14 +162,6 @@ export default function App() {
     setAssistantOpen(false); setSessionNo((n) => n + 1)
   }
 
-  const startDemo = (c: DemoCase) => {
-    const start = demoStart(c, false)
-    setCanton(c.canton) // the demo was prepared for this pharmacy's canton
-    setLang(c.lang)
-    setS(start.session)
-    setScreen(start.screen)
-  }
-
   const startManual = () => {
     setS({ ...freshSession(), manual: true, ...restartTimer() })
     setScreen('entry')
@@ -228,7 +220,7 @@ export default function App() {
   if (screen === 'setup') {
     body = <SetupScreen T={T} canton={canton} branch={branch} onBranch={setBranch} onCanton={(c) => { setCanton(c); setScreen('start') }} />
   } else if (screen === 'start') {
-    body = <StartScreen T={T} onManual={startManual} onDemo={startDemo} />
+    body = <StartScreen T={T} onManual={startManual} />
   } else if (screen === 'entry') {
     body = <EntryScreen T={T} entry={s.entry} onChange={(entry) => patch({ entry })} onSubmit={submitEntry} />
   } else if (screen === 'booklet') {
@@ -262,7 +254,7 @@ export default function App() {
         <div className="ribbon page" aria-hidden="true"><span /><span /><span /></div>
       )}
       <Header T={T} lang={lang} canton={canton} timerStart={s.timerStart} timerStop={s.timerStop}
-        onLang={setLang} onCanton={() => setScreen('setup')} onClear={clear} />
+        onLang={setLang} onCanton={() => setScreen('setup')} onClear={clear} onHome={clear} />
       {USE_MOCK && <p className="mock">{T('mock_badge')}</p>}
       {error && <p className="error" role="alert">{T('ui_api_error')} ({error})</p>}
       {canton && (assistantOpen

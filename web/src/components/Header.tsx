@@ -12,13 +12,14 @@ interface Props {
   onLang: (l: Lang) => void
   onCanton: () => void
   onClear: () => void
+  onHome: () => void // back to the start page (ends the consultation, like clearing)
 }
 
-export function Header({ T, lang, canton, timerStart, timerStop, onLang, onCanton, onClear }: Props) {
+export function Header({ T, lang, canton, timerStart, timerStop, onLang, onCanton, onClear, onHome }: Props) {
   return (
     <header className="top">
       <div className="brand">
-        <h1 className="wordmark">Vaccine<br />Navigator</h1>
+        <h1 className="wordmark"><button type="button" className="home" onClick={onHome} title={T('home_label')}>Vaccine<br />Navigator</button></h1>
         <p className="sub">{T('app_subtitle')}</p>
       </div>
       <div className="controls">
