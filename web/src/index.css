@@ -525,6 +525,9 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
 .patient .sheet-qr { margin-top: 12px; }
 .sheet-empty { color: var(--muted); padding: 16px 0; }
 .sheet-foot { font-size: 0.85rem; color: var(--muted); margin-top: 14px; }
+.sheet-lang-label { font-size: 0.85rem; color: var(--muted); margin-right: 4px; }
+/* One copy per chosen language: separated on screen, each on its own page in print / PDF. */
+.sheet-copy + .sheet-copy { border-top: 2px dashed var(--line); margin-top: 26px; padding-top: 22px; }
 @media (max-width: 600px) {
   .sheet { padding: 20px; }
   .sheet-item { flex-direction: column; }
@@ -548,6 +551,7 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
   .sheet-source, .sheet-foot, .sheet-qr figcaption { color: #000; }
   .sheet-foot { break-inside: avoid; page-break-inside: avoid; }
   .sheet-qr svg { width: 5cm; height: 5cm; }
+  .sheet-copy + .sheet-copy { border-top: 0; margin-top: 0; padding-top: 0; break-before: page; page-break-before: always; }
 }
 
 /* ---- After merging main: main's styles use a few token names of the old theme ---- */

@@ -27,8 +27,44 @@ function sourceName(T: T, c: Citation): string {
 }
 
 export function PatientSheet({ lang, res, session, canton, branch, onBack }: Props) {
-  // The sheet's own language: the patient may read another language than the pharmacist.
-  const [sheetLang, setSheetLang] = useState<Lang>(lang)
+  // The sheet's own languages, independent of the app's: the patient may read another language
+  // than the pharmacist, or take it home in two. Each chosen language is one copy, on its own
+  // page when printed / saved as PDF, in the order of LANGS.
+  // Rehearsal shortcut, like the others in App.tsx: &sheetlangs=de,fr preselects the languages.
+  const [sheetLangs, setSheetLangs] = useState<Lang[]>(() => {
+    const asked = (new URLSearchParams(location.search).get('sheetlangs') ?? '').split(',')
+    const valid = LANGS.filter((l) => asked.includes(l))
+    return valid.length ? valid : [lang]
+  })
+  const T: T = (k, p) => t(lang, k, p)
+  const toggle = (l: Lang) =>
+    setSheetLangs((cur) => (cur.includes(l) ? (cur.length > 1 ? cur.filter((x) => x !== l) : cur) : [...cur, l]))
+  const chosen = LANGS.filter((l) => sheetLangs.includes(l))
+
+  return (
+    <section className="sheet">
+      <div className="sheet-controls no-print">
+        <button type="button" className="link" onClick={onBack}>← {T('patient_back')}</button>
+        <div className="lang" role="group" aria-label={T('sheet_language')}>
+          <span className="sheet-lang-label">{T('sheet_language')}</span>
+          {LANGS.map((l) => (
+            <button key={l} type="button" className={sheetLangs.includes(l) ? 'active' : ''} aria-pressed={sheetLangs.includes(l)}
+              onClick={() => toggle(l)}>{l.toUpperCase()}</button>
+          ))}
+        </div>
+        <button type="button" className="primary" onClick={() => window.print()}>
+          {T(chosen.length > 1 ? 'sheet_print_n' : 'sheet_print', { n: chosen.length })}
+        </button>
+      </div>
+      {chosen.map((l) => (
+        <SheetCopy key={l} lang={l} res={res} session={session} canton={canton} branch={branch} />
+      ))}
+    </section>
+  )
+}
+
+/** One copy of the sheet, all in one language. */
+function SheetCopy({ lang: sheetLang, res, session, canton, branch }: Omit<Props, 'onBack'>) {
   const T: T = (k, p) => t(sheetLang, k, p)
 
   const requested = new Set(session.entry.vaccines)
@@ -44,18 +80,7 @@ export function PatientSheet({ lang, res, session, canton, branch, onBack }: Pro
     .sort((x, y) => LIGHT_ORDER[x.light] - LIGHT_ORDER[y.light])
 
   return (
-    <section className="sheet" lang={sheetLang}>
-      <div className="sheet-controls no-print">
-        <button type="button" className="link" onClick={onBack}>← {T('patient_back')}</button>
-        <div className="lang" role="group" aria-label={T('sheet_language')}>
-          {LANGS.map((l) => (
-            <button key={l} type="button" className={l === sheetLang ? 'active' : ''} aria-pressed={l === sheetLang}
-              onClick={() => setSheetLang(l)}>{l.toUpperCase()}</button>
-          ))}
-        </div>
-        <button type="button" className="primary" onClick={() => window.print()}>{T('sheet_print')}</button>
-      </div>
-
+    <article className="sheet-copy" lang={sheetLang}>
       <header className="sheet-head">
         <h2>{T('sheet_title')}</h2>
         <p>{branch.trim() ? T('sheet_pharmacy', { branch: branch.trim(), canton }) : T('sheet_pharmacy_canton', { canton })}</p>
@@ -97,6 +122,6 @@ export function PatientSheet({ lang, res, session, canton, branch, onBack }: Pro
         <p>{T('patient_disclaimer')}</p>
         <p>{T('sheet_privacy')}</p>
       </footer>
-    </section>
+    </article>
   )
 }

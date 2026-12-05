@@ -241,6 +241,37 @@ def translate(german: str, lang: str, transport: Transport | None = None) -> str
         return None
 
 
+TO_GERMAN_PROMPT = """Translate the pharmacist's question into German, the language of the official documents.
+Keep vaccine and disease names, numbers and placeholders such as [NAME] or [DATE] exactly as they are.
+Add nothing, answer nothing. Reply with the German question only, on one line."""
+MAX_QUESTION_CHARS = 400
+
+
+def to_german(question: str, transport: Transport | None = None) -> str | None:
+    """A French, English or Italian question in German, so it takes the same path as a German
+    one (search, answer, checks) and gets the same answer. Sends only that question, already
+    scrubbed and shown as sent: nothing new about the patient. None on any failure or on a
+    reply that is not one plain line; the caller then goes on with the original question."""
+    if configured() != "openrouter":
+        return None
+    try:
+        cfg = settings()
+        key = os.environ.get("OPENROUTER_API_KEY") or ""
+        if not key:
+            return None
+        headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+        messages = [{"role": "system", "content": TO_GERMAN_PROMPT},
+                    {"role": "user", "content": question}]
+        text = _call(transport or UrllibTransport(), cfg, headers,
+                     body(messages, cfg["model"], cfg["provider"]), TRANSLATE_TIMEOUT_S)[0]
+    except LLMUnavailable:
+        return None
+    text = " ".join((text or "").split()).strip().strip('"')
+    if not text or len(text) > MAX_QUESTION_CHARS or text.startswith((QUESTION, EARLIER, "SEARCH:", GENERAL, NO_ANSWER)):
+        return None
+    return text
+
+
 _POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="llm")
 
 

@@ -42,12 +42,13 @@ def main() -> int:
             print(f"SKIP  {c['q']}  (route {prep.route}, token {'yes' if prep.token else 'no'})")
             continue
         # The same steps as service.ask, kept apart so the report can say WHY there is no answer.
-        question = prep.outgoing_text.split("\n", 1)[0].removeprefix(service.QUESTION)
+        asked = prep.outgoing_text.split("\n", 1)[0].removeprefix(service.QUESTION)
+        question = service._in_german(asked)   # FR / EN / IT take the German path, as in service.ask
         cites = service._passages(service._query(question), service.FIRST_K)
         if service.EMERGENCY.search(service.fold(question)):
             print(f"{'ok  ' if not c['answerable'] else 'miss'}  [-      ] {c['q']}\n      -> (no answer: emergency note, passages only)")
             continue
-        res = llm.research(prep.outgoing_text, cites, lambda t: service._passages(service._query(t), 3))
+        res = llm.research(service.QUESTION + question, cites, lambda t: service._passages(service._query(t), 3))
         kind = "-"
         if res.failed:
             unavailable += 1
@@ -70,7 +71,7 @@ def main() -> int:
                 summary = service.on_topic(summary, res.passages, vaccines_in(question), question)
             summary = service.without_brands(summary)
             kind = "doc" if summary else "-"
-        if summary and (lang := service.question_language(question)) != "de":
+        if summary and (lang := service.question_language(asked)) != "de":
             translated = llm.translate(summary, lang)
             if kind == "general" and translated:
                 translated = service.CITE.sub("", translated)
