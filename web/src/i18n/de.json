@@ -621,5 +621,22 @@
   "guide_p_result": "Geschafft! Oben steht, ob Sie sich beraten lassen sollten.",
   "guide_p_failed": "Das hat leider nicht geklappt. Versuchen wir es nochmals?",
   "ps_state_check": "Eintrag an der Theke prüfen",
-  "ps_state_doctor": "Mit Ärztin/Arzt besprechen"
+  "ps_state_doctor": "Mit Ärztin/Arzt besprechen",
+  "reader_view": "Ansicht",
+  "reader_view_booklet": "Wie im Büchlein",
+  "reader_view_table": "Als Tabelle",
+  "reader_booklet_hint": "Gleich aufgebaut wie das Impfbüchlein: pro Foto die linke und rechte Seite, Zeilen von oben gezählt. Mit dem Büchlein vergleichen.",
+  "reader_spread": "Foto {n} · Seiten {left}–{right}",
+  "reader_page_left": "Seite {page}, links",
+  "reader_page_right": "Seite {page}, rechts",
+  "reader_page_empty": "Auf dieser Seite keine der acht Impfungen gelesen.",
+  "reader_row": "Zeile {n}",
+  "reader_row_gap": "nicht übernommen (andere Impfung oder nicht gelesen)",
+  "reader_no_date": "kein Datum",
+  "reader_unplaced": "Ohne Position gelesen ({count})",
+  "booklet_section_dtp_polio": "Diphtherie · Tetanus · Pertussis · Polio",
+  "booklet_section_mmr": "Masern · Mumps · Röteln",
+  "booklet_section_tbe": "FSME (Zeckenenzephalitis)",
+  "booklet_section_influenza": "Grippe",
+  "booklet_section_other": "Andere Impfungen"
 }

@@ -88,6 +88,15 @@ def _raw_text(e: dict) -> str:
     return f"{date_raw} | {vac}"
 
 
+# Printed page headings the reader reports (Dominik/booklet_reader/schema.py: Section).
+SECTIONS = ("dtp_polio", "mmr", "tbe", "influenza", "other")
+
+
+def _int(v: object) -> int | None:
+    """A position number as the reader gave it; anything else (missing, text) is unknown."""
+    return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else None
+
+
 def entry(e: dict) -> HistoryEntry | None:
     """One reader row -> HistoryEntry; None for a vaccine outside the eight."""
     try:
@@ -111,6 +120,10 @@ def entry(e: dict) -> HistoryEntry | None:
         raw_text=_raw_text(e),
         vaccine_code=e.get("vaccine_code"),
         flags=flags,
+        photo=_int(e.get("photo")),
+        page=_int(e.get("page")),
+        row=_int(e.get("row")),
+        section=e.get("section") if e.get("section") in SECTIONS else None,
     )
 
 

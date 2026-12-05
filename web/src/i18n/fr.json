@@ -621,5 +621,22 @@
   "guide_p_result": "C'est fait ! En haut, vous voyez s'il faut demander conseil.",
   "guide_p_failed": "Cela n'a pas marché. On réessaie ?",
   "ps_state_check": "Inscription à vérifier au comptoir",
-  "ps_state_doctor": "À voir avec le médecin"
+  "ps_state_doctor": "À voir avec le médecin",
+  "reader_view": "Affichage",
+  "reader_view_booklet": "Comme dans le carnet",
+  "reader_view_table": "En tableau",
+  "reader_booklet_hint": "Structuré comme le carnet de vaccination : pour chaque photo la page de gauche et de droite, lignes comptées depuis le haut. À comparer avec le carnet.",
+  "reader_spread": "Photo {n} · pages {left}–{right}",
+  "reader_page_left": "Page {page}, gauche",
+  "reader_page_right": "Page {page}, droite",
+  "reader_page_empty": "Aucun des huit vaccins lu sur cette page.",
+  "reader_row": "Ligne {n}",
+  "reader_row_gap": "non repris (autre vaccin ou non lu)",
+  "reader_no_date": "pas de date",
+  "reader_unplaced": "Lu sans position ({count})",
+  "booklet_section_dtp_polio": "Diphtérie · Tétanos · Coqueluche · Polio",
+  "booklet_section_mmr": "Rougeole · Oreillons · Rubéole",
+  "booklet_section_tbe": "Encéphalite à tiques (FSME)",
+  "booklet_section_influenza": "Grippe",
+  "booklet_section_other": "Autres vaccinations"
 }

@@ -7,11 +7,16 @@ import type { BookletPerson } from '../api/contracts'
 import { formatDate } from '../i18n'
 import { MIN_READ_CONFIDENCE } from '../lib/constants'
 import type { BookletRow, T } from '../types'
+import { hasPositions } from '../lib/bookletLayout'
+import { BookletView } from './BookletView'
 
 const pct = (c: number | undefined) => Math.round((c ?? 1) * 100)
 
 export function ReaderOutput({ T, rows, person }: { T: T; rows: BookletRow[]; person: BookletPerson | null }) {
   const [open, setOpen] = useState(false)
+  const positioned = hasPositions(rows.map((r) => r.original ?? r.entry))
+  const [view, setView] = useState<'booklet' | 'table'>('booklet')
+  const asBooklet = positioned && view === 'booklet'
   if (!rows.length && !person) return null
   return (
     <div className="reader-output">
@@ -37,7 +42,19 @@ export function ReaderOutput({ T, rows, person }: { T: T; rows: BookletRow[]; pe
               </tr></tbody>
             </table>
           ) : <p className="hint">{T('reader_output_no_person')}</p>}
-          <h4>{T('reader_output_rows', { count: rows.length })}</h4>
+          <div className="reader-rows-head">
+            <h4>{T('reader_output_rows', { count: rows.length })}</h4>
+            {positioned && (
+              <div className="segmented" role="group" aria-label={T('reader_view')}>
+                {(['booklet', 'table'] as const).map((v) => (
+                  <button key={v} type="button" className={v === view ? 'active' : ''} aria-pressed={v === view}
+                    onClick={() => setView(v)}>{T(`reader_view_${v}`)}</button>
+                ))}
+              </div>
+            )}
+          </div>
+          {asBooklet && <p className="hint">{T('reader_booklet_hint')}</p>}
+          {asBooklet ? <BookletView T={T} rows={rows} /> : (
           <div className="reader-scroll">
             <table className="reader-table">
               <thead><tr>
@@ -65,6 +82,7 @@ export function ReaderOutput({ T, rows, person }: { T: T; rows: BookletRow[]; pe
               </tbody>
             </table>
           </div>
+          )}
         </div>
       )}
     </div>

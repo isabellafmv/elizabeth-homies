@@ -316,6 +316,14 @@ export interface components {
              * @default []
              */
             flags?: string[];
+            /** Photo */
+            photo?: number | null;
+            /** Page */
+            page?: number | null;
+            /** Row */
+            row?: number | null;
+            /** Section */
+            section?: ("dtp_polio" | "mmr" | "tbe" | "influenza" | "other") | null;
         };
         /**
          * KnownValues

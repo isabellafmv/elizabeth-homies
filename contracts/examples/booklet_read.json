@@ -22,7 +22,11 @@
         "year_only",
         "review_date",
         "review_vaccine"
-      ]
+      ],
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "dtp_polio"
     },
     {
       "vaccine": "dtp",
@@ -34,7 +38,11 @@
       "confirmed": false,
       "raw_text": "14.5.84 | Td",
       "vaccine_code": "dT",
-      "flags": []
+      "flags": [],
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "dtp_polio"
     },
     {
       "vaccine": "covid19",
@@ -49,7 +57,11 @@
       "flags": [
         "wrong_page",
         "review_vaccine"
-      ]
+      ],
+      "photo": 1,
+      "page": 3,
+      "row": 1,
+      "section": "other"
     },
     {
       "vaccine": "herpes_zoster",
@@ -61,7 +73,11 @@
       "confirmed": false,
       "raw_text": "15.10.2026 | Shingrix® Zona (Herpès zoster) Lot: AZOSE21BB",
       "vaccine_code": "HZ-recombinant",
-      "flags": []
+      "flags": [],
+      "photo": 1,
+      "page": 3,
+      "row": 2,
+      "section": "other"
     }
   ]
 }
