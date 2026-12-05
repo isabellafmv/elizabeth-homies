@@ -88,13 +88,13 @@ Built: `src/components/PatientSheet.tsx`. Everything is made in the browser; not
 - **Language:** starts in the UI language; the sheet has its own DE/FR/EN/IT switch (the pharmacist's screen stays as it is).
 - **Print / PDF:** "Print / save as PDF" calls `window.print()`; `@media print` in `src/index.css`: A4, black on white, no app chrome, a vaccine never split across two pages. No PDF library.
 - **QR per next dose:** holds the calendar event itself (VCALENDAR/VEVENT, date-only, title like "Shingles vaccine, dose 2", "Bring your vaccination booklet", reminder at 09:00 the day before), never a link. `uqr` (MIT, no dependencies, ~3.7 kB gzipped) draws it as SVG. The QR copy always has DTEND (without it Android shows the event lasting until 01.01.1970). Budget: 412 bytes = QR version 15, error correction M, printed at 5 cm (~0.59 mm a module); the description is dropped if a title would not fit (`tests/ics.test.ts` checks all 8 vaccines × 4 languages: 343–383 bytes, description kept). The dose number comes from the engine's `calc_last_dose` step; without it the title has no number. The .ics download stays.
-- **Phone scan (5 Dec 2026):** iPhone 14 Pro camera: scans, and the calendar entry is correct. Android: the first version (without DTEND) showed 15.12 until 01.01.1970; fixed by always sending DTEND, **not yet rescanned on Android**. The QR text also decodes byte-exact with an independent decoder (jsQR).
+- **Phone scan (5 Dec 2026):** iPhone 14 Pro camera: scans, and the calendar entry is correct. Android: the first version (without DTEND) showed 15.12 until 01.01.1970; fixed by always sending DTEND; rescanned on Android: correct. The QR text also decodes byte-exact with an independent decoder (jsQR).
 
 ## Still to do
 
 - [ ] Patient screen: side effects from the official product information (marked `TODO source`)
 - [x] QR code for the reminder (calendar event in the QR, patient sheet)
 - [x] Scan the QR with an iPhone camera (iPhone 14 Pro)
-- [ ] Rescan the QR on Android after the DTEND fix (one day, 15.12, with the reminder the day before)
+- [x] Scan the QR with an Android camera (after the DTEND fix)
 - [x] Switch `contracts.ts` to the generated types
 - [ ] Mock mode for Morand shows "rules not built" until `meningococcal.yaml` exists (then `make fixtures`)
