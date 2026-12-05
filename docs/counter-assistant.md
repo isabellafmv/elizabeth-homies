@@ -108,10 +108,24 @@ For the pharmacist's extra questions at the counter.
      `NO_ANSWER`, empty, a sentence without a citation, a citation id not sent, more than 3
      sentences, wording the router reads as a rule answer (permission, schedule, due, coverage,
      co-administration), or a sentence its cited passages don't support (`grounded()`): every
-     number, also as a word ("zwei" = 2), must occur in the cited passages, and a German
-     sentence must share at least 60 % of its content words with them. A sentence without a
-     citation or not supported is dropped and the checked sentences are kept (`ok_partial`); a
-     wrong citation id or rule wording anywhere drops the whole answer.
+     number, also as a word ("zwei" = 2), must occur in a sentence of the cited passages that
+     shares at least 2 of its content words ("FSME alle 5 Jahre" is not grounded by a "5"
+     elsewhere in the passage), and a German sentence must share at least 60 % of its content
+     words with them; a sentence with nothing checkable ("Ein Satz [P1].") or starting mid-sentence
+     is not grounded. A sentence without a citation, not supported or with rule wording is
+     dropped and the checked sentences are kept, at most 3 (`ok_partial`); a wrong citation id
+     anywhere drops the whole answer.
+   - **Acute reactions** (`service.EMERGENCY`: "Was tun bei Anaphylaxie / Ohnmacht?", emergency,
+     adrenaline): no model call, the passages plus the fixed note `assistant_emergency` (pharmacy
+     emergency plan, 144). Treatment is not in the documents, and a stitched summary
+     ("bei Anaphylaxie verschieben") is dangerous.
+   - **RSV vaccination vs. infants' antibodies** (`service.rsv_adults`): an RSV question that is not
+     about infants or antibodies does not stand on a passage only about the monoclonal antibodies
+     (ranked last, not counted as on topic), and a sentence about infants only is dropped (one that
+     is also about pregnancy stays).
+   - **No product names** (`service.without_brands`, CLAUDE.md rule 6): a documents answer loses the
+     product names it took from its passages ("Subunit-Impfstoff (Shingrix®)" -> "Subunit-Impfstoff");
+     a sentence that would be left broken is dropped. The quoted passages stay verbatim.
    - **Sources first** (`service.cite_from`): an uncited answer (`GENERAL:`) is checked sentence by
      sentence against the passages sent; a sentence a passage supports gets that citation, the rest
      is dropped, and the result is a documents answer. **A question about one of the eight vaccines
@@ -138,9 +152,9 @@ For the pharmacist's extra questions at the counter.
      (`llm.translate`) gets ONLY the checked German summary and translates it; the translation is
      shown only if it has the same sentences, citations and numbers and no rule wording
      (`service.translation_matches`), else the German is shown with `assistant_summary_in_german`.
-   - **Question catalogue** (`tests/assistant_eval.yaml`, a third unanswerable on purpose):
-     routing checked offline (`tests/test_assistant_eval.py`); with a key,
-     `python scripts/eval_assistant.py` fails if the model shows an answer to a question
+   - **Question catalogue** (`tests/assistant_eval.yaml`, ~120 questions, a third unanswerable on
+     purpose): routing checked offline (`tests/test_assistant_eval.py`); with a key,
+     `python scripts/eval_assistant.py [catalogue.yaml]` fails if the model shows an answer to a question
      the documents don't answer. A failed call (timeout, HTTP error, bad host, no key) shows "summary
      unavailable"; the passages are shown either way.
    - **Where it runs:** OpenRouter, ZDR enforced on every request. `openrouter.ai` (default) may

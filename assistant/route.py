@@ -15,6 +15,14 @@ from contracts.models import Vaccine
 
 # Explanation questions go to the documents even if they mention a rule topic.
 WHY = re.compile(r"^\s*(warum|wieso|weshalb|why|pourquoi|perche|wozu|was bedeutet|what does|qu'est-ce que)\b")
+# General questions about postponing, contraindications or daily life are knowledge, not this patient's
+# schedule: "Wann muss eine Impfung wegen akuter Krankheit verschoben werden?"
+KNOWLEDGE = re.compile(r"\b(verschieb\w*|verschoben|aufschieb\w*|aufgeschoben|postpon\w*|delay\w*|"
+                       r"report\w*|differ\w*|rinvi\w*|rimand\w*|kontraindikation\w*|"
+                       r"contre-indication\w*|contraindication\w*|controindicazion\w*|"
+                       # everyday questions around a vaccination: "Darf ich danach Alkohol trinken?"
+                       r"alkohol|alcool|alcol|alcohol|trinken|boire|bere|drink\w*|sport\w*|autofahren|"
+                       r"conduire|guidare|driving|duschen|douche|doccia|shower\w*)")
 
 # topic -> patterns on the folded question (accents removed, lower case)
 TOPICS: list[tuple[str, re.Pattern]] = [
@@ -27,7 +35,11 @@ TOPICS: list[tuple[str, re.Pattern]] = [
         r"(kann ich|konnen wir|kann man)\b.*\b(impfen|geben|verabreichen|spritzen)\b|"
         r"may i|can i (give|vaccinate)|you (can|may) (give|vaccinate)|can be vaccinated|am i allowed|allowed here|"
         r"erlaubt|zugelassen in der apotheke|hier impfen|puis-je|peut-on|pouvez|pouvons|peut etre vaccin|"
-        r"ai-je le droit|autorise|posso|potete|puo essere vaccinat|si puo|e consentito|consentit)\w*")),
+        r"ai-je le droit|autorise|posso|potete|puo essere vaccinat|si puo|e consentito|consentit)\w*|"
+        # "Braucht sie eine ärztliche Verordnung?" is about permission, not about being due.
+        r"\b(braucht|brauche|brauchen|benotigt|need\w*|faut-il|besoin d'une|serve|occorre)\b.*"
+        r"\b(verordnung|anordnung|rezept|prescription|medical order|doctor'?s order|ordonnance|"
+        r"prescrizione|ricetta)")),
     ("schedule", re.compile(
         r"\b(wann|when|quand|quando)\b.*\b(dosis|dose|impfung|impfen|booster|auffrisch\w*|rappel|richiamo|"
         r"next|nachste|prochaine|prossima|vaccin\w*)|"
@@ -80,7 +92,7 @@ def rule_topic(text: str) -> str | None:
 
 def route(question: str) -> Route:
     vs = vaccines_in(question)
-    if not WHY.search(fold(question)):
+    if not WHY.search(fold(question)) and not KNOWLEDGE.search(fold(question)):
         if len(vs) >= 2 and COMBINE.search(fold(question)):
             return Route("rules", "coadministration", vs)
         topic = rule_topic(question)

@@ -444,6 +444,7 @@
   "assistant_score": "Concordance avec les sources : {score} %",
   "assistant_score_general": "Concordance avec les passages trouvés : {score} %. Non étayé, à vérifier.",
   "assistant_score_sentence": "Cette phrase : {score} % de ses termes et chiffres figurent dans les sources",
+  "assistant_emergency": "Réaction aiguë après une vaccination : suivez le plan d'urgence de votre pharmacie, en cas d'urgence tél. 144. Le traitement ne figure pas dans les documents officiels, il n'y a donc pas de résumé par IA ici.",
   "booklet_meanwhile": "Pendant la lecture du carnet : les questions de sécurité.",
   "booklet_meanwhile_done": "Questions de sécurité (répondues, modifiables ici).",
   "home_label": "Vers l'accueil (nouvelle consultation)"

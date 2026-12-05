@@ -444,6 +444,7 @@
   "assistant_score": "Übereinstimmung mit den Quellen: {score} %",
   "assistant_score_general": "Übereinstimmung mit den gefundenen Stellen: {score} %. Nicht belegt, bitte prüfen.",
   "assistant_score_sentence": "Dieser Satz: {score} % seiner Fachwörter und Zahlen stehen in den Quellen",
+  "assistant_emergency": "Akute Reaktion nach einer Impfung: Folgen Sie dem Notfallplan Ihrer Apotheke, im Notfall Tel. 144. Die Behandlung steht nicht in den offiziellen Dokumenten, deshalb gibt es hier keine KI-Zusammenfassung.",
   "booklet_meanwhile": "Während der Ausweis gelesen wird: die Sicherheitsfragen.",
   "booklet_meanwhile_done": "Sicherheitsfragen (beantwortet, hier änderbar).",
   "home_label": "Zur Startseite (neue Beratung)"
