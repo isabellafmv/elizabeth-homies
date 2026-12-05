@@ -599,3 +599,8 @@ code, input[type="number"] {
 .assistant .chat .bubble.assistant-reply { border: 1px solid var(--grey-soft); margin-right: 5%; }
 .assistant .chat .chat-question { background: var(--amber-soft, #fff3d6); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
 .assistant .chat .chat-input { position: sticky; bottom: 0; background: inherit; padding-top: 6px; }
+.assistant-answer .summary .score { font-size: 0.9em; margin: 2px 0 6px; font-weight: 600; }
+.assistant-answer .summary .sscore { font-size: 0.75em; font-weight: 600; white-space: nowrap; }
+.assistant-answer .summary .high { color: var(--green, #1a7f37); }
+.assistant-answer .summary .mid { color: var(--amber, #b07800); }
+.assistant-answer .summary .low { color: var(--red, #c62828); }

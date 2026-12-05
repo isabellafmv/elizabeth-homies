@@ -21,6 +21,7 @@ import re
 from assistant import detect, llm, rewrite
 from assistant.detect import PLACEHOLDER, apply
 from assistant.models import (
+    SummaryPart,
     AskRequest, AskResponse, LayerOut, PrepareRequest, PrepareResponse, RedactionOut, SearchRequest,
     SearchResponse,
 )
@@ -226,14 +227,13 @@ def ask(req: AskRequest) -> AskResponse:
             raw = body  # labelled general but cites passages: a documents answer, checked as one
         elif (cited := cite_from(body, res.passages)) is not None:
             raw = cited  # what the passages support gets its source; the rest is dropped below
-        elif vaccines_in(topic_text):
-            # About one of the eight vaccines: only with a source. No source -> "I don't know"
-            # and the passages found, never unbacked text about a vaccine.
-            return out
         else:
-            return _general(body, question, res.model)
+            # Nothing the passages support: the model's general knowledge, labelled, with its
+            # (low) agreement with the passages found, which are shown for checking.
+            return _general(body, question, res.model, res.passages)
     text, note = validate_summary(raw, res.passages), None
     text = on_topic(text, res.passages, vaccines_in(topic_text))
+    german_text = text or ""
     if text and (lang := question_language(question)) != "de":
         # Checked in German (the documents' language), then translated; the translation must
         # match the checked German sentence by sentence, else the German is shown with a note.
@@ -248,7 +248,35 @@ def ask(req: AskRequest) -> AskResponse:
         out = _answer([res.passages[i - 1] for i in used])
         out.summary = CITE.sub(lambda m: f"[P{new_id[int(m.group(1))]}]", text)
         out.model, out.summary_note = res.model, note
+        german = CITE.sub(lambda m: f"[P{new_id[int(m.group(1))]}]", german_text)
+        _score(out, german, lambda sentence: [out.citations[int(i) - 1] for i in CITE.findall(sentence)])
     return out
+
+
+def support(sentence: str, passages: list[Citation]) -> int:
+    """0-100: the share of a sentence's content words and numbers found in the passages.
+    The same measure grounded() checks (it needs >= 60 % and every number)."""
+    body = CITE.sub(" ", sentence)
+    source = " ".join(c.quote for c in passages)
+    words = re.findall(r"[a-z]+", fold(body))
+    content = {w[:MIN_WORD] for w in words if len(w) >= MIN_WORD and w not in NUMBER_WORDS and w not in GERMAN}
+    nums = _numbers(body)
+    total = len(content) + len(nums)
+    if not passages:
+        return 0
+    if not total:
+        return 100
+    return round(100 * (len(content & _stems(source)) + len(nums & _numbers(source))) / total)
+
+
+def _score(out: AskResponse, german: str, sources) -> None:
+    """Scores per sentence, measured on the checked German text; shown on the summary's
+    sentences (a translation has the same sentences: translation_matches)."""
+    g, shown = sentences(german), sentences(out.summary or "")
+    if len(g) != len(shown):
+        shown = g
+    out.parts = [SummaryPart(text=t, score=support(x, sources(x))) for x, t in zip(g, shown)]
+    out.score = min((p.score for p in out.parts), default=None)
 
 
 def cite_from(text: str, passages: list[Citation]) -> str | None:
@@ -288,13 +316,15 @@ def on_topic(text: str | None, passages: list[Citation], vaccines: list) -> str 
     return " ".join(keep) or None
 
 
-def _general(text: str, question: str, model: str) -> AskResponse:
-    """The documents had no answer: the model's general knowledge, labelled, without sources.
-    Still checked: short, no citations, no rule wording (may/due/covered stay with the rules)."""
+def _general(text: str, question: str, model: str, passages: list[Citation] | None = None) -> AskResponse:
+    """The documents had no answer: the model's general knowledge, labelled, not sourced. Still
+    checked: short, no citations, no brands, no rule wording (may/due/covered stay with the
+    rules). Each sentence is scored against the best passage found; those passages are shown."""
     text, reason = check_general(text)
     if not text:
-        return AskResponse(answer=Text(template="assistant_no_passage"), citations=[])
-    note = None
+        return _answer(passages or [])
+    german, note = text, None
+    passages = passages or []
     if (lang := question_language(question)) != "de":
         translated = llm.translate(text, lang)
         if translated:  # the German has no citations: one in the translation is made up
@@ -303,8 +333,10 @@ def _general(text: str, question: str, model: str) -> AskResponse:
             text = " ".join(translated.split())
         else:
             note = Text(template="assistant_summary_in_german")
-    return AskResponse(answer=Text(template="assistant_answer_general"), citations=[],
-                       summary=text, model=model, summary_source="general", summary_note=note)
+    out = AskResponse(answer=Text(template="assistant_answer_general"), citations=passages,
+                      summary=text, model=model, summary_source="general", summary_note=note)
+    _score(out, german, lambda sentence: max(([c] for c in passages), key=lambda one: support(sentence, one), default=[]))
+    return out
 
 
 # Product names: a trademark sign, or a product the booklets commonly show.
@@ -317,7 +349,8 @@ BRAND = re.compile(r"[®™]|\b(shingrix|zostavax|boostrix|revaxis|encepur|fsme-
 def check_general(text: str) -> tuple[str | None, str]:
     """(answer or None, reason) for a GENERAL answer. Reasons: ok, empty, no_answer, too_long,
     cited, brand, rule_like."""
-    text = " ".join((text or "").split())
+    # Bracketed notes like "[allgemein bekanntes Wissen]" (not [Pn]): the label says that already.
+    text = re.sub(r"\s*\[(?!P\d+\])[^\]]*\]", "", " ".join((text or "").split()))
     if not text:
         return None, "empty"
     if llm.NO_ANSWER in text:

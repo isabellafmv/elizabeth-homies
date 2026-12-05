@@ -445,9 +445,10 @@ def test_general_answer_is_shown_labelled_without_sources(openrouter):
     openrouter(reply="GENERAL: Ein mRNA-Impfstoff enthält eine Bauanleitung für ein Virusprotein. "
                      "Die Körperzellen bilden dieses Protein, und das Immunsystem lernt es zu erkennen.")
     out, _ = ask("Wie funktioniert ein mRNA-Impfstoff im Körper?")
-    assert out.summary_source == "general" and out.citations == []
-    assert out.answer.template == "assistant_answer_general"
+    assert out.summary_source == "general" and out.answer.template == "assistant_answer_general"
     assert out.summary.startswith("Ein mRNA-Impfstoff")
+    # scored against the best passage found (shown for checking): low, as nothing backs it
+    assert len(out.parts) == 2 and out.score == min(p.score for p in out.parts) and out.score < 60
 
 
 def test_general_label_with_citations_is_checked_as_a_documents_answer(openrouter):
@@ -498,10 +499,25 @@ def test_uncited_answer_the_passages_support_is_shown_with_its_source(openrouter
     assert all(service.CITE.search(x) for x in service.sentences(res.summary))
 
 
-def test_unsourced_answer_about_a_vaccine_is_not_shown(openrouter):
+def test_unsourced_answer_about_a_vaccine_is_labelled_with_its_low_score(openrouter):
     openrouter(reply="GENERAL: Bei der RSV-Impfung treten oft leichte Kopfschmerzen auf.")
-    res, _ = ask()    # QUESTION is about RSV: no general knowledge about one of the eight vaccines
-    assert res.summary is None and res.citations     # "I don't know" + the passages found
+    res, _ = ask()
+    assert res.summary_source == "general" and res.score is not None and res.score < 60
+    assert res.citations       # the passages found, for checking
+
+
+def test_documents_answer_is_scored_per_sentence(openrouter):
+    openrouter(reply=GOOD)
+    res, _ = ask()
+    assert [p.text for p in res.parts] == service.sentences(res.summary)
+    assert all(p.score >= 60 for p in res.parts) and res.score == min(p.score for p in res.parts)
+
+
+def test_support_counts_words_and_numbers():
+    c = [Citation(doc_id="D01", page=30, quote="Minimalabstand von 6 Monaten zur letzten Impfung.")]
+    assert service.support("Minimalabstand von 6 Monaten zur letzten Impfung [P1].", c) == 100
+    assert service.support("Minimalabstand von 2 Monaten [P1].", c) < 100      # the number is not there
+    assert service.support("Irgendwas völlig anderes.", []) == 0
 
 
 def test_off_topic_sources_are_removed_from_a_sentence():
@@ -509,3 +525,8 @@ def test_off_topic_sources_are_removed_from_a_sentence():
     pcv = Citation(doc_id="D01", page=12, quote="Pneumokokken: Minimalabstand 6 Monate zwischen Dosis 2 und 3.")
     text = "Der Minimalabstand beträgt 6 Monate [P1][P2]."
     assert service.on_topic(text, [covid, pcv], vaccines_in("Covid Abstand?")) == "Der Minimalabstand beträgt 6 Monate [P1]."
+
+
+def test_bracketed_notes_are_removed_from_a_general_answer():
+    text, reason = service.check_general("Die Impfung regt das Immunsystem an [allgemein bekanntes Wissen].")
+    assert reason == "ok" and text == "Die Impfung regt das Immunsystem an."

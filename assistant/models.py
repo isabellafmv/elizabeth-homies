@@ -78,6 +78,13 @@ class AskRequest(BaseModel):
     token: str
 
 
+class SummaryPart(BaseModel):
+    text: str                    # one sentence of the summary, as shown (with its [Pn])
+    score: int                   # 0-100: share of its content words and numbers found in the
+                                 # sources (its cited passages; for a general answer, the best
+                                 # passage found). Computed, never the model's own estimate.
+
+
 class AskResponse(BaseModel):
     answer: Text                 # template id: passages found / I don't know
     citations: list[Citation]    # the answer IS these verbatim passages
@@ -87,4 +94,6 @@ class AskResponse(BaseModel):
     # "documents": every sentence cites a passage and was checked against it. "general": the
     # documents had no answer; the model's general knowledge, labelled as such, no sources.
     summary_source: Literal["documents", "general"] = "documents"
+    parts: list[SummaryPart] = []      # the summary sentence by sentence, each with its score
+    score: int | None = None           # the answer's agreement with the sources: its weakest sentence
     summary_note: Text | None = None   # e.g. 'assistant_summary_unavailable' when the model call failed
