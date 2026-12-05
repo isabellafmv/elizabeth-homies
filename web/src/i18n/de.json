@@ -349,7 +349,7 @@
   "sheet_qr_caption": "Mit der Handykamera scannen: Der Termin kommt in Ihren Kalender, mit Erinnerung am Vortag.",
   "sheet_privacy": "Im Browser der Apotheke erstellt. Nichts über Sie wurde gespeichert oder versendet.",
   "setup_branch": "Name der Apotheke (steht auf dem Patientenblatt, freiwillig)",
-  "setup_branch_hint": "Wird nicht gespeichert: nach dem Neuladen wieder eingeben, wie den Kanton.",
+  "setup_branch_hint": "Gilt bis zum Neuladen. Fest hinterlegt werden Kanton und Name bei der Installation.",
   "setup_done": "Weiter",
   "pt_where_doctor": "Diese Impfung erhalten Sie bei Ihrer Ärztin oder Ihrem Arzt, nicht in dieser Apotheke.",
   "event_title_dose": "{vaccine}, Dosis {dose}",
@@ -510,5 +510,7 @@
   "camera_none": "Keine Kamera gefunden. Bitte Fotos/PDF auswählen.",
   "camera_busy": "Die Kamera wird von einem anderen Programm benutzt. Dort schliessen und erneut versuchen.",
   "camera_insecure": "Die Kamera ist nur über https oder localhost verfügbar. Bitte Fotos/PDF auswählen.",
-  "camera_failed": "Die Kamera konnte nicht gestartet werden. Bitte Fotos/PDF auswählen."
+  "camera_failed": "Die Kamera konnte nicht gestartet werden. Bitte Fotos/PDF auswählen.",
+  "pharmacy_label": "Apotheke",
+  "pharmacy_add": "Name eingeben"
 }

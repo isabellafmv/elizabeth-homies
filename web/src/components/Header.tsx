@@ -6,13 +6,14 @@ interface Props {
   T: T
   lang: Lang
   canton: string | null
+  branch: string // the pharmacy's name, may be empty
   onLang: (l: Lang) => void
   onCanton: () => void
   onClear: () => void
   onHome: () => void // back to the start page (ends the consultation, like clearing)
 }
 
-export function Header({ T, lang, canton, onLang, onCanton, onClear, onHome }: Props) {
+export function Header({ T, lang, canton, branch, onLang, onCanton, onClear, onHome }: Props) {
   return (
     <header className="top">
       <div className="brand">
@@ -20,11 +21,14 @@ export function Header({ T, lang, canton, onLang, onCanton, onClear, onHome }: P
         <p className="sub">{T('app_subtitle')}</p>
       </div>
       <div className="controls">
-        {canton && (
+        {canton && (<>
           <button type="button" className="chip" onClick={onCanton} title={T('setup_title')}>
             {T('canton_label')} <b>{canton}</b>
           </button>
-        )}
+          <button type="button" className="chip pharmacy" onClick={onCanton} title={T('setup_title')}>
+            {T('pharmacy_label')} {branch.trim() ? <b>{branch.trim()}</b> : <b className="empty">{T('pharmacy_add')}</b>}
+          </button>
+        </>)}
         <span className="chip">{T('today_label')} <b>{formatDate(TODAY)}</b></span>
         <div className="lang" role="group">
           {LANGS.map((l) => (

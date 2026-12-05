@@ -349,7 +349,7 @@
   "sheet_qr_caption": "Scan with your phone camera: the date goes into your calendar, with a reminder the day before.",
   "sheet_privacy": "Made in the pharmacy's browser. Nothing about you was stored or sent.",
   "setup_branch": "Pharmacy name (printed on the patient sheet, optional)",
-  "setup_branch_hint": "Not saved: set it again after reloading the page, like the canton.",
+  "setup_branch_hint": "Lasts until the page is reloaded. The canton and name are set permanently when the app is installed.",
   "setup_done": "Continue",
   "pt_where_doctor": "This vaccination is given by your doctor, not at this pharmacy.",
   "event_title_dose": "{vaccine}, dose {dose}",
@@ -510,5 +510,7 @@
   "camera_none": "No camera found. Please choose photos/a PDF instead.",
   "camera_busy": "The camera is in use by another program. Close it there and try again.",
   "camera_insecure": "The camera works only over https or localhost. Please choose photos/a PDF instead.",
-  "camera_failed": "The camera could not start. Please choose photos/a PDF instead."
+  "camera_failed": "The camera could not start. Please choose photos/a PDF instead.",
+  "pharmacy_label": "Pharmacy",
+  "pharmacy_add": "Enter name"
 }

@@ -349,7 +349,7 @@
   "sheet_qr_caption": "Scannez avec l'appareil photo du téléphone : la date s'ajoute à votre agenda, avec un rappel la veille.",
   "sheet_privacy": "Créée dans le navigateur de la pharmacie. Rien vous concernant n'a été enregistré ni envoyé.",
   "setup_branch": "Nom de la pharmacie (imprimé sur la fiche patient, facultatif)",
-  "setup_branch_hint": "Pas enregistré : à saisir à nouveau après un rechargement, comme le canton.",
+  "setup_branch_hint": "Valable jusqu'au rechargement. Le canton et le nom sont définis de façon permanente lors de l'installation.",
   "setup_done": "Continuer",
   "pt_where_doctor": "Cette vaccination se fait chez votre médecin, pas dans cette pharmacie.",
   "event_title_dose": "{vaccine}, dose {dose}",
@@ -510,5 +510,7 @@
   "camera_none": "Aucune caméra trouvée. Choisissez des photos/un PDF.",
   "camera_busy": "La caméra est utilisée par un autre programme. Fermez-le et réessayez.",
   "camera_insecure": "La caméra n’est disponible que via https ou localhost. Choisissez des photos/un PDF.",
-  "camera_failed": "La caméra n’a pas pu démarrer. Choisissez des photos/un PDF."
+  "camera_failed": "La caméra n’a pas pu démarrer. Choisissez des photos/un PDF.",
+  "pharmacy_label": "Pharmacie",
+  "pharmacy_add": "Saisir le nom"
 }

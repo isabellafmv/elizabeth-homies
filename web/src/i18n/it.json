@@ -349,7 +349,7 @@
   "sheet_qr_caption": "Scansioni con la fotocamera del telefono: la data entra nel calendario, con un promemoria il giorno prima.",
   "sheet_privacy": "Creata nel browser della farmacia. Nessun suo dato è stato salvato o inviato.",
   "setup_branch": "Nome della farmacia (stampato sulla scheda paziente, facoltativo)",
-  "setup_branch_hint": "Non salvato: va reinserito dopo aver ricaricato la pagina, come il cantone.",
+  "setup_branch_hint": "Vale fino al ricaricamento. Cantone e nome sono impostati in modo permanente durante l'installazione.",
   "setup_done": "Continua",
   "pt_where_doctor": "Questa vaccinazione la riceve dal suo medico, non in questa farmacia.",
   "event_title_dose": "{vaccine}, dose {dose}",
@@ -510,5 +510,7 @@
   "camera_none": "Nessuna fotocamera trovata. Scegli foto/un PDF.",
   "camera_busy": "La fotocamera è usata da un altro programma. Chiudilo e riprova.",
   "camera_insecure": "La fotocamera funziona solo via https o localhost. Scegli foto/un PDF.",
-  "camera_failed": "Impossibile avviare la fotocamera. Scegli foto/un PDF."
+  "camera_failed": "Impossibile avviare la fotocamera. Scegli foto/un PDF.",
+  "pharmacy_label": "Farmacia",
+  "pharmacy_add": "Inserire il nome"
 }
