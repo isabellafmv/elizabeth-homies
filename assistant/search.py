@@ -61,7 +61,11 @@ SYNONYMS = {
     "immunocompromised": "immunschwäche immunsuppression", "immunodeficiency": "immunschwäche",
     "side": "nebenwirkungen", "effects": "nebenwirkungen", "dose": "dosis dosen", "doses": "dosen dosis",
     "age": "alter jahren", "older": "älter", "elderly": "älter",
-    "interval": "abstand intervall", "together": "gleichzeitig koadministration",
+    "interval": "abstand intervall minimalabstand mindestabstand", "together": "gleichzeitig koadministration",
+    "intervalle": "abstand intervall minimalabstand mindestabstand", "intervallo": "abstand intervall minimalabstand",
+    "abstand": "abstand minimalabstand mindestabstand intervall", "warten": "abstand minimalabstand mindestabstand",
+    "mindestabstand": "mindestabstand minimalabstand abstand", "minimalabstand": "minimalabstand mindestabstand abstand",
+    "wait": "abstand minimalabstand", "attendre": "abstand minimalabstand",
 }
 
 

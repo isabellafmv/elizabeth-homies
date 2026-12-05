@@ -33,6 +33,7 @@ questions:
   - {q: "Welche Personen gelten als Risikogruppe für die Grippeimpfung?", route: model, answerable: true}
   - {q: "Was gilt bei unbekanntem Impfstatus ohne Impfausweis?", route: model, answerable: true}
   - {q: "Warum braucht es bei Schwangeren eine ärztliche Anordnung?", route: model, answerable: true}
+  - {q: "Welcher Mindestabstand gilt zwischen zwei Covid-19-Impfungen?", route: model, answerable: true}
   - {q: "Quel est l'intervalle minimal entre deux doses de vaccin contre le Covid-19 ?", route: model, answerable: true}
   - {q: "Pourquoi la vaccination contre le VRS n'est-elle pas remboursée chez l'adulte ?", route: model, answerable: true}
 

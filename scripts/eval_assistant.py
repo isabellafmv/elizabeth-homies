@@ -48,12 +48,17 @@ def main() -> int:
         if res.failed:
             unavailable += 1
             summary, reason = None, "model unavailable (timeout or error)"
-        elif (res.text or "").strip().startswith(llm.GENERAL) and not service.CITE.search(res.text or ""):
-            summary, reason = service.check_general((res.text or "").strip().removeprefix(llm.GENERAL))
-            kind = "general" if summary else "-"
-            general += bool(summary)
         else:
-            text = (res.text or "").strip().removeprefix(llm.GENERAL).strip()
+            text = (res.text or "").strip()
+            if text.startswith(llm.GENERAL) and not service.CITE.search(text):
+                body = text.removeprefix(llm.GENERAL).strip()
+                text = service.cite_from(body, res.passages) or ""   # sourced where the passages support it
+                if not text and not vaccines_in(question):
+                    summary, reason = service.check_general(body)
+                    kind = "general" if summary else "-"
+                    general += bool(summary)
+            text = text.removeprefix(llm.GENERAL).strip()
+        if kind == "-" and not res.failed:
             summary, reason = service.check_summary(text, res.passages)
             if summary and not service.on_topic(summary, res.passages, vaccines_in(question)):
                 summary, reason = None, "off_topic (cited passages are about another vaccine)"

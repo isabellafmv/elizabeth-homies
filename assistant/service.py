@@ -73,8 +73,14 @@ def sign(text: str) -> str:
 
 
 def _passages(query: str, k: int) -> list[Citation]:
-    return [enrich(Citation(doc_id=h.doc_id, page=h.page, quote=h.quote))
-            for h in bm25(query, k) if h.score >= MIN_SCORE]
+    """The k best passages. A query naming one of the eight vaccines prefers passages that
+    name it too ("Mindestabstand Covid" -> the COVID-19 schedule, not an infant pneumococcal
+    one with the same words); the others follow, in BM25 order."""
+    hits = [h for h in bm25(query, k * 3) if h.score >= MIN_SCORE]
+    pats = [re.compile(VACCINE_WORDS[v]) for v in vaccines_in(query)]
+    if pats:
+        hits.sort(key=lambda h: not any(p.search(fold(h.quote)) for p in pats))  # stable: BM25 order kept
+    return [enrich(Citation(doc_id=h.doc_id, page=h.page, quote=h.quote)) for h in hits[:k]]
 
 
 def search(req: SearchRequest) -> SearchResponse:
@@ -216,9 +222,16 @@ def ask(req: AskRequest) -> AskResponse:
     raw = (res.text or "").strip()
     if raw.startswith(llm.GENERAL):
         body = raw.removeprefix(llm.GENERAL).strip()
-        if not CITE.search(body):
+        if CITE.search(body):
+            raw = body  # labelled general but cites passages: a documents answer, checked as one
+        elif (cited := cite_from(body, res.passages)) is not None:
+            raw = cited  # what the passages support gets its source; the rest is dropped below
+        elif vaccines_in(topic_text):
+            # About one of the eight vaccines: only with a source. No source -> "I don't know"
+            # and the passages found, never unbacked text about a vaccine.
+            return out
+        else:
             return _general(body, question, res.model)
-        raw = body  # labelled general but cites passages: a documents answer, checked as one
     text, note = validate_summary(raw, res.passages), None
     text = on_topic(text, res.passages, vaccines_in(topic_text))
     if text and (lang := question_language(question)) != "de":
@@ -238,15 +251,40 @@ def ask(req: AskRequest) -> AskResponse:
     return out
 
 
+def cite_from(text: str, passages: list[Citation]) -> str | None:
+    """An uncited answer, sourced deterministically: each sentence gets the passages that
+    support it on their own (grounded()); sentences no passage supports are dropped. None if
+    no sentence is supported. The result goes through the usual checks."""
+    out = []
+    for sentence in sentences(text):
+        ids = [i for i, c in enumerate(passages, 1) if grounded(sentence, [c])]
+        if ids:
+            body = sentence.rstrip()
+            end = body[-1] if body[-1] in ".!?" else ""
+            out.append(body.rstrip(".!?") + " " + "".join(f"[P{i}]" for i in ids[:2]) + end)
+    return " ".join(out) or None
+
+
 def on_topic(text: str | None, passages: list[Citation], vaccines: list) -> str | None:
-    """A question about a vaccine is answered only from passages about it: each sentence's
-    cited passages must name one of the vaccines the question names, else the sentence is
-    dropped ("2 months between doses" from a page on another vaccine is grounded, but wrong)."""
+    """A question about a vaccine is answered only from passages about it: a sentence keeps
+    only its sources that name one of the vaccines the question names, and must still be
+    supported by them; otherwise it is dropped ("2 months between doses" from a page on
+    another vaccine is grounded, but wrong)."""
     if not text or not vaccines:
         return text
     pats = [re.compile(VACCINE_WORDS[v]) for v in vaccines]
-    keep = [x for x in sentences(text)
-            if any(p.search(fold(passages[int(i) - 1].quote)) for i in CITE.findall(x) for p in pats)]
+    keep = []
+    for x in sentences(text):
+        ids = [int(i) for i in CITE.findall(x)]
+        on = [i for i in ids if any(p.search(fold(passages[i - 1].quote)) for p in pats)]
+        if not on:
+            continue
+        if on != ids:  # drop the off-topic sources; the sentence must still stand on the rest
+            x = re.sub(r"(?:\s*\[P\d+\])+", lambda m, on=on: " " + "".join(f"[P{i}]" for i in on), x, count=1)
+            x = re.sub(r"(?:\s*\[P\d+\])+(?=.*\[P)", "", x)  # only the first citation group stays
+            if not grounded(x, [passages[i - 1] for i in on]):
+                continue
+        keep.append(x)
     return " ".join(keep) or None
 
 
