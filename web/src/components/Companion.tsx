@@ -1,5 +1,6 @@
 // "Hygi", the companion: a cute green snake (a nod to the pharmacy snake) that
-// guides the pharmacist through the consultation from the bottom right.
+// guides the pharmacist through the consultation from the bottom right,
+// and the patient through the self-scan (screens p_*).
 // Flat colours, big eyes. It hops on every step, looks towards its hint,
 // and is pleased at the result.
 // Pure UI: it never shows a verdict, and nothing about it is stored.
@@ -15,7 +16,7 @@ export function Companion({ T, screen, step }: { T: T; screen: Screen; step: str
   const body = useRef<SVGGElement>(null)
   const head = useRef<SVGGElement>(null)
   const bubble = useRef<HTMLDivElement>(null)
-  const happy = screen === 'results' || screen === 'patient' || screen === 'sheet'
+  const happy = screen === 'results' || screen === 'patient' || screen === 'sheet' || screen === 'p_result'
   const stepName = (STEPS as readonly string[]).includes(screen) ? T(`guide_step_${screen}`) : null
 
   // Squash, hop and land on every step; the head tilts towards the hint; the hint pops in.

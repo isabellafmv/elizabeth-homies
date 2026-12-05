@@ -50,3 +50,17 @@ Rabies,rabies,other,no,Rabies
 BCG,tuberculosis,other,yes,Tuberculosis
 Rotavirus,rotavirus,other,yes,Rotavirus (oral)
 Typhoid,typhoid,other,unknown,Typhoid (oral or injectable not stated)
+Measles,measles,other,yes,Measles only (older single vaccine)
+Mumps,mumps,other,yes,Mumps only (older single vaccine)
+Rubella,rubella,other,yes,Rubella only (older single vaccine)
+OPV,polio,other,yes,Oral polio (Sabin; live)
+Smallpox,smallpox,other,yes,Smallpox (vaccinia; routine in older booklets)
+MVA-BN,mpox;smallpox,other,no,Mpox / smallpox (MVA-BN; non-replicating)
+PCV7,pneumococcal,pneumococcal,no,Pneumococcal conjugate 7-valent (older)
+PCV10,pneumococcal,pneumococcal,no,Pneumococcal conjugate 10-valent
+Men,meningococcal,meningococcal,no,Meningococcal (type not stated)
+Influenza-live,influenza,influenza,yes,Seasonal influenza (live; nasal)
+Dengue,dengue,other,yes,Dengue (live attenuated)
+Chikungunya-live,chikungunya,other,yes,Chikungunya live attenuated
+Chikungunya-VLP,chikungunya,other,no,Chikungunya virus-like particle (non-live)
+Chikungunya,chikungunya,other,unknown,Chikungunya (live or non-live not stated)

@@ -107,7 +107,7 @@ Booklet
 | Field | Meaning |
 |---|---|
 | `score` | 0–1, `p_model × p_check`. Use this one |
-| `needs_review` | `true` = the pharmacist must look at this field (score < 0.90, or a blocking note) |
+| `needs_review` | `true` = the pharmacist must look at this field (score < 0.90, or a blocking note). Exception: a field whose only note is its agreeing check (date: `second reading agrees`, vaccine: `lookup: exact`), no review flag on the row and a score from 0.60: no review, score `1 - (1 - s)²` (0.60 → 0.84), note `model unsure (s), every check agrees: no review` (`extract.trust_agreeing_checks`) |
 | `notes` | Plain-English reasons, e.g. `"second reading '02.07.2021' = 02.07.2021: the readings disagree"`. For logs/debugging, **not for display**: the UI shows template ids only |
 | `alternatives` | `[{text, p}]`: what else the model read for the weakest character |
 | `p_model`, `weakest`, `p_check` | Ingredients of `score` |
@@ -140,7 +140,7 @@ Booklet
 | `confidence` | `min(confidence.date.score, confidence.vaccine.score)` (missing → 0) |
 | `confirmed` | `false` (the confirm screen sets it) |
 | `raw_text` | `f"{date_raw} \| {vaccine_raw}"`, e.g. `"5.11.93 \| DiTePer + Polio"`. With `crossed_out`, the struck value comes first, struck through with U+0336 (no words in any language): `"0̶6̶.̶0̶5̶.̶2̶0̶2̶3̶ 08.05.2023 \| Hepatitis A"` (the old date struck through inside the cell text) |
-| `vaccine_code` | `vaccine_code` as is. The engine's pneumococcal rule uses `PCV13`, `PCV15`, `PCV20`, `PCV21`, `PPV23` |
+| `vaccine_code` | `vaccine_code` as is. The engine's pneumococcal rule uses `PCV13`, `PCV15`, `PCV20`, `PCV21`, `PPV23` (other types, e.g. `PCV7`, `PCV10`, `PCV`, make it ask). Meningococcal: `MenACWY`, `MenB` pick the series; `Men` (type not stated) makes it ask |
 | `flags` | The blocking flags above (`section_mismatch` → `"wrong_page"`), **plus `"review_date"`** if `confidence.date.needs_review` and **`"review_vaccine"`** if `confidence.vaccine.needs_review` (the field to check; the person keeps `"needs_review"`) |
 
 Why the review flags: a field can score 0.85 and still need review, for example

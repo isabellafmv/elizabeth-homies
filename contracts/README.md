@@ -34,4 +34,8 @@ like a booklet entry it pre-fills the form only when certain. Example: `examples
 Settled (5 Dec 2026, result clarity): `VaccineAnswer.coverage_note` = `CoverageNote {reason: Text, citations}`,
 the coverage as one template sentence with the passages of the rule that decided it (`engine/rules/_coverage.yaml`).
 No coverage rule applies, or one can't be decided yet → `unknown`, never "not covered".
+Settled (Dec 2026, booklet view): `HistoryEntry.photo/page/row/section` say where the reader found a row
+(photo in upload order, 0-based; page `2·photo+1` left / `+2` right; row from the top; printed section). All
+optional (`None` = not known), display only: the web app lays the read rows out like the booklet so the
+pharmacist can compare them with the physical booklet. No rule reads them.
 Still open: plan says `okp` vs code `coverage`.

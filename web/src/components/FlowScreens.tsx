@@ -111,6 +111,12 @@ const tagsFor = (flags: string[], field: string[], check: string, open: boolean)
   [...new Set(flags.filter((f) => field.includes(f) && (open || !REVIEW.includes(f)))
     .map((f) => (REVIEW.includes(f) ? check : `booklet_flag_${f}`)))]
 
+/** The patient view's reading animation (a scanner line over a page, PatientScan.tsx);
+ *  small next to a note while questions are asked, full size while the check waits. */
+function ScanLine({ mini = false }: { mini?: boolean }) {
+  return <div className={`pscan-scanline${mini ? ' mini' : ''}`} aria-hidden="true"><span /></div>
+}
+
 /** The pharmacist types the value from the booklet: date and vaccine of one row. */
 function RowEditor({ T, date, vaccine, onSave, onCancel }: {
   T: T; date: string | null; vaccine: Vaccine | null
@@ -163,7 +169,12 @@ export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, wai
       {hasBooklet && (
         <>
           <h3 className="spaced">{T('booklet_title')}</h3>
-          {reading && <p className="hint">{T(waitForRead ? 'booklet_reading' : 'booklet_reading_continue')}</p>}
+          {reading && (
+            <div className={waitForRead ? 'reading-wait' : 'reading-note'}>
+              <ScanLine mini={!waitForRead} />
+              <p className="hint">{T(waitForRead ? 'booklet_reading' : 'booklet_reading_continue')}</p>
+            </div>
+          )}
           {readFailed && <p className="error" role="alert">{T('booklet_read_error')}</p>}
           {!reading && <p>{T('booklet_hint')}</p>}
           {!reading && rows.length === 0 && <p className="hint">{T('booklet_empty')}</p>}
@@ -254,7 +265,7 @@ export function AgeQuestion({ T, entry, person, reading, onDone }: {
   return (
     <section className="card question">
       <h2>{T('question_age')}</h2>
-      {reading && <p className="hint">{T('question_age_reading')}</p>}
+      {reading && <div className="reading-note"><ScanLine mini /><p className="hint">{T('question_age_reading')}</p></div>}
       <PersonFields T={T} entry={draft} person={person} onEntry={setDraft} />
       <div className="footer">
         <span />
@@ -278,7 +289,7 @@ export function QuestionScreen({ T, fact, number, reading, onAnswer }: QuestionP
   return (
     <section className="card question">
       <p className="muted">{T('question_progress', { n: number })}</p>
-      {reading && <p className="hint">{T('booklet_reading')}</p>}
+      {reading && <div className="reading-note"><ScanLine mini /><p className="hint">{T('booklet_reading')}</p></div>}
       <YesNoQuestion T={T} fact={fact} onAnswer={onAnswer} />
     </section>
   )

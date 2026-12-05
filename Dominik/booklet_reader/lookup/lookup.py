@@ -68,6 +68,7 @@ def _exact(norm: str) -> Match | None:
     if not hits:
         return None
     hits.sort(key=lambda r: (r["kind"] == "brand", len(r["alias"])), reverse=True)
+    hits = _combine_mmr(hits)
     best = hits[0]
     m = Match(best["code"], best["product"] or None, "exact", 1.0, best["alias"])
     if best["note"]:
@@ -78,6 +79,30 @@ def _exact(norm: str) -> Match | None:
         m.score = 0.6
         m.notes.append(f"conflicting names in text: {sorted(others)}")
     return m
+
+
+def _antigens(code: str) -> set[str]:
+    return set(CODES[code]["antigens"].split(";"))
+
+
+MMR_PARTS = {"Measles", "Mumps", "Rubella"}
+
+
+def _combine_mmr(hits: list[dict]) -> list[dict]:
+    """'Masern Mumps Röteln' or 'MMR (Masern)' is one MMR dose, not a single measles shot.
+    A single-antigen name wins only when it stands alone."""
+    codes = [h["code"] for h in hits]
+    if codes[0] not in MMR_PARTS:
+        return hits
+    combo = [h for h in hits if h["code"] in {"MMR", "MMRV"}]
+    if combo:
+        return combo + [h for h in hits if h not in combo]
+    if len(set(codes) & MMR_PARTS) > 1:
+        names = " ".join(h["alias"] for h in hits if h["code"] in MMR_PARTS)
+        mmr = {"alias": names, "product": "", "code": "MMR", "kind": "generic",
+               "note": "measles / mumps / rubella named together: read as MMR, confirm"}
+        return [mmr] + hits
+    return hits
 
 
 # Shorthand tokens, longest first. Case matters only for d (adult dose) vs D (child dose).
@@ -164,9 +189,10 @@ COLUMN_ANTIGENS = [  # header pattern -> shorthand antigen (combined into one DT
 ]
 COLUMN_CODES = [  # header pattern -> stand-alone vaccine code
     (r"pneumo", "PCV"), (r"masern|rougeole|mumps|röteln|rubéole|\bmmr\b", "MMR"),
-    (r"varizell|varicell", "VZV"), (r"meningo", "MenACWY"), (r"rotavir", "Rotavirus"),
+    (r"varizell|varicell|windpocken", "VZV"), (r"meningo", "Men"), (r"rotavir", "Rotavirus"),
     (r"influenza|grippe", "Influenza"), (r"hepatitis a|hépatite a", "HepA"),
     (r"fsme|frühsommer|encéphalite", "TBE"), (r"\bhpv\b|papillom", "HPV9"),
+    (r"tuberkul|tubercul|\bbcg\b", "BCG"), (r"(?<!wind)pocken|variole|smallpox", "Smallpox"),
 ]
 
 
@@ -192,7 +218,7 @@ def match_columns(headers: list[str] | None) -> Match:
         why = "no ticked column recognised" if not codes else f"ticks for different vaccines: {sorted(codes)}"
         return Match(None, None, "none", 0.0, ", ".join(headers or []), [why])
     note = ["vaccine from ticked columns: confirm"] + ([f"unknown columns {unknown}"] if unknown else [])
-    if "MenACWY" in codes:
+    if "Men" in codes:
         note.append("meningococcal type not stated")
     return Match(codes.pop(), None, "columns", 0.8, ", ".join(headers), note)
 
@@ -231,7 +257,13 @@ def match(text: str | None, section: str | None = None) -> Match:
     if not text or not text.strip():
         return Match(None, None, "none", 0.0, notes=["empty"])
     norm = normalise(text)
-    m = _exact(norm) or _shorthand(text) or _fuzzy(norm) or Match(None, None, "none", 0.0, notes=["no match"])
+    m = _exact(norm)
+    if m and m.code:
+        # 'DTaP-IPV-Hib-HepB' names 'Hib' as a word, but the shorthand covers more antigens.
+        sh = _shorthand(text)
+        if sh and sh.code and sh.score >= 0.95 and _antigens(m.code) < _antigens(sh.code):
+            m = sh
+    m = m or _shorthand(text) or _fuzzy(norm) or Match(None, None, "none", 0.0, notes=["no match"])
     if m.code and section in SECTION_EXPECTS:
         ok = (m.code in SECTION_EXPECTS_CODES[section]) if section in SECTION_EXPECTS_CODES \
             else m.case_vaccine in SECTION_EXPECTS[section]
