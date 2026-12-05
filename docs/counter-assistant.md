@@ -57,6 +57,41 @@ For the pharmacist's extra questions at the counter.
    session, it lists what they depend on). No age, patient in the session → that patient's eight
    cards. Neither → "Für welches Alter?"; a follow-up ("65", "und Covid?", "und für einen
    30-jährigen Mann?") continues it. Travel and pregnancy questions stay with the documents.
+   The overview is for a plain age (and a plain chronic illness, "mit Diabetes": the cards say what
+   depends on it); a condition, a job, contacts, reporting or the plan's changes go to the documents.
+   A rule question that names no vaccine ("Darf ich diese Impfung hier geben?") asks which one
+   (`assistant_rules_which_vaccine`); the answer ("Grippe") continues it.
+
+   **Which vaccinations for a condition** ("Welche Impfungen bei chronischer Lebererkrankung?",
+   DE/FR/EN/IT; `assistant/risk_table.py`, topic `risk_table`): Impfplan Tabelle 5 (D01 pp. 33-34,
+   part a, 30 rows) as data in `assistant/risk_table.yaml`, read from the PDF page images and
+   checked against the Markdown (which merges the RSV and Pertussis columns). Each row cites its
+   condition verbatim (`tests/test_quotes.py`); the answer is the rows the question names, the
+   vaccinations as template ids, "×*" as "Krankheitsstadium beachten", and the table's remarks (age
+   and stage vary; basic and complementary vaccinations apply too). No model, nothing sent: the
+   extracted page text scatters the table's marks, so a model's answer from it could not be checked.
+   A row's words ("COPD", "Leberzirrhose") pick that row, a group's words ("Lungenerkrankung") all
+   its rows. With an age ("65-jährig mit Diabetes") the overview's cards come with the row.
+   Part b (pregnancy, premature birth) is left to the documents, which give the timing.
+
+   **Search for the model's rounds** (`service.SEARCH_K`): each search the model asks for returns 5
+   passages (was 3, which left 1-2 new ones after duplicates). `search.SYNONYMS` maps the counter's
+   words to the plan's ("kein Impfausweis" -> "dokumentiert", "Kontraindikation" ->
+   "Vorsichtsmassnahmen", "Antikoagulanzien" -> "Blutungsneigung").
+
+   **Always a written sentence** (`service.ask`, checked offline for 100 pharmacists' questions in
+   `tests/assistant_pharmacist_questions.yaml`). Fixed notes, no model deciding:
+   - `assistant_needs_context`: the chat's first question points at something not named ("diese
+     Impfung", "die zitierte Passage", "this vaccine"). Nothing is sent: asked about "dieser Impfung",
+     the model had answered about Mpox.
+   - `assistant_see_product_info`: storage, cold chain, reconstitution, expiry, a wrong or partial dose,
+     interactions, ingredients: the product information answers these. Nothing is sent (the model's
+     general knowledge had said "25 °C für 72 Stunden"); the closest passages are shown.
+   - `assistant_no_answer_written`: no checked answer is left ("Das kann ich leider nicht sicher
+     sagen"), with the closest passages. Not without a model: there the passages are the answer.
+   The checks also drop a fragment (under 4 words), a first sentence that leans on a dropped one
+   ("Zudem …", "Dies gilt …") and a sentence in French taken from a French document. A tie in
+   language detection is German ("Belegt die Quelle …": "quelle" is also French).
 2. **No patient context is sent.** An earlier version added a coarse context line (age band,
    canton, dose counts) to the outgoing text. It is gone: the outgoing text is only the scrubbed
    question line, so the preview shows exactly what leaves. (`scrub.coarse_context` remains,

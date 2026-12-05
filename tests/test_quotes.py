@@ -9,9 +9,11 @@ from contracts.models import Citation
 from engine.config import RULES_DIR
 from sources.store import quote_found
 
+# The rule files, and the assistant's Impfplan Tabelle 5 (assistant/risk_table.yaml): same format.
+FILES = sorted(Path(RULES_DIR).glob("*.yaml")) + [Path(__file__).parents[1] / "assistant" / "risk_table.yaml"]
 CITES = [
     (f.name, cid, c)
-    for f in sorted(Path(RULES_DIR).glob("*.yaml"))
+    for f in FILES
     for cid, c in (yaml.safe_load(f.read_text()).get("citations") or {}).items()
 ]
 

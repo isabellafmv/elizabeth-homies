@@ -718,5 +718,21 @@
   "assistant_rules_overview": "Quali vaccinazioni sono raccomandate lo decidono le regole: impostare il cantone della farmacia, poi vedere le schede dei risultati.",
   "assistant_overview_need_age": "Le vaccinazioni raccomandate dipendono dall'età. Per quale età? Per esempio «65».",
   "assistant_overview_example": "Panoramica secondo le regole per una persona di {age} anni, calcolata senza vaccinazioni documentate (non è stato inviato nulla). Per un paziente o una paziente, registrare il libretto delle vaccinazioni: le schede valgono allora per lui o per lei.",
-  "assistant_overview_depends": "Dipende inoltre da: {facts}."
+  "assistant_overview_depends": "Dipende inoltre da: {facts}.",
+  "assistant_rules_which_vaccine": "Per quale vaccino? Le regole rispondono vaccino per vaccino, per esempio «Posso vaccinare qui contro l'influenza?» o semplicemente «influenza».",
+  "assistant_needs_context": "Non so quale vaccino, persona o affermazione si intenda. Per favore lo indichi, per esempio «influenza», o ponga la domanda dopo una risposta.",
+  "assistant_see_product_info": "Questo non si trova nei documenti ufficiali di questo strumento, ma nell'informazione professionale del vaccino (swissmedicinfo.ch). Non posso rispondere in modo affidabile. In caso di dubbio, chiedere al medico o al fabbricante.",
+  "assistant_no_answer_written": "Non trovo una risposta chiara nei documenti ufficiali, quindi non posso dirlo con certezza. I passaggi più vicini sono qui sotto da verificare.",
+  "assistant_risk_table": "Piano vaccinale, tabella 5 (non è stato inviato nulla): vaccinazioni da considerare per questa malattia di base. Una panoramica, non una verifica per questa persona: età e stadio della malattia possono variare a seconda della vaccinazione, e le vaccinazioni di base e complementari valgono in aggiunta.",
+  "assistant_risk_table_which_condition": "Per quale malattia di base? Per esempio «cirrosi epatica», «asplenia» o «insufficienza renale».",
+  "risk_stage_note": "* Considerare lo stadio della malattia (tabella 5).",
+  "risk_col_influenza": "Influenza",
+  "risk_col_covid19": "Covid-19",
+  "risk_col_pneumococcal": "Pneumococchi",
+  "risk_col_rsv": "RSV",
+  "risk_col_pertussis": "Pertosse",
+  "risk_col_meningococcal": "Meningococchi",
+  "risk_col_herpes_zoster": "Herpes zoster (fuoco di Sant'Antonio)",
+  "risk_col_hepatitis_a": "Epatite A",
+  "risk_col_hepatitis_b": "Epatite B"
 }

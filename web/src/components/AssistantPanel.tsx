@@ -9,7 +9,7 @@
 // yes / no right in the chat. State lives in this component only; "Clear session" remounts it.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { USE_MOCK, assistantAsk, assistantPrepare, assistantSearch, evaluate } from '../api/client'
-import type { AskResponse, Citation, KnownValues, Layer, PatientFacts, PrepareResponse, SummaryPart, VaccineAnswer } from '../api/contracts'
+import type { AskResponse, Citation, KnownValues, Layer, PatientFacts, PrepareResponse, RiskRow, SummaryPart, VaccineAnswer } from '../api/contracts'
 import { YES_NO_FACTS, type T } from '../types'
 import { ResultCard, SourceList } from './ResultCard'
 import { lightOf } from '../lib/light'
@@ -169,6 +169,10 @@ function TurnView({ T, turn, canton, facts, today, onAnswer, onShowResults }: Tu
                 {n.citations && n.citations.length > 0 && <SourceList T={T} citations={n.citations} />}
               </div>
             ))}
+            {/* Impfplan Tabelle 5: the conditions named, verbatim, and the vaccinations to consider. */}
+            {prep.risk_rows && prep.risk_rows.length > 0 && (
+              <RiskRows T={T} rows={prep.risk_rows} sources={prep.risk_sources ?? []} />
+            )}
             {prep.answers && prep.answers.length > 0 && canton && (
               <RuleAnswers T={T} initial={prep.answers} canton={canton} facts={facts} today={today}
                 example={prep.example_facts ?? null} onAnswer={onAnswer} onShowResults={onShowResults} />
@@ -187,7 +191,9 @@ function TurnView({ T, turn, canton, facts, today, onAnswer, onShowResults }: Tu
             {(answer.summary || prep?.route !== 'rules') && <p>{T(answer.answer.template, answer.answer.params)}</p>}
             {answer.summary && <Summary T={T} text={answer.summary} parts={answer.parts ?? []} score={answer.score ?? null}
               model={answer.model ?? ''} prefix={prefix} general={answer.summary_source === 'general'} />}
-            {answer.summary_note && <p className="hint" role="status">{T(answer.summary_note.template, answer.summary_note.params)}</p>}
+            {/* A rule question already has the rules' answer above: a "documents don't answer" note
+                about the optional background would read as if the question had no answer. */}
+            {answer.summary_note && (answer.summary || prep?.route !== 'rules') && <p className="hint" role="status">{T(answer.summary_note.template, answer.summary_note.params)}</p>}
             {/* The passages: numbered for the summary's [Pn] links. For a rule question without a
                 summary they add nothing to the card, so they are left out. */}
             {(answer.summary || prep?.route !== 'rules') && <SourceList T={T} citations={answer.citations} idPrefix={prefix} />}
@@ -202,6 +208,28 @@ function TurnView({ T, turn, canton, facts, today, onAnswer, onShowResults }: Tu
         )}
         {turn.error && <p className="error" role="alert">{T('ui_api_error')} ({turn.error})</p>}
       </div>
+    </div>
+  )
+}
+
+/** Rows of Impfplan Tabelle 5 (assistant/risk_table.yaml). The condition is the table's own
+ * wording (German, verbatim); the vaccinations are template ids. "*": the table's "×*". */
+function RiskRows({ T, rows, sources }: { T: T; rows: RiskRow[]; sources: Citation[] }) {
+  const stage = rows.some((r) => (r.stage ?? []).length > 0)
+  return (
+    <div className="risk-rows">
+      <ul>
+        {rows.map((r) => (
+          <li key={r.id}>
+            <q lang="de">{r.citation.quote}</q>:{' '}
+            <strong>{r.vaccines.map((v) => T(`risk_col_${v}`) + ((r.stage ?? []).includes(v) ? '*' : '')
+              + (r.footnote && v === 'hepatitis_a' ? '¹' : '')).join(', ')}</strong>
+            {r.footnote && <span className="hint"> ({r.footnote.quote})</span>}
+          </li>
+        ))}
+      </ul>
+      {stage && <p className="hint">{T('risk_stage_note')}</p>}
+      <SourceList T={T} citations={[...sources, ...rows.map((r) => r.citation)]} />
     </div>
   )
 }

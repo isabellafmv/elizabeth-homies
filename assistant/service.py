@@ -18,11 +18,11 @@ import hmac
 import os
 import re
 
-from assistant import detect, llm, rewrite
+from assistant import detect, llm, rewrite, risk_table
 from assistant.detect import PLACEHOLDER, apply
 from assistant.models import (
     SummaryPart,
-    AskRequest, AskResponse, LayerOut, PrepareRequest, PrepareResponse, RedactionOut, SearchRequest,
+    AskRequest, AskResponse, LayerOut, PrepareRequest, PrepareResponse, RedactionOut, RiskRowOut, SearchRequest,
     SearchResponse,
 )
 from assistant.route import VACCINE_WORDS, age_in, overview, route_in_chat, rule_topic, sex_in, vaccines_in
@@ -38,6 +38,7 @@ QUESTION = llm.QUESTION
 # Signs outgoing text for this process; set ASSISTANT_SECRET when running several workers.
 _KEY = (os.environ.get("ASSISTANT_SECRET") or "").encode() or os.urandom(32)
 MIN_SCORE = 2.0
+SEARCH_K = 5       # passages per search the model asks for (rounds 2 and 3): 3 left 1-2 new ones
 FIRST_K = 5        # passages in the model's first round (only the cited ones are shown)  # below this a hit is noise: say "I don't know" instead
 
 
@@ -155,6 +156,8 @@ def scrub_layers(question: str, req: PrepareRequest) -> tuple[str, list[LayerOut
 
 def prepare(req: PrepareRequest) -> PrepareResponse:
     r = route_in_chat(req.question, req.previous[-llm.MAX_EARLIER:])
+    if r.topic == "risk_table":
+        return _risk_answer(r, req)
     if r.topic == "overview":
         # A list over the eight vaccines: the rules only, nothing is sent (a model's list
         # leaves vaccines out, and nothing it adds may stand beside the cards unchecked).
@@ -163,6 +166,8 @@ def prepare(req: PrepareRequest) -> PrepareResponse:
         # Decided by the engine and the canton layer, never a model: same-visit questions from
         # the co-administration rules, the others from the engine for the vaccines named.
         out = _coadmin_answer(r) if r.topic == "coadministration" else _rules_answer(r, req)
+        if out.message.template == "assistant_rules_which_vaccine":
+            return out  # it asks which vaccine: background about some vaccine would contradict it
         # The documents may still explain the background (e.g. the flu season): the same
         # scrubbed preview as a knowledge question, sent only on click. The model's summary
         # is checked as always, and any rule-like sentence drops it (check_summary).
@@ -179,8 +184,30 @@ def _rules_answer(r, req: PrepareRequest) -> PrepareResponse:
         for a in answers:
             a.citations = [enrich(c) for c in a.citations]
     template = "assistant_rules_answer" if answers else f"assistant_rules_{r.topic}"
+    if not r.vaccines and req.canton:
+        # "Darf ich diese Impfung hier geben?": the rules answer per vaccine, so ask which one
+        # (a follow-up "Grippe" is then the same rule question for it, route_in_chat).
+        template = "assistant_rules_which_vaccine"
     return PrepareResponse(route="rules", topic=r.topic, vaccines=r.vaccines,
                            message=Text(template=template), answers=answers)
+
+
+def _risk_rows(question: str) -> tuple[list[RiskRowOut], list[Citation]]:
+    rows = [RiskRowOut(id=x.id, vaccines=list(x.vaccines), stage=list(x.stage), citation=enrich(x.citation),
+                       footnote=enrich(x.footnote) if x.footnote else None)
+            for x in risk_table.rows_for(question)]
+    c = risk_table.citations()
+    sources = [enrich(c[k]) for k in ("title", "remark_stage", "remark_basic")] if rows else []
+    return rows, sources
+
+
+def _risk_answer(r, req: PrepareRequest) -> PrepareResponse:
+    """Impfplan Tabelle 5 for the conditions the question names (or, for a short follow-up such as
+    "und bei Leberzirrhose?", the new one). None named: ask which condition. Nothing is sent."""
+    rows, sources = _risk_rows(req.question)
+    template = "assistant_risk_table" if rows else "assistant_risk_table_which_condition"
+    return PrepareResponse(route="rules", topic="risk_table", vaccines=r.vaccines, message=Text(template=template),
+                           risk_rows=rows, risk_sources=sources)
 
 
 def _overview(r, req: PrepareRequest) -> PrepareResponse:
@@ -197,6 +224,8 @@ def _overview(r, req: PrepareRequest) -> PrepareResponse:
     patient = req.facts.birth_date is not None or req.facts.age is not None
     out = PrepareResponse(route="rules", topic="overview", vaccines=r.vaccines,
                           message=Text(template="assistant_rules_overview"))
+    # "65-jährig mit Diabetes": the cards for the age, and the table's row for the condition.
+    out.risk_rows, out.risk_sources = _risk_rows(req.question)
     if not req.canton:
         return out
     if age is None and not patient:
@@ -275,12 +304,58 @@ def _in_german(question: str, timeout: float | None = None) -> str:
     return german
 
 
+# "dieser Impfstoff", "diese Person", "die zitierte Passage": the question points at something
+# the chat has not named. Without an earlier question there is nothing it can refer to.
+POINTS_BACK = re.compile(r"\b(dies(e|er|es|em|en)?|die (genannte|betreffende|verwendete|zitierte)\w*|"
+                         r"der (genannte|betreffende|verwendete|zitierte)\w*|das (genannte|betreffende)\w*|"
+                         r"this|that|these|ce|cet|cette|ces|questo|questa|questi|queste|"
+                         # about an answer or a source not yet given: "Ist die Antwort im Dokument
+                         # enthalten?", "Belegt die Quelle …?", "die relevante Passage aus dem Dokument"
+                         r"(die|der|deine|ihre) (antwort|quelle|aussage|passage|fundstelle)|"
+                         r"(im|dem|des|das) dokument\w*|the (answer|source|passage)|la (reponse|source)|"
+                         r"la (risposta|fonte))\b")
+# Product handling and vaccination errors: the product information (Fachinformation) answers these,
+# not the plan or the KLV. Storage, cold chain, reconstitution, expiry, wrong dose, wrong product.
+PRODUCT_INFO = re.compile(r"fachinformation|swissmedicinfo|packungsbeilage|kuhlschrank|kuhlkette|eingefroren|"
+                          r"gefror\w*|lagerung|gelagert|rekonstitu\w*|losungsmittel|geoffnet|offnen|"
+                          r"abgelaufen\w*|verfall\w*|versehentlich|falsche[nmrs]? (impfstoff|dosis|formulierung)|"
+                          r"kinderformulierung|applikationsweg|teil der (vorgesehenen )?dosis|hohere als|"
+                          r"wechselwirkung\w*|bestandteil\w*|impffehler|product information|storage|fridge|"
+                          r"frozen|expired|notice d'emballage|frigo|congel\w*|perime|scadut\w*|foglietto")
+
+
 def ask(req: AskRequest) -> AskResponse:
+    """_ask, and never an answer without a written sentence: when no checked summary is left
+    and no note says why, a fixed note does (template id, no model): which vaccine or statement
+    is meant, the product information, or plainly that the documents don't answer it."""
+    out = _ask(req)
+    if out.summary or out.summary_note is not None or out.answer.template == "assistant_needs_context":
+        return out
+    if llm.configured() != "openrouter":
+        return out  # no model: the passages are the answer, as before (assistant_answer_passages says so)
+    out.summary_note = Text(template="assistant_no_answer_written")
+    return out
+
+
+def _ask(req: AskRequest) -> AskResponse:
     if not hmac.compare_digest(sign(req.outgoing_text), req.token):
         raise NotPrepared
     lines = req.outgoing_text.split("\n")
     question = lines[0].removeprefix(QUESTION)
     earlier = [x.removeprefix(llm.EARLIER) for x in lines[1:]]
+    q = fold(question)
+    if POINTS_BACK.search(q) and not vaccines_in(q) and not earlier:
+        # "Welche Quelle belegt diese Empfehlung?" as the chat's first question: nothing to refer
+        # to. A model would pick a vaccine of its own (asked about "dieser Impfung", it answered
+        # about Mpox). Ask what is meant; nothing is sent.
+        return AskResponse(answer=Text(template="assistant_needs_context"), citations=[])
+    if PRODUCT_INFO.search(q):
+        # Storage, cold chain, wrong or partial dose, expiry: the product information answers these,
+        # not the plan; the model's general knowledge here was wrong ("25 °C für 72 Stunden").
+        # The closest passages, to check, and the pointer; nothing is sent.
+        out = _answer(_passages(_query(question), 3))
+        out.summary_note = Text(template="assistant_see_product_info")
+        return out
     # A question in French, English or Italian takes the German path (search, answer, checks)
     # and gets the same answer as in German; it is translated back at the end.
     # One budget for everything sent to the model (llm.BUDGET_S): the question's translation
@@ -302,7 +377,7 @@ def ask(req: AskRequest) -> AskResponse:
         out = _answer(cites)
         out.summary_note = Text(template="assistant_emergency")
         return out
-    res = llm.research(outgoing, cites, lambda terms: _passages(_query(terms), 3),
+    res = llm.research(outgoing, cites, lambda terms: _passages(_query(terms), SEARCH_K),
                        budget=deadline - llm.now() - (llm.BACK_RESERVE_S if foreign else 0.0))
     if res is None:  # no model configured: the passages are the answer, as before
         return _answer(cites)
@@ -518,6 +593,11 @@ def _answer(cites: list[Citation]) -> AskResponse:
 
 CITE = re.compile(r"\[P(\d+)\]")
 MAX_SENTENCES = 3
+MIN_WORDS = 4      # a shorter "sentence" is a fragment of a passage, not an answer
+# A sentence that leans on the one before it ("Zudem …", "Dies gilt, um …"): kept only after
+# that sentence; when the sentence before it was dropped it no longer says what it refers to.
+LEANS_BACK = re.compile(r"^(zudem|ausserdem|außerdem|dies|diese[rsmn]?|dabei|daher|deshalb|deswegen|"
+                        r"dazu|darum|ebenfalls|ferner|jedoch|allerdings|auch|hierbei|hierfur|hierfür)\b", re.I)
 # Abbreviations whose period does not end a sentence (DE/FR/EN/IT documents and answers).
 ABBREV = {"z", "b", "bzw", "vgl", "ca", "art", "abs", "bst", "lit", "nr", "s", "p", "dr", "ff", "etc",
           "e", "g", "i", "usw", "u", "a", "resp", "cf", "env", "ecc", "sig", "al", "m", "mm", "st", "max", "min"}
@@ -602,6 +682,10 @@ def _checked(text: str, passages: list[Citation]) -> tuple[list[str] | None, str
             return None, "uncited"
         if not re.match(r"[A-ZÄÖÜÀ-Ý0-9«\"„]", sentence):  # starts mid-sentence: a broken split
             return None, "ungrounded"
+        if len(re.findall(r"\w+", CITE.sub(" ", sentence))) < MIN_WORDS:  # 'Altersangaben“ [P1].'
+            return None, "ungrounded"
+        if not german(sentence):  # quoted from a French document: can't be checked as German
+            return None, "ungrounded"
         if any(not 1 <= i <= len(passages) for i in ids):
             return None, "bad_id"
         if not grounded(sentence, [passages[i - 1] for i in ids]):
@@ -620,6 +704,8 @@ def check_summary(text: str, passages: list[Citation]) -> tuple[str | None, str]
         return None, "no_answer" if text else "empty"
     # "[P3] Als …" -> "Als …": a citation goes at the end of its sentence (llm.SYSTEM_PROMPT)
     text = re.sub(r"(^|[.!?]\s+)(?:\[P\d+\]\s*)+(?=[^\s\[])", r"\1", text).strip()
+    while (parts := sentences(text)) and LEANS_BACK.match(parts[0]):
+        text = " ".join(parts[1:])  # "Dies gilt besonders …" as the first sentence
     parts, reason = _checked(text, passages)
     if parts:
         return text, "ok"
@@ -628,7 +714,9 @@ def check_summary(text: str, passages: list[Citation]) -> tuple[str | None, str]
         return None, reason  # a wrong passage id: the model went off-track, nothing is kept
     # Keep the sentences that each pass every check on their own (rule wording is dropped
     # sentence by sentence: may/due/covered stay with the rules), at most MAX_SENTENCES.
-    kept = [x for x in whole if _checked(x, passages)[0]][:MAX_SENTENCES]
+    ok = [bool(_checked(x, passages)[0]) for x in whole]
+    kept = [x for n, x in enumerate(whole)
+            if ok[n] and not (LEANS_BACK.match(x) and (n == 0 or not ok[n - 1]))][:MAX_SENTENCES]
     if kept:
         return " ".join(kept), "ok_partial"
     return None, reason
@@ -659,10 +747,20 @@ LANG_WORDS = {
 }
 
 
+def german(sentence: str) -> bool:
+    """No German function word but words of another language: not German ("La prise en charge…").
+    German wins any tie: "des" is French and German."""
+    words = set(re.findall(r"[a-z]+", fold(CITE.sub(" ", sentence))))
+    return bool(words & LANG_WORDS["de"]) or not any(words & LANG_WORDS[x] for x in ("fr", "it", "en"))
+
+
 def question_language(question: str) -> str:
     words = set(re.findall(r"[a-z]+", fold(question)))
     best = max(LANG_WORDS, key=lambda lang: len(words & LANG_WORDS[lang]))
-    return best if words & LANG_WORDS[best] else "de"
+    # German wins a tie: "Belegt die Quelle …" has French "quelle" and German "die".
+    if len(words & LANG_WORDS[best]) <= len(words & LANG_WORDS["de"]):
+        return "de"
+    return best
 
 
 def validate_summary(text: str, passages: list[Citation]) -> str | None:

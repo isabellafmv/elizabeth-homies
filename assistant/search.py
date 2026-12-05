@@ -66,6 +66,30 @@ SYNONYMS = {
     "abstand": "abstand minimalabstand mindestabstand intervall", "warten": "abstand minimalabstand mindestabstand",
     "mindestabstand": "mindestabstand minimalabstand abstand", "minimalabstand": "minimalabstand mindestabstand abstand",
     "wait": "abstand minimalabstand", "attendre": "abstand minimalabstand",
+    # The plan says "Blutungsneigung" / "Antikoagulation" (D01): a question about anticoagulants
+    # must find that passage, or the model answers from general knowledge (it suggested s.c.).
+    "antikoagulanzien": "antikoagulation blutungsneigung", "antikoagulantien": "antikoagulation blutungsneigung",
+    "blutverdunner": "antikoagulation blutungsneigung", "gerinnungshemmer": "antikoagulation blutungsneigung",
+    "anticoagulants": "antikoagulation blutungsneigung", "anticoagulant": "antikoagulation blutungsneigung",
+    "anticoagulanti": "antikoagulation blutungsneigung", "anticoagulation": "antikoagulation blutungsneigung",
+    # Pharmacists' words -> the plan's words (from the 100 counter questions, tests/
+    # assistant_pharmacist_questions.yaml): the model's own search terms missed these passages.
+    "impfausweis": "impfausweis dokumentiert dokumentation nachgewiesen", "impfdokumentation": "dokumentiert dokumentation",
+    "impfstatus": "impfstatus dokumentiert ungeimpft", "impfbedarf": "nachholimpfung impfstatus",
+    "kontraindikation": "kontraindikation kontraindiziert vorsichtsmassnahmen",
+    "kontraindikationen": "kontraindikation kontraindiziert vorsichtsmassnahmen",
+    "kontraindiziert": "kontraindiziert kontraindikation vorsichtsmassnahmen",
+    "impfreaktion": "unerwünschte impferscheinungen uie reaktion", "impfreaktionen": "unerwünschte impferscheinungen uie reaktionen",
+    "nebenwirkung": "unerwünschte impferscheinungen uie", "nebenwirkungen": "unerwünschte impferscheinungen uie",
+    "lebendimpfstoff": "lebendimpfstoffe attenuierte", "lebendimpfstoffe": "lebendimpfstoffe attenuierte",
+    "totimpfstoff": "inaktivierte impfstoffe", "totimpfstoffe": "inaktivierte impfstoffe",
+    "verspatet": "nachholimpfung unterbrochen intervall", "verspaetet": "nachholimpfung unterbrochen intervall",
+    "vergessen": "nachholimpfung unterbrochen", "unterbrochene": "unterbrochen nachholimpfung",
+    "fortsetzen": "fortgesetzt unterbrochen nachholimpfung", "fortgesetzt": "fortgesetzt unterbrochen",
+    "kombinationsimpfstoff": "kombinationsimpfstoff kombinationsimpfstoffe", "monovalent": "monovalenten einzelimpfstoff",
+    "stillen": "stillzeit stillende", "stillende": "stillzeit stillende", "stillzeit": "stillzeit stillende",
+    "schema": "impfschema", "beschleunigt": "beschleunigtes schnellschema", "beschleunigtes": "beschleunigtes schnellschema",
+    "ausland": "ausland ausländischen", "auslandisch": "ausland ausländischen", "auslandischen": "ausland ausländischen",
 }
 
 

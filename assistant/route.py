@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from assistant import risk_table
 from assistant.search import fold
 from contracts.models import Vaccine
 
@@ -22,7 +23,9 @@ KNOWLEDGE = re.compile(r"\b(verschieb\w*|verschoben|aufschieb\w*|aufgeschoben|po
                        r"contre-indication\w*|contraindication\w*|controindicazion\w*|"
                        # everyday questions around a vaccination: "Darf ich danach Alkohol trinken?"
                        r"alkohol|alcool|alcol|alcohol|trinken|boire|bere|drink\w*|sport\w*|autofahren|"
-                       r"conduire|guidare|driving|duschen|douche|doccia|shower\w*)")
+                       r"conduire|guidare|driving|duschen|douche|doccia|shower\w*|"
+                       # "Darf ich innerhalb der Serie den Hersteller wechseln?" is about products, not permission
+                       r"hersteller\w*|fabricant\w*|manufacturer\w*|produttor\w*)")
 
 # topic -> patterns on the folded question (accents removed, lower case)
 TOPICS: list[tuple[str, re.Pattern]] = [
@@ -84,7 +87,17 @@ OVERVIEW_NEED = re.compile(r"\b(generell|allgemein\w*|notwendig\w*|notig\w*|brau
                            r"besoin|recommand\w*|necessaire\w*|faut|doit|doivent|"
                            r"servono|serve|necessar\w*|consigliat\w*|raccomandat\w*|deve|devono)\b")
 OVERVIEW_NOT = re.compile(r"\b(reise\w*|travel\w*|voyage\w*|viaggi\w*|ausland|schwanger\w*|pregnan\w*|"
-                          r"enceinte|grossesse|incinta|gravidanza|still\w*|allaitement|breastfeed\w*)")
+                          r"enceinte|grossesse|incinta|gravidanza|still\w*|allaitement|breastfeed\w*|"
+                          # a condition, a job, contacts, reporting or the plan's changes: the documents
+                          # answer these ("bei fehlender Milzfunktion", "im Gesundheitswesen"), the eight
+                          # cards for an age do not. A plain chronic illness ("mit Diabetes") stays: the
+                          # cards say what depends on it.
+                          r"therap\w*|immun\w*|milz|asplen\w*|spleen|leber\w*|liver|foie|fegato|niere\w*|"
+                          r"kidney\w*|renal\w*|herz\w*|heart|coeur|cuore|lunge\w*|lung\w*|poumon\w*|polmon\w*|"
+                          r"gesundheitswesen|gesundheitsberuf\w*|beruf\w*|tatigkeit|health ?care|sante|sanitari\w*|"
+                          r"kontakt\w*|contact\w*|neugebor\w*|newborn\w*|nouveau-ne\w*|neonat\w*|saugling\w*|"
+                          r"swissmedic|meld\w*|geander\w*|anderung\w*|ausgabe|vorherig\w*|changed|modifi\w*|"
+                          r"angaben|befund\w*|abklar\w*|reaktion\w*|reaction\w*|allerg\w*|kontraindi\w*)")
 # An age in years, as typed: "65 jährige", "65-Jährige", "ab 65", "65 ans", "65-year-old", "di 65 anni";
 # a follow-up may be the bare number ("65", "65 Jahre"). Read locally, never sent.
 AGE = re.compile(r"\b(\d{1,3})\s*-?\s*(jahrig\w*|jahre?n?\b|j\.|ans?\b|years?\b|yrs?\b|anni\b|anno\b)|"
@@ -145,6 +158,10 @@ def route(question: str) -> Route:
         # "Welche Impfungen braucht sie?" reads as 'due' without a vaccine: the overview of all eight.
         if not vs and topic in (None, "due", "schedule") and overview(question):
             return Route("rules", "overview", vs)
+        if not vs and topic in (None, "due", "schedule") and risk_table.asks_which(question) \
+                and risk_table.rows_for(question):
+            # "Welche Impfungen bei chronischer Lebererkrankung?": Impfplan Tabelle 5, a lookup.
+            return Route("rules", "risk_table", vs)
         if topic:
             return Route("rules", topic, vs)
     return Route("model", None, vs)

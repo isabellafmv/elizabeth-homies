@@ -1,0 +1,152 @@
+# Impfplan 2026 (D01) Tabelle 5, part a: which vaccinations to consider per chronic condition /
+# clinical risk factor (pp. 33-34). Answers "Welche Impfungen bei chronischer Lebererkrankung?"
+# as a lookup, not by a model (assistant/risk_table.py, docs/counter-assistant.md).
+#
+# Why a table here: the PDF's extracted text keeps the row names but scatters the "×" marks, so
+# a model given the page cannot tell which column a mark is in, and no answer it writes can be
+# checked against the passage. The Markdown copy merges the RSV and Pertussis columns.
+#
+# How it was read: from the PDF page images (pdftoppm -r 220, pp. 33-34), column by column, and
+# compared with the Markdown table, whose column order is right for part a (RSV and Pertussis
+# are empty in part a). Every row matched. A new Impfplan: read the pages again, change this
+# file, run pytest (tests/test_quotes.py checks every quote below on its page).
+#
+# Part b (pregnancy, premature birth, newborns) is left out: the documents answer pregnancy
+# questions with timing (assistant model path), which the table doesn't give.
+#
+# vaccines: the table's columns, vaccine level (CLAUDE.md rule 6):
+#   influenza covid19 pneumococcal rsv pertussis meningococcal herpes_zoster hepatitis_a hepatitis_b
+# stage: columns marked "×*" (Krankheitsstadium beachten).
+# match: regular expressions on the folded question (lower case, no accents: "zoliakie").
+#   A group's `match` selects all its rows ("Lungenerkrankung" -> the four lung rows); a row's own
+#   `match` selects just that row ("COPD").
+
+citations:
+  title: {doc_id: D01, page: 33, quote: "Übersicht über die empfohlenen Impfungen für Risikopersonen nach chronischer Grunderkrankung / Risikofaktor, welche das Risiko von Komplikationen oder invasiven Erkrankungen erhöhen"}
+  remark_stage: {doc_id: D01, page: 33, quote: "Alter und klinisches Stadium kann je nach Impfung und Risikofaktor variieren."}
+  remark_basic: {doc_id: D01, page: 33, quote: "Zudem müssen bei allen Personen auch die empfohlenen Basis- und ergänzenden Impfungen berücksichtigt werden"}
+  footnote_liver_tx: {doc_id: D01, page: 33, quote: "1) 12 Monate nach Lebertransplantation"}
+  heart_failure: {doc_id: D01, page: 33, quote: "Herzinsuffizienz (*Krankheitsstadium beachten)"}
+  heart_disease: {doc_id: D01, page: 33, quote: "Herzerkrankung (*Krankheitsstadium beachten), Angeborene Fehlbildung"}
+  vascular: {doc_id: D01, page: 33, quote: "Schlaganfall und / oder symptomatische Vaskulopathie; Arterielle Hypertonie mit Endorganschaden, Therapie-resistente arterielle Hypertonie; Pulmonalarterielle Hypertonie"}
+  copd: {doc_id: D01, page: 33, quote: "Chronisch obstruktive Pneumopathie (*Krankheitsstadium beachten)"}
+  severe_asthma: {doc_id: D01, page: 33, quote: "Schweres Asthma: bei verlängerter oder häufiger Behandlung mit oralen Steroiden"}
+  bronchiectasis: {doc_id: D01, page: 33, quote: "Bronchiektasen durch Antikörpermangel"}
+  other_lung: {doc_id: D01, page: 33, quote: "Andere Lungenerkrankungen (z. B.: Lungenfibrose und Lungenemphysem, Asthma bronchiale)"}
+  chronic_liver: {doc_id: D01, page: 33, quote: "Chronische Lebererkrankung"}
+  cirrhosis: {doc_id: D01, page: 33, quote: "Leberzirrhose"}
+  asplenia: {doc_id: D01, page: 33, quote: "Anatomische oder funktionelle Asplenie"}
+  renal_insufficiency: {doc_id: D01, page: 33, quote: "Niereninsuffizienz (*Krankheitsstadium beachten)"}
+  nephrotic: {doc_id: D01, page: 33, quote: "Nephrotisches Syndrom"}
+  neuromuscular: {doc_id: D01, page: 33, quote: "Falls Auswirkungen auf Herz-, Lungen- oder Nierenfunktion"}
+  diabetes: {doc_id: D01, page: 33, quote: "Diabetes mit Auswirkung auf die Funktion von Herz, Lungen oder Nieren"}
+  obesity: {doc_id: D01, page: 33, quote: "Adipositas (BMI beachten)"}
+  coeliac: {doc_id: D01, page: 33, quote: "Zöliakie (Neudiagnose bei Erwachsenen)"}
+  cancer: {doc_id: D01, page: 33, quote: "Lymphom, Leukämie, Myelom. Solider maligner Tumor unter aktiver zytotoxischer Chemotherapie"}
+  sot_candidate: {doc_id: D01, page: 33, quote: "Kandidaten für eine Solidorgantransplantation"}
+  sot_recipient: {doc_id: D01, page: 33, quote: "Empfänger einer Solidorgantransplantation"}
+  hsct_recipient: {doc_id: D01, page: 33, quote: "Empfänger einer Blut-Stammzelltransplantation"}
+  autoimmune: {doc_id: D01, page: 34, quote: "Autoimmunkrankheit, welche eine Immunsuppression erfordert"}
+  drug_immunosuppression: {doc_id: D01, page: 34, quote: "Medikamentöse Immunsuppression (inkl. systemische Langzeitkortikoidtherapie und Radiotherapie)"}
+  hiv_cd4_high: {doc_id: D01, page: 34, quote: "HIV-Infektion mit CD4+-Zellen ≥ 15 % (Erwachsene: ≥ 200 / µl)"}
+  hiv_cd4_low: {doc_id: D01, page: 34, quote: "HIV-Infektion mit CD4+-Zellen < 15 % (Erwachsene: < 200 / µl)"}
+  inborn_immunodeficiency: {doc_id: D01, page: 34, quote: "Angeborene Immundefizienz, Variables Immundefektsyndrom"}
+  complement_deficiency: {doc_id: D01, page: 34, quote: "Mangel im klassischen oder alternativen Weg der Komplementaktivierung"}
+  mbl_deficiency: {doc_id: D01, page: 34, quote: "Mangel an Mannose-bindendem Lektin, Defizitäre Antwort auf Polysaccharide"}
+  cochlear_implant: {doc_id: D01, page: 34, quote: "Cochleaimplantat, in situ oder geplant"}
+  skull_base: {doc_id: D01, page: 34, quote: "Schädelbasisfraktur / -Fehlbildung, Zerebrospinale Liquorfistel"}
+  trisomy_21: {doc_id: D01, page: 34, quote: "Trisomie 21"}
+
+groups:
+  - id: cardiovascular
+    match: 'kardiovaskul|cardiovascul|cardio-vascul|herz-kreislauf'
+    rows:
+      - {id: heart_failure, vaccines: [influenza, covid19, pneumococcal], stage: [covid19, pneumococcal],
+         match: 'herzinsuffizienz|herzschwache|heart failure|insuffisance cardiaque|insufficienza cardiaca|scompenso'}
+      - {id: heart_disease, vaccines: [influenza, covid19], stage: [covid19],
+         match: '\bherz(?!insuff)|heart(?! failure)|cardiaque|cardiopath|cardiac|cuore|cardiopatia|herzfehler'}
+      - {id: vascular, vaccines: [covid19], stage: [],
+         match: 'schlaganfall|hirnschlag|stroke|\bavc\b|\bictus\b|vaskulopath|vasculopath|hypertonie|bluthochdruck|hypertension|ipertension'}
+  - id: lung
+    match: '\blunge\w*|\blung\w*|pulmon\w*|poumon\w*|polmon\w*|atemweg\w*|respirator\w*'
+    rows:
+      - {id: copd, vaccines: [influenza, covid19, pneumococcal, herpes_zoster], stage: [covid19, pneumococcal, herpes_zoster],
+         match: '\bcopd\b|\bbpco\b|obstruktiv\w* (pneumopath|lungen)|chronische bronchitis'}
+      - {id: severe_asthma, vaccines: [influenza, covid19, pneumococcal, herpes_zoster], stage: [],
+         match: 'asthm\w*|\basma\b'}
+      - {id: bronchiectasis, vaccines: [influenza, covid19, pneumococcal], stage: [],
+         match: 'bronchiekta\w*|bronchiecta\w*|bronchectas\w*'}
+      - {id: other_lung, vaccines: [influenza, covid19], stage: [],
+         match: 'asthm\w*|\basma\b|lungenfibrose|fibrose pulmon\w*|pulmonary fibrosis|fibrosi polmon\w*|emphysem\w*|enfisema'}
+  - id: liver
+    match: '\bleber\w*|\bliver\b|\bfoie\b|fegato|hepatopath\w*|epatopat\w*'
+    rows:
+      - {id: chronic_liver, vaccines: [influenza, hepatitis_a, hepatitis_b], stage: []}
+      - {id: cirrhosis, vaccines: [influenza, covid19, pneumococcal, hepatitis_a, hepatitis_b], stage: [],
+         match: 'zirrhose|cirrhos\w*|cirrosi'}
+  - id: spleen
+    match: '\bmilz\w*|asplen\w*|\bspleen\b|splenect\w*|splenekt\w*|\bmilza\b'
+    rows:
+      - {id: asplenia, vaccines: [influenza, pneumococcal, meningococcal], stage: []}
+  - id: kidney
+    match: '\bniere\w*|kidney\w*|\brenal\w*|\breins?\b|\brene\b|\breni\b|dialys\w*|dialis\w*|nephro\w*|nefro\w*'
+    rows:
+      - {id: renal_insufficiency, vaccines: [influenza, covid19, pneumococcal, herpes_zoster], stage: [covid19, pneumococcal, herpes_zoster],
+         match: 'niereninsuffizienz|kidney (failure|disease)|insuffisance renale|insufficienza renale|dialys\w*|dialis\w*'}
+      - {id: nephrotic, vaccines: [influenza, pneumococcal], stage: [],
+         match: 'nephrotisch\w*|nephrotic|nephrotique|nefrosic\w*'}
+  - id: neuromuscular
+    match: 'neuromusk\w*|neuromusc\w*|neuromuscol\w*'
+    rows:
+      - {id: neuromuscular, vaccines: [influenza], stage: []}
+  - id: metabolic
+    match: 'stoffwechsel\w*|metabol\w*'
+    rows:
+      - {id: diabetes, vaccines: [influenza, covid19, pneumococcal, herpes_zoster], stage: [], match: 'diabet\w*'}
+      - {id: obesity, vaccines: [influenza, covid19], stage: [], match: 'adipos\w*|ubergewicht\w*|obes\w*|\bbmi\b'}
+      - {id: coeliac, vaccines: [pneumococcal], stage: [], match: 'zoliakie|celiac\w*|coeliac\w*|coeliaq\w*|celiach\w*'}
+  - id: cancer
+    match: 'krebs\w*|tumor\w*|tumeur\w*|tumore\w*|lymphom\w*|linfom\w*|leukam\w*|leukem\w*|leucem\w*|myelom\w*|mielom\w*|chemotherap\w*|chimiotherap\w*|chemioterap\w*|cancer\w*|cancro|onkolog\w*|oncolog\w*|neoplas\w*'
+    rows:
+      - {id: cancer, vaccines: [influenza, covid19, pneumococcal, herpes_zoster], stage: []}
+  - id: transplant
+    match: 'transplant\w*|greffe\w*|trapiant\w*'
+    rows:
+      - {id: sot_candidate, vaccines: [influenza, covid19, pneumococcal, herpes_zoster, hepatitis_b], stage: [],
+         match: 'kandidat\w*|candidat\w*|warteliste|vor (einer |der )?\w*transplant'}
+      - {id: sot_recipient, vaccines: [influenza, covid19, pneumococcal, herpes_zoster, hepatitis_a, hepatitis_b], stage: [],
+         footnote: footnote_liver_tx, match: 'organtransplant\w*|solidorgan\w*|organ transplant\w*|nierentransplant\w*|lebertransplant\w*|herztransplant\w*|lungentransplant\w*'}
+      - {id: hsct_recipient, vaccines: [influenza, covid19, pneumococcal, herpes_zoster], stage: [],
+         match: 'stammzell\w*|stem cell\w*|cellules souches|cellule staminali|knochenmark\w*|bone marrow'}
+  - id: immunosuppression
+    match: 'immunsuppress\w*|immunsupprim\w*|immunosuppress\w*|immunosoppress\w*|immunodeprim\w*|immunschwach\w*|immunocompromis\w*'
+    rows:
+      - {id: autoimmune, vaccines: [influenza, covid19, pneumococcal, herpes_zoster, hepatitis_b], stage: [],
+         match: 'autoimmun\w*|auto-immun\w*|rheuma\w*'}
+      - {id: drug_immunosuppression, vaccines: [influenza, covid19, pneumococcal, herpes_zoster, hepatitis_b], stage: [],
+         match: 'kortikoid\w*|corticoid\w*|kortison\w*|cortison\w*|steroid\w*|biologi[ck]\w*|methotrexat\w*|radiotherap\w*|strahlentherap\w*|bestrahl\w*'}
+  - id: hiv
+    match: '\bhiv\b|\bvih\b|\baids\b|\bsida\b'
+    rows:
+      - {id: hiv_cd4_high, vaccines: [influenza, pneumococcal, herpes_zoster, hepatitis_b], stage: []}
+      - {id: hiv_cd4_low, vaccines: [influenza, covid19, pneumococcal, herpes_zoster, hepatitis_b], stage: []}
+  - id: inborn_immunity
+    match: 'angeboren\w* immun\w*|immundefekt\w*|immundefizienz\w*|immunodefici\w*|immunodeficien\w*|deficit immunitaire|\bcvid\b|inborn'
+    rows:
+      - {id: inborn_immunodeficiency, vaccines: [influenza, covid19, pneumococcal, herpes_zoster], stage: []}
+      - {id: complement_deficiency, vaccines: [influenza, covid19, pneumococcal, meningococcal], stage: [],
+         match: 'komplement\w*|complement\w*|complemento'}
+      - {id: mbl_deficiency, vaccines: [influenza, covid19, pneumococcal, meningococcal], stage: [],
+         match: 'lektin\w*|lectin\w*|\bmbl\b|polysacchari\w*'}
+  - id: ent
+    match: 'cochlea\w*|cochle\w*|cocle\w*'
+    rows:
+      - {id: cochlear_implant, vaccines: [pneumococcal], stage: []}
+  - id: head
+    match: 'schadelbasis\w*|liquorfistel\w*|liquorleck\w*|csf leak|skull base|base du crane|base cranica|fistola liquor\w*'
+    rows:
+      - {id: skull_base, vaccines: [pneumococcal], stage: []}
+  - id: chromosome
+    match: 'trisomi\w*|trisomy|down-syndrom\w*|down syndrom\w*|syndrome de down|sindrome di down'
+    rows:
+      - {id: trisomy_21, vaccines: [covid19], stage: []}
