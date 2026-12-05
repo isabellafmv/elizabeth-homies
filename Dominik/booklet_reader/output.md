@@ -16,7 +16,7 @@ section 3.
 | Files | Booklets | Reference answers (what is really written) |
 |---|---|---|
 | `B1`–`B5` | The five pack booklets (fictional patients) | `ground_truth/entries.csv`, `patients.csv` |
-| `X1`–`X6` (`X7` follows) | Photos from the web (`X1` synthetic, ticked-column layout), a PDF scan (`X7`) | same files |
+| `X1`–`X7` | Photos from the web (`X1` synthetic, ticked-column layout), a PDF scan (`X7`) | same files |
 | `S01`–`S20` (follow) | 20 synthetic booklets from the team (`GSK Data/04_additional_booklets/synthetic_vaccination_booklets_20/`) | that folder's `booklet_XX.json` |
 
 `<id>.csv` is the same data, flat, for a spreadsheet. Each file is one run of the model;

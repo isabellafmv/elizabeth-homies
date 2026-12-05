@@ -1,0 +1,578 @@
+{
+  "booklet_id": "X7",
+  "language": "fr",
+  "patient": {
+    "last_name": null,
+    "first_name": null,
+    "date_of_birth_raw": null,
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {},
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 1,
+      "section": "other",
+      "date_raw": "18.12.25",
+      "date_iso": "2025-12-18",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Menevo",
+      "product": "Menveo",
+      "vaccine_code": "MenACWY",
+      "lot": "AMAB036A",
+      "expiry_raw": "11-2025",
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.988,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 0.5,
+          "score": 0.494,
+          "needs_review": true,
+          "notes": [
+            "not 18.12.1925 (two-digit year): MenACWY did not exist before 2005-01",
+            "date after sticker expiry 11-2025: date or expiry misread?",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.435,
+          "weakest": "ene",
+          "alternatives": [
+            {
+              "text": "env",
+              "p": 0.318
+            },
+            {
+              "text": "enne",
+              "p": 0.173
+            },
+            {
+              "text": "EN",
+              "p": 0.054
+            }
+          ],
+          "p_check": 0.75,
+          "score": 0.326,
+          "needs_review": true,
+          "notes": [
+            "lookup: fuzzy",
+            "fuzzy: 'menevo' looks like 'menveo' -- confirm"
+          ]
+        },
+        "source": {
+          "p_model": 0.059,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "M",
+              "p": 0.68
+            },
+            {
+              "text": "Men",
+              "p": 0.109
+            },
+            {
+              "text": "St",
+              "p": 0.024
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.059,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "0",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.982,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.982,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.436,
+          "weakest": "none",
+          "alternatives": [
+            {
+              "text": "stamp",
+              "p": 0.302
+            },
+            {
+              "text": "signature",
+              "p": 0.249
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.436,
+          "needs_review": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 2,
+      "section": "other",
+      "date_raw": "18.12.25",
+      "date_iso": "2025-12-18",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Engerix",
+      "product": "Engerix-B",
+      "vaccine_code": "HepB",
+      "lot": "AHBVD215AI",
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 18.12.1925 (two-digit year): HepB did not exist before 1986-01",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.544,
+          "weakest": "Eng",
+          "alternatives": [
+            {
+              "text": "En",
+              "p": 0.455
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.544,
+          "needs_review": true,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 0.957,
+          "weakest": "AI",
+          "alternatives": [
+            {
+              "text": "A",
+              "p": 0.043
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.957,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": 0.995,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.995,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.999,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "none",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 3,
+      "section": "other",
+      "date_raw": "18.12.25",
+      "date_iso": "2025-12-18",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Boostrix",
+      "product": "Boostrix",
+      "vaccine_code": "dTpa",
+      "lot": "AC37B509AM",
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "not 18.12.1925 (two-digit year): dTpa did not exist before 1990-01",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.921,
+          "weakest": "Boost",
+          "alternatives": [
+            {
+              "text": "Bo",
+              "p": 0.079
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.921,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "B",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": 1.0,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "none",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 4,
+      "section": "other",
+      "date_raw": "9.1.26",
+      "date_iso": "2026-01-09",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "MMR",
+      "product": null,
+      "vaccine_code": "MMR",
+      "lot": "Y000185",
+      "expiry_raw": "12-2025",
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.994,
+          "weakest": "9",
+          "alternatives": [],
+          "p_check": 0.5,
+          "score": 0.497,
+          "needs_review": true,
+          "notes": [
+            "not 09.01.1926 (two-digit year): MMR did not exist before 1971-01",
+            "date after sticker expiry 12-2025: date or expiry misread?",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.728,
+          "weakest": "MM",
+          "alternatives": [
+            {
+              "text": "MR",
+              "p": 0.199
+            },
+            {
+              "text": "M",
+              "p": 0.071
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.728,
+          "needs_review": true,
+          "notes": [
+            "lookup: exact",
+            "de/en"
+          ]
+        },
+        "source": {
+          "p_model": 0.987,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.987,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": "Y",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.097,
+          "weakest": " null",
+          "alternatives": [
+            {
+              "text": " \"",
+              "p": 0.842
+            },
+            {
+              "text": " \"->",
+              "p": 0.045
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.097,
+          "needs_review": true,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.972,
+          "weakest": "none",
+          "alternatives": [
+            {
+              "text": "signature",
+              "p": 0.027
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.972,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 5,
+      "section": "other",
+      "date_raw": "6.1.26",
+      "date_iso": "2026-01-06",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Twinrix",
+      "product": "Twinrix",
+      "vaccine_code": "HepA+B",
+      "lot": "AHABB484AA",
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "none",
+      "flags": [
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.134,
+          "weakest": "6",
+          "alternatives": [
+            {
+              "text": "1",
+              "p": 0.345
+            },
+            {
+              "text": "0",
+              "p": 0.301
+            },
+            {
+              "text": "2",
+              "p": 0.099
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.134,
+          "needs_review": true,
+          "notes": [
+            "not 06.01.1926 (two-digit year): HepA+B did not exist before 1996-01",
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.961,
+          "weakest": "T",
+          "alternatives": [
+            {
+              "text": "Tw",
+              "p": 0.023
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.961,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.991,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.991,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 0.993,
+          "weakest": "AA",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.993,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": 0.984,
+          "weakest": " null",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.984,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.845,
+          "weakest": " null",
+          "alternatives": [
+            {
+              "text": " \"",
+              "p": 0.147
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.845,
+          "needs_review": true,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.992,
+          "weakest": "none",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.992,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    }
+  ]
+}
