@@ -1,5 +1,6 @@
 // Pharmacy setup (canton, once) and the start screen.
-import { CANTONS, VACCINES } from '../lib/constants'
+import { VACCINES } from '../lib/constants'
+import { CantonMap } from './CantonMap'
 import RotatingText from './reactbits/RotatingText'
 import type { T } from '../types'
 
@@ -8,16 +9,13 @@ interface SetupProps {
   onBranch: (b: string) => void; onCanton: (c: string) => void; onDone: () => void
 }
 
-/** Canton and pharmacy name, then "Continue": choosing the canton alone does not move on. */
+/** Canton (on the map) and pharmacy name, then "Continue": choosing the canton alone does not move on. */
 export function SetupScreen({ T, canton, branch, onBranch, onCanton, onDone }: SetupProps) {
   return (
     <section className="card">
       <h2>{T('setup_title')}</h2>
-      <label htmlFor="canton">{T('setup_canton')}</label>
-      <select id="canton" value={canton ?? ''} onChange={(e) => onCanton(e.target.value)}>
-        <option value="" disabled>—</option>
-        {CANTONS.map((c) => <option key={c} value={c}>{c}</option>)}
-      </select>
+      <p className="field-label">{T('setup_canton')}</p>
+      <CantonMap T={T} value={canton} onChange={onCanton} />
       <p className="hint">{T('setup_hint')}</p>
       <label htmlFor="branch">{T('setup_branch')}</label>
       <input id="branch" type="text" value={branch} maxLength={60} autoComplete="off" onChange={(e) => onBranch(e.target.value)} />
