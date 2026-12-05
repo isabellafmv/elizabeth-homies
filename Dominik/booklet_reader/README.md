@@ -14,6 +14,10 @@ What goes to the front end is documented in `web/README.md` → *Booklet reader 
   ```bash
   ollama pull qwen3-vl:8b-instruct   # use the instruct edition: the plain tag "thinks" and returns no JSON
   ```
+- **Parallel model calls:** `extract.py` sends all calls for one booklet at once (up to
+  `VLM_PARALLEL`, default 4). Ollama serves one at a time unless told otherwise, so set
+  `launchctl setenv OLLAMA_NUM_PARALLEL 4` and restart the Ollama app. Each slot keeps its
+  own 16k context (about 2.4 GB more memory per slot); lower it if the Mac runs short.
 - **Everything else runs in OrbStack** and reaches Ollama at `host.docker.internal:11434`.
   ```bash
   docker compose build
