@@ -289,6 +289,11 @@ export interface components {
              * @default []
              */
             coadministration?: components["schemas"]["CoadminNote"][];
+            /**
+             * Plan
+             * @default []
+             */
+            plan?: components["schemas"]["PlanItem"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -501,6 +506,35 @@ export interface components {
              * @enum {string}
              */
             language?: "de" | "fr" | "it" | "en";
+        };
+        /**
+         * PlanItem
+         * @description One future (or overdue) vaccination for the patient's take-home timeline
+         *     (engine/plan.py). Dates come only from the rules; nothing is guessed.
+         */
+        PlanItem: {
+            vaccine: components["schemas"]["Vaccine"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "next_dose" | "booster" | "seasonal" | "age_milestone";
+            /** When */
+            when?: string | null;
+            /**
+             * When Precision
+             * @enum {string}
+             */
+            when_precision: "now" | "date" | "from_date" | "season" | "from_age";
+            /** Window End */
+            window_end?: string | null;
+            reason: components["schemas"]["Text"];
+            note?: components["schemas"]["Text"] | null;
+            /**
+             * Citations
+             * @default []
+             */
+            citations?: components["schemas"]["Citation"][];
         };
         /** PrepareRequest */
         PrepareRequest: {

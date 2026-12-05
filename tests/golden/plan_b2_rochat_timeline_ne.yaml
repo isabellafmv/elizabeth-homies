@@ -1,0 +1,43 @@
+description: Patient timeline for B2 Rochat (born 02.08.1959, NE), every booklet row confirmed. Overdue dT booster, flu, COVID-19 and pneumococcal show as "now" (never as a future date); shingles dose 2 from 15.12.2026; flu and COVID-19 next autumn (COVID-19 window to December); RSV from the 75th birthday, 02.08.2034, with the D05 timing note.
+source: B2_Rochat_p1-2.jpg, B2_Rochat_p3-4.jpg; D01 p.14-16; D05 p.6-7
+request:
+  profile: {canton: NE}
+  facts:
+    birth_date: "1959-08-02"
+    sex: m
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    chronic_illness: "no"
+    recent_injury: "no"
+    previous_severe_reaction: "no"
+    acute_illness_today: "no"
+    tbe_exposure: "no"
+    history:
+      - {vaccine: dtp, raw_text: "1977 rappel Tétanos (recopié)", date: null, confirmed: true}
+      - {vaccine: dtp, product: Td, date: "1984-05-14"}
+      - {vaccine: dtp, product: Td-pur, date: "2004-09-07"}
+      - {vaccine: influenza, product: Vaxigrip Tetra, date: "2024-10-21"}
+      - {vaccine: influenza, product: Vaxigrip, date: "2025-11-03"}
+      - {vaccine: covid19, product: Spikevax, date: "2025-11-03", confirmed: true}
+      - {vaccine: herpes_zoster, product: Shingrix, date: "2026-10-15", dose_no: 1}
+expect_plan:
+  - {vaccine: dtp, kind: booster, when: "2026-12-05", when_precision: now}
+  - {vaccine: herpes_zoster, kind: next_dose, when: "2026-12-15", when_precision: date, reason.params.dose: 2}
+  - {vaccine: influenza, kind: seasonal, when: "2026-12-05", when_precision: now}
+  - {vaccine: influenza, kind: seasonal, when: "2027-10-15", when_precision: season, window_end: null}
+  - {vaccine: covid19, kind: seasonal, when: "2027-10-15", when_precision: season, window_end: "2027-12-31"}
+  - {vaccine: rsv, kind: age_milestone, when: "2034-08-02", when_precision: from_date, reason.params.age: 75, note.template: pt_plan_note_window}
+expect_plan_excludes:
+  - {vaccine: dtp, when_precision: date}
+  - {vaccine: tbe}
+  - {vaccine: meningococcal}
+expect_plan_order:
+  - covid19:seasonal
+  - dtp:booster
+  - influenza:seasonal
+  - pneumococcal:next_dose
+  - herpes_zoster:next_dose
+  - covid19:seasonal
+  - influenza:seasonal
+  - rsv:age_milestone

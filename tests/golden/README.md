@@ -7,7 +7,7 @@ The whole request runs through `api.service.evaluate()`, as in the app, so
 co-administration answers are checked too.
 Name files `<source>_<what>.yaml`. Add a case for every rule you write.
 
-✓ = file exists. 81 case files.
+✓ = file exists. 103 case files.
 
 | Case | Source | Owner |
 |---|---|---|
@@ -59,6 +59,11 @@ Name files `<source>_<what>.yaml`. Add a case for every rule you write.
 | ✓ RSV 70 without chronic illness → not recommended | D05 p.6 | WP1 |
 | ✓ dTpa at 25 (due; too soon after last tetanus dose) | D01 p.14, D02 p.5 | WP1 |
 | ✓ Meningococcal ACWY + B: B missing, B dose 2, all done, unknown product asks | D01 p.14, D02 p.13 | WP1 |
+| ✓ Timeline B2 Rochat: dT/flu/COVID/PCV now, shingles dose 2 15.12.2026, flu + COVID autumn 2027, RSV from 02.08.2034 | B2, D01 p.14-16, D05 p.6-7 | WP1 |
+| ✓ Timeline GSK 55 healthy: shingles/COVID/PCV from 12.03.2036 (birth date), flu now + autumn 2027, RSV beyond 10 years | D01 p.15-16 | WP1 |
+| ✓ Timeline without birth date: shingles "from age 65", never a guessed date | D01 p.15 | WP1 |
+| ✓ Timeline dT: last dose at 66 → next at 76 (20.05.2032) | D01 p.15 | WP1 |
+| ✓ Timeline doctor needed: no date for any vaccine | D01 p.24, D03 p.3 | WP1 |
 
 Mock mode replays these engine answers for the three demo cases: after changing a rule,
 run `python scripts/dump_demo_fixtures.py` (`tests/test_fixtures.py` fails until you do).

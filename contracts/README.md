@@ -38,4 +38,8 @@ Settled (Dec 2026, booklet view): `HistoryEntry.photo/page/row/section` say wher
 (photo in upload order, 0-based; page `2·photo+1` left / `+2` right; row from the top; printed section). All
 optional (`None` = not known), display only: the web app lays the read rows out like the booklet so the
 pharmacist can compare them with the physical booklet. No rule reads them.
+Settled (5 Dec 2026, patient timeline): `EvaluateResponse.plan` = `list[PlanItem]` from `engine/plan.py`:
+`{vaccine, kind (next_dose|booster|seasonal|age_milestone), when, when_precision (now|date|from_date|season|from_age),
+window_end, reason: Text (pt_plan_*), note: Text|None, citations}`. Medical rules only (never the canton), sorted by
+date, "now" first; `when` is None only for `from_age` (no birth date). Example: `examples/evaluate_response.json`.
 Still open: plan says `okp` vs code `coverage`.

@@ -10,6 +10,7 @@ no model, no canton logic (that is WP2).
 - `rules/_coverage.yaml` — `coverage_note` per answer: the coverage as a template sentence + the deciding rule's passages (covered also cites D02 p.2, no deductible). No rule applies or a fact is unknown → `unknown`, never guessed.
 - `rules/_coadministration.yaml` — same-visit pairs with their source (format in the file).
 - `coadmin.py` — same-visit answer for every pair of vaccines due now.
+- `plan.py` — `upcoming(answers, facts, today)`: the patient's take-home timeline (`EvaluateResponse.plan`, see below).
 - `facts.py` — `resolve()`: age from `birth_date` (wins over a typed-in age); `usable()`: a booklet entry counts if dated and read with certainty or confirmed. Shared with the canton layer.
 - `evaluate.py` — runs: hard stops → indications (first true wins, unknown fact stops and asks) → coverage → schedule.
 - `conditions.py` — condition ops: `eq ne gte gt lte lt in`, three-valued (unknown = ask).
@@ -72,6 +73,24 @@ the start" window was considered and not used: it needs a date no source gives.)
 ## Co-administration
 `engine/coadmin.py` returns `EvaluateResponse.coadministration`: sourced pairs from
 `_coadministration.yaml` for every pair of vaccines due now: named pair, else general rule (D01 p.43), else "unknown".
+
+## Patient timeline (`plan.py`)
+`upcoming()` turns the answers into `PlanItem`s, using only the answers and the same rule files:
+- `next_dose`: the open dose of a series, from `next_date` (shingles dose 2 from 15.12.2026); dose number from `calc_last_dose`.
+- `booster`: dT from `next_date` (age at the last dose picks 20 or 10 years); TBE every 10 years after a complete series.
+- `seasonal`: next season from `window_start` (flu: "from 15 October"; COVID-19 has `window_end: "12-31"`, D01 p.16
+  "zwischen Mitte Oktober und Dezember"). Flu has no end in the source, so none is shown. A COVID-19 dose blocked by the
+  6-month gap gives `from_date` instead.
+- `age_milestone`: a vaccine not recommended today is re-checked with the same indications at each age up to +10
+  years, every other fact unchanged (shingles, COVID-19, pneumococcal at 65; RSV at 75). Dated by `birth_date`
+  (`from_date`), else `from_age` with `when: null`. A doctor stop or an unknown fact on the way: no item.
+- Due today or overdue: one item with `when_precision: now` (Rochat's dT booster since 2024 is "now", not a future
+  date). A seasonal vaccine due now also gets next season's window.
+- RSV: `schedule.ideal_window` (D05 p.7, mid-October to mid-November) becomes the item's `note`; no answer reads it,
+  because D05 allows earlier or later.
+Skipped, never guessed: answers with `missing_facts` or `info_missing`, `doctor_needed` (the UI says "ask your
+doctor"), a date that needs the exact birth date, anything beyond 10 years, and the dose after one given today
+(it depends on the day it is given). Golden cases: `tests/golden/plan_*.yaml` (`expect_plan`, see `tests/test_golden.py`).
 
 ## Known gaps
 - dTpa for regular contacts of infants under 6 months (needs a fact; not paid by OKP).

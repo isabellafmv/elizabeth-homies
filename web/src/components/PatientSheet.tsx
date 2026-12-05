@@ -5,9 +5,11 @@ import { useState } from 'react'
 import type { Citation, EvaluateResponse, Text, VaccineAnswer } from '../api/contracts'
 import { formatDate, hasTemplate, LANGS, t, type Lang } from '../i18n'
 import { lightOf, TODAY, type Group, type Light } from '../lib/light'
+import { isDated } from '../lib/plan'
 import { reminderFor, reminderQrText, upcomingDate } from '../lib/reminder'
 import { coadminLines, grouped, summarySentence } from '../lib/summary'
 import type { Session, T } from '../types'
+import { PlanTimeline } from './PlanTimeline'
 import { QrCode } from './QrCode'
 import { CoadminBlock } from './ResultScreens'
 
@@ -82,6 +84,8 @@ function SheetCopy({ lang: sheetLang, res, session, canton, branch }: Omit<Props
   // The same headings as the result page (lib/light.ts groupOf), in the patient's words.
   const groups = grouped(items, requested)
   const lines = coadminLines(res, groups.today)
+  // A vaccine whose next date is in the timeline below gets its QR there, not twice.
+  const inPlan = new Set((res.plan ?? []).filter(isDated).map((p) => p.vaccine))
 
   return (
     <article className="sheet-copy" lang={sheetLang}>
@@ -100,9 +104,11 @@ function SheetCopy({ lang: sheetLang, res, session, canton, branch }: Omit<Props
       {ORDER.filter((g) => groups[g].length > 0).map((g) => (
         <section key={g} className="sheet-group">
           <h3 className="sheet-group-title">{T(`sheet_group_${g}`)}</h3>
-          {groups[g].map((a) => <SheetItem key={a.vaccine} T={T} a={a} light={lightOf(a, requested.has(a.vaccine))} reason={ptReason(a)!} group={g} />)}
+          {groups[g].map((a) => <SheetItem key={a.vaccine} T={T} a={a} light={lightOf(a, requested.has(a.vaccine))} reason={ptReason(a)!} group={g} qrBelow={inPlan.has(a.vaccine)} />)}
         </section>
       ))}
+
+      <PlanTimeline T={T} lang={sheetLang} res={res} />
 
       {items.length > 0 && <p className="sheet-decides">{T('sheet_decides')}</p>}
       <footer className="sheet-foot">
@@ -114,10 +120,10 @@ function SheetCopy({ lang: sheetLang, res, session, canton, branch }: Omit<Props
 }
 
 /** One vaccine on the sheet: status, date, where, why, who pays, source, QR. */
-function SheetItem({ T, a, light, reason, group }: { T: T; a: VaccineAnswer; light: Light; reason: Text; group: Group }) {
+function SheetItem({ T, a, light, reason, group, qrBelow }: { T: T; a: VaccineAnswer; light: Light; reason: Text; group: Group; qrBelow: boolean }) {
   const next = upcomingDate(a)
-  const qr = reminderQrText(T, a)
-  const ics = reminderFor(T, a)
+  const qr = qrBelow ? null : reminderQrText(T, a)
+  const ics = qrBelow ? null : reminderFor(T, a)
   return (
     <section className="sheet-item">
       <div className="sheet-text">
