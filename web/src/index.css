@@ -561,3 +561,28 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
 body[data-step="results"] .ribbon.page, body[data-step="patient"] .ribbon.page, body[data-step="sheet"] .ribbon.page { opacity: .24; }
 body[data-step="results"] .ribbon.page span:nth-child(2), body[data-step="patient"] .ribbon.page span:nth-child(2), body[data-step="sheet"] .ribbon.page span:nth-child(2) { background: linear-gradient(100deg, #6f8cff, #a9b8ff); }
 body[data-step="results"] .ribbon.page span:nth-child(3), body[data-step="patient"] .ribbon.page span:nth-child(3), body[data-step="sheet"] .ribbon.page span:nth-child(3) { background: linear-gradient(100deg, #8fa6ff, #c4cfff); }
+
+/* Hygi sits on a coil: one snake, darker where it lies behind */
+.snake.front, .snake.behind { stroke-width: 27; }
+.snake.behind { stroke-linecap: butt; }
+.snake.front { stroke-linecap: butt; }
+.tail.behind { fill: #2a9a5b; }
+
+/* ---- Type, made consistent -------------------------------------------------------
+   1. Every page title in the serif, like "Neue Beratung" and the questions.
+   2. The mono only where figures must line up: time, dates, the timeline axis.
+      Everything else in the sans, with figures still aligned (tabular-nums). */
+#app > main section > .results-head h2, .sheet-head h2, .assistant > h2, .assistant h2:first-of-type {
+  font-family: var(--serif); font-weight: 400; font-size: 40px; letter-spacing: -.01em; line-height: 1.1;
+}
+.mock, .entries td:nth-child(3), .entries .note, .question > p.muted, .summary-line b, .calc ol,
+.sources li::before, .reftag, .version, .figlabel, .figcap, .tl .lbl, .tl .today span, .layer, .stepbar,
+code, input[type="number"] {
+  font-family: var(--sans); font-variant-numeric: tabular-nums;
+}
+.entries .note, .calc ol { font-size: 13.5px; font-weight: 400; }
+.calc ol li { font-weight: 400; }
+.entries td:nth-child(3) { font-size: 13px; }
+.figlabel, .tl .today span, .question > p.muted { letter-spacing: .04em; }
+.version { font-size: 12px; }
+@media print { .sheet-head h2 { font-size: 24pt; } }

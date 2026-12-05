@@ -57,12 +57,25 @@ export function Companion({ T, screen, step }: { T: T; screen: Screen; step: str
           <ellipse cx="0" cy="4" rx="48" ry="6" className="shadow" />
           <g ref={body}>
             <g className="idle">
-              {/* body: a soft S from the tail at the right, coiled once, up to the neck */}
-              <path d="M28 -2 C 6 2, -42 2, -42 -16 C -42 -34, 34 -30, 34 -50 C 34 -64, -4 -60, -4 -84" className="snake" />
-              {/* the neck widens softly into the head */}
-              <path d="M-25 -86 C -19 -82, -15 -80, -15 -76 L 7 -76 C 7 -80, 11 -82, 17 -86 Z" className="neck" />
-              {/* the tail thins out gently and ends round */}
-              <path d="M27 -13 C 40 -13, 51 -13, 60 -13 A 3.5 3.5 0 0 1 60.5 -6 C 50 -4, 40 9, 27 9 Z" className="tail" />
+              {/* One snake from tail to head. What lies behind is a shade darker:
+                  the tail and the back of the coil; the front of the coil and the neck are light. */}
+              <path d="M22 -31 C 36 -31, 50 -33, 61 -39 A 4.5 4.5 0 0 1 64 -30 C 54 -19, 40 -14, 22 -14 Z" className="tail behind" style={{ fill: 'url(#hygi-tail)' }} />
+              <defs>
+                {/* darkest at the back, light again where the coil comes round to the front */}
+                <linearGradient id="hygi-coil" gradientUnits="userSpaceOnUse" x1="-36" y1="0" x2="26" y2="0">
+                  <stop offset="0" stopColor="#34b36c" />
+                  <stop offset=".55" stopColor="#279255" />
+                  <stop offset="1" stopColor="#279255" />
+                </linearGradient>
+                {/* the tail: from the shade behind the neck to a little lighter at the tip */}
+                <linearGradient id="hygi-tail" gradientUnits="userSpaceOnUse" x1="22" y1="0" x2="64" y2="0">
+                  <stop offset="0" stopColor="#279255" />
+                  <stop offset="1" stopColor="#2fa863" />
+                </linearGradient>
+              </defs>
+              <path d="M26 -26 C 12 -32, -34 -36, -34 -20 L -34 -14" className="snake behind" style={{ stroke: 'url(#hygi-coil)' }} />
+              <path d="M-34 -20 L -34 -14 C -34 5, 34 5, 34 -14 C 34 -44, -4 -64, -4 -84" className="snake front" />
+              <path d="M-26 -88 C -21 -85, -17.5 -84, -17.5 -80 L 9.5 -80 C 9.5 -84, 13 -85, 18 -88 Z" className="neck" />
               <g ref={head}>
                 <g transform="translate(-4 -108)"><Head happy={happy} /></g>
               </g>
