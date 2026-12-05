@@ -3,7 +3,7 @@ Runs without the data pack."""
 import json
 from pathlib import Path
 
-from contracts.models import EvaluateRequest, EvaluateResponse, PatientFacts, PharmacyProfile
+from contracts.models import BookletRead, EvaluateRequest, EvaluateResponse, PatientFacts, PharmacyProfile
 
 EX = Path(__file__).resolve().parents[1] / "contracts" / "examples"
 
@@ -17,6 +17,7 @@ def test_examples_validate():
     PatientFacts(**load("patient_facts.json"))
     EvaluateRequest(**load("evaluate_request.json"))
     EvaluateResponse(**load("evaluate_response.json"))
+    BookletRead(**load("booklet_read.json"))
 
 
 def test_read_confidence_threshold_is_shared_with_the_web():

@@ -364,5 +364,15 @@
   "event_alarm": "Rappel vaccin",
   "assistant_ai_summary": "Résumé IA des passages ci-dessous ({model}) : vérifiez les sources.",
   "assistant_summary_unavailable": "Résumé indisponible. Les passages ci-dessous sont la réponse.",
-  "assistant_go_to_passage": "Aller au passage {n}"
+  "assistant_go_to_passage": "Aller au passage {n}",
+  "booklet_upload_order_hint": "D’abord la double page avec les données personnelles, puis les autres dans n’importe quel ordre. Photos ou scan PDF. La lecture prend environ une demi-minute par photo.",
+  "booklet_flag_illegible": "partiellement illisible",
+  "booklet_flag_possibly_skipped": "ligne peut-être non lue",
+  "booklet_flag_implausible_date": "date peu plausible",
+  "booklet_flag_unknown_product": "vaccin non reconnu",
+  "booklet_flag_wrong_page": "sur la page d’un autre vaccin",
+  "booklet_flag_patient_reported": "selon le patient, non documenté",
+  "booklet_flag_copied_entry": "entrée recopiée",
+  "booklet_flag_year_only": "année seulement",
+  "booklet_flag_needs_review": "lecture incertaine : à vérifier"
 }

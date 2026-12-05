@@ -7,3 +7,6 @@ One hand-written example per shape in `contracts/models.py`. They are:
 
 The response example is the GSK case (55, healthy, Zürich pharmacy, asks for flu and shingles).
 Influenza is a plausible mock until WP1 writes `engine/rules/influenza.yaml`; its quote is a placeholder.
+
+`booklet_read.json` is `POST /read-booklet` for booklet B2 (fictional), as the local
+reader's recorded output maps it (`reader/booklet_map.py`), shortened to four rows.
