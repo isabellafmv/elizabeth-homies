@@ -1,0 +1,68 @@
+{
+  "count": 7,
+  "entry_count": 44,
+  "aspect_ratio": "4:3",
+  "hard_booklets": [
+    "booklet_22",
+    "booklet_26"
+  ],
+  "validation": "All 44 entries visually compared against JSON. OCR unreliable on this set; visual review used for text checks. Dates programmatically checked against DOB and cutoff 2026-12-05.",
+  "images": [
+    {
+      "id": "booklet_21",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "c254df8ec9fc12f9353bdafa46c48133cf4bc64a22de8508cc12b5ef0ef9505a"
+    },
+    {
+      "id": "booklet_22",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "68ad9d3c38295d9b0feedf986866bf0fcad01764606f4feeb3104e4c06ccafa4"
+    },
+    {
+      "id": "booklet_23",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "79d45a2b466f24ae32108335e13cc6a06f432e95bcb1117788067da7fd94469c"
+    },
+    {
+      "id": "booklet_24",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "c3c7602005ae6064ea8316c267177934210df6b994a9c3499cf12113763e8433"
+    },
+    {
+      "id": "booklet_25",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "badf3b24abaf1bd62869978fbaa09d79b3af2b250685137625458df20a6065ff"
+    },
+    {
+      "id": "booklet_26",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "1fa7e4d3218157fc18801347cc03fc0716f7deaeed0f395cadb1e8de21e761d7"
+    },
+    {
+      "id": "booklet_27",
+      "size": [
+        1448,
+        1086
+      ],
+      "sha256": "b7b594c4659cad24c78ae30354e7f6d9b9e229b530089d49e5b578d298dfcce6"
+    }
+  ]
+}

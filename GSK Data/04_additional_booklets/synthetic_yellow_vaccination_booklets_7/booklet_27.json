@@ -1,0 +1,40 @@
+{
+  "id": "booklet_27",
+  "person_name": "Astrid Sorensen",
+  "date_of_birth": "1948-02-11",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Prevenar 13",
+      "lot_number": "FK61786",
+      "date": "2021-09-06",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Pneumovax 23",
+      "lot_number": "PN61786",
+      "date": "2022-09-12",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "Influvac Tetra",
+      "lot_number": "IF61786",
+      "date": "2023-10-09",
+      "dose": "annual",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "Influvac Tetra",
+      "lot_number": "IF61805",
+      "date": "2024-10-14",
+      "dose": "annual",
+      "legibility": "clear"
+    }
+  ]
+}

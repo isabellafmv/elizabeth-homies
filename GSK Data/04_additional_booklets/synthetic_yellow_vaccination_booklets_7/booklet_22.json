@@ -1,0 +1,56 @@
+{
+  "id": "booklet_22",
+  "person_name": "Amina El Mansouri",
+  "date_of_birth": "1993-09-17",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "MMR",
+      "brand": "M-M-RvaxPro",
+      "lot_number": "W61131",
+      "date": "2022-02-07",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Varicella",
+      "brand": "Varilrix",
+      "lot_number": "A7061131",
+      "date": "2022-02-07",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "M-M-RvaxPro",
+      "lot_number": "W61150",
+      "date": "2022-03-14",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Varicella",
+      "brand": "Varilrix",
+      "lot_number": "A7061150",
+      "date": "2022-03-14",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A",
+      "brand": "Havrix 1440",
+      "lot_number": "AHV61131",
+      "date": "2023-05-08",
+      "dose": "1",
+      "legibility": "hard"
+    },
+    {
+      "vaccine": "Hepatitis A",
+      "brand": "Havrix 1440",
+      "lot_number": "AHV61150",
+      "date": "2023-11-13",
+      "dose": "2",
+      "legibility": "clear"
+    }
+  ]
+}

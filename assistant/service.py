@@ -28,6 +28,7 @@ from assistant.route import VACCINE_WORDS, route_in_chat, rule_topic, vaccines_i
 from assistant.scrub import lots_from_history, scrub
 from engine.coadmin import notes_for, sourced_pairs
 from assistant.search import fold, search as bm25
+from assistant.search import index as search_index
 from api.service import answer_for
 from contracts.models import Citation, EvaluateRequest, Text
 from sources.store import enrich
@@ -55,6 +56,15 @@ def warm() -> None:
         if (rw := rewrite.rewriter()) is not None:
             rw.warm()
     except rewrite.RewriterUnavailable:
+        pass
+
+
+def warm_search() -> None:
+    """Build the BM25 index of the public documents at startup. Without data (fresh
+    clone, no `make data`) there is nothing to index; search then fails as before."""
+    try:
+        search_index()
+    except FileNotFoundError:
         pass
 
 

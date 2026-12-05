@@ -69,6 +69,23 @@ def _dose_no(note: str | None) -> int | None:
     return int(m.group()) if m else None
 
 
+def _strike(text: str) -> str:
+    """Struck through as in the booklet (U+0336 after each character), no words in any language."""
+    return "".join(c + "̶" for c in text)
+
+
+def _raw_text(e: dict) -> str:
+    """'<date> | <vaccine>' as the reader saw it. In a corrected Date cell (reader flag
+    "corrected": date_raw is the whole cell, crossed_out the old date) the old date is shown
+    struck through, so the pharmacist sees both: "0̶6̶.̶0̶5̶.̶ ̶2̶0̶2̶3̶ 08.05. 2023 | Hepatitis A"."""
+    date_raw, vac = e.get("date_raw") or "?", e.get("vaccine_raw") or "?"
+    crossed = e.get("crossed_out")
+    if crossed:
+        date_raw = date_raw.replace(crossed, _strike(crossed), 1) if crossed in date_raw \
+            else f"{_strike(crossed)} {date_raw}"
+    return f"{date_raw} | {vac}"
+
+
 def entry(e: dict) -> HistoryEntry | None:
     """One reader row -> HistoryEntry; None for a vaccine outside the eight."""
     try:
@@ -90,7 +107,7 @@ def entry(e: dict) -> HistoryEntry | None:
         origin="booklet",
         confidence=min(_score(conf, "date"), _score(conf, "vaccine")),
         confirmed=False,
-        raw_text=f"{e.get('date_raw') or '?'} | {e.get('vaccine_raw') or '?'}",
+        raw_text=_raw_text(e),
         vaccine_code=e.get("vaccine_code"),
         flags=flags,
     )

@@ -1,0 +1,128 @@
+{
+  "id": "booklet_23",
+  "person_name": "Matteo Bianchi",
+  "date_of_birth": "2019-01-14",
+  "synthetic": true,
+  "entries": [
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Hexyon",
+      "lot_number": "U61262",
+      "date": "2019-03-18",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Prevenar 13",
+      "lot_number": "FK61262",
+      "date": "2019-03-18",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Hexyon",
+      "lot_number": "U61281",
+      "date": "2019-05-20",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Prevenar 13",
+      "lot_number": "FK61281",
+      "date": "2019-05-20",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "DTaP-IPV-Hib-HepB",
+      "brand": "Hexyon",
+      "lot_number": "U61300",
+      "date": "2020-01-20",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Pneumococcal",
+      "brand": "Prevenar 13",
+      "lot_number": "FK61300",
+      "date": "2020-01-20",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "Priorix",
+      "lot_number": "A6961262",
+      "date": "2020-01-20",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Varicella",
+      "brand": "Varilrix",
+      "lot_number": "A7061262",
+      "date": "2020-01-20",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "MMR",
+      "brand": "Priorix",
+      "lot_number": "A6961281",
+      "date": "2020-05-25",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Varicella",
+      "brand": "Varilrix",
+      "lot_number": "A7061281",
+      "date": "2020-05-25",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A",
+      "brand": "Havrix 720",
+      "lot_number": "AHJ61262",
+      "date": "2023-03-06",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Hepatitis A",
+      "brand": "Havrix 720",
+      "lot_number": "AHJ61281",
+      "date": "2023-09-11",
+      "dose": "2",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "DTaP-IPV",
+      "brand": "Infanrix-IPV",
+      "lot_number": "AC61262",
+      "date": "2024-02-19",
+      "dose": "booster",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "VaxigripTetra",
+      "lot_number": "V61262",
+      "date": "2024-10-07",
+      "dose": "1",
+      "legibility": "clear"
+    },
+    {
+      "vaccine": "Influenza",
+      "brand": "VaxigripTetra",
+      "lot_number": "V61281",
+      "date": "2024-11-11",
+      "dose": "2",
+      "legibility": "clear"
+    }
+  ]
+}

@@ -227,15 +227,19 @@ interface RuleProps {
  * open fact is asked right here; the answer goes into the session (the main card sees it too). */
 function RuleAnswers({ T, initial, canton, facts, today, onAnswer, onShowResults }: RuleProps) {
   const [answers, setAnswers] = useState(initial)
+  const [versions, setVersions] = useState('')
   const [open, setOpen] = useState<Set<string>>(new Set())
   const vaccines = initial.map((a) => a.vaccine)
   const key = JSON.stringify(facts)
-  const first = useRef(true)
   useEffect(() => {
-    if (first.current) { first.current = false; return }  // the initial cards are already for these facts
+    // Also on mount: the same answers as `initial`, plus the rules and data versions.
     let cancelled = false
     evaluate({ profile: { canton }, facts: facts ?? {}, vaccines, today })
-      .then((r) => { if (!cancelled) setAnswers(r.answers) })
+      .then((r) => {
+        if (cancelled) return
+        setAnswers(r.answers)
+        setVersions(`${T('ui_rules_version')}: ${r.rules_version} · ${T('ui_data_version')}: ${r.data_version}`)
+      })
       .catch(() => { /* keep the last cards; the main screen shows API errors */ })
     return () => { cancelled = true }
     // facts are fully described by key; vaccines are fixed for this turn
@@ -249,7 +253,7 @@ function RuleAnswers({ T, initial, canton, facts, today, onAnswer, onShowResults
     <>
       <p>{T('assistant_rules_answer')}</p>
       {answers.map((a) => (
-        <ResultCard key={a.vaccine} T={T} answer={a} light={lightOf(a)} open={open.has(a.vaccine)}
+        <ResultCard key={a.vaccine} T={T} answer={a} light={lightOf(a)} versions={versions} open={open.has(a.vaccine)}
           onToggle={() => toggle(a.vaccine)} onPatient={null} onReminder={null} />
       ))}
       {ask && (

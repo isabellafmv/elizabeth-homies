@@ -1,0 +1,410 @@
+[
+  {
+    "id": "booklet_21",
+    "person_name": "Leon Fischer",
+    "date_of_birth": "2026-05-04",
+    "synthetic": true,
+    "entries": [
+      {
+        "vaccine": "DTaP-IPV-Hib-HepB",
+        "brand": "Infanrix hexa",
+        "lot_number": "A2161000",
+        "date": "2026-07-06",
+        "dose": "1",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "DTaP-IPV-Hib-HepB",
+        "brand": "Infanrix hexa",
+        "lot_number": "A2161019",
+        "date": "2026-09-07",
+        "dose": "2",
+        "legibility": "clear"
+      }
+    ]
+  },
+  {
+    "id": "booklet_22",
+    "person_name": "Amina El Mansouri",
+    "date_of_birth": "1993-09-17",
+    "synthetic": true,
+    "entries": [
+      {
+        "vaccine": "MMR",
+        "brand": "M-M-RvaxPro",
+        "lot_number": "W61131",
+        "date": "2022-02-07",
+        "dose": "1",
+        "legibility": "hard"
+      },
+      {
+        "vaccine": "Varicella",
+        "brand": "Varilrix",
+        "lot_number": "A7061131",
+        "date": "2022-02-07",
+        "dose": "1",
+        "legibility": "hard"
+      },
+      {
+        "vaccine": "MMR",
+        "brand": "M-M-RvaxPro",
+        "lot_number": "W61150",
+        "date": "2022-03-14",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Varicella",
+        "brand": "Varilrix",
+        "lot_number": "A7061150",
+        "date": "2022-03-14",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Hepatitis A",
+        "brand": "Havrix 1440",
+        "lot_number": "AHV61131",
+        "date": "2023-05-08",
+        "dose": "1",
+        "legibility": "hard"
+      },
+      {
+        "vaccine": "Hepatitis A",
+        "brand": "Havrix 1440",
+        "lot_number": "AHV61150",
+        "date": "2023-11-13",
+        "dose": "2",
+        "legibility": "clear"
+      }
+    ]
+  },
+  {
+    "id": "booklet_23",
+    "person_name": "Matteo Bianchi",
+    "date_of_birth": "2019-01-14",
+    "synthetic": true,
+    "entries": [
+      {
+        "vaccine": "DTaP-IPV-Hib-HepB",
+        "brand": "Hexyon",
+        "lot_number": "U61262",
+        "date": "2019-03-18",
+        "dose": "1",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Pneumococcal",
+        "brand": "Prevenar 13",
+        "lot_number": "FK61262",
+        "date": "2019-03-18",
+        "dose": "1",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "DTaP-IPV-Hib-HepB",
+        "brand": "Hexyon",
+        "lot_number": "U61281",
+        "date": "2019-05-20",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Pneumococcal",
+        "brand": "Prevenar 13",
+        "lot_number": "FK61281",
+        "date": "2019-05-20",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "DTaP-IPV-Hib-HepB",
+        "brand": "Hexyon",
+        "lot_number": "U61300",
+        "date": "2020-01-20",
+        "dose": "booster",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Pneumococcal",
+        "brand": "Prevenar 13",
+        "lot_number": "FK61300",
+        "date": "2020-01-20",
+        "dose": "booster",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "MMR",
+        "brand": "Priorix",
+        "lot_number": "A6961262",
+        "date": "2020-01-20",
+        "dose": "1",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Varicella",
+        "brand": "Varilrix",
+        "lot_number": "A7061262",
+        "date": "2020-01-20",
+        "dose": "1",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "MMR",
+        "brand": "Priorix",
+        "lot_number": "A6961281",
+        "date": "2020-05-25",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Varicella",
+        "brand": "Varilrix",
+        "lot_number": "A7061281",
+        "date": "2020-05-25",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Hepatitis A",
+        "brand": "Havrix 720",
+        "lot_number": "AHJ61262",
+        "date": "2023-03-06",
+        "dose": "1",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Hepatitis A",
+        "brand": "Havrix 720",
+        "lot_number": "AHJ61281",
+        "date": "2023-09-11",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "DTaP-IPV",
+        "brand": "Infanrix-IPV",
+        "lot_number": "AC61262",
+        "date": "2024-02-19",
+        "dose": "booster",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Influenza",
+        "brand": "VaxigripTetra",
+        "lot_number": "V61262",
+        "date": "2024-10-07",
+        "dose": "1",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Influenza",
+        "brand": "VaxigripTetra",
+        "lot_number": "V61281",
+        "date": "2024-11-11",
+        "dose": "2",
+        "legibility": "clear"
+      }
+    ]
+  },
+  {
+    "id": "booklet_24",
+    "person_name": "Ji-woo Park",
+    "date_of_birth": "1981-06-23",
+    "synthetic": true,
+    "entries": [
+      {
+        "vaccine": "COVID-19",
+        "brand": "Comirnaty",
+        "lot_number": "FL61393",
+        "date": "2021-06-03",
+        "dose": "1",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "COVID-19",
+        "brand": "Comirnaty",
+        "lot_number": "FL61412",
+        "date": "2021-06-24",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "COVID-19",
+        "brand": "Comirnaty",
+        "lot_number": "FL61431",
+        "date": "2021-12-16",
+        "dose": "booster",
+        "legibility": "clear"
+      }
+    ]
+  },
+  {
+    "id": "booklet_25",
+    "person_name": "Ewa Zielinska",
+    "date_of_birth": "2009-04-12",
+    "synthetic": true,
+    "entries": [
+      {
+        "vaccine": "HPV",
+        "brand": "Gardasil 9",
+        "lot_number": "R61524",
+        "date": "2025-05-19",
+        "dose": "1",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Hepatitis B",
+        "brand": "Engerix-B 20",
+        "lot_number": "AHB61524",
+        "date": "2025-06-02",
+        "dose": "1",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Hepatitis B",
+        "brand": "Engerix-B 20",
+        "lot_number": "AHB61543",
+        "date": "2025-07-07",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "HPV",
+        "brand": "Gardasil 9",
+        "lot_number": "R61543",
+        "date": "2025-07-21",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "HPV",
+        "brand": "Gardasil 9",
+        "lot_number": "R61562",
+        "date": "2025-11-24",
+        "dose": "3",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Hepatitis B",
+        "brand": "Engerix-B 20",
+        "lot_number": "AHB61562",
+        "date": "2025-12-01",
+        "dose": "3",
+        "legibility": "clear"
+      }
+    ]
+  },
+  {
+    "id": "booklet_26",
+    "person_name": "Rafael Costa",
+    "date_of_birth": "1976-10-08",
+    "synthetic": true,
+    "entries": [
+      {
+        "vaccine": "Hepatitis A/B",
+        "brand": "Twinrix Adult",
+        "lot_number": "AHX61655",
+        "date": "2023-01-16",
+        "dose": "1",
+        "legibility": "hard"
+      },
+      {
+        "vaccine": "Hepatitis A/B",
+        "brand": "Twinrix Adult",
+        "lot_number": "AHX61674",
+        "date": "2023-02-20",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Rabies",
+        "brand": "Rabipur",
+        "lot_number": "RP61655",
+        "date": "2023-07-03",
+        "dose": "1",
+        "legibility": "hard"
+      },
+      {
+        "vaccine": "Rabies",
+        "brand": "Rabipur",
+        "lot_number": "RP61674",
+        "date": "2023-07-10",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Hepatitis A/B",
+        "brand": "Twinrix Adult",
+        "lot_number": "AHX61693",
+        "date": "2023-07-24",
+        "dose": "3",
+        "legibility": "hard"
+      },
+      {
+        "vaccine": "Rabies",
+        "brand": "Rabipur",
+        "lot_number": "RP61693",
+        "date": "2023-07-24",
+        "dose": "3",
+        "legibility": "hard"
+      },
+      {
+        "vaccine": "Typhoid",
+        "brand": "Typhim Vi",
+        "lot_number": "T61655",
+        "date": "2023-07-24",
+        "dose": "1",
+        "legibility": "hard"
+      },
+      {
+        "vaccine": "Yellow fever",
+        "brand": "Stamaril",
+        "lot_number": "ST61655",
+        "date": "2023-07-24",
+        "dose": "1",
+        "legibility": "hard"
+      }
+    ]
+  },
+  {
+    "id": "booklet_27",
+    "person_name": "Astrid Sorensen",
+    "date_of_birth": "1948-02-11",
+    "synthetic": true,
+    "entries": [
+      {
+        "vaccine": "Pneumococcal",
+        "brand": "Prevenar 13",
+        "lot_number": "FK61786",
+        "date": "2021-09-06",
+        "dose": "1",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Pneumococcal",
+        "brand": "Pneumovax 23",
+        "lot_number": "PN61786",
+        "date": "2022-09-12",
+        "dose": "2",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Influenza",
+        "brand": "Influvac Tetra",
+        "lot_number": "IF61786",
+        "date": "2023-10-09",
+        "dose": "annual",
+        "legibility": "clear"
+      },
+      {
+        "vaccine": "Influenza",
+        "brand": "Influvac Tetra",
+        "lot_number": "IF61805",
+        "date": "2024-10-14",
+        "dose": "annual",
+        "legibility": "clear"
+      }
+    ]
+  }
+]

@@ -4,7 +4,9 @@
 with an exact source, merge WP1 + WP2 into `VaccineAnswer`, and keep the test runner green.
 
 ## Files
-- `scripts/make_data.py` (`make data`) runs everything below plus the Markdown copies and the mock fixtures, after checking the tools.
+- `scripts/make_data.py` (`make data`) runs everything below plus the Markdown copies and the mock fixtures, after checking the tools. Developer's full rebuild into `data/generated`.
+- `scripts/update_data.py` (`make update` → review `data/staging/REPORT.md` → `make promote`; `make rollback`): new data (PDF version, cantonal table, new document) built into `data/staging`, impact report, review + test gate, then live. Same build steps (`extract_sources.build`, `build_cantons.build` take an output dir). README "Updating the data".
+- `scripts/fetch_sources.py` (`make fetch`, optional): downloads the public documents from their Source URL and reports which changed. Never T01.
 - `scripts/build_cantons.py` → `data/generated/cantons.json` (208 rows keyed `CANTON|Vaccine name` + `national_2027`).
 - `scripts/extract_sources.py` → `data/generated/sources.json` (PDF text per page, needs poppler `pdftotext`).
 - `scripts/dump_openapi.py` → the API schema for `npm run gen:types`; `scripts/dump_demo_fixtures.py` → `web/src/api/fixtures/`.
@@ -39,9 +41,16 @@ Privacy: `api/PRIVACY.md` (no persistence, no patient data in logs, `Cache-Contr
 
 After changing `scripts/build_cantons.py`, rebuild: `make data` (or just `python scripts/build_cantons.py data/raw/GSK_Data_Pack`, then `make fixtures`).
 
+**A new cantonal table** (a new freeze of `02_Cantonal_table.xlsx`): `python scripts/update_data.py --table PATH`.
+REPORT.md lists every `CANTON|Vaccine` row whose permission, min. age, prescription, note, pharmaSuisse
+cell, status, source or source date changed (old → new), the canton-level cells (`canton:XX`) and the rules
+and `flags.yaml` flags each change can affect (e.g. `canton.min_age`, `canton.conf.pharmasuisse_only`, a canton
+flag whose quote is no longer in its cell), and the golden cases whose answer changed. Sign off each row key in
+`data/staging/REVIEWED.txt`, then `--promote`. Restart the API afterwards (`cantons.lookup.table()` is cached).
+
 ## Also owned by WP2: document search, update check, counter-assistant backend
 Design: `docs/counter-assistant.md`. Built (`assistant/`, endpoints in `api/assistant.py`):
-- `assistant/search.py`: BM25 over the public documents only (D01–D05, never the booklets or T01), page level,
+- `assistant/search.py`: BM25 over the public documents only (`Public: yes` in the metadata, or the D-prefix rule; never the booklets or T01), page level, index built at API startup,
   DE/FR/EN/IT question words mapped to the documents' German terms. Each hit is a verbatim slice of the page.
   `POST /api/assistant/search {query}`.
 - `assistant/scrub.py`: session values by exact match (names and their parts, dates in every typed format,
@@ -76,7 +85,8 @@ Design: `docs/counter-assistant.md`. Built (`assistant/`, endpoints in `api/assi
   - **Fail closed:** a configured layer that can't run is reported `unavailable` in `layers`; the preview is shown
     but no token is issued, so nothing can be sent. Tests: `tests/test_layers.py`.
 - Update check: `python scripts/check_updates.py --pdf D03=new.pdf` (or `--new file.json`, or `--demo`)
-  lists every rule whose cited page changed, whose quote moved or vanished; exit 1 if any.
+  lists every rule whose cited page changed, whose quote moved or vanished; exit 1 if any. It is step 2
+  of `scripts/update_data.py`, which also diffs the cantonal table and the golden answers and gates promote.
 
 **Next: local PII detection on top of the scrubber** (`docs/counter-assistant.md` §3.3, layers 2–3):
 1. `assistant/pii_local.py`: GLiNER (PII variant, DE/FR) or Presidio, run locally; its hits become the same

@@ -198,11 +198,14 @@ def match_columns(headers: list[str] | None) -> Match:
 
 
 def _fuzzy(norm: str) -> Match | None:
-    words = re.findall(r"[a-zà-ÿ0-9\-]+", norm)
+    # Filler words ("booster") are not names: "booster" must not match "boostrix".
+    words = [w for w in re.findall(r"[a-zà-ÿ0-9\-]+", norm) if w not in FILLER]
     grams = words + [" ".join(p) for p in zip(words, words[1:])]
-    best = (0.0, None, None)
+    best: dict[str, tuple] = {}            # code -> (score, row, gram)
     for r in PRODUCTS:
-        if r["kind"] != "brand" or len(r["alias"]) < 5:
+        # Brands, and generic names long enough not to match by chance ("Pneumococc",
+        # "Vaccinella"). A fuzzy match is always sent to review (build_entry).
+        if len(r["alias"]) < (5 if r["kind"] == "brand" else 7):
             continue
         for g in grams:
             if len(g) < 4:
@@ -211,11 +214,15 @@ def _fuzzy(norm: str) -> Match | None:
             # Truncated handwriting ("Dukor..") -> also compare against the alias prefix.
             if r["alias"].startswith(g) and len(g) >= 4:
                 s = max(s, 0.85)
-            if s > best[0]:
-                best = (s, r, g)
-    s, r, g = best
-    if r is None or s < 0.75:
+            if s > best.get(r["code"], (0.0,))[0]:
+                best[r["code"]] = (s, r, g)
+    ranked = sorted(best.values(), key=lambda b: b[0], reverse=True)
+    if not ranked or ranked[0][0] < 0.75:
         return None
+    # Two different vaccines fit about equally ("Hepatitis" -> A or B?): no guess.
+    if len(ranked) > 1 and ranked[1][0] >= ranked[0][0] - 0.02:
+        return None
+    s, r, g = ranked[0]
     return Match(r["code"], r["product"] or None, "fuzzy", round(s * 0.9, 2), g,
                  [f"fuzzy: '{g}' looks like '{r['alias']}' -- confirm"])
 

@@ -21,6 +21,25 @@ list every rule whose cited page changed (`rule id → doc, page`). Those rules 
 re-reviewed and the golden cases re-run before release.
 Demo: load a changed document → affected rules flagged → tests re-run.
 
+Built as one path for all new data (`scripts/update_data.py`, README "Updating the data"):
+1. **Stage** into `data/staging/` (same steps as `make data`, never `data/generated`). A new
+   PDF needs a new version string in the metadata (or `--version`); same version + changed
+   text is refused. A new metadata row is a new document.
+2. **Report** (`data/staging/REPORT.md`, deterministic): PDF update check
+   (`quote_missing` / `quote_moved` / `page_changed` → rule ids, `assistant/update_check.py`),
+   cantonal table row by row (`CANTON|Vaccine` → canton flags and rules), new or removed
+   documents, golden cases before → after.
+3. **Promote** only when every finding is reviewed (citation updated, or key + initials in
+   `REVIEWED.txt`) and `pytest -q` passes against staging (`NAV_DATA_DIR`). The old data stays
+   in `data/previous/` for `--rollback`. Restart the API to load it; `data_version` in
+   `/api/health` and in every answer says which data answered.
+
+What the assistant may search follows the metadata: documents marked `Public: yes` (no
+column: the D-prefix rule, `sources.store.is_public`). The GSK table (T01) and the booklets
+are never indexed, whatever the sheet says. Optional: `python scripts/fetch_sources.py`
+downloads each public document from its Source URL (download only, never T01) and reports
+which changed.
+
 ## 3. Counter assistant (WP2 backend, WP4 UI)
 For the pharmacist's extra questions at the counter.
 

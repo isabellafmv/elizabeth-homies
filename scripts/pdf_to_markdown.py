@@ -3,6 +3,7 @@
 Usage:
     pip install pymupdf4llm
     python scripts/pdf_to_markdown.py            # writes GSK Data/markdown/*.md
+    (scripts/update_data.py calls write_one() for each new PDF, into data/staging/markdown)
 
 Each output file gets a short header (source, page count) and a
 `<!-- page N -->` marker before every page, so answers can cite pages.
@@ -138,8 +139,7 @@ an impfen@pharmasuisse.org senden.
     return md, doc.page_count
 
 
-def header(pdf: Path, pages: int, note: str = "") -> str:
-    rel = pdf.relative_to(SRC).as_posix()
+def header(rel: str, pages: int, note: str = "") -> str:
     extra = f"\n> {note}\n>" if note else ""
     return f"""> **Source:** [`{rel}`](../{rel.replace(' ', '%20')}) · {pages} page(s)
 >{extra}
@@ -150,19 +150,26 @@ def header(pdf: Path, pages: int, note: str = "") -> str:
 """
 
 
+def write_one(pdf: Path, out_dir: Path, rel: str | None = None, name: str | None = None) -> Path:
+    """Convert one PDF to out_dir/<name or pdf stem>.md. rel: the path under 'GSK Data/'
+    the header links to (default: the PDF's own path there)."""
+    if pdf.name.startswith("pharmaSuisse_"):
+        md, n = canton_table(pdf)
+        note = ("The ✅/❌ cells were read from the PDF's green/red cell colours, "
+                "not from text; spot-check against the PDF before relying on a cell.")
+    else:
+        md, n = convert_text_pdf(pdf)
+        note = ""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / f"{Path(name or pdf.name).stem}.md"
+    target.write_text(header(rel or pdf.relative_to(SRC).as_posix(), n, note) + md)
+    print(f"{n:3d} pages -> {target}")
+    return target
+
+
 def main():
-    OUT.mkdir(exist_ok=True)
     for pdf in sorted(SRC.rglob("*.pdf")):
-        if pdf.name.startswith("pharmaSuisse_"):
-            md, n = canton_table(pdf)
-            note = ("The ✅/❌ cells were read from the PDF's green/red cell colours, "
-                    "not from text; spot-check against the PDF before relying on a cell.")
-        else:
-            md, n = convert_text_pdf(pdf)
-            note = ""
-        target = OUT / f"{pdf.stem}.md"
-        target.write_text(header(pdf, n, note) + md)
-        print(f"{n:3d} pages -> {target.relative_to(ROOT)}")
+        write_one(pdf, OUT)
 
 
 if __name__ == "__main__":

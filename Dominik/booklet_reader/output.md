@@ -68,7 +68,7 @@ Booklet
 
 | Field | Type | Notes |
 |---|---|---|
-| `date_of_birth` | date \| null | Only set when the full day was read. `date_of_birth_raw` = as written |
+| `date_of_birth` | date \| null | Only set when the full day was read, and only from the personal-data page: a name or "DOB:" sticker on a vaccination page is ignored (`null`, the pharmacist types the age). `date_of_birth_raw` = as written |
 | `age_years` | int \| null | Completed years on 05.12.2026, computed |
 | `sex` | `f` \| `m` \| `unknown` | |
 | `last_name`, `first_name`, `postcode`, `city`, `allergies_raw` | string \| null | **Do not pass on** (data minimisation): the engine needs only age and sex |
@@ -87,7 +87,9 @@ Booklet
 | `date_precision` | `day\|month\|year\|unreadable` | `day` | |
 | `date_other_readings` | list[string] | `["01.09.1977 (no dots written)"]` | Other ways to read it; show as one-tap choices |
 | `source` | `sticker\|handwritten\|both\|unknown` | `sticker` | `unknown` = placeholder row (`possibly_skipped`) |
-| `vaccine_raw` | string \| null | `"DiTePer + Polio"` | As written / printed |
+| `vaccine_raw` | string \| null | `"Pneumococcal Prevenar 13"` | As written / printed: the vaccine cell, plus the brand if it was read separately |
+| `brand_raw` | string \| null | `"Prevenar 13"` | Product name from the sticker or brand column, read separately from the "vaccination against" cell. Lookup sees both |
+| `crossed_out` | string \| null | `"06.05.2023"` | Old, struck-through date of a corrected Date cell (flag `corrected`, seen by the second date reading). Then `date_raw` is the whole cell (`"06.05.2023 08.05.2023"`), `date_other_readings` lists `"06.05.2023 (crossed out)"` and `"08.05.2023 (new date)"`, and if the row held the old date its `date_iso` is `null`: the pharmacist picks |
 | `product` | string \| null | `"Boostrix"` | Brand if identified. Evidence only, never recommend it |
 | `vaccine_code` | string \| null | `"dTpa"` | Exact type, from `lookup/vaccine_codes.csv` (50 codes). `null` = not identified |
 | `lot`, `expiry_raw` | string \| null | `"AC37B509AM"`, `"11-2025"` | Expiry is the sticker's EXP, **not** the vaccination date |
@@ -118,6 +120,7 @@ Booklet
 | `patient_reported` | "lt. Pat." / "selon patient": not documented | yes |
 | `copied_entry` | "recopié" / "übertragen" | yes |
 | `year_only` | Only a year written (`date_iso` = 1 Jan, precision `year`) | yes (date is `null` anyway) |
+| `corrected` | The Date cell holds a struck-through date and a new one (`crossed_out`): which counts? | yes (adapter passes it on as `needs_review`; date and vaccine are always `needs_review`) |
 | `no_stamp` | No stamp, signature only | no, show as info |
 | `dose_number_noted` | "1/2", "2." written: series may be incomplete | no, show as info |
 
@@ -132,7 +135,7 @@ Booklet
 | `origin` | `"booklet"` |
 | `confidence` | `min(confidence.date.score, confidence.vaccine.score)` (missing → 0) |
 | `confirmed` | `false` (the confirm screen sets it) |
-| `raw_text` | `f"{date_raw} \| {vaccine_raw}"`, e.g. `"5.11.93 \| DiTePer + Polio"` |
+| `raw_text` | `f"{date_raw} \| {vaccine_raw}"`, e.g. `"5.11.93 \| DiTePer + Polio"`. With `crossed_out`, the struck value comes first, struck through with U+0336 (no words in any language): `"0̶6̶.̶0̶5̶.̶2̶0̶2̶3̶ 08.05.2023 \| Hepatitis A"` (the old date struck through inside the cell text) |
 | `vaccine_code` | `vaccine_code` as is. The engine's pneumococcal rule uses `PCV13`, `PCV15`, `PCV20`, `PCV21`, `PPV23` |
 | `flags` | The blocking flags above (`section_mismatch` → `"wrong_page"`), **plus `"needs_review"`** if `confidence.date.needs_review` or `confidence.vaccine.needs_review` |
 

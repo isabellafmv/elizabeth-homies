@@ -9,13 +9,16 @@ Each request goes through api.service.evaluate() and is stored under the same
 key web/src/api/mock.ts computes, so mock mode can only show answers the engine
 produced. A request that was not recorded gets no verdict in mock mode.
 
-Output: web/src/api/fixtures/<case>.json (identical answers stored once).
+Output: web/src/api/fixtures/<case>.json (identical answers stored once), or the
+folder in NAV_FIXTURES_DIR (scripts/update_data.py records into data/staging/fixtures,
+with NAV_DATA_DIR=data/staging, and installs them on --promote).
 Fictional demo data only; no patient data.
 """
 from __future__ import annotations
 
 import itertools
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -28,7 +31,8 @@ from engine.config import MIN_READ_CONFIDENCE, TODAY  # noqa: E402
 from engine.facts import years_between  # noqa: E402
 
 CASES = ROOT / "web" / "src" / "demo_cases.json"
-OUT = ROOT / "web" / "src" / "api" / "fixtures"
+WEB_FIXTURES = ROOT / "web" / "src" / "api" / "fixtures"
+OUT = Path(os.environ.get("NAV_FIXTURES_DIR") or WEB_FIXTURES)
 # Yes/no facts in the key, in this order (mock.ts reads the list from the fixture).
 KEY_FACTS = ["has_record", "pregnant", "immunodeficiency", "chronic_illness",
              "acute_illness_today", "previous_severe_reaction", "recent_injury"]
@@ -109,13 +113,13 @@ def replay(case: dict) -> dict:
             "states": states, "answers": answers}
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+def main(out: Path = OUT) -> None:
+    out.mkdir(parents=True, exist_ok=True)
     for case in json.loads(CASES.read_text()):
         fx = replay(case)
-        path = OUT / f"{case['id']}.json"
+        path = out / f"{case['id']}.json"
         path.write_text(json.dumps(fx, ensure_ascii=False, separators=(",", ":")) + "\n")
-        print(f"{path.relative_to(ROOT)}: {len(fx['states'])} requests, {len(fx['answers'])} distinct answers")
+        print(f"{path}: {len(fx['states'])} requests, {len(fx['answers'])} distinct answers")
 
 
 if __name__ == "__main__":
