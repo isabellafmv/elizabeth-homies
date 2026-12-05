@@ -8,8 +8,12 @@
 #
 # How it was read: from the PDF page images (pdftoppm -r 220, pp. 33-34), column by column, and
 # compared with the Markdown table, whose column order is right for part a (RSV and Pertussis
-# are empty in part a). Every row matched. A new Impfplan: read the pages again, change this
-# file, run pytest (tests/test_quotes.py checks every quote below on its page).
+# are empty in part a). Every row matched.
+#
+# Checked by a person on the team: all 30 rows against D01 pp. 33-34 (Impfplan 2026, Stand
+# Februar 2026), 05.12.2026. The quotes are checked by tests/test_quotes.py; the marks only by
+# such a check. A new Impfplan: read the pages again, change this file, run pytest, and have a
+# person compare every row with the pages again before it is merged.
 #
 # Part b (pregnancy, premature birth, newborns) is left out: the documents answer pregnancy
 # questions with timing (assistant model path), which the table doesn't give.
