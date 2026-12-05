@@ -172,16 +172,21 @@ def _photo(name: str, data: bytes) -> Photo:
     return Photo(name, data, im.shape[1], im.shape[0])
 
 
-def load_photos(paths: list[str]) -> list[Photo]:
-    """Photos in upload order. A PDF (a scanned booklet) gives one photo per page, rendered
-    at the resolution of the scan it contains."""
+def load_photos(items: list[str | bytes]) -> list[Photo]:
+    """Photos in upload order: file paths (CLI) or raw bytes (API upload: JPEG, PNG or PDF).
+    A PDF (a scanned booklet) gives one photo per page, rendered at the resolution of the
+    scan it contains. Everything stays in memory."""
     out = []
-    for p in paths:
-        if not p.lower().endswith(".pdf"):
-            out.append(_photo(Path(p).name, Path(p).read_bytes()))
+    for n, p in enumerate(items):
+        if isinstance(p, (bytes, bytearray)):
+            name, data, is_pdf = f"photo{n + 1}", bytes(p), bytes(p[:5]) == b"%PDF-"
+        else:
+            name, data, is_pdf = Path(p).name, None, p.lower().endswith(".pdf")
+        if not is_pdf:
+            out.append(_photo(name, data if data is not None else Path(p).read_bytes()))
             continue
         import pymupdf
-        doc = pymupdf.open(p)
+        doc = pymupdf.open(stream=data, filetype="pdf") if data is not None else pymupdf.open(p)
         for i, page in enumerate(doc):
             zoom = 200 / 72
             imgs = page.get_images()
@@ -191,7 +196,7 @@ def load_photos(paths: list[str]) -> list[Photo]:
                 if rects and rects[0].width > 0:
                     zoom = min(max(w / rects[0].width, 1.0), 4.0)
             pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
-            out.append(_photo(f"{Path(p).name}#page{i + 1}", pix.tobytes("png")))
+            out.append(_photo(f"{name}#page{i + 1}", pix.tobytes("png")))
     return out
 
 
@@ -558,7 +563,9 @@ def mark_facing_copies(left: list[dict], right: list[dict]) -> list[str | None]:
     return copies
 
 
-def extract(paths: list[str], booklet_id: str, model: str) -> Booklet:
+def extract(paths: list[str | bytes], booklet_id: str, model: str = MODEL) -> Booklet:
+    """Photos (paths or bytes, upload order, personal-data spread first) -> Booklet.
+    Entry point for the app's adapter: see output.md. Writes nothing, logs no patient data."""
     photos = load_photos(paths)
     patient = read_patient(photos, model)
     pages_out = []
