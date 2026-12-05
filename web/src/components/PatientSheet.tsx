@@ -7,6 +7,7 @@ import { formatDate, hasTemplate, LANGS, t, type Lang } from '../i18n'
 import { LIGHT_ORDER, lightOf, TODAY } from '../lib/light'
 import { reminderFor, reminderQrText, upcomingDate } from '../lib/reminder'
 import type { Session, T } from '../types'
+import { dueFrom } from '../lib/patientInfo'
 import { PatientInfoSections } from './PatientInfo'
 import { QrCode } from './QrCode'
 
@@ -93,16 +94,20 @@ function SheetCopy({ lang: sheetLang, res, session, canton, branch }: Omit<Props
       {items.map(({ a, light }) => {
         const reason = ptReason(a)!
         const next = upcomingDate(a)
+        const from = dueFrom(a)
         const qr = reminderQrText(T, a)
         const ics = reminderFor(T, a)
         return (
           <section key={a.vaccine} className="sheet-item">
             <div className="sheet-text">
               <h3>{T(`vaccine_${a.vaccine}`)}</h3>
-              <p className="sheet-status"><strong>{T(`pt_status_${a.status}`)}</strong></p>
-              {next
-                ? <p className="sheet-date">{T('sheet_next_date', { date: next })}</p>
-                : DUE_NOW.has(a.status) && <p className="sheet-date">{T('sheet_now')}</p>}
+              {/* One line for "when": the status already says "now"; a later dose or age replaces "not due today". */}
+              {from
+                ? <p className="sheet-status"><strong>{T(from.template, from.params ?? {})}</strong></p>
+                : next && a.status === 'not_due'
+                  ? <p className="sheet-status"><strong>{T('sheet_next_date', { date: next })}</strong></p>
+                  : <p className="sheet-status"><strong>{T(`pt_status_${a.status}`)}</strong></p>}
+              {next && a.status !== 'not_due' && <p className="sheet-date">{T('sheet_next_date', { date: next })}</p>}
               {light === 'red' && a.status !== 'doctor_needed' && <p>{T('pt_where_doctor')}</p>}
               <p>{T(`pt_${reason.template}`, reason.params)}</p>
               {a.citations?.[0] && <p className="sheet-source">{T('sheet_source')}: {sourceName(T, a.citations[0])}</p>}

@@ -20,11 +20,14 @@ BRANDS = re.compile(r"[®™]|\b(shingrix|zostavax|abrysvo|arexvy|mresvia|comirn
 
 def _templates() -> set[str]:
     rules = patient_info_rules()
-    found = {rules["general"]["template"]}
+    found = {rules["general"]["template"], *(e["template"] for e in rules["cost"].values())}
     for sections in rules["vaccines"].values():
         found |= {e["template"] for e in sections.values()}
     return found | {"pt_ask_pharmacist", "pt_section_benefit", "pt_section_side_effects",
-                    "pt_section_cost", "pt_info_link", "pt_info_title"}
+                    "pt_section_cost", "pt_info_link", "pt_info_title",
+                    "pt_cost_covered", "pt_cost_not_covered", "pt_cost_medical_order",
+                    "pt_cost_from_age_covered", "pt_cost_from_age_not_covered",
+                    "pt_status_due_from_age", "pt_status_due_from_date"}
 
 
 def test_every_patient_info_template_exists_in_all_four_languages():
@@ -45,11 +48,14 @@ def test_templates_are_patient_texts_and_citations_resolve():
             assert e["template"] == f"pt_{v}_{s}" and e["id"] == f"pt.{v}.{s}"
             assert e["citations"] and all(c in rules["citations"] for c in e["citations"])
     assert rules["general"]["template"] == "pt_general_safety"
+    for e in rules["cost"].values():
+        assert e["citations"] and all(rules["citations"][c]["doc_id"] == "D02" for c in e["citations"])
 
 
 def test_all_eight_vaccines_have_both_sections_today():
     for v in Vaccine:
-        assert [p.section for p in patient_info(v)] == ["benefit", "side_effects", "general_safety"], v
+        assert [p.section for p in patient_info(v)] == ["benefit", "side_effects", "general_safety",
+                                                         "cost_rule", "cost_franchise"], v
 
 
 def test_a_vaccine_without_a_side_effect_source_has_no_side_effect_section():
@@ -57,10 +63,10 @@ def test_a_vaccine_without_a_side_effect_source_has_no_side_effect_section():
     rules = yaml.safe_load((ROOT / "engine" / "rules" / "_patient_info.yaml").read_text())
     del rules["vaccines"]["tbe"]["side_effects"]
     info = patient_info(Vaccine.tbe, rules)
-    assert [p.section for p in info] == ["benefit"]
+    assert [p.section for p in info] == ["benefit", "cost_rule", "cost_franchise"]
     del rules["vaccines"]["rsv"]
-    assert patient_info(Vaccine.rsv, rules) == []
-    assert [p.section for p in patient_info(Vaccine.influenza, rules)][-1] == "general_safety"
+    assert [p.section for p in patient_info(Vaccine.rsv, rules)] == ["cost_rule", "cost_franchise"]
+    assert "general_safety" in [p.section for p in patient_info(Vaccine.influenza, rules)]
 
 
 def test_patient_info_never_depends_on_the_patient():

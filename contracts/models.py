@@ -133,10 +133,11 @@ class CantonResult(BaseModel):
 
 class PatientInfo(BaseModel):
     """One plain-language section for the patient (sheet and 'Why?' view): what the vaccine
-    protects against, what to expect after it, or the general safety sentence. Fixed text
+    protects against, what to expect after it, the general safety sentence, or a general OKP
+    passage (cost_rule, cost_franchise) shown next to the patient's own coverage. Fixed text
     (a template id, engine/rules/_patient_info.yaml), never generated; it decides nothing.
     A section without an official source is not sent at all."""
-    section: Literal["benefit", "side_effects", "general_safety"]
+    section: Literal["benefit", "side_effects", "general_safety", "cost_rule", "cost_franchise"]
     text: Text
     citations: list[Citation] = []
 

@@ -15,6 +15,13 @@
 # only where the source gives them), no product names, no advice to take or skip the
 # vaccine (the sheet says "your pharmacist decides with you").
 
+# Cost, the same for every vaccine (D02 p.2): what OKP pays at all, and that a covered
+# vaccination has no deductible. The patient's own coverage comes from the vaccine rules
+# (VaccineAnswer.coverage); the web shows these only next to it (components/PatientInfo.tsx).
+cost:
+  rule: {id: pt.cost.rule, template: pt_cost_rule, citations: [d02_only_klv]}
+  franchise: {id: pt.cost.franchise, template: pt_cost_franchise, citations: [d02_franchise]}
+
 general:
   id: pt.general_safety
   template: pt_general_safety
@@ -95,6 +102,14 @@ vaccines:
       citations: [p09_rsv_local, p09_rsv_systemic, p09_rsv_gbs]
 
 citations:
+  d02_only_klv:
+    doc_id: D02
+    page: 2
+    quote: "Es erfolgt keine Kostenübernahme für andere Impfungen oder Impfindikationen ausserhalb der Regelung von Artikel 12a KLV."
+  d02_franchise:
+    doc_id: D02
+    page: 2
+    quote: "Seit dem 1. Januar 2026 sind die Impfungen nach Artikel 12a KLV und die dazugehörige Beratung von der Franchise befreit. Der Selbstbehalt für die Versicherten bleibt unverändert."
   d01_uie_general:
     doc_id: D01
     page: 43

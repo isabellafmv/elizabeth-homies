@@ -36,4 +36,8 @@ def patient_info(v: Vaccine, rules: dict | None = None) -> list[PatientInfo]:
     out = [_entry(s, mine[s], cites) for s in SECTIONS if mine.get(s)]
     if mine.get("side_effects") and rules.get("general"):
         out.append(_entry("general_safety", rules["general"], cites))
+    # Cost passages: general, for every vaccine; the patient's coverage decides which one shows.
+    for key, section in (("rule", "cost_rule"), ("franchise", "cost_franchise")):
+        if (rules.get("cost") or {}).get(key):
+            out.append(_entry(section, rules["cost"][key], cites))
     return out

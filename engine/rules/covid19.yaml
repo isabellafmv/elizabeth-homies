@@ -21,6 +21,7 @@ indications:
     outcome: not_recommended
     reason: covid_not_recommended
     citations: [d01_covid_65, d01_covid_no_risk]
+    due_from_age: 65   # recommended for everyone from this age (same source)
 
 coverage:
   - id: covid.okp65

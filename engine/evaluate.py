@@ -150,6 +150,34 @@ def _evaluate(v: Vaccine, patient: PatientFacts, today: date) -> VaccineAnswer:
     return answer
 
 
+def _due_from_age(a: VaccineAnswer, age: int, patient: PatientFacts, facts: dict, rules: dict,
+                  today: date) -> None:
+    """Not recommended yet only because of the age (rule key `due_from_age`): say from which
+    age (and date, with a birth date) it is, and what OKP pays then, with that rule's source.
+    Status and next_date stay as they are: nothing is due today."""
+    params: dict = {"age": age}
+    if patient.birth_date is not None:
+        when = add_years(patient.birth_date, age)
+        if when > today:
+            params["date"] = when.isoformat()
+            a.calculation.append(Text(template="calc_due_from_age", params=dict(params)))
+    a.reasons.append(Text(template="due_from_age", params=params))
+    later = {**facts, "age": age}
+    for cov in rules.get("coverage", []):
+        ok, _ = check_all(cov["when"], later)
+        if not ok:
+            continue
+        if cov["outcome"] == "covered":
+            a.reasons.append(Text(template="coverage_from_age_covered", params={"age": age}))
+        elif cov["outcome"] == "not_covered":
+            a.reasons.append(Text(template="coverage_from_age_not_covered", params={"age": age}))
+        else:
+            break
+        a.citations += citations(rules, cov["citations"])
+        a.rule_ids.append(cov["id"])
+        break
+
+
 def _medical(v: Vaccine, patient: PatientFacts, facts: dict, rules: dict, today: date,
              missing_stop: list[str]) -> VaccineAnswer:
     """Indication, coverage, schedule and injury for one vaccine, once no doctor stop applies."""
@@ -177,6 +205,8 @@ def _medical(v: Vaccine, patient: PatientFacts, facts: dict, rules: dict, today:
         missing_facts=sorted(set(missing_stop)),
     )
     if indication["outcome"] != "recommended":
+        if indication.get("due_from_age"):
+            _due_from_age(answer, int(indication["due_from_age"]), patient, facts, rules, today)
         return answer
 
     # 3. Coverage (OKP). A rule may also state 'not_covered' with its source.

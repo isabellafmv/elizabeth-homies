@@ -17,6 +17,7 @@ indications:
     outcome: not_recommended
     reason: hz_not_recommended_under65
     citations: [d01_hz_65, d01_hz_risk50]
+    due_from_age: 65   # recommended for everyone from this age (same source)
 
 schedule:
   type: series
