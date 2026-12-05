@@ -3,6 +3,8 @@ import type { DemoId, Sex } from './demo'
 import type { BookletPerson } from './api/contracts'
 
 export type Screen = 'setup' | 'start' | 'entry' | 'booklet' | 'questions' | 'results' | 'patient' | 'sheet'
+  // patient self-scan (components/PatientScan.tsx)
+  | 'p_welcome' | 'p_camera' | 'p_reading' | 'p_age' | 'p_result' | 'p_failed'
 
 /** Render a template in the current language. */
 export type T = (template: string, params?: Record<string, unknown>) => string

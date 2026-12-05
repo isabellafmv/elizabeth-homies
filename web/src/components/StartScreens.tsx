@@ -31,7 +31,7 @@ export function SetupScreen({ T, canton, branch, onBranch, onCanton, onDone }: S
 }
 
 // Demo cases are no longer listed here; they still open by link (?case=…) for the pitch.
-export function StartScreen({ T, onManual }: { T: T; onManual: () => void }) {
+export function StartScreen({ T, onManual, onPatientScan }: { T: T; onManual: () => void; onPatientScan: () => void }) {
   return (
     <section className="card">
       <div className="hero">
@@ -43,6 +43,7 @@ export function StartScreen({ T, onManual }: { T: T; onManual: () => void }) {
         </h2>
         <p className="lead2"><b>{T('start_lead')}</b> {T('start_lead_more')}</p>
         <button type="button" className="primary big" onClick={onManual}>{T('start_manual')}</button>
+        <button type="button" className="link start-patient" onClick={onPatientScan}>{T('start_patient_scan')}</button>
       </div>
     </section>
   )

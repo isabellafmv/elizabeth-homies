@@ -11,14 +11,15 @@ interface Props {
   onCanton: () => void
   onClear: () => void
   onHome: () => void // back to the start page (ends the consultation, like clearing)
+  patientMode?: boolean // patient self-scan: "Start over" instead of "Clear session"
 }
 
-export function Header({ T, lang, canton, branch, onLang, onCanton, onClear, onHome }: Props) {
+export function Header({ T, lang, canton, branch, onLang, onCanton, onClear, onHome, patientMode = false }: Props) {
   return (
     <header className="top">
       <div className="brand">
         <h1 className="wordmark"><button type="button" className="home" onClick={onHome} title={T('home_label')}>Vaccine<br />Navigator</button></h1>
-        <p className="sub">{T('app_subtitle')}</p>
+        <p className="sub">{T(patientMode ? 'ps_subtitle' : 'app_subtitle')}</p>
       </div>
       <div className="controls">
         {canton && (<>
@@ -37,7 +38,7 @@ export function Header({ T, lang, canton, branch, onLang, onCanton, onClear, onH
             </button>
           ))}
         </div>
-        <button type="button" className="danger" onClick={onClear}>{T('clear_session')}</button>
+        <button type="button" className="danger" onClick={onClear}>{T(patientMode ? 'ps_restart' : 'clear_session')}</button>
       </div>
     </header>
   )
