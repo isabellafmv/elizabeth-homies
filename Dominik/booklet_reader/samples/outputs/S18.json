@@ -1,0 +1,610 @@
+{
+  "booklet_id": "S18",
+  "language": "fr",
+  "patient": {
+    "last_name": "Okafor",
+    "first_name": "Daniel",
+    "date_of_birth_raw": "1988-08-22",
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {
+      "date_of_birth": {
+        "p_model": 1.0,
+        "weakest": "1",
+        "alternatives": [],
+        "p_check": 0.0,
+        "score": 0.0,
+        "needs_review": true,
+        "notes": [
+          "date format not recognised: '1988-08-22'",
+          "date of birth missing: age and date checks impossible"
+        ]
+      },
+      "sex": {
+        "p_model": 0.975,
+        "weakest": " null",
+        "alternatives": [
+          {
+            "text": " \"?",
+            "p": 0.025
+          }
+        ],
+        "p_check": 0.0,
+        "score": 0.0,
+        "needs_review": true,
+        "notes": [
+          "sex not recognised: ''"
+        ]
+      },
+      "postcode_city": {
+        "p_model": 1.0,
+        "weakest": " null",
+        "alternatives": [],
+        "p_check": 0.5,
+        "score": 0.5,
+        "needs_review": true,
+        "notes": [
+          "canton not derived: confirm"
+        ]
+      },
+      "last_name": {
+        "p_model": 0.836,
+        "weakest": "O",
+        "alternatives": [
+          {
+            "text": "Ok",
+            "p": 0.164
+          }
+        ],
+        "p_check": 1.0,
+        "score": 0.836,
+        "needs_review": true,
+        "notes": []
+      },
+      "first_name": {
+        "p_model": 1.0,
+        "weakest": "Daniel",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "allergies": {
+        "p_model": 1.0,
+        "weakest": " null",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      }
+    },
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "other",
+      "date_raw": "10.02.2020",
+      "date_iso": "2020-02-10",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "FSME/TBE Encepur Adults Ch.-B. R5407A",
+      "product": "Encepur N",
+      "vaccine_code": "TBE",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "1",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.857,
+          "weakest": " En",
+          "alternatives": [
+            {
+              "text": "\\n",
+              "p": 0.135
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.857,
+          "needs_review": true,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.871,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "hand",
+              "p": 0.117
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.871,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.984,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.984,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "other",
+      "date_raw": "13/2/23",
+      "date_iso": "2023-02-13",
+      "date_precision": "day",
+      "date_other_readings": [
+        "13.02.1923 (two-digit year)"
+      ],
+      "source": "unknown",
+      "vaccine_raw": "Hepatitis",
+      "product": null,
+      "vaccine_code": null,
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": null,
+      "flags": [
+        "possibly_skipped"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "row seen in the date column but not transcribed: read it from the photo",
+            "more than one reading fits: 13.02.1923 (two-digit year), 13.02.2023 (two-digit year)"
+          ]
+        },
+        "vaccine": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "not read: fill in from the photo",
+            "first word seen: 'Hepatitis'"
+          ]
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "other",
+      "date_raw": "23/3/20",
+      "date_iso": "2020-03-23",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "FSME/TBE Encepur Adults Ch.-B. R5420B",
+      "product": "Encepur N",
+      "vaccine_code": "TBE",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 0.999,
+          "weakest": "/",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": [
+            "not 23.03.1920 (two-digit year): TBE did not exist before 1976-01",
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " En",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "other",
+      "date_raw": "17 Jul 2023",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [],
+      "source": "unknown",
+      "vaccine_raw": "Hepatitis",
+      "product": null,
+      "vaccine_code": null,
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": null,
+      "flags": [
+        "possibly_skipped"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "row seen in the date column but not transcribed: read it from the photo",
+            "date format not recognised: '17 Jul 2023'"
+          ]
+        },
+        "vaccine": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "not read: fill in from the photo",
+            "first word seen: 'Hepatitis'"
+          ]
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 3,
+      "section": "other",
+      "date_raw": "22.Feb 2021",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "FSME/TBE Encepur Adults R5433C",
+      "product": "Encepur N",
+      "vaccine_code": "TBE",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 0.952,
+          "weakest": ".F",
+          "alternatives": [
+            {
+              "text": ".",
+              "p": 0.046
+            }
+          ],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "date format not recognised: '22.Feb 2021'",
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.984,
+          "weakest": "C",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.984,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.976,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "hand",
+              "p": 0.022
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.976,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 3,
+      "section": "other",
+      "date_raw": "26.02.2024",
+      "date_iso": "2024-02-26",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "unknown",
+      "vaccine_raw": "FSME/TBE",
+      "product": null,
+      "vaccine_code": null,
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": null,
+      "flags": [
+        "possibly_skipped"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "row seen in the date column but not transcribed: read it from the photo"
+          ]
+        },
+        "vaccine": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "not read: fill in from the photo",
+            "first word seen: 'FSME/TBE' (looks like TBE)"
+          ]
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 4,
+      "section": "other",
+      "date_raw": "09.01.2023",
+      "date_iso": "2023-01-09",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Hepatitis A/B Twinrix Adult Ch.-B. R5407A",
+      "product": "Twinrix",
+      "vaccine_code": "HepA+B",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "9",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": " R",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    }
+  ]
+}
