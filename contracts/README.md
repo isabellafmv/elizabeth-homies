@@ -31,4 +31,7 @@ Settled (WP1, Dec 2026, both WP1 branches combined): follow-up facts in `Patient
 Settled (Dec 2026, booklet adapter): `POST /read-booklet` returns `BookletRead` = `{person, entries}`.
 `BookletPerson` carries only birth date and sex (plus confidence, raw text, flags), never name or address;
 like a booklet entry it pre-fills the form only when certain. Example: `examples/booklet_read.json`.
+Settled (5 Dec 2026, result clarity): `VaccineAnswer.coverage_note` = `CoverageNote {reason: Text, citations}`,
+the coverage as one template sentence with the passages of the rule that decided it (`engine/rules/_coverage.yaml`).
+No coverage rule applies, or one can't be decided yet → `unknown`, never "not covered".
 Still open: plan says `okp` vs code `coverage`.
