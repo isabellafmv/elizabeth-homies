@@ -115,12 +115,18 @@ For the pharmacist's extra questions at the counter.
    - **Sources first** (`service.cite_from`): an uncited answer (`GENERAL:`) is checked sentence by
      sentence against the passages sent; a sentence a passage supports gets that citation, the rest
      is dropped, and the result is a documents answer. **A question about one of the eight vaccines
-     is never answered without a source**: no supported sentence → "I don't know" + the passages.
+     gets a sourced answer where the passages support it**; otherwise a labelled general answer with
+     its (low) agreement score.
    - **Search prefers the vaccine asked about** (`service._passages`): passages naming it come
      first; in an answer, sources that don't name it are removed from each sentence, which must
      still stand on the rest (`service.on_topic`).
-   - **General answers** (`GENERAL:`, `service.check_general`), only for questions that name none
-     of the eight vaccines (e.g. how an mRNA vaccine works): shown with
+   - **Agreement score** (`service.support`, `AskResponse.parts` / `score`): every sentence shown gets
+     0–100 %, the share of its content words and numbers found in its sources (cited passages; for
+     a general answer, the best passage found). Computed, never the model's own estimate. The
+     answer's score is its weakest sentence. UI: green ≥ 80, amber ≥ 50, red below.
+   - **General answers** (`GENERAL:`, `service.check_general`), when no passage supports any
+     sentence (e.g. how a vaccine works): labelled, scored against the passages found (shown for
+     checking), shown with
      `summary_source: "general"` and no passages, only if at most 3 sentences / 600 characters,
      no citations (it was given none that fit), no product or brand names (CLAUDE.md rule 6) and
      no rule wording. A `GENERAL:` reply that does cite passages is checked as a documents answer.

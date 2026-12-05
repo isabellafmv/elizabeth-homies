@@ -9,7 +9,7 @@
 // yes / no right in the chat. State lives in this component only; "Clear session" remounts it.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { USE_MOCK, assistantAsk, assistantPrepare, assistantSearch, evaluate } from '../api/client'
-import type { AskResponse, Citation, KnownValues, Layer, PatientFacts, PrepareResponse, VaccineAnswer } from '../api/contracts'
+import type { AskResponse, Citation, KnownValues, Layer, PatientFacts, PrepareResponse, SummaryPart, VaccineAnswer } from '../api/contracts'
 import type { T } from '../types'
 import { ResultCard, SourceList } from './ResultCard'
 import { lightOf } from '../lib/light'
@@ -191,8 +191,8 @@ function TurnView({ T, turn, canton, facts, today, onAnswer, onShowResults }: Tu
         {answer && (
           <div className="assistant-answer">
             {(answer.summary || prep?.route !== 'rules') && <p>{T(answer.answer.template, answer.answer.params)}</p>}
-            {answer.summary && <Summary T={T} text={answer.summary} model={answer.model ?? ''} prefix={prefix}
-              general={answer.summary_source === 'general'} />}
+            {answer.summary && <Summary T={T} text={answer.summary} parts={answer.parts ?? []} score={answer.score ?? null}
+              model={answer.model ?? ''} prefix={prefix} general={answer.summary_source === 'general'} />}
             {answer.summary_note && <p className="hint" role="status">{T(answer.summary_note.template, answer.summary_note.params)}</p>}
             {/* The passages: numbered for the summary's [Pn] links. For a rule question without a
                 summary they add nothing to the card, so they are left out. */}
@@ -278,26 +278,48 @@ const PASSAGE_ID = 'assistant-passage-'
 
 /** The model's summary, labelled as such. Each [Pn] jumps to passage n below. The server
  * only lets through summaries in which every sentence cites a passage that was sent. */
-function Summary({ T, text, model, general, prefix }: { T: T; text: string; model: string; general: boolean; prefix: string }) {
+function Summary({ T, text, parts, score, model, general, prefix }: {
+  T: T; text: string; parts: SummaryPart[]; score: number | null; model: string; general: boolean; prefix: string
+}) {
   const go = (n: string) => {
     const el = document.getElementById(`${prefix}${n}`)
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     el?.focus({ preventScroll: true })
   }
+  // Each sentence with its [Pn] links and its agreement with the sources (computed on the server).
+  const sentence = (t: string) => t.split(/(\[P\d+\])/).map((part, i) => {
+    const m = /^\[P(\d+)\]$/.exec(part)
+    return m
+      ? <button key={i} type="button" className="link pref" aria-label={T('assistant_go_to_passage', { n: m[1] })}
+          onClick={() => go(m[1])}>{part}</button>
+      : <span key={i}>{part}</span>
+  })
+  const rows = parts.length ? parts : [{ text, score: null as number | null }]
   return (
     <div className={general ? 'summary general' : 'summary'}>
       <p className="tag">{T(general ? 'assistant_ai_general' : 'assistant_ai_summary', { model })}</p>
+      {score !== null && (
+        <p className={`score ${scoreClass(score)}`}>
+          {T(general ? 'assistant_score_general' : 'assistant_score', { score })}
+        </p>
+      )}
       <p>
-        {text.split(/(\[P\d+\])/).map((part, i) => {
-          const m = /^\[P(\d+)\]$/.exec(part)
-          return m
-            ? <button key={i} type="button" className="link pref" aria-label={T('assistant_go_to_passage', { n: m[1] })}
-                onClick={() => go(m[1])}>{part}</button>
-            : <span key={i}>{part}</span>
-        })}
+        {rows.map((r, i) => (
+          <span key={i} className="sentence">
+            {sentence(r.text)}
+            {r.score !== null && <span className={`sscore ${scoreClass(r.score)}`}
+              title={T('assistant_score_sentence', { score: r.score })}> {r.score} %</span>}
+            {' '}
+          </span>
+        ))}
       </p>
     </div>
   )
+}
+
+/** green from 80 %, amber from 50 %, else red */
+function scoreClass(score: number): string {
+  return score >= 80 ? 'high' : score >= 50 ? 'mid' : 'low'
 }
 
 /** Which privacy layers ran on this question: 1 patterns, 2 local detection model, 3 local rewrite. */

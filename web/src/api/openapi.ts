@@ -150,6 +150,13 @@ export interface components {
              * @enum {string}
              */
             summary_source?: "documents" | "general";
+            /**
+             * Parts
+             * @default []
+             */
+            parts?: components["schemas"]["SummaryPart"][];
+            /** Score */
+            score?: number | null;
             summary_note?: components["schemas"]["Text"] | null;
         };
         /** Body_read_booklet_api_read_booklet_post */
@@ -580,6 +587,13 @@ export interface components {
         SearchResponse: {
             /** Passages */
             passages: components["schemas"]["Citation"][];
+        };
+        /** SummaryPart */
+        SummaryPart: {
+            /** Text */
+            text: string;
+            /** Score */
+            score: number;
         };
         /**
          * Text

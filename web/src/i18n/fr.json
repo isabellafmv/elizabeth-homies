@@ -381,7 +381,7 @@
   "booklet_flag_year_only": "année seulement",
   "booklet_flag_needs_review": "lecture incertaine : à vérifier",
   "assistant_rules_answer": "Réponse des règles pour ce patient dans cette pharmacie (rien n'a été envoyé) :",
-  "assistant_answer_general": "Aucun passage correspondant trouvé dans les documents officiels.",
+  "assistant_answer_general": "Aucun passage des documents officiels n'étaye directement la réponse. Les passages les plus proches figurent ci-dessous.",
   "assistant_ai_general": "Connaissances générales de l'IA ({model}), non étayées par les sources officielles : à vérifier.",
   "assistant_ask_button": "Demander",
   "assistant_thinking": "Recherche de la réponse …",
@@ -390,5 +390,8 @@
   "assistant_needs_fact": "Il me manque encore une information :",
   "assistant_fact_in_entry": "Encore ouvert, à saisir dans la saisie : {facts}.",
   "assistant_follow_up_placeholder": "Question suivante, p. ex. « et le Covid ? »",
-  "assistant_clear_chat": "Effacer la conversation"
+  "assistant_clear_chat": "Effacer la conversation",
+  "assistant_score": "Concordance avec les sources : {score} %",
+  "assistant_score_general": "Concordance avec les passages trouvés : {score} %. Non étayé, à vérifier.",
+  "assistant_score_sentence": "Cette phrase : {score} % de ses termes et chiffres figurent dans les sources"
 }
