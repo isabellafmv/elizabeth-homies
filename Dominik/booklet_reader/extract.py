@@ -25,6 +25,7 @@ from pathlib import Path
 
 import httpx
 
+import dates
 from lookup.lookup import match
 from schema import (REFERENCE_DATE, REVIEW_BELOW, Alternative, Booklet, DatePrecision, Entry,
                     FieldConfidence, Flag, Patient, Section, Sex, Source)
@@ -36,15 +37,14 @@ S = {"type": "string"}
 SN = {"type": ["string", "null"]}
 FORMAT = {
     "type": "object",
-    "properties": {"pages": {"type": "array", "items": {
+    # Exactly two pages per photo (left, right), max 12 rows each: generation is constrained
+    # by this schema, so the model cannot loop on empty pages / rows until it is cut off.
+    "properties": {"pages": {"type": "array", "minItems": 2, "maxItems": 2, "items": {
         "type": "object",
         "properties": {
             "page_number": {"type": ["integer", "null"]},
             "section_title": S,
-            "patient": {"type": ["object", "null"], "properties": {
-                "last_name": SN, "first_name": SN, "date_of_birth": SN, "sex": SN,
-                "street": SN, "postcode_city": SN, "allergies": SN}},
-            "rows": {"type": "array", "items": {
+            "rows": {"type": "array", "maxItems": 12, "items": {
                 "type": "object",
                 "properties": {
                     "date_as_written": S,
@@ -63,8 +63,12 @@ FORMAT = {
 }
 
 PROMPT = """This photo shows an open Swiss vaccination booklet (two pages, German or French).
-Transcribe it exactly. For each page give the printed section title, the personal data if
-the page has it, and every filled table row from top to bottom. Skip empty rows.
+Transcribe it exactly. The photo shows exactly two pages: return two page objects, the LEFT
+page first, then the RIGHT page. Each row belongs only to the page it is printed on: never
+copy a row to both pages. For each page give its own printed section title and every filled
+table row from top to bottom. Skip empty rows. The personal-data page (titled "Impfausweis",
+"Persönliche Angaben" or "Données personnelles": name, birth date, address) has no
+vaccination table: return it with rows: [].
 - date_as_written: the date in the Datum/Date column exactly as written. Do not reformat.
 - vaccine_as_written: the vaccine from the sticker and/or handwriting, exactly as written,
   including any handwritten remark in that cell (e.g. "lt. Pat.", "recopié", "(Reise)").
@@ -78,6 +82,34 @@ the page has it, and every filled table row from top to bottom. Skip empty rows.
 - Handwritten abbreviations are common, e.g. DiTePer, DiTe, DTPa, dT, Td, IPV, Polio, MMR,
   ROR, FSME. Copy them letter by letter."""
 
+# Personal-data page: own call, keys named after the printed labels so the model maps
+# "Name" to the surname (with "last_name" it left the surname empty every time).
+PATIENT_KEYS = {  # our field -> JSON key the model fills
+    "last_name": "Name", "first_name": "Vorname", "date_of_birth": "Geburtsdatum",
+    "sex": "Geschlecht", "street": "Adresse_Strasse", "postcode_city": "Adresse_PLZ_Ort",
+    "allergies": "Allergien",
+}
+PATIENT_FORMAT = {
+    "type": "object",
+    "properties": {"found": {"type": "boolean"}, **{k: SN for k in PATIENT_KEYS.values()}},
+    "required": ["found", *PATIENT_KEYS.values()],
+}
+PATIENT_PROMPT = """This photo shows an open Swiss vaccination booklet. Find the personal-data page
+("Persönliche Angaben" / "Données personnelles"). If it is not in the photo, set found=false
+and everything else null. Otherwise copy each handwritten value exactly as written, next to
+its printed label (German / French):
+- Name: value next to "Name" / "Nom" (the surname)
+- Vorname: value next to "Vorname" / "Prénom"
+- Geburtsdatum: value next to "Geburtsdatum" / "Date de naissance", exactly as written
+- Geschlecht: value next to "Geschlecht" / "Sexe", exactly as written (e.g. w, m, f)
+- Adresse_Strasse: first address line (street and number)
+- Adresse_PLZ_Ort: second address line (postcode and town)
+- Allergien: text in the "Allergien / Allergies" box, or null if empty
+If a character cannot be read with certainty, write "?" in its place. Never guess."""
+
+PERSONAL_PAGE = re.compile(r"impfausweis|certificat de vaccination|persönliche|données personnelles|"
+                           r"dati personali|personal data", re.I)
+
 SECTIONS = [
     (r"diphth|dipht|tetan|tétan|pertuss|coqueluche|polio", Section.dtp_polio),
     (r"masern|rougeole|morbillo|mumps|röteln|rubéole", Section.mmr),
@@ -89,13 +121,13 @@ SECTIONS = [
 # --- model call ------------------------------------------------------------------------
 
 
-def call_model(image_path: str, model: str) -> tuple[str, list[dict]]:
+def call_model(image_path: str, model: str, prompt: str = PROMPT, fmt: dict = FORMAT) -> tuple[str, list[dict]]:
     img = base64.b64encode(open(image_path, "rb").read()).decode()
     r = httpx.post(f"{OLLAMA}/api/chat", timeout=900, json={
-        "model": model, "stream": False, "think": False, "format": FORMAT,
+        "model": model, "stream": False, "think": False, "format": fmt,
         "logprobs": True, "top_logprobs": 5,
-        "options": {"temperature": 0},
-        "messages": [{"role": "user", "content": PROMPT, "images": [img]}],
+        "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 4096},
+        "messages": [{"role": "user", "content": prompt, "images": [img]}],
     })
     r.raise_for_status()
     body = r.json()
@@ -164,7 +196,10 @@ class TokenConfidence:
     def __init__(self, content: str, tokens: list[dict]):
         self.content = content
         self.ok = bool(tokens)
-        self.spans = value_spans(content)
+        try:
+            self.spans = value_spans(content)
+        except (IndexError, ValueError, AttributeError):
+            self.spans, self.ok = {}, False
         # char index -> byte offset, so token byte ranges can be compared with value spans
         self.byte_at = [0]
         for ch in content:
@@ -201,58 +236,6 @@ class TokenConfidence:
 # --- parsing + checks --------------------------------------------------------------------
 
 
-def parse_date(raw: str | None, dob: date | None, expiry: str | None = None):
-    """-> (date | None, precision, p_check, notes). Never fills in an unreadable part."""
-    if not raw or not raw.strip():
-        return None, DatePrecision.unreadable, 0.0, ["no date"]
-    t = raw.strip().replace(" ", "")
-    notes: list[str] = []
-    m = re.fullmatch(r"([0-9?]{1,2})[./\-]([0-9?]{1,2})[./\-]([0-9?]{2}|[0-9?]{4})", t)
-    if m:
-        d, mo, y = m.groups()
-    elif re.fullmatch(r"[0-9?]{4}", t):
-        d, mo, y = None, None, t
-    elif (m := re.fullmatch(r"([0-9?]{1,2})[./\-]([0-9?]{4})", t)):
-        d, (mo, y) = None, m.groups()
-    else:
-        return None, DatePrecision.unreadable, 0.0, [f"date format not recognised: {raw!r}"]
-    if "?" in y:
-        return None, DatePrecision.unreadable, 0.0, ["year unreadable"]
-    precision = DatePrecision.day
-    if d is None or "?" in d:
-        precision = DatePrecision.month
-        d = "1"
-    if mo is None or "?" in mo:
-        precision = DatePrecision.year
-        mo = "1"
-    if precision != DatePrecision.day:
-        notes.append(f"only {precision.value} known")
-    years = [int(y)] if len(y) == 4 else [1900 + int(y), 2000 + int(y)]
-    cands = []
-    for yy in years:
-        try:
-            dt = date(yy, int(mo), int(d))
-        except ValueError:
-            continue
-        if dt <= REFERENCE_DATE and (dob is None or dt >= date(dob.year, 1, 1) if precision == DatePrecision.year
-                                     else dob is None or dt >= dob):
-            cands.append(dt)
-    if not cands:
-        return None, precision, 0.0, notes + [f"impossible date {raw!r} (before birth, after today or invalid)"]
-    p = 1.0
-    if len(cands) > 1:
-        notes.append(f"century ambiguous: {[c.isoformat() for c in cands]}")
-        p = 0.5
-    dt = max(cands)
-    if expiry and (em := re.fullmatch(r"\s*(\d{1,2})[./](\d{4})\s*", expiry)):
-        if dt > date(int(em.group(2)), int(em.group(1)), 28):
-            notes.append(f"date after sticker expiry {expiry}: date or expiry misread?")
-            p *= 0.5
-    if precision != DatePrecision.day:
-        p *= 0.8
-    return dt, precision, p, notes
-
-
 def finish(fc: FieldConfidence, p_check: float = 1.0, notes=(), force_review=False) -> FieldConfidence:
     fc.p_check = round(p_check, 3)
     fc.notes += list(notes)
@@ -269,29 +252,38 @@ CITY_CANTON = {"zürich": "ZH", "zurich": "ZH", "winterthur": "ZH", "bern": "BE"
                "lugano": "TI", "bellinzona": "TI", "chur": "GR", "aarau": "AG", "zug": "ZG", "solothurn": "SO"}
 
 
-def build_patient(pt: dict, path: tuple, tc: TokenConfidence) -> Patient:
+def build_patient(raw: dict, tc: TokenConfidence) -> Patient:
+    """raw = model answer keyed by printed labels (PATIENT_KEYS)."""
+    pt = {ours: raw.get(theirs) for ours, theirs in PATIENT_KEYS.items()}
+
+    class _TC:  # map our field names onto the model's JSON keys for token confidence
+        @staticmethod
+        def field(path, keep=None):
+            return tc.field((PATIENT_KEYS[path[-1]],), keep)
+    path = ()
     conf = {}
     dob_raw = pt.get("date_of_birth")
-    dob, prec, p, notes = parse_date(dob_raw, None)
+    dob, prec, p, notes, _ = dates.resolve(dob_raw, None)
     if dob and prec != DatePrecision.day:
         dob = None
-    conf["date_of_birth"] = finish(tc.field(path + ("date_of_birth",)), p, notes, prec != DatePrecision.day)
+    conf["date_of_birth"] = finish(_TC.field(path + ("date_of_birth",)), p, notes, prec != DatePrecision.day)
     sex_raw = (pt.get("sex") or "").strip().lower()
     sex = Sex.female if sex_raw in {"w", "f", "weiblich", "féminin", "femme"} else \
         Sex.male if sex_raw in {"m", "männlich", "masculin", "homme"} else Sex.unknown
-    conf["sex"] = finish(tc.field(path + ("sex",)), 1.0 if sex != Sex.unknown else 0.0,
+    conf["sex"] = finish(_TC.field(path + ("sex",)), 1.0 if sex != Sex.unknown else 0.0,
                          [] if sex != Sex.unknown else [f"sex not recognised: {sex_raw!r}"])
     pc = pt.get("postcode_city") or ""
     m = re.search(r"\b(\d{4})\s+(.+)", pc)
     postcode, city = (m.group(1), m.group(2).strip()) if m else (None, pc.strip() or None)
     canton = CITY_CANTON.get((city or "").lower())
-    conf["postcode_city"] = finish(tc.field(path + ("postcode_city",)), 1.0 if canton else 0.5,
+    conf["postcode_city"] = finish(_TC.field(path + ("postcode_city",)), 1.0 if canton else 0.5,
                                    [] if canton else ["canton not derived: confirm"], not canton)
     for k in ("last_name", "first_name"):
         missing = not (pt.get(k) or "").strip()
-        conf[k] = finish(tc.field(path + (k,)), 0.0 if missing else 1.0,
+        conf[k] = finish(_TC.field(path + (k,)), 0.0 if missing else 1.0,
                          ["not read: fill in by hand"] if missing else [])
-    conf["allergies"] = finish(tc.field(path + ("allergies",)))
+    pt["allergies"] = clean_optional(pt.get("allergies"))
+    conf["allergies"] = finish(_TC.field(path + ("allergies",)))
     if dob is None:
         conf["date_of_birth"].notes.append("date of birth missing: age and date checks impossible")
         conf["date_of_birth"].needs_review = True
@@ -319,14 +311,18 @@ def build_entry(row: dict, page_no: int, row_no: int, section: Section, path: tu
     date_raw, vac_raw = row.get("date_as_written"), row.get("vaccine_as_written")
     expiry = row.get("sticker_expiry")
 
-    dt, prec, p, notes = parse_date(date_raw, dob, expiry)
+    m = match(vac_raw, section.value)
+    # Date rules: all readings (incl. dots left out), checked against birth date and vaccine.
+    dt, prec, p, notes, others = dates.resolve(date_raw, dob, m.code, expiry)
     if dob is None:
         notes.append("no date of birth: dates not checked against birth")
-    conf["date"] = finish(tc.field(path + ("date_as_written",)), p, notes, prec != DatePrecision.day)
+    conf["date"] = finish(tc.field(path + ("date_as_written",)), p, notes,
+                          prec != DatePrecision.day or bool(others))
     if prec == DatePrecision.year:
         flags.add(Flag.year_only)
+    if any("usual minimum" in n or "usual maximum" in n or "did not exist" in n for n in notes) and p < 0.5:
+        flags.add(Flag.implausible_date)
 
-    m = match(vac_raw, section.value)
     alias_bits = (m.matched or "").lower()
     keep = (lambda tok: (x := re.sub(r"[^0-9a-zà-ÿ]", "", tok.lower())) != "" and x in alias_bits) \
         if m.matched else None
@@ -359,10 +355,32 @@ def build_entry(row: dict, page_no: int, row_no: int, section: Section, path: tu
 
     src = row.get("source") or "handwritten"
     return Entry(page=page_no, row=row_no, section=section, date_raw=date_raw, date_iso=dt,
-                 date_precision=prec, source=Source(src), vaccine_raw=vac_raw, product=m.product,
+                 date_precision=prec, date_other_readings=others, source=Source(src), vaccine_raw=vac_raw, product=m.product,
                  vaccine_code=m.code, lot=row.get("lot"), expiry_raw=expiry,
                  dose_note=row.get("dose_note"), stamp=row.get("stamp"),
                  flags=sorted(flags, key=lambda f: f.value), confidence=conf)
+
+
+DATE_LIKE = re.compile(r"(^|\D)[0-9?]{1,2}\s*[./\-]\s*[0-9?]{1,2}\s*[./\-]\s*[0-9?]{2,4}|(^|\D)(19|20)\d\d(\D|$)")
+
+
+def is_noise(row: dict, personal_page: bool = False, dob: date | None = None) -> bool:
+    """Not a vaccination row, e.g. the model turned name/address lines into rows.
+    - no vaccine text and nothing date-like, or
+    - on the personal-data page, or dated on the birth date, and no vaccine recognised."""
+    vac = (row.get("vaccine_as_written") or "").strip()
+    date_ = (row.get("date_as_written") or "").strip()
+    if not vac and not DATE_LIKE.search(date_):
+        return True
+    on_dob = False
+    if dob:
+        d, *_ = dates.resolve(date_, None)
+        on_dob = d == dob
+    if on_dob and match(vac).method == "none":
+        return True            # name / address lines carrying the birth date
+    # On the personal-data page, keep anything with a real date: a garbled vaccine text
+    # ("DTP-Potio") is a misread to flag, not noise to drop.
+    return personal_page and not DATE_LIKE.search(date_)
 
 
 def section_of(title: str) -> Section:
@@ -372,29 +390,66 @@ def section_of(title: str) -> Section:
     return Section.other
 
 
+def read_patient(images: list[str], model: str) -> Patient:
+    """Dedicated call for the personal-data page; tries photos in order until it is found."""
+    for img in images:
+        t = time.time()
+        content, tokens = call_model(img, model, PATIENT_PROMPT, PATIENT_FORMAT)
+        raw = json.loads(content)
+        print(f"  {Path(img).name} personal data: {time.time() - t:.0f}s, "
+              f"{'found' if raw.get('found') else 'not on this photo'}")
+        if raw.get("found") and any(raw.get(k) for k in PATIENT_KEYS.values()):
+            return build_patient(raw, TokenConfidence(content, tokens))
+    return Patient()
+
+
 def extract(images: list[str], booklet_id: str, model: str) -> Booklet:
-    pages_out, patient = [], None
+    patient = read_patient(images, model)
+    pages_out = []
     for img in images:
         t = time.time()
         content, tokens = call_model(img, model)
         tc = TokenConfidence(content, tokens)
-        data = json.loads(content)
+        try:
+            data = json.loads(content)
+        except json.JSONDecodeError:
+            print(f"  {Path(img).name}: answer was cut off or not JSON -- retrying once")
+            content, tokens = call_model(img, model)
+            tc = TokenConfidence(content, tokens)
+            data = json.loads(content)
         print(f"  {Path(img).name}: {time.time() - t:.0f}s, token probabilities "
               f"{'ok' if tc.ok else 'MISSING'}")
         for pi, pg in enumerate(data.get("pages", [])):
-            if pg.get("patient") and any(pg["patient"].values()) and patient is None:
-                patient = build_patient(pg["patient"], ("pages", pi, "patient"), tc)
             pages_out.append((pg, pi, tc, Path(img).name))
 
-    patient = patient or Patient()
-    entries, fallback_page = [], 0
+    entries, fallback_page, seen = [], 0, set()
     for pg, pi, tc, img in pages_out:
         fallback_page += 1
-        page_no = pg.get("page_number") or fallback_page
-        sec = section_of(pg.get("section_title", ""))
-        for ri, row in enumerate(pg.get("rows", [])):
-            entries.append(build_entry(row, page_no, ri + 1, sec, ("pages", pi, "rows", ri), tc,
-                                       patient.date_of_birth))
+        m = re.search(r"_p(\d+)-(\d+)", img)          # "B1_Meier_p1-2.jpg" -> pages 1, 2
+        start = int(m.group(1)) if m else None
+        # Left/right page numbers come from the file name ("_p1-2"); the model's own
+        # page_number is only a fallback.
+        page_no = (start + pi) if start else (pg.get("page_number") or fallback_page)
+        title = pg.get("section_title", "")
+        sec = section_of(title)
+        if PERSONAL_PAGE.search(title):
+            # The personal-data page has no vaccination table. If the model filed rows under
+            # its title, they belong to the facing page of the same photo.
+            sec = Section.other
+            page_no = start + 1 if start else page_no
+        personal = PERSONAL_PAGE.search(title) is not None
+        rows = [r for r in pg.get("rows", []) if not is_noise(r, personal, patient.date_of_birth)]
+        # Same row twice on the same page (model copied it): keep it once.
+        uniq = []
+        for r in rows:
+            k = (page_no, (r.get("date_as_written") or "").strip(), (r.get("vaccine_as_written") or "").strip().lower())
+            if k not in seen:
+                seen.add(k)
+                uniq.append(r)
+        rows = uniq
+        for ri, row in enumerate(rows):
+            entries.append(build_entry(row, page_no, ri + 1, sec, ("pages", pi, "rows", pg["rows"].index(row)),
+                                       tc, patient.date_of_birth))
     text = " ".join(pg.get("section_title", "") for pg, *_ in pages_out).lower()
     lang = "fr" if re.search(r"rougeole|tétanos|autres|grippe saisonni|données", text) else "de"
     return Booklet(booklet_id=booklet_id, language=lang, patient=patient, entries=entries)
@@ -402,7 +457,7 @@ def extract(images: list[str], booklet_id: str, model: str) -> Booklet:
 
 def write_csv(b: Booklet, path: Path):
     cols = ["booklet_id", "page", "row", "section", "date_raw", "date_iso", "date_precision",
-            "date_score", "date_alternatives", "vaccine_raw", "vaccine_code", "product",
+            "date_score", "date_alternatives", "date_other_readings", "vaccine_raw", "vaccine_code", "product",
             "vaccine_score", "source", "lot", "lot_score", "expiry_raw", "dose_note", "stamp",
             "flags", "needs_review", "notes"]
     with open(path, "w", newline="", encoding="utf-8") as f:
@@ -415,6 +470,7 @@ def write_csv(b: Booklet, path: Path):
                 date_raw=e.date_raw, date_iso=e.date_iso, date_precision=e.date_precision.value,
                 date_score=c["date"].score,
                 date_alternatives=" ".join(f"{a.text}:{a.p}" for a in c["date"].alternatives),
+                date_other_readings=" | ".join(e.date_other_readings),
                 vaccine_raw=e.vaccine_raw, vaccine_code=e.vaccine_code, product=e.product,
                 vaccine_score=c["vaccine"].score, source=e.source.value, lot=e.lot,
                 lot_score=c["lot"].score, expiry_raw=e.expiry_raw, dose_note=e.dose_note,

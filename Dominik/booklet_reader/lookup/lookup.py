@@ -85,7 +85,13 @@ _SH = [("polio", "polio"), ("ipv", "polio"), ("pol", "polio"), ("hbv", "hbv"), (
        ("per", "p"), ("pa", "pa"), ("di", "D"), ("te", "t"), ("d", None), ("t", "t"), ("p", "p")]
 
 
+# Common misreads of handwritten "Polio" (l read as t / 1 / i).
+MISREADS = [(re.compile(r"po[t1i]io", re.I), "polio")]
+
+
 def _parse_shorthand(chunk: str) -> set[str] | None:
+    for pat, rep in MISREADS:
+        chunk = pat.sub(rep, chunk)
     s = re.sub(r"[\s+\-./]", "", chunk)
     if not s or len(s) > 20:
         return None

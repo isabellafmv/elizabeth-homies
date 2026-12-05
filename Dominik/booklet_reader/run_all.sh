@@ -1,6 +1,6 @@
 #!/bin/sh
 # Extract all five pack booklets, then score against ground_truth/. Run inside the container.
-set -e
+# keep going if one booklet fails
 python extract.py /data/booklets/B1_Meier_p1-2.jpg /data/booklets/B1_Meier_p3-4.jpg /data/booklets/B1_Meier_p5-6.jpg --id B1
 python extract.py /data/booklets/B2_Rochat_p1-2.jpg /data/booklets/B2_Rochat_p3-4.jpg --id B2
 python extract.py /data/booklets/B3_Zbinden_p1-2.jpg /data/booklets/B3_Zbinden_p3-4.jpg /data/booklets/B3_Zbinden_p5-6.jpg --id B3

@@ -53,6 +53,7 @@ class Flag(str, Enum):
     section_mismatch = "section_mismatch"      # e.g. COVID written on the flu page
     dose_number_noted = "dose_number_noted"    # "1/2", "1re dose", "2." -> series may be incomplete
     unknown_product = "unknown_product"
+    implausible_date = "implausible_date"      # age at dose / vaccine not yet available: misread?
 
 
 class Alternative(BaseModel):
@@ -112,6 +113,7 @@ class Entry(BaseModel):
     date_raw: Optional[str] = None             # exactly as written, e.g. "5.11.93"
     date_iso: Optional[date] = None            # first day of month/year if precision is coarser
     date_precision: DatePrecision = DatePrecision.unreadable
+    date_other_readings: list[str] = Field(default_factory=list)  # e.g. "01.09.1977 (no dots written)"
     source: Source
     vaccine_raw: Optional[str] = None          # as written / printed, e.g. "DiTePer + Polio"
     product: Optional[str] = None              # brand if identifiable, e.g. "Boostrix"

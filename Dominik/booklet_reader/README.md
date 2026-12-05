@@ -27,6 +27,9 @@ docker compose run --rm tools python extract.py /data/booklets/B4_Furrer_p1-2.jp
 # All five pack booklets + score against the reference answers (~5 min)
 docker compose run --rm tools ./run_all.sh
 
+# Results page: each photo next to what was read, coloured by score, compared with the reference
+python3 tools/report.py && open data/outputs/report.html
+
 # Check the hand-made reference answers (and see age per patient)
 docker compose run --rm tools python tools/check_ground_truth.py
 
