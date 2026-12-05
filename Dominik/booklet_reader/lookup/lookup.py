@@ -126,6 +126,15 @@ def _shorthand(text: str) -> Match | None:
                 partial.append(w)
         if not a:
             return None
+    code = _code_from_antigens(a, text)
+    if partial:
+        return Match(code, None, "shorthand", 0.6, chunk,
+                     [f"partial shorthand: could not read {partial} -- antigens may be missing"])
+    return Match(code, None, "shorthand", 0.95, chunk)
+
+
+def _code_from_antigens(a: set[str], chunk: str = "") -> str:
+    """Shorthand antigen set -> vaccine code (D = child dose, d = adult dose)."""
     has_d, adult = bool(a & {"D", "d"}), "d" in a and "D" not in a
     has_t, has_p, has_pol = "t" in a, bool(a & {"p", "pa"}), "polio" in a
     if not has_t and not has_d and has_pol:
@@ -144,10 +153,47 @@ def _shorthand(text: str) -> Match | None:
             code = "DTP"
         else:
             code = "DT-IPV" if has_pol else "DT"
-    if partial:
-        return Match(code, None, "shorthand", 0.6, chunk,
-                     [f"partial shorthand: could not read {partial} -- antigens may be missing"])
-    return Match(code, None, "shorthand", 0.95, chunk)
+    return code
+
+
+# Disease columns ticked with a cross (German children's booklets, WHO certificates).
+COLUMN_ANTIGENS = [  # header pattern -> shorthand antigen (combined into one DTP-type code)
+    (r"tetan|tétan", "t"), (r"diphth", "D"), (r"pertuss|keuchhust|coqueluche", "pa"),
+    (r"polio", "polio"), (r"\bhib\b|haemophil", "hib"), (r"hepatitis b|hépatite b", "hbv"),
+]
+COLUMN_CODES = [  # header pattern -> stand-alone vaccine code
+    (r"pneumo", "PCV"), (r"masern|rougeole|mumps|röteln|rubéole|\bmmr\b", "MMR"),
+    (r"varizell|varicell", "VZV"), (r"meningo", "MenACWY"), (r"rotavir", "Rotavirus"),
+    (r"influenza|grippe", "Influenza"), (r"hepatitis a|hépatite a", "HepA"),
+    (r"fsme|frühsommer|encéphalite", "TBE"), (r"\bhpv\b|papillom", "HPV9"),
+]
+
+
+def match_columns(headers: list[str] | None) -> Match:
+    """Headers of the columns ticked in one row -> one vaccine code. A cross shows the
+    disease, not the product: always a generic code, always to be confirmed."""
+    a, codes, unknown = set(), set(), []
+    for h in headers or []:
+        hl = h.lower()
+        hits = [ant for pat, ant in COLUMN_ANTIGENS if re.search(pat, hl)]
+        if hits:
+            a.update(hits)
+            continue
+        c = next((c for pat, c in COLUMN_CODES if re.search(pat, hl)), None)
+        (codes.add(c) if c else unknown.append(h))
+    if a and "hbv" in a and len(a) == 1:
+        a, codes = set(), codes | {"HepB"}
+    if a and a <= {"hib"}:
+        a, codes = set(), codes | {"Hib"}
+    if a:
+        codes.add(_code_from_antigens(a))
+    if len(codes) != 1:
+        why = "no ticked column recognised" if not codes else f"ticks for different vaccines: {sorted(codes)}"
+        return Match(None, None, "none", 0.0, ", ".join(headers or []), [why])
+    note = ["vaccine from ticked columns: confirm"] + ([f"unknown columns {unknown}"] if unknown else [])
+    if "MenACWY" in codes:
+        note.append("meningococcal type not stated")
+    return Match(codes.pop(), None, "columns", 0.8, ", ".join(headers), note)
 
 
 def _fuzzy(norm: str) -> Match | None:

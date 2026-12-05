@@ -148,7 +148,7 @@ def resolve(raw: str | None, dob: date | None, code: str | None = None, expiry: 
         notes.append(f"only {chosen.precision.value} known")
         p *= 0.8
     if expiry and chosen.precision == DatePrecision.day and \
-            (em := re.fullmatch(r"\s*(\d{1,2})[./](\d{4})\s*", expiry)):
+            (em := re.fullmatch(r"\s*(\d{1,2})[./-](\d{4})\s*", expiry)):
         if chosen.date > date(int(em.group(2)), int(em.group(1)), 28):
             notes.append(f"date after sticker expiry {expiry}: date or expiry misread?")
             p *= 0.5

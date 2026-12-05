@@ -20,15 +20,18 @@ import math
 import os
 import re
 import time
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
 from difflib import SequenceMatcher
 
+import cv2
 import httpx
+import numpy as np
 
 import dates
-from lookup.lookup import match
+from lookup.lookup import match, match_columns
 from schema import (REFERENCE_DATE, REVIEW_BELOW, Alternative, Booklet, DatePrecision, Entry,
                     FieldConfidence, Flag, Patient, Section, Sex, Source)
 
@@ -57,8 +60,10 @@ FORMAT = {
                     "dose_note": SN,
                     "stamp": {"type": "string", "enum": ["stamp", "signature_only", "none"]},
                     "illegible": {"type": "boolean"},
+                    "ticked_columns": {"type": "array", "maxItems": 12, "items": S},
                 },
-                "required": ["date_as_written", "vaccine_as_written", "source", "stamp", "illegible"]}},
+                "required": ["date_as_written", "vaccine_as_written", "source", "stamp", "illegible",
+                             "ticked_columns"]}},
         },
         "required": ["section_title", "rows"]}}},
     "required": ["pages"],
@@ -78,6 +83,11 @@ vaccination table: return it with rows: [].
 - sticker_expiry: the "EXP:" value on the sticker. It is NOT the vaccination date.
 - dose_note: dose numbering or remarks like "1/2", "1re dose", "2.", "Booster", "Auffrischung".
 - stamp: "stamp" if there is a printed stamp, "signature_only" if only a signature, else "none".
+- ticked_columns: some booklets have one column per disease (Tetanus, Diphtherie, Pneumokokken,
+  Masern ...) and mark the vaccination with a cross (X) in those columns, often continuing on
+  the facing page. List the printed header of every column crossed in this row. A row that runs
+  across both pages (date on the left, crosses on the right) is ONE row: report it once, on the
+  page with the date. Use [] if the booklet has no such columns.
 - If a field is not in the row at all (no lot, no dose note ...), use null.
 - If a character is there but cannot be read with certainty, write "?" in its place and
   set illegible=true. Never guess a character.
@@ -141,11 +151,65 @@ SECTIONS = [
     (r"andere|autres|altre", Section.other),
 ]
 
+# --- photos (kept in memory only) ------------------------------------------------------
+
+LOW_RES = 1000            # long side in px below which dates are always sent to review
+SECOND_READ_SIDE = 2000   # the second date reading sees the photo enlarged to this long side
+
+
+@dataclass
+class Photo:
+    name: str
+    data: bytes   # JPEG / PNG bytes; never written to disk
+    width: int
+    height: int
+
+
+def _photo(name: str, data: bytes) -> Photo:
+    im = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if im is None:
+        raise ValueError(f"{name}: not an image")
+    return Photo(name, data, im.shape[1], im.shape[0])
+
+
+def load_photos(paths: list[str]) -> list[Photo]:
+    """Photos in upload order. A PDF (a scanned booklet) gives one photo per page, rendered
+    at the resolution of the scan it contains."""
+    out = []
+    for p in paths:
+        if not p.lower().endswith(".pdf"):
+            out.append(_photo(Path(p).name, Path(p).read_bytes()))
+            continue
+        import pymupdf
+        doc = pymupdf.open(p)
+        for i, page in enumerate(doc):
+            zoom = 200 / 72
+            imgs = page.get_images()
+            if imgs:   # scan or photo: keep its own pixel size (no blur, no needless upscaling)
+                xref, w = imgs[0][0], imgs[0][2]
+                rects = page.get_image_rects(xref)
+                if rects and rects[0].width > 0:
+                    zoom = min(max(w / rects[0].width, 1.0), 4.0)
+            pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
+            out.append(_photo(f"{Path(p).name}#page{i + 1}", pix.tobytes("png")))
+    return out
+
+
+def enlarged(photo: Photo, long_side: int = SECOND_READ_SIDE) -> bytes:
+    """Upscaled copy for the second date reading: small digits cover more image patches."""
+    k = long_side / max(photo.width, photo.height)
+    if k <= 1.05:
+        return photo.data
+    im = cv2.imdecode(np.frombuffer(photo.data, np.uint8), cv2.IMREAD_COLOR)
+    im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+    return cv2.imencode(".png", im)[1].tobytes()
+
+
 # --- model call ------------------------------------------------------------------------
 
 
-def call_model(image_path: str, model: str, prompt: str = PROMPT, fmt: dict = FORMAT) -> tuple[str, list[dict]]:
-    img = base64.b64encode(open(image_path, "rb").read()).decode()
+def call_model(image: bytes, model: str, prompt: str = PROMPT, fmt: dict = FORMAT) -> tuple[str, list[dict]]:
+    img = base64.b64encode(image).decode()
     r = httpx.post(f"{OLLAMA}/api/chat", timeout=900, json={
         "model": model, "stream": False, "think": False, "format": fmt,
         "logprobs": True, "top_logprobs": 5,
@@ -328,13 +392,22 @@ def build_entry(row: dict, photo: int, page_no: int, row_no: int, section: Secti
     for k in ("lot", "sticker_expiry", "dose_note"):
         row[k] = clean_optional(row.get(k))
     if row["lot"]:
-        row["lot"] = re.sub(r"^(lot|ch\.?-?b\.?|ch\.)\s*:?\s*", "", row["lot"], flags=re.I) or None
+        row["lot"] = LOT_PREFIX.sub("", row["lot"]) or None
     flags: set[Flag] = set()
     conf: dict[str, FieldConfidence] = {}
     date_raw, vac_raw = row.get("date_as_written"), row.get("vaccine_as_written")
     expiry = row.get("sticker_expiry")
 
     m = match(vac_raw, section.value)
+    ticks = [t.strip() for t in row.get("ticked_columns") or [] if t and t.strip()]
+    if ticks:
+        mc = match_columns(ticks)
+        if mc.code and m.method in {"none", "fuzzy"}:
+            m = mc        # generic sticker ("Impfstoff ✖"): the crosses say which vaccine
+            vac_raw = f"{vac_raw or ''} [crosses: {', '.join(ticks)}]".strip()
+        elif mc.code and m.code and not m.code.startswith(mc.code):   # PCV13 fits a PCV tick
+            m.notes.append(f"crossed columns say {mc.code}: check which is right")
+            m.score = min(m.score, 0.5)
     # Date rules: all readings (incl. dots left out), checked against birth date and vaccine.
     dt, prec, p, notes, others = dates.resolve(date_raw, dob, m.code, expiry)
     if dob is None:
@@ -350,7 +423,7 @@ def build_entry(row: dict, photo: int, page_no: int, row_no: int, section: Secti
     keep = (lambda tok: (x := re.sub(r"[^0-9a-zà-ÿ]", "", tok.lower())) != "" and x in alias_bits) \
         if m.matched else None
     conf["vaccine"] = finish(tc.field(path + ("vaccine_as_written",), keep), m.score,
-                             [f"lookup: {m.method}"] + m.notes, m.method in {"fuzzy", "none"})
+                             [f"lookup: {m.method}"] + m.notes, m.method in {"fuzzy", "none", "columns"})
     if m.method == "none":
         flags.add(Flag.unknown_product)
     if any(n.startswith("section_mismatch") for n in m.notes):
@@ -413,37 +486,103 @@ def section_of(title: str) -> Section:
     return Section.other
 
 
-def read_patient(images: list[str], model: str) -> Patient:
+def read_patient(photos: list[Photo], model: str) -> Patient:
     """Dedicated call for the personal-data page; tries photos in order until it is found."""
-    for img in images:
+    for ph in photos:
         t = time.time()
-        content, tokens = call_model(img, model, PATIENT_PROMPT, PATIENT_FORMAT)
+        content, tokens = call_model(ph.data, model, PATIENT_PROMPT, PATIENT_FORMAT)
         raw = json.loads(content)
-        print(f"  {Path(img).name} personal data: {time.time() - t:.0f}s, "
+        print(f"  {ph.name} personal data: {time.time() - t:.0f}s, "
               f"{'found' if raw.get('found') else 'not on this photo'}")
         if raw.get("found") and any(raw.get(k) for k in PATIENT_KEYS.values()):
             return build_patient(raw, TokenConfidence(content, tokens))
     return Patient()
 
 
-def extract(images: list[str], booklet_id: str, model: str) -> Booklet:
-    patient = read_patient(images, model)
+def merge_facing(entries: list[Entry]) -> tuple[list[Entry], list[Entry]]:
+    """Booklets with one column per disease spread one vaccination over both pages: date and
+    a generic sticker ("Impfstoff ✖") on the left, the crosses on the right. The model may
+    return that as two rows. Merge them when, on one photo, a left-page row with no
+    recognised vaccine and a right-page row without a lot have the same date. Same-day
+    vaccinations that are both recognised (DTP + MMR) stay two rows. -> (entries, merged away)"""
+    out, gone = list(entries), []
+    for left in [e for e in entries if e.page % 2 == 1 and not e.vaccine_code and e.date_iso
+                 and Flag.illegible not in e.flags]:
+        right = next((r for r in out if r.photo == left.photo and r.page == left.page + 1
+                      and r.vaccine_code and not r.lot and r.date_iso == left.date_iso
+                      and r.date_precision == left.date_precision), None)
+        if right is None:
+            continue
+        out.remove(right)
+        gone.append(right)
+        left.vaccine_code, left.product = right.vaccine_code, right.product
+        left.vaccine_raw = f"{left.vaccine_raw or ''} [facing page: {right.vaccine_raw}]".strip()
+        vc = right.confidence["vaccine"]
+        vc.notes.append(f"vaccine taken from the facing page (row {right.row}, same date): confirm")
+        vc.needs_review = True
+        left.confidence["vaccine"] = vc
+        left.flags = [f for f in left.flags if f != Flag.unknown_product]
+    return out, gone
+
+
+LOT_PREFIX = re.compile(r"^(lot|ch\.?-?b\.?|ch\.|nr\.?|no\.?)\s*:?\s*", re.I)
+
+
+def _key(v: str | None, lot: bool = False) -> str:
+    v = (v or "").strip()
+    return re.sub(r"[^0-9a-z]", "", (LOT_PREFIX.sub("", v) if lot else v).lower())
+
+
+def mark_facing_copies(left: list[dict], right: list[dict]) -> list[str | None]:
+    """The model sometimes copies a row onto the facing page (single-page photos, and spreads
+    whose rows run across both pages). A right-page row with the same date as a left-page row
+    and the same lot (or, if neither has a lot, the same vaccine text) is such a copy: the same
+    vaccine is not given twice on one day. Mark it, keep its crossed columns on the left row.
+    -> dates of the copies (so the date check does not report them as skipped)."""
+    used, copies = set(), []
+    for r in right:
+        d = _key(r.get("date_as_written"))
+        lot_r, vac_r = _key(r.get("lot"), True), _key(r.get("vaccine_as_written"))
+        i = next((i for i, x in enumerate(left) if i not in used and d and _key(x.get("date_as_written")) == d
+                  and ((lot_r and _key(x.get("lot"), True) == lot_r)
+                       or (not lot_r and not _key(x.get("lot"), True) and vac_r and _key(x.get("vaccine_as_written")) == vac_r))),
+                 None)
+        if i is None:
+            continue
+        used.add(i)
+        x = left[i]
+        x["ticked_columns"] = list(x.get("ticked_columns") or []) + \
+            [t for t in r.get("ticked_columns") or [] if t not in (x.get("ticked_columns") or [])]
+        r["_copy"] = True
+        copies.append(r.get("date_as_written"))
+    return copies
+
+
+def extract(paths: list[str], booklet_id: str, model: str) -> Booklet:
+    photos = load_photos(paths)
+    patient = read_patient(photos, model)
     pages_out = []
-    for photo, img in enumerate(images):
+    for photo, ph in enumerate(photos):
         t = time.time()
-        content, tokens = call_model(img, model)
+        content, tokens = call_model(ph.data, model)
         tc = TokenConfidence(content, tokens)
         try:
             data = json.loads(content)
         except json.JSONDecodeError:
-            print(f"  {Path(img).name}: answer was cut off or not JSON -- retrying once")
-            content, tokens = call_model(img, model)
+            print(f"  {ph.name}: answer was cut off or not JSON -- retrying once")
+            content, tokens = call_model(ph.data, model)
             tc = TokenConfidence(content, tokens)
             data = json.loads(content)
-        print(f"  {Path(img).name}: {time.time() - t:.0f}s, token probabilities "
+        print(f"  {ph.name} ({ph.width}x{ph.height}): {time.time() - t:.0f}s, token probabilities "
               f"{'ok' if tc.ok else 'MISSING'}")
         for pi, pg in enumerate(data.get("pages", [])):
             pages_out.append((pg, pi, tc, photo))
+
+    copies: dict[int, list] = {}
+    for photo in range(len(photos)):
+        pgs = [pg for pg, _, _, pp in pages_out if pp == photo]
+        if len(pgs) == 2:
+            copies[photo] = mark_facing_copies(pgs[0].get("rows", []), pgs[1].get("rows", []))
 
     entries, seen = [], set()
     for pg, pi, tc, photo in pages_out:
@@ -459,7 +598,8 @@ def extract(images: list[str], booklet_id: str, model: str) -> Booklet:
             sec = Section.other
             page_no = start + 1
         personal = PERSONAL_PAGE.search(title) is not None
-        rows = [r for r in pg.get("rows", []) if not is_noise(r, personal, patient.date_of_birth)]
+        rows = [r for r in pg.get("rows", []) if not r.get("_copy")
+                and not is_noise(r, personal, patient.date_of_birth)]
         # Same row twice on the same page (model copied it): keep it once.
         uniq = []
         for r in rows:
@@ -471,13 +611,23 @@ def extract(images: list[str], booklet_id: str, model: str) -> Booklet:
         for ri, row in enumerate(rows):
             entries.append(build_entry(row, photo, page_no, ri + 1, sec, ("pages", pi, "rows", pg["rows"].index(row)),
                                        tc, patient.date_of_birth))
-    # Skipped-row check, per photo (robust to the passes putting a row on the other page).
+    entries, merged = merge_facing(entries)
+    # Second, independent reading of the date column, per photo: catches skipped rows and
+    # dates the two readings disagree on.
     page_sections = {e.page: e.section for e in entries}
-    for photo, img in enumerate(images):
-        personal_left = any(ph == photo and pi == 0 and PERSONAL_PAGE.search(pg.get("section_title", ""))
-                            for pg, pi, _, ph in pages_out) or photo == 0
-        entries += skipped_rows(img, photo, [e for e in entries if e.photo == photo],
-                                patient.date_of_birth, model, personal_left, page_sections)
+    for photo, ph in enumerate(photos):
+        personal_left = any(pp == photo and pi == 0 and PERSONAL_PAGE.search(pg.get("section_title", ""))
+                            for pg, pi, _, pp in pages_out) or photo == 0
+        entries += date_pass(ph, photo, [e for e in entries if e.photo == photo],
+                             [e.date_raw for e in merged if e.photo == photo] + copies.get(photo, []),
+                             patient.date_of_birth, model, personal_left, page_sections)
+        if max(ph.width, ph.height) < LOW_RES:
+            for e in entries:
+                if e.photo == photo:
+                    e.confidence["date"].notes.append(
+                        f"low-resolution photo ({ph.width}x{ph.height} px): check the date in the "
+                        f"booklet or take a closer photo")
+                    e.confidence["date"].needs_review = True
     entries.sort(key=lambda e: (e.page, e.row, Flag.possibly_skipped in e.flags))
 
     text = " ".join(pg.get("section_title", "") for pg, *_ in pages_out).lower()
@@ -501,35 +651,75 @@ def same_row_date(a: str | None, b: str | None, dob: date | None) -> bool:
     return bool(xa and xb and SequenceMatcher(None, xa, xb).ratio() >= 0.8)
 
 
-def skipped_rows(img: str, photo: int, photo_entries: list[Entry], dob: date | None, model: str,
-                 personal_left: bool, page_sections: dict[int, Section]) -> list[Entry]:
-    """Rows the date-column pass sees but the full transcription did not return.
-    They come back as placeholder rows: flag possibly_skipped, score 0, no vaccine guessed."""
+def _day(raw: str | None, dob: date | None, code: str | None) -> date | None:
+    d, prec, *_ = dates.resolve(raw, dob, code)
+    return d if prec == DatePrecision.day else None
+
+
+def compare_dates(e: Entry, raw2: str, dob: date | None):
+    """Second reading of the same date cell: disagreement -> review, never a silent pick."""
+    c = e.confidence["date"]
+    d1, d2 = (e.date_iso if e.date_precision == DatePrecision.day else None), _day(raw2, dob, e.vaccine_code)
+    if d1 and d2 and d1 == d2:
+        c.notes.append("second reading agrees")
+    elif d1 and d2:
+        c.notes.append(f"second reading {raw2!r} = {d2:%d.%m.%Y}: the readings disagree, check the photo")
+        e.date_other_readings.append(f"{d2:%d.%m.%Y} (second reading)")
+        c.p_check, c.score, c.needs_review = round(c.p_check * 0.5, 3), round(c.score * 0.5, 3), True
+    elif d1:
+        c.notes.append(f"second reading could not read a full date ({raw2!r}): check the photo")
+        c.needs_review = True
+    elif d2:
+        c.notes.append(f"second reading {raw2!r} = {d2:%d.%m.%Y}: check the photo")
+        e.date_other_readings.append(f"{d2:%d.%m.%Y} (second reading)")
+
+
+def date_pass(ph: Photo, photo: int, photo_entries: list[Entry], absorb: list[str | None], dob: date | None,
+              model: str, personal_left: bool, page_sections: dict[int, Section]) -> list[Entry]:
+    """Second pass on an enlarged copy of the photo that reads only the date column.
+    - Same row found: compare the two date readings (compare_dates).
+    - Row only this pass sees: placeholder row, flag possibly_skipped, score 0, nothing guessed.
+    Rows merged or dropped as copies of the facing page (absorb: their dates) are consumed
+    without a placeholder."""
     t = time.time()
-    content, _ = call_model(img, model, DATES_PROMPT, DATES_FORMAT)
+    content, _ = call_model(enlarged(ph), model, DATES_PROMPT, DATES_FORMAT)
     try:
         data = json.loads(content)
     except json.JSONDecodeError:
-        print(f"  {Path(img).name} row check: answer unusable, skipped")
+        print(f"  {ph.name} date check: answer unusable, skipped")
         return []
-    unmatched = list(photo_entries)
-    out, seen = [], set()
+    unmatched, absorbers = list(photo_entries), list(absorb)
+    out, seen, n_disagree = [], set(), 0
     for pi, pg in enumerate(data.get("pages", [])):
         for ri, r in enumerate(pg.get("rows", [])):
             raw = (r.get("date_as_written") or "").strip()
             word = (r.get("vaccine_first_word") or "").strip()
-            if not raw and not word or (raw, word) in seen:
+            if not raw and not word or (pi, raw, word) in seen:
                 continue
-            seen.add((raw, word))
+            seen.add((pi, raw, word))
             m = match(word)
             if dob and raw and dates.resolve(raw, None)[0] == dob and m.method == "none":
                 continue   # birth date on the personal-data page
-            hit = next((e for e in unmatched if raw and same_row_date(e.date_raw, raw, dob)), None)
+            # Pair with the same row: identical date first, then nearly the same digits.
+            hit = next((e for e in unmatched if raw and (e.date_raw or "").strip() == raw), None) \
+                or next((e for e in unmatched if raw and _day(raw, dob, e.vaccine_code)
+                         and _day(raw, dob, e.vaccine_code) == e.date_iso), None) \
+                or next((e for e in unmatched if raw and same_row_date(e.date_raw, raw, dob)), None)
             if hit is None and not raw and word:
                 hit = next((e for e in unmatched if word.lower() in (e.vaccine_raw or "").lower()), None)
             if hit is not None:
                 unmatched.remove(hit)
+                if raw:
+                    before = hit.confidence["date"].needs_review
+                    compare_dates(hit, raw, dob)
+                    n_disagree += hit.confidence["date"].needs_review and not before
                 continue
+            ab = next((x for x in absorbers if raw and same_row_date(x, raw, dob)), None)
+            if ab is not None:
+                absorbers.remove(ab)
+                continue
+            if not DATE_LIKE.search(raw):
+                continue   # no date: a column header or note, not a skipped vaccination
             page = 2 * photo + 1 + pi
             if pi == 0 and personal_left:
                 page = 2 * photo + 2
@@ -546,8 +736,8 @@ def skipped_rows(img: str, photo: int, photo_entries: list[Entry], dob: date | N
                     "vaccine": FieldConfidence(score=0.0, needs_review=True,
                                                notes=["not read: fill in from the photo", hint]),
                 }))
-    print(f"  {Path(img).name} row check: {time.time() - t:.0f}s, "
-          f"{len(out)} possibly skipped row(s)")
+    print(f"  {ph.name} date check: {time.time() - t:.0f}s, {len(out)} possibly skipped row(s), "
+          f"{n_disagree} date(s) newly sent to review")
     return out
 
 
@@ -579,7 +769,7 @@ def write_csv(b: Booklet, path: Path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("images", nargs="+", help="photos of one booklet, personal-data page first")
+    ap.add_argument("images", nargs="+", help="photos (or PDF scans) of one booklet, personal-data page first")
     ap.add_argument("--id", required=True)
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--out", default="data/outputs")
