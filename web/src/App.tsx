@@ -1,6 +1,7 @@
 // Vaccine Navigator, WP4: the counter flow.
 // setup (canton, once) -> start -> booklet? (photos read in the background) -> questions
-// -> details (age, sex, vaccines wanted, booklet check) -> questions it opened -> result -> patient.
+// (the age too, if the booklet doesn't give it) -> details (booklet check, vaccines wanted)
+// -> questions it opened -> result -> patient.
 // The engine decides everything; this file only collects facts, asks what the
 // engine still needs (next_questions, hard stops first) and shows the answer.
 // Nothing about the patient is stored: React state only. "Clear session" drops it.
@@ -8,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { USE_MOCK, evaluate, readBooklet } from './api/client'
 import type { EvaluateRequest, EvaluateResponse, HistoryEntry, PatientFacts, Vaccine } from './api/contracts'
 import { AssistantPanel } from './components/AssistantPanel'
-import { DetailsScreen, QuestionScreen, ScanScreen } from './components/FlowScreens'
+import { AgeQuestion, DetailsScreen, QuestionScreen, ScanScreen } from './components/FlowScreens'
 import { Header } from './components/Header'
 import { Companion } from './components/Companion'
 import { StepBar } from './components/StepBar'
@@ -133,8 +134,9 @@ export default function App() {
   const reqKey = active && request ? JSON.stringify({ ...request, profile: { canton } }) : null
 
   // Ask the engine whenever a fact changes. When the answer arrives: ask the next open
-  // yes/no question (age is typed in the details, not asked); with none left, the details
-  // step once, then the result.
+  // yes/no question; when only the age is missing, it is asked on the question screen (or
+  // filled in from the booklet), so the questions that depend on it (chronic illness …) come
+  // before the booklet check. With none left, the details step once, then the result.
   useEffect(() => {
     if (!reqKey || !request) return
     let cancelled = false
@@ -147,6 +149,8 @@ export default function App() {
         if (next) {
           if (s.autoNo) answer(next, 'no')
           else if (screenRef.current !== 'questions') setScreen('questions')
+        } else if (data.next_questions.includes('age') && !s.autoNo) {
+          // stays on the question screen: the age card (see render)
         } else if (screenRef.current === 'questions') {
           if (!detailsRef.current && !s.autoNo) {
             setScreen('entry')
@@ -253,8 +257,11 @@ export default function App() {
   const patientAnswer = fresh?.answers.find((a) => a.vaccine === s.patient)
   const canEditBooklet = s.rows.length > 0 // every row can be corrected, also the certain ones
 
+  const nextFact = fresh?.next_questions.find((f) => f !== 'age') ?? null
+  const askAge = Boolean(fresh && !nextFact && fresh.next_questions.includes('age'))
+
   // A new step for the animations: every screen, and every new question.
-  const step = screen === 'questions' ? `q${s.answered.length}` : screen
+  const step = screen === 'questions' ? (askAge ? 'qage' : `q${s.answered.length}`) : screen
   let body: ReactNode
   if (screen === 'setup') {
     body = <SetupScreen T={T} canton={canton} branch={branch} onBranch={setBranch} onCanton={setCanton}
@@ -263,8 +270,11 @@ export default function App() {
     body = <StartScreen T={T} onManual={startManual} />
   } else if (screen === 'booklet') {
     body = <ScanScreen T={T} uploadEnabled={!USE_MOCK && !s.demo} onScan={scan} onNo={noBooklet} />
+  } else if (screen === 'questions' && askAge) {
+    body = <AgeQuestion T={T} entry={s.entry} person={s.person} reading={reading}
+      onDone={(entry) => patch({ entry })} />
   } else if (screen === 'questions') {
-    body = <QuestionScreen T={T} fact={fresh?.next_questions.find((f) => f !== 'age') ?? null} number={s.answered.length + 1}
+    body = <QuestionScreen T={T} fact={nextFact} number={s.answered.length + 1}
       reading={reading} onAnswer={answer} />
   } else if (screen === 'entry') {
     body = <DetailsScreen T={T} rows={s.rows} entry={s.entry} person={s.person} hasBooklet={s.hasBooklet}

@@ -39,8 +39,8 @@ READER=local uvicorn api.main:app                        # live: about 20-60 s p
   outside the eight (MMR, hepatitis, HPV …) are dropped; unidentified rows (`vaccine_code = null`) stay
   with `vaccine = null`.
 - `date` only when read to the day; `confidence` = lowest of the date and vaccine scores.
-- `flags`: the reader's blocking flags (`section_mismatch` → `wrong_page`) plus `needs_review` when the
-  date or vaccine needs review. Info flags (`no_stamp`, `dose_number_noted`) are not passed on: every
+- `flags`: the reader's blocking flags (`section_mismatch` → `wrong_page`) plus `review_date` /
+  `review_vaccine` for the field that needs review, so the pharmacist knows what to check. Info flags (`no_stamp`, `dose_number_noted`) are not passed on: every
   flag blocks a row until confirmed.
 - `person`: birth date (to the day), sex, the lower of their scores, `needs_review` if either is doubted.
   Never name, address, allergies or the address canton (the pharmacy's canton counts).

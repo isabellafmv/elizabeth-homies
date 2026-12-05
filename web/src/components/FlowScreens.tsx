@@ -1,4 +1,5 @@
-// The consultation: booklet scan (1), questions while it is read (2), details and booklet check (3).
+// The consultation: booklet scan (1), questions while it is read (2, the age among them if the
+// booklet doesn't give it), booklet check and details (3).
 import { useState } from 'react'
 import type { Vaccine } from '../api/contracts'
 import type { Sex } from '../demo'
@@ -6,7 +7,7 @@ import { formatDate } from '../i18n'
 import { MIN_READ_CONFIDENCE, VACCINES } from '../lib/constants'
 import { TODAY } from '../lib/light'
 import type { BookletPerson } from '../api/contracts'
-import { ageAt, isCertain } from '../lib/person'
+import { ageAt, isCertain, validAge } from '../lib/person'
 import type { BookletRow, Decision, EntryForm, T } from '../types'
 import { HARD_STOPS } from '../types'
 
@@ -83,6 +84,17 @@ interface DetailsProps {
   onDone: () => void
 }
 
+// Reader flags that point at one field: shown in that cell as "check date" / "check vaccine".
+// "needs_review" is the older, field-less flag (recorded cases): it marks both.
+const DATE_FLAGS = ['review_date', 'needs_review', 'year_only', 'implausible_date']
+const VACCINE_FLAGS = ['review_vaccine', 'needs_review', 'unknown_product']
+const REVIEW = ['review_date', 'review_vaccine', 'needs_review']
+/** Text ids for one cell: "check date" for a doubted read (only while the row is open),
+ *  the flag's own text otherwise ("year only"). */
+const tagsFor = (flags: string[], field: string[], check: string, open: boolean): string[] =>
+  [...new Set(flags.filter((f) => field.includes(f) && (open || !REVIEW.includes(f)))
+    .map((f) => (REVIEW.includes(f) ? check : `booklet_flag_${f}`)))]
+
 /** The pharmacist types the value from the booklet: date and vaccine of one row. */
 function RowEditor({ T, date, vaccine, onSave, onCancel }: {
   T: T; date: string | null; vaccine: Vaccine | null
@@ -141,13 +153,24 @@ export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, rea
           {!reading && rows.length === 0 && <p className="hint">{T('booklet_empty')}</p>}
           <table className="entries">
             <tbody>
-              {rows.map(({ entry: e, decision, original }, i) => (
+              {rows.map(({ entry: e, decision, original }, i) => {
+                const flags = e.flags ?? []
+                // Open rows show which field to check; once confirmed or typed in, the outline goes.
+                const open = decision === 'pending'
+                const dateTags = tagsFor(flags, DATE_FLAGS, 'booklet_check_date', open)
+                const vaccineTags = tagsFor(flags, VACCINE_FLAGS, 'booklet_check_vaccine', open)
+                const other = flags.filter((f) => !DATE_FLAGS.includes(f) && !VACCINE_FLAGS.includes(f))
+                return (
                 <tr key={i} className={decision === 'certain' ? '' : 'uncertain'}>
-                  <td>{e.date ? formatDate(e.date) : <span className="error">{T('booklet_no_date')}</span>}</td>
-                  <td>
+                  <td className={open && dateTags.length ? 'check' : undefined}>
+                    {e.date ? formatDate(e.date) : <span className="error">{T('booklet_no_date')}</span>}
+                    {dateTags.map((k) => <span key={k} className="tag warn field">{T(k)}</span>)}
+                  </td>
+                  <td className={open && vaccineTags.length ? 'check' : undefined}>
                     <strong>{e.vaccine ? T(`vaccine_${e.vaccine}`) : T('booklet_unidentified')}</strong>
                     {e.dose_no ? ` · ${T('booklet_dose', { n: e.dose_no })}` : ''}
                     <br /><span className="muted">{e.product}</span>
+                    {vaccineTags.map((k) => <span key={k} className="tag warn field">{T(k)}</span>)}
                   </td>
                   <td className="muted">
                     <span className={`gauge${(e.confidence ?? 1) < MIN_READ_CONFIDENCE ? ' low' : ''}`} aria-hidden="true">
@@ -157,8 +180,8 @@ export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, rea
                   </td>
                   <td>
                     {e.raw_text && <p className="note">{T('booklet_seen', { text: e.raw_text })}</p>}
-                    {(e.flags?.length ?? 0) > 0 && (
-                      <p className="flags">{e.flags?.map((f) => <span key={f} className="tag warn">{T(`booklet_flag_${f}`)}</span>)}</p>
+                    {other.length > 0 && (
+                      <p className="flags">{other.map((f) => <span key={f} className="tag warn">{T(`booklet_flag_${f}`)}</span>)}</p>
                     )}
                     {editing === i ? (
                       <RowEditor T={T} date={e.date ?? null} vaccine={e.vaccine ?? null}
@@ -189,7 +212,8 @@ export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, rea
                     )}
                   </td>
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
           </table>
         </>
@@ -197,6 +221,27 @@ export function DetailsScreen({ T, rows, entry, person, hasBooklet, reading, rea
       <div className="footer">
         {open ? <span className="muted">{T('booklet_todo', { n: open })}</span> : <span />}
         <button type="button" className="primary" disabled={open > 0 || reading} onClick={onDone}>{T('booklet_done')}</button>
+      </div>
+    </section>
+  )
+}
+
+/** Step 2, when the next questions depend on the age: typed in here, unless the booklet's
+ *  first page gives it with certainty (still being read: it may fill in by itself).
+ *  Kept local until "Continue", so typing doesn't re-ask the engine at each key. */
+export function AgeQuestion({ T, entry, person, reading, onDone }: {
+  T: T; entry: EntryForm; person: BookletPerson | null; reading: boolean; onDone: (e: EntryForm) => void
+}) {
+  const [draft, setDraft] = useState(entry)
+  const done = () => (validAge(draft.age) ? onDone({ ...draft, error: false }) : setDraft({ ...draft, error: true }))
+  return (
+    <section className="card question">
+      <h2>{T('question_age')}</h2>
+      {reading && <p className="hint">{T('question_age_reading')}</p>}
+      <PersonFields T={T} entry={draft} person={person} onEntry={setDraft} />
+      <div className="footer">
+        <span />
+        <button type="button" className="primary" onClick={done}>{T('setup_done')}</button>
       </div>
     </section>
   )
