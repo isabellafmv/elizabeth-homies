@@ -50,3 +50,17 @@ Rabies,0,,1980-01-01,
 BCG,0,,1921-01-01,
 Rotavirus,42,1,2006-01-01,infants only
 Typhoid,730,,1989-01-01,oral or injectable not stated
+Measles,180,,1963-01-01,
+Mumps,365,,1967-01-01,
+Rubella,365,,1969-01-01,
+OPV,42,,1961-01-01,oral polio
+Smallpox,0,,1800-01-01,
+MVA-BN,4380,,2013-07-01,from age 12
+PCV7,42,,2000-02-01,
+PCV10,42,,2009-03-01,
+Men,42,,1975-01-01,type not stated
+Influenza-live,730,49,2003-06-01,live nasal flu: children and younger adults
+Dengue,1460,,2015-12-01,from age 4
+Chikungunya-live,4380,,2023-11-01,from age 12
+Chikungunya-VLP,4380,,2025-02-01,from age 12
+Chikungunya,4380,,2023-11-01,from age 12

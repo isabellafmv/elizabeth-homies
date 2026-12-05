@@ -140,7 +140,7 @@ Booklet
 | `confidence` | `min(confidence.date.score, confidence.vaccine.score)` (missing → 0) |
 | `confirmed` | `false` (the confirm screen sets it) |
 | `raw_text` | `f"{date_raw} \| {vaccine_raw}"`, e.g. `"5.11.93 \| DiTePer + Polio"`. With `crossed_out`, the struck value comes first, struck through with U+0336 (no words in any language): `"0̶6̶.̶0̶5̶.̶2̶0̶2̶3̶ 08.05.2023 \| Hepatitis A"` (the old date struck through inside the cell text) |
-| `vaccine_code` | `vaccine_code` as is. The engine's pneumococcal rule uses `PCV13`, `PCV15`, `PCV20`, `PCV21`, `PPV23` |
+| `vaccine_code` | `vaccine_code` as is. The engine's pneumococcal rule uses `PCV13`, `PCV15`, `PCV20`, `PCV21`, `PPV23` (other types, e.g. `PCV7`, `PCV10`, `PCV`, make it ask). Meningococcal: `MenACWY`, `MenB` pick the series; `Men` (type not stated) makes it ask |
 | `flags` | The blocking flags above (`section_mismatch` → `"wrong_page"`), **plus `"review_date"`** if `confidence.date.needs_review` and **`"review_vaccine"`** if `confidence.vaccine.needs_review` (the field to check; the person keeps `"needs_review"`) |
 
 Why the review flags: a field can score 0.85 and still need review, for example

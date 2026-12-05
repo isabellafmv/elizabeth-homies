@@ -1,0 +1,15 @@
+description: The booklet says only "Meningokokken" (type not stated). The reader's lookup gives the generic code Men, which belongs to neither the ACWY nor the B series, so the engine asks instead of guessing (CLAUDE.md rule 3). Before, the reader guessed MenB from the word.
+source: Dominik/booklet_reader/lookup/products.csv (meningokokken -> Men); engine/evaluate.py _multi; D01 p.14
+request:
+  profile: {canton: VD}
+  facts:
+    birth_date: "2007-09-30"
+    sex: f
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: meningococcal, product: null, vaccine_code: Men, raw_text: "04.06.19 | Meningokokken", date: "2019-06-04", confidence: 1.0, confirmed: true}
+  vaccines: [meningococcal]
+expect:
+  meningococcal: {status: info_missing, calculation.template: {contains: calc_product_unassigned}}
