@@ -96,7 +96,8 @@ def row_html(g: dict | None, e: dict | None) -> str:
             vac_wrong = f'{e["vaccine_raw"]} → {e["vaccine_code"] or "unidentified"}'
     prec = "" if g["date_precision"] == "day" else f' · {g["date_precision"]} only'
     review = any(x.get("needs_review") for x in c.values())
-    status = ('<span class="pill bad">extra row</span>' if e is None else
+    status = ('<span class="pill bad">skipped?</span>' if "possibly_skipped" in g["flags"] else
+              '<span class="pill bad">extra row</span>' if e is None else
               '<span class="pill bad">mismatch</span>' if (date_wrong or vac_wrong) else
               '<span class="pill warn">check</span>' if review else '<span class="pill good">ok</span>')
     flags = "".join(f'<span class="flag">{escape(f.replace("_", " "))}</span>' for f in g["flags"])

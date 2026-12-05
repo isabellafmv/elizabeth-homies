@@ -23,6 +23,8 @@ import time
 from datetime import date
 from pathlib import Path
 
+from difflib import SequenceMatcher
+
 import httpx
 
 import dates
@@ -106,6 +108,27 @@ its printed label (German / French):
 - Adresse_PLZ_Ort: second address line (postcode and town)
 - Allergien: text in the "Allergien / Allergies" box, or null if empty
 If a character cannot be read with certainty, write "?" in its place. Never guess."""
+
+# Skipped-row check: a second, much simpler pass that only reads the Date column.
+DATES_FORMAT = {
+    "type": "object",
+    "properties": {"pages": {"type": "array", "minItems": 2, "maxItems": 2, "items": {
+        "type": "object",
+        "properties": {"rows": {"type": "array", "maxItems": 12, "items": {
+            "type": "object",
+            "properties": {"date_as_written": S, "vaccine_first_word": S},
+            "required": ["date_as_written", "vaccine_first_word"]}}},
+        "required": ["rows"]}}},
+    "required": ["pages"],
+}
+DATES_PROMPT = """This photo shows two pages of a Swiss vaccination booklet. For each page (LEFT page
+first, then RIGHT page), go down the vaccination table and list EVERY filled row, top to
+bottom. For each row give only:
+- date_as_written: the Datum/Date cell exactly as written ("?" for unreadable characters,
+  "" if the cell is empty but the row has a vaccine)
+- vaccine_first_word: the first word of the vaccine cell
+Do not skip any filled row. Do not list empty rows. A page without a vaccination table
+(the personal-data page) has rows: []."""
 
 PERSONAL_PAGE = re.compile(r"impfausweis|certificat de vaccination|persönliche|données personnelles|"
                            r"dati personali|personal data", re.I)
@@ -448,9 +471,84 @@ def extract(images: list[str], booklet_id: str, model: str) -> Booklet:
         for ri, row in enumerate(rows):
             entries.append(build_entry(row, photo, page_no, ri + 1, sec, ("pages", pi, "rows", pg["rows"].index(row)),
                                        tc, patient.date_of_birth))
+    # Skipped-row check, per photo (robust to the passes putting a row on the other page).
+    page_sections = {e.page: e.section for e in entries}
+    for photo, img in enumerate(images):
+        personal_left = any(ph == photo and pi == 0 and PERSONAL_PAGE.search(pg.get("section_title", ""))
+                            for pg, pi, _, ph in pages_out) or photo == 0
+        entries += skipped_rows(img, photo, [e for e in entries if e.photo == photo],
+                                patient.date_of_birth, model, personal_left, page_sections)
+    entries.sort(key=lambda e: (e.page, e.row, Flag.possibly_skipped in e.flags))
+
     text = " ".join(pg.get("section_title", "") for pg, *_ in pages_out).lower()
     lang = "fr" if re.search(r"rougeole|tétanos|autres|grippe saisonni|données", text) else "de"
     return Booklet(booklet_id=booklet_id, language=lang, patient=patient, entries=entries)
+
+
+def _digits(raw: str | None) -> str:
+    return re.sub(r"\D", "", raw or "")
+
+
+def same_row_date(a: str | None, b: str | None, dob: date | None) -> bool:
+    """Two readings of the same date cell? Equal date, or nearly the same digits
+    (the passes may misread differently: "25.8.6" vs "2.5.86")."""
+    if (a or "").strip() == (b or "").strip():
+        return True
+    da, db = dates.resolve(a, dob)[0], dates.resolve(b, dob)[0]
+    if da and da == db:
+        return True
+    xa, xb = _digits(a), _digits(b)
+    return bool(xa and xb and SequenceMatcher(None, xa, xb).ratio() >= 0.8)
+
+
+def skipped_rows(img: str, photo: int, photo_entries: list[Entry], dob: date | None, model: str,
+                 personal_left: bool, page_sections: dict[int, Section]) -> list[Entry]:
+    """Rows the date-column pass sees but the full transcription did not return.
+    They come back as placeholder rows: flag possibly_skipped, score 0, no vaccine guessed."""
+    t = time.time()
+    content, _ = call_model(img, model, DATES_PROMPT, DATES_FORMAT)
+    try:
+        data = json.loads(content)
+    except json.JSONDecodeError:
+        print(f"  {Path(img).name} row check: answer unusable, skipped")
+        return []
+    unmatched = list(photo_entries)
+    out, seen = [], set()
+    for pi, pg in enumerate(data.get("pages", [])):
+        for ri, r in enumerate(pg.get("rows", [])):
+            raw = (r.get("date_as_written") or "").strip()
+            word = (r.get("vaccine_first_word") or "").strip()
+            if not raw and not word or (raw, word) in seen:
+                continue
+            seen.add((raw, word))
+            m = match(word)
+            if dob and raw and dates.resolve(raw, None)[0] == dob and m.method == "none":
+                continue   # birth date on the personal-data page
+            hit = next((e for e in unmatched if raw and same_row_date(e.date_raw, raw, dob)), None)
+            if hit is None and not raw and word:
+                hit = next((e for e in unmatched if word.lower() in (e.vaccine_raw or "").lower()), None)
+            if hit is not None:
+                unmatched.remove(hit)
+                continue
+            page = 2 * photo + 1 + pi
+            if pi == 0 and personal_left:
+                page = 2 * photo + 2
+            dt, prec, _, dnotes, others = dates.resolve(raw, dob)
+            hint = f"first word seen: {word!r}" + (f" (looks like {m.code})" if m.code else "")
+            out.append(Entry(
+                photo=photo, page=page, row=ri + 1, section=page_sections.get(page, Section.other),
+                date_raw=raw or None, date_iso=dt, date_precision=prec, date_other_readings=others,
+                source=Source.unknown, vaccine_raw=word or None, flags=[Flag.possibly_skipped],
+                confidence={
+                    "date": FieldConfidence(score=0.0, needs_review=True,
+                                            notes=["row seen in the date column but not transcribed: "
+                                                   "read it from the photo"] + dnotes),
+                    "vaccine": FieldConfidence(score=0.0, needs_review=True,
+                                               notes=["not read: fill in from the photo", hint]),
+                }))
+    print(f"  {Path(img).name} row check: {time.time() - t:.0f}s, "
+          f"{len(out)} possibly skipped row(s)")
+    return out
 
 
 def write_csv(b: Booklet, path: Path):
@@ -463,6 +561,8 @@ def write_csv(b: Booklet, path: Path):
         w.writeheader()
         for e in b.entries:
             c = e.confidence
+            c = {k: c.get(k, FieldConfidence()) for k in ("date", "vaccine", "source", "lot", "expiry",
+                                                           "dose_note", "stamp")}
             w.writerow(dict(
                 booklet_id=b.booklet_id, page=e.page, row=e.row, section=e.section.value,
                 date_raw=e.date_raw, date_iso=e.date_iso, date_precision=e.date_precision.value,

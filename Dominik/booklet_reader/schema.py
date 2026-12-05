@@ -34,6 +34,7 @@ class Source(str, Enum):
     sticker = "sticker"            # printed product label
     handwritten = "handwritten"
     both = "both"                  # sticker + handwritten note in the same row
+    unknown = "unknown"            # placeholder for a row that was not transcribed
 
 
 class DatePrecision(str, Enum):
@@ -53,6 +54,7 @@ class Flag(str, Enum):
     section_mismatch = "section_mismatch"      # e.g. COVID written on the flu page
     dose_number_noted = "dose_number_noted"    # "1/2", "1re dose", "2." -> series may be incomplete
     unknown_product = "unknown_product"
+    possibly_skipped = "possibly_skipped"      # seen in the date column, not transcribed
     implausible_date = "implausible_date"      # age at dose / vaccine not yet available: misread?
 
 
