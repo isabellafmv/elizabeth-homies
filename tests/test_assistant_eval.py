@@ -32,7 +32,7 @@ def _prep(q):
 
 def test_two_vaccines_named_get_every_pair_from_the_rules():
     p = _prep("Kann ich Grippe mit Gürtelrose impfen?")
-    assert p.route == "rules" and p.outgoing_text is None and p.token is None  # nothing can be sent
+    assert p.route == "rules"  # the answer is the rules'; the documents only on click (token)
     assert [(set(n.vaccines), n.outcome, n.reason.template) for n in p.coadministration] == [
         ({"influenza", "herpes_zoster"}, "same_visit_ok", "coadmin_flu_hz")]
     assert all(c.doc_id == "D01" and c.page == 43 for c in p.coadministration[0].citations)

@@ -73,11 +73,24 @@ def test_vaccines_detected():
 
 # --- endpoints ---------------------------------------------------------------------
 
-def test_rule_question_never_leaves_the_pharmacy():
-    r = client.post("/api/assistant/prepare", json={"question": "Darf ich Herrn Rochat hier gegen Zona impfen?",
-                                                "canton": "NE", "facts": ROCHAT}).json()
+def test_rule_question_answered_by_the_rules_documents_only_on_click():
+    q = {"question": "Darf ich Herrn Rochat hier gegen Zona impfen?", "canton": "NE", "facts": ROCHAT}
+    r = client.post("/api/assistant/prepare", json=q).json()
     assert r["route"] == "rules" and r["topic"] == "permission"
-    assert r["outgoing_text"] is None and r["token"] is None
+    assert r["message"]["template"] == "assistant_rules_answer"
+    # The verdict is the engine's, the same as the result card.
+    card = client.post("/api/evaluate", json={"profile": {"canton": "NE"}, "facts": ROCHAT,
+                                              "vaccines": ["herpes_zoster"]}).json()["answers"][0]
+    (a,) = r["answers"]
+    assert {k: a[k] for k in ("status", "coverage", "canton", "may_vaccinate_here")} == \
+        {k: card[k] for k in ("status", "coverage", "canton", "may_vaccinate_here")}
+    # Optional background from the documents: scrubbed preview, sent only on click.
+    assert "Rochat" not in r["outgoing_text"] and r["token"]
+
+
+def test_rule_question_without_canton_points_to_the_card():
+    r = client.post("/api/assistant/prepare", json={"question": "Darf ich gegen Zona impfen?"}).json()
+    assert r["route"] == "rules" and r["answers"] == []
     assert r["message"]["template"] == "assistant_rules_permission"
 
 
@@ -159,3 +172,39 @@ def test_assistant_templates_in_every_language():
     for lang in ("de", "fr", "en", "it"):
         keys = set(json.loads((I18N / f"{lang}.json").read_text()))
         assert not ids - keys, f"{lang}.json is missing {sorted(ids - keys)}"
+
+
+# --- chat: follow-up questions ---------------------------------------------------------
+
+@pytest.mark.parametrize("previous, question, route_, topic, vaccines", [
+    (["Darf ich ihr die Grippeimpfung geben?"], "und Covid?", "rules", "permission", ["covid19"]),
+    (["Kann ich Grippe mit Covid impfen?"], "und RSV?", "rules", "coadministration", ["influenza", "covid19", "rsv"]),
+    (["Ab welchem Alter wird die Herpes-Zoster-Impfung empfohlen?"], "Und wie viele Dosen?", "model", None, ["herpes_zoster"]),
+    (["Darf ich ihr die Grippeimpfung geben?"], "Warum wird RSV nicht vergütet?", "model", None, ["rsv"]),
+    ([], "und Covid?", "model", None, ["covid19"]),
+])
+def test_follow_up_questions_use_the_chat(previous, question, route_, topic, vaccines):
+    from assistant.route import route_in_chat
+    r = route_in_chat(question, previous)
+    assert (r.route, r.topic, [v.value for v in r.vaccines]) == (route_, topic, vaccines)
+
+
+def test_follow_up_answered_by_the_rules_for_its_vaccine():
+    r = client.post("/api/assistant/prepare", json={
+        "question": "und Covid?", "previous": ["Darf ich Herrn Rochat gegen Grippe impfen?"],
+        "canton": "NE", "facts": ROCHAT}).json()
+    assert r["route"] == "rules" and [a["vaccine"] for a in r["answers"]] == ["covid19"]
+
+
+def test_earlier_questions_are_scrubbed_and_sent_as_context_only():
+    r = client.post("/api/assistant/prepare", json={
+        "question": "Und wie viele Dosen?",
+        "previous": ["Herr Rochat, geb. 02.08.1959: ab welchem Alter Herpes Zoster?"],
+        "canton": "NE", "facts": ROCHAT,
+        "known": {"names": ["Pierre-Alain Rochat"], "dates": ["1959-08-02"]}}).json()
+    out = r["outgoing_text"]
+    assert out.startswith("Question: Und wie viele Dosen?\nEarlier question: ") and r["token"]
+    for secret in ("Rochat", "1959", "02.08"):
+        assert secret not in out
+    for red in r["redactions"]:  # positions point into the full outgoing text
+        assert out[red["start"]] == "[" and out[red["end"] - 1] == "]"

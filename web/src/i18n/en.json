@@ -378,5 +378,16 @@
   "booklet_flag_patient_reported": "patient-reported, not documented",
   "booklet_flag_copied_entry": "copied entry",
   "booklet_flag_year_only": "year only",
-  "booklet_flag_needs_review": "uncertain read: please check"
+  "booklet_flag_needs_review": "uncertain read: please check",
+  "assistant_rules_answer": "Answer from the rules for this patient at this pharmacy (nothing was sent):",
+  "assistant_answer_general": "No matching passage was found in the official documents.",
+  "assistant_ai_general": "AI general knowledge ({model}), not backed by the official sources: please check.",
+  "assistant_ask_button": "Ask",
+  "assistant_thinking": "Looking for the answer …",
+  "assistant_sent_title": "What was sent (no patient data, {n} items removed)",
+  "assistant_new_question": "New question",
+  "assistant_needs_fact": "I still need one fact:",
+  "assistant_fact_in_entry": "Still open, please enter it on the entry screen: {facts}.",
+  "assistant_follow_up_placeholder": "Follow-up, e.g. “and Covid?”",
+  "assistant_clear_chat": "Clear chat"
 }

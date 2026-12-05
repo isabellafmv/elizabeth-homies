@@ -85,7 +85,7 @@ under `/api` and the built UI at `/`.
 | Booklet reader (WP3) | Yes, reads images | Yes: zero-retention or local model, images dropped |
 | Document search (BM25) | No | No |
 | Counter assistant: scrubbing (layers 2–3) | Yes, local models only (`ASSISTANT_DETECTOR`, `ASSISTANT_REWRITER`) | Only the typed question, on the API's own machine |
-| Counter assistant: answer from the documents (`ASSISTANT_LLM=openrouter`, off by default) | Yes, via OpenRouter, zero data retention enforced per request; up to 3 rounds of searching the public documents | No: only the scrubbed question line shown in the preview plus public passages. No facts, history, age band or canton |
+| Counter assistant: answer from the documents (`ASSISTANT_LLM=openrouter`, off by default) | Yes, via OpenRouter, zero data retention enforced per request; up to 3 rounds of searching the public documents | No: only the scrubbed question line (shown with the answer) plus public passages. No facts, history, age band or canton |
 | Rule drafting (team, at build time) | Yes, as a helper | No; every quote verified by tests |
 
 The model may search the documents (locally, BM25) up to three rounds, then answers with

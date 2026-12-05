@@ -144,6 +144,12 @@ export interface components {
              * @default none
              */
             model?: string;
+            /**
+             * Summary Source
+             * @default documents
+             * @enum {string}
+             */
+            summary_source?: "documents" | "general";
             summary_note?: components["schemas"]["Text"] | null;
         };
         /** Body_read_booklet_api_read_booklet_post */
@@ -503,6 +509,11 @@ export interface components {
             known?: components["schemas"]["KnownValues"];
             /** Today */
             today?: string | null;
+            /**
+             * Previous
+             * @default []
+             */
+            previous?: string[];
         };
         /** PrepareResponse */
         PrepareResponse: {
@@ -538,6 +549,11 @@ export interface components {
              * @default []
              */
             coadministration?: components["schemas"]["CoadminNote"][];
+            /**
+             * Answers
+             * @default []
+             */
+            answers?: components["schemas"]["VaccineAnswer"][];
         };
         /** RedactionOut */
         RedactionOut: {

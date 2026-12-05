@@ -378,5 +378,16 @@
   "booklet_flag_patient_reported": "laut Patient, nicht dokumentiert",
   "booklet_flag_copied_entry": "übertragener Eintrag",
   "booklet_flag_year_only": "nur Jahr angegeben",
-  "booklet_flag_needs_review": "Lesung unsicher: bitte prüfen"
+  "booklet_flag_needs_review": "Lesung unsicher: bitte prüfen",
+  "assistant_rules_answer": "Antwort aus den Regeln für diesen Patienten in dieser Apotheke (nichts wurde gesendet):",
+  "assistant_answer_general": "In den offiziellen Dokumenten wurde keine passende Stelle gefunden.",
+  "assistant_ai_general": "KI-Allgemeinwissen ({model}), nicht durch die offiziellen Quellen belegt: bitte prüfen.",
+  "assistant_ask_button": "Fragen",
+  "assistant_thinking": "Antwort wird gesucht …",
+  "assistant_sent_title": "Was gesendet wurde (ohne Patientendaten, {n} Angaben entfernt)",
+  "assistant_new_question": "Neue Frage",
+  "assistant_needs_fact": "Dafür brauche ich noch eine Angabe:",
+  "assistant_fact_in_entry": "Noch offen, bitte in der Erfassung angeben: {facts}.",
+  "assistant_follow_up_placeholder": "Folgefrage, z. B. «und Covid?»",
+  "assistant_clear_chat": "Verlauf leeren"
 }
