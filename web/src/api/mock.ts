@@ -42,7 +42,7 @@ function notRecorded(req: EvaluateRequest): EvaluateResponse {
     missing_facts: [],
     rule_ids: ['mock.not_recorded'],
   }))
-  return { answers, next_questions: [], rules_version: 'mock' }
+  return { answers, next_questions: [], rules_version: 'mock', data_version: 'mock' }
 }
 
 export async function mockEvaluate(req: EvaluateRequest, demo: DemoId | null): Promise<EvaluateResponse> {
@@ -55,5 +55,7 @@ export async function mockEvaluate(req: EvaluateRequest, demo: DemoId | null): P
     answers: state.answers.map((i) => fx.answers[i]),
     next_questions: state.next_questions,
     rules_version: `${fx.rules_version} (recorded)`,
+    // Fixtures hold no data version (they must not change with every local rebuild).
+    data_version: 'recorded',
   }
 }

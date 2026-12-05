@@ -9,6 +9,8 @@ import time
 
 import pytest
 
+from assistant.route import vaccines_in
+
 from assistant import llm, service
 from assistant.models import AskRequest, KnownValues, PrepareRequest
 from contracts.models import Citation, HistoryEntry, PatientFacts
@@ -75,9 +77,9 @@ def ask(question=QUESTION, **prep_kw):
     return service.ask(AskRequest(outgoing_text=prep.outgoing_text, token=prep.token)), prep
 
 
-# Cites the real passages BM25 finds for QUESTION: [P4] = D02 p.21, [P1] = D05 p.11.
+# Cites the real passages BM25 finds for QUESTION: [P2] = D02 p.21, [P1] = D05 p.11.
 GOOD = ("Für erwachsene Personen gibt es keine Kostenübernahme der RSV-Impfung, ausser für schwangere "
-        "Personen [P4]. Per 2026 und bis auf weiteres sind die RSV-Impfungen nicht vergütet [P1].")
+        "Personen [P2]. Per 2026 und bis auf weiteres sind die RSV-Impfungen nicht vergütet [P1].")
 
 
 # --- the exact payload -------------------------------------------------------------
@@ -104,7 +106,7 @@ def test_exact_payload():
 
 def test_system_prompt_says_what_it_must():
     sp = llm.SYSTEM_PROMPT
-    for phrase in ("only from the passages", "[P1]", "At most 3 sentences", "in German", "Never add a translation",
+    for phrase in ("answer from them only", "Never add a sentence the passages do not say", "GENERAL: <answer>", "[P1]", "At most 3 sentences", "in German", "Never add a translation",
                    "should, may or can be vaccinated", "covered", "reply exactly NO_ANSWER",
                    "SEARCH: <search terms>", "German search terms", "3 turns in all"):
         assert phrase in sp
@@ -147,14 +149,14 @@ def test_every_request_asks_for_zero_data_retention(openrouter, monkeypatch):
 # --- what is shown -------------------------------------------------------------------
 
 def test_good_summary_is_shown_with_exactly_its_sources(openrouter):
-    """GOOD cites [P4] then [P1]: shown with those two passages, renumbered in order of use."""
+    """GOOD cites [P2] then [P1]: shown with those two passages, renumbered in order of use."""
     fake = openrouter(reply=GOOD)
     res, _ = ask()
     sent = service._passages(service._query(QUESTION), service.FIRST_K)
     assert len(fake.calls) == 1 and len(sent) == service.FIRST_K
-    assert res.summary == GOOD.replace("[P1]", "[P2]").replace("[P4]", "[P1]")
-    assert (sent[3].doc_id, sent[3].page, sent[0].doc_id, sent[0].page) == ("D02", 21, "D05", 11)
-    assert res.citations == [sent[3], sent[0]]
+    assert res.summary == GOOD.replace("[P1]", "[PX]").replace("[P2]", "[P1]").replace("[PX]", "[P2]")
+    assert (sent[1].doc_id, sent[1].page, sent[0].doc_id, sent[0].page) == ("D02", 21, "D05", 11)
+    assert res.citations == [sent[1], sent[0]]
     assert res.model == "mistralai/mistral-small-2603" and res.answer.params == {"n": 2}
     assert res.summary_note is None and res.answer.template == "assistant_answer_passages"
 
@@ -163,7 +165,6 @@ def test_good_summary_is_shown_with_exactly_its_sources(openrouter):
     "NO_ANSWER",
     "",
     "RSV-Impfungen sind nicht vergütet [P9].",                        # citation id that wasn't sent
-    "RSV-Impfungen sind nicht vergütet [P1]. Das bleibt so.",          # a sentence without a citation
     "Ein Satz [P1]. Zwei [P1]. Drei [P2]. Vier [P2].",                 # more than 3 sentences
     "Sie dürfen den Patienten hier impfen [P1].",                      # permission
     "Die Krankenkasse bezahlt die Impfung nicht [P1].",                # coverage verdict
@@ -175,13 +176,25 @@ def test_good_summary_is_shown_with_exactly_its_sources(openrouter):
     "Drei Dosen der RSV-Impfung sind nötig [P1].",                     # a number word not in the passage
     "Die Impfung schützt sehr zuverlässig vor schweren Verläufen und Spitalaufenthalten [P1].",  # content not there
     "Les vaccins à ARNm contiennent les instructions pour produire une protéine virale [P1].",  # not German: not checkable
-    "Per 2026 und bis auf weiteres sind die RSV-Impfungen nicht vergütet [P1]. "
-    "RSV vaccinations are not reimbursed [P1].",                         # an added English sentence
 ])
 def test_doubtful_summaries_fall_back_to_passages(openrouter, reply):
     openrouter(reply=reply)
     res, _ = ask()
     assert res.summary is None and res.model == "none" and res.citations
+
+
+@pytest.mark.parametrize("reply", [
+    "RSV-Impfungen sind nicht vergütet [P1]. Das bleibt so.",          # a sentence without a citation
+    "Per 2026 und bis auf weiteres sind die RSV-Impfungen nicht vergütet [P1]. "
+    "RSV vaccinations are not reimbursed [P1].",                         # an added English sentence
+    "Per 2026 und bis auf weiteres sind die RSV-Impfungen nicht vergütet [P1]. "
+    "Die Impfung schützt sehr zuverlässig vor Spitalaufenthalten [P1].",  # an added unsupported claim
+])
+def test_unsupported_sentences_are_dropped_checked_ones_kept(openrouter, reply):
+    openrouter(reply=reply)
+    res, _ = ask()
+    first = service.sentences(reply)[0]
+    assert res.summary == first and res.summary_source == "documents"
 
 
 @pytest.mark.parametrize("fake_kw", [
@@ -272,22 +285,24 @@ def test_check_summary_says_why(text, reason):
 
 def test_search_round_sends_only_new_passages_numbered_on(openrouter):
     nxt = service.FIRST_K + 1   # first passage of the search, numbered on
-    fake = openrouter(reply=["SEARCH: Herpes zoster Impfung 65 Jahre", f"Zwei Dosen [P{nxt}]."])
+    fake = openrouter(reply=["SEARCH: RSV Schutzwirkung Jahre",
+                             f"Die Evidenz deutet auf eine Schutzwirkung der RSV-Impfungen über mindestens 3 Jahre hin [P{nxt}]."])
     res, _ = ask()
     first = service._passages(service._query(QUESTION), service.FIRST_K)
-    found = service._passages("Herpes zoster Impfung 65 Jahre", 3)
+    found = service._passages("RSV Schutzwirkung Jahre", 3)
     new = [c for c in found if c not in first]
     assert new and len(fake.calls) == 2
     second = fake.calls[1]["body"]
     assert second["messages"][:2] == fake.calls[0]["body"]["messages"]
     assert second["messages"][2:] == [
-        {"role": "assistant", "content": "SEARCH: Herpes zoster Impfung 65 Jahre"},
+        {"role": "assistant", "content": "SEARCH: RSV Schutzwirkung Jahre"},
         {"role": "user", "content": "Passages:\n" + "\n".join(
             f"[P{i}] {c.doc_id}, p. {c.page}: {c.quote}" for i, c in enumerate(new, nxt))},
     ]
     assert second["provider"]["zdr"] is True
     # the answer cites [P6]: shown with that one passage, as [P1]
-    assert res.summary == "Zwei Dosen [P1]." and res.citations == [new[0]]
+    assert res.summary == ("Die Evidenz deutet auf eine Schutzwirkung der RSV-Impfungen über mindestens "
+                           "3 Jahre hin [P1].") and res.citations == [new[0]]
 
 
 def test_at_most_three_rounds(openrouter):
@@ -295,18 +310,18 @@ def test_at_most_three_rounds(openrouter):
     res, _ = ask()
     assert len(fake.calls) == llm.MAX_ROUNDS == 3
     assert fake.calls[2]["body"]["messages"][-1]["content"].endswith(
-        "No more searches: answer from the passages or reply NO_ANSWER.")
+        "No more searches: answer from the passages, or with GENERAL: (rule 7), or reply NO_ANSWER.")
     assert res.summary is None and res.citations and res.summary_note is None
 
 
 def test_no_passage_at_first_the_model_may_search(openrouter):
     # The answer must be supported by the passage found (D05 p.11): it is checked, like any other.
     fake = openrouter(reply=["SEARCH: RSV Impfung nicht vergütet",
-                             "Die Schutzwirkung der RSV-Impfungen hält mindestens 3 Jahre an [P1]."])
+                             "Per 2026 und bis auf weiteres sind die RSV-Impfungen für nicht-schwangere Personen nicht vergütet [P1]."])
     res, _ = ask("xyzzy quux blorf")
     assert fake.calls[0]["body"]["messages"][1]["content"] == (
         "Question: xyzzy quux blorf\n\nPassages:\n(none found)")
-    assert res.summary == "Die Schutzwirkung der RSV-Impfungen hält mindestens 3 Jahre an [P1]."
+    assert res.summary == "Per 2026 und bis auf weiteres sind die RSV-Impfungen für nicht-schwangere Personen nicht vergütet [P1]."
     assert len(res.citations) == 1
 
 
@@ -422,3 +437,52 @@ def test_a_hanging_local_rewrite_is_cut_off(monkeypatch):
     with pytest.raises(rewrite.RewriterUnavailable):
         rewrite.OllamaRewriter().rewrite("Wie lange schützt die Impfung?")
     assert time.monotonic() - t0 < 0.9
+
+
+# --- GENERAL: the documents had no answer -> the model's general knowledge, labelled -----
+
+def test_general_answer_is_shown_labelled_without_sources(openrouter):
+    openrouter(reply="GENERAL: Ein mRNA-Impfstoff enthält eine Bauanleitung für ein Virusprotein. "
+                     "Die Körperzellen bilden dieses Protein, und das Immunsystem lernt es zu erkennen.")
+    out, _ = ask("Wie funktioniert ein mRNA-Impfstoff im Körper?")
+    assert out.summary_source == "general" and out.citations == []
+    assert out.answer.template == "assistant_answer_general"
+    assert out.summary.startswith("Ein mRNA-Impfstoff")
+
+
+def test_general_label_with_citations_is_checked_as_a_documents_answer(openrouter):
+    openrouter(reply="GENERAL: " + GOOD)
+    res, _ = ask()
+    assert res.summary_source == "documents" and res.summary and len(res.citations) == 2
+
+
+@pytest.mark.parametrize("reply, reason", [
+    ("GENERAL: Laut Impfplan gilt das so [P1].", "cited"),                    # sources it was not given
+    ("GENERAL: Die Grippeimpfung wird von der Krankenkasse bezahlt.", "rule_like"),
+    ("GENERAL: NO_ANSWER", "no_answer"),
+    ("GENERAL: Die Impfung umfasst zwei Dosen, etwa mit Shingrix.", "brand"),     # never brands
+    ("GENERAL: Der Impfstoff Arexvy® wird einmal gegeben.", "brand"),
+    ("GENERAL: " + "Ein Satz. " * 5, "too_long"),
+])
+def test_general_answer_is_checked(openrouter, reply, reason):
+    assert service.check_general(reply.removeprefix("GENERAL:"))[1] == reason
+    openrouter(reply=reply)
+    out, _ = ask("Wie funktioniert ein mRNA-Impfstoff im Körper?")
+    assert out.summary is None
+
+
+def test_sentence_citing_a_passage_about_another_vaccine_is_dropped():
+    zoster = Citation(doc_id="D01", page=15, quote="Herpes Zoster: 2 Dosen im Abstand von 2 Monaten.")
+    covid = Citation(doc_id="D01", page=30, quote="Covid-19: Minimalabstand von 6 Monaten zur letzten Impfung.")
+    text = "Der Abstand beträgt 2 Monate [P1]. Der Minimalabstand beträgt 6 Monate [P2]."
+    assert service.on_topic(text, [zoster, covid], vaccines_in("Abstand Covid Impfung?")) == \
+        "Der Minimalabstand beträgt 6 Monate [P2]."
+    assert service.on_topic("Der Abstand beträgt 2 Monate [P1].", [zoster], vaccines_in("Covid?")) is None
+    assert service.on_topic("Text [P1].", [zoster], []) == "Text [P1]."   # no vaccine named: unchanged
+
+
+def test_only_question_and_earlier_question_lines_may_leave():
+    ok = "Question: und Covid?\nEarlier question: Darf ich Grippe impfen?"
+    assert llm.question_line(ok) == ok
+    with pytest.raises(llm.LLMUnavailable):
+        llm.question_line("Question: x\nContext: age 67, NE")   # any other line: refused

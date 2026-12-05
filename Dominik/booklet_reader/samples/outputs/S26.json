@@ -1,0 +1,808 @@
+{
+  "booklet_id": "S26",
+  "language": "de",
+  "patient": {
+    "last_name": null,
+    "first_name": null,
+    "date_of_birth_raw": null,
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {},
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 1,
+      "section": "other",
+      "date_raw": "16.01.2023",
+      "date_iso": "2023-01-16",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "handwritten",
+      "vaccine_raw": "Hepatitis A/B Twinrix Adult",
+      "brand_raw": "Twinrix Adult",
+      "crossed_out": null,
+      "product": "Twinrix",
+      "vaccine_code": "HepA+B",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 0.974,
+          "weakest": "2",
+          "alternatives": [
+            {
+              "text": " ",
+              "p": 0.026
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.974,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "rix",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.004,
+          "weakest": "hand",
+          "alternatives": [
+            {
+              "text": "T",
+              "p": 0.515
+            },
+            {
+              "text": "Lot",
+              "p": 0.17
+            },
+            {
+              "text": "lot",
+              "p": 0.066
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.004,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.808,
+          "weakest": "stamp",
+          "alternatives": [
+            {
+              "text": "none",
+              "p": 0.101
+            },
+            {
+              "text": "signature",
+              "p": 0.075
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.808,
+          "needs_review": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 2,
+      "section": "other",
+      "date_raw": "20.02.2023",
+      "date_iso": "2023-02-20",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "handwritten",
+      "vaccine_raw": "Hepatitis A/B Twinrix Adult",
+      "brand_raw": "Twinrix Adult",
+      "crossed_out": null,
+      "product": "Twinrix",
+      "vaccine_code": "HepA+B",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 0.655,
+          "weakest": ".",
+          "alternatives": [
+            {
+              "text": "/",
+              "p": 0.344
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.655,
+          "needs_review": true,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "T",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.612,
+          "weakest": "hand",
+          "alternatives": [
+            {
+              "text": "st",
+              "p": 0.326
+            },
+            {
+              "text": "label",
+              "p": 0.026
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.612,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.996,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.996,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 3,
+      "section": "other",
+      "date_raw": "03.Juli 2023",
+      "date_iso": "2023-07-03",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "handwritten",
+      "vaccine_raw": "Rabies Rabipur",
+      "brand_raw": "Rabipur",
+      "crossed_out": null,
+      "product": "Rabipur",
+      "vaccine_code": "Rabies",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 0.604,
+          "weakest": ".J",
+          "alternatives": [
+            {
+              "text": ".",
+              "p": 0.396
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.604,
+          "needs_review": true,
+          "notes": [
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.991,
+          "weakest": "ipur",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.991,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.999,
+          "weakest": "hand",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.999,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 4,
+      "section": "other",
+      "date_raw": "10.07.2023",
+      "date_iso": "2023-07-10",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "handwritten",
+      "vaccine_raw": "Rabies Rabipur",
+      "brand_raw": "Rabipur",
+      "crossed_out": null,
+      "product": "Rabipur",
+      "vaccine_code": "Rabies",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 0.998,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.998,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "ab",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.998,
+          "weakest": "hand",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.998,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.999,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "other",
+      "date_raw": "24.07.2023",
+      "date_iso": "2023-07-24",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "handwritten",
+      "vaccine_raw": "Hepatitis A/B Twinrix Adult",
+      "brand_raw": "Twinrix Adult",
+      "crossed_out": null,
+      "product": "Twinrix",
+      "vaccine_code": "HepA+B",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "T",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.999,
+          "weakest": "hand",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.999,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "other",
+      "date_raw": "24.07.2023 23.07.24.07.2023",
+      "date_iso": null,
+      "date_precision": "unreadable",
+      "date_other_readings": [
+        "23.07. (crossed out)",
+        "24.07.2023 (new date)"
+      ],
+      "source": "handwritten",
+      "vaccine_raw": "Rabies Rabipur",
+      "brand_raw": "Rabipur",
+      "crossed_out": "23.07.",
+      "product": "Rabipur",
+      "vaccine_code": "Rabies",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [
+        "corrected"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.451,
+          "weakest": "4",
+          "alternatives": [
+            {
+              "text": "0",
+              "p": 0.549
+            }
+          ],
+          "p_check": 0.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "date format not recognised: '23.07.24.07.2023'",
+            "no date of birth: dates not checked against birth",
+            "date cell corrected ('24.07.2023 23.07.24.07.2023', struck through: 23.07.): check which date counts"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "ipur",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": true,
+          "notes": [
+            "lookup: exact",
+            "date cell corrected ('24.07.2023 23.07.24.07.2023', struck through: 23.07.): check which date counts"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "hand",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 3,
+      "section": "other",
+      "date_raw": "24.07.2023",
+      "date_iso": "2023-07-24",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "handwritten",
+      "vaccine_raw": "Typhoid Typhim Vi",
+      "brand_raw": "Typhim Vi",
+      "crossed_out": null,
+      "product": "Typhim Vi",
+      "vaccine_code": "Typhoid-inj",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 0.96,
+          "weakest": ".",
+          "alternatives": [
+            {
+              "text": "/",
+              "p": 0.039
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.96,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.998,
+          "weakest": " Vi",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.998,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "hand",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 4,
+      "section": "other",
+      "date_raw": "24.07.2023",
+      "date_iso": "2023-07-24",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "handwritten",
+      "vaccine_raw": "Yellow fever Stamaril",
+      "brand_raw": "Stamaril",
+      "crossed_out": null,
+      "product": "Stamaril",
+      "vaccine_code": "YF",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": "stamp",
+      "flags": [],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.998,
+          "weakest": "amar",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.998,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact",
+            "live vaccine"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "hand",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    }
+  ]
+}

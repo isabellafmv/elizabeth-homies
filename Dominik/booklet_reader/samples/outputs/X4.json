@@ -26,9 +26,11 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "COMIRNATY®",
+      "brand_raw": "COMIRNATY®",
+      "crossed_out": null,
       "product": "Comirnaty",
       "vaccine_code": "COVID-19",
-      "lot": "EP9598",
+      "lot": null,
       "expiry_raw": null,
       "dose_note": null,
       "stamp": "signature_only",
@@ -38,20 +40,20 @@
       ],
       "confidence": {
         "date": {
-          "p_model": 0.915,
+          "p_model": 0.926,
           "weakest": "3",
           "alternatives": [
             {
-              "text": "2",
-              "p": 0.044
+              "text": "7",
+              "p": 0.038
             },
             {
-              "text": "7",
-              "p": 0.041
+              "text": "2",
+              "p": 0.036
             }
           ],
           "p_check": 1.0,
-          "score": 0.915,
+          "score": 0.926,
           "needs_review": true,
           "notes": [
             "no date of birth: dates not checked against birth",
@@ -60,11 +62,20 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.999,
-          "weakest": "N",
-          "alternatives": [],
+          "p_model": 0.047,
+          "weakest": "COM",
+          "alternatives": [
+            {
+              "text": "V",
+              "p": 0.915
+            },
+            {
+              "text": "Sch",
+              "p": 0.032
+            }
+          ],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 0.047,
           "needs_review": true,
           "notes": [
             "lookup: exact",
@@ -72,30 +83,30 @@
           ]
         },
         "source": {
-          "p_model": 0.509,
+          "p_model": 0.024,
           "weakest": "st",
           "alternatives": [
             {
               "text": "COM",
-              "p": 0.101
+              "p": 0.288
+            },
+            {
+              "text": "brand",
+              "p": 0.06
             },
             {
               "text": "v",
-              "p": 0.066
-            },
-            {
-              "text": "St",
-              "p": 0.062
+              "p": 0.054
             }
           ],
           "p_check": 1.0,
-          "score": 0.509,
+          "score": 0.024,
           "needs_review": true,
           "notes": []
         },
         "lot": {
-          "p_model": 1.0,
-          "weakest": "EP",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -112,34 +123,29 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.97,
-          "weakest": " null",
-          "alternatives": [
-            {
-              "text": " \"",
-              "p": 0.027
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.97,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 0.561,
+          "p_model": 0.544,
           "weakest": "signature",
           "alternatives": [
             {
               "text": "stamp",
-              "p": 0.242
+              "p": 0.31
             },
             {
               "text": "none",
-              "p": 0.196
+              "p": 0.145
             }
           ],
           "p_check": 1.0,
-          "score": 0.561,
+          "score": 0.544,
           "needs_review": true,
           "notes": []
         }
@@ -150,18 +156,20 @@
       "page": 2,
       "row": 1,
       "section": "other",
-      "date_raw": "?",
+      "date_raw": "??.??.???",
       "date_iso": null,
       "date_precision": "unreadable",
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "?",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": null,
       "lot": null,
       "expiry_raw": null,
       "dose_note": null,
-      "stamp": "signature_only",
+      "stamp": "none",
       "flags": [
         "illegible",
         "no_stamp",
@@ -169,42 +177,38 @@
       ],
       "confidence": {
         "date": {
-          "p_model": 0.097,
-          "weakest": " \"?",
+          "p_model": 0.074,
+          "weakest": "?.",
           "alternatives": [
             {
-              "text": " null",
-              "p": 0.524
-            },
-            {
-              "text": " \"\",\n",
-              "p": 0.234
-            },
-            {
-              "text": " \"",
-              "p": 0.145
+              "text": "\",\n",
+              "p": 0.902
             }
           ],
           "p_check": 0.0,
           "score": 0.0,
           "needs_review": true,
           "notes": [
-            "date format not recognised: '?'",
+            "date format not recognised: '??.??.???'",
             "no date of birth: dates not checked against birth",
             "low-resolution photo (554x554 px): check the date in the booklet or take a closer photo"
           ]
         },
         "vaccine": {
-          "p_model": 0.882,
+          "p_model": 0.473,
           "weakest": " \"?",
           "alternatives": [
             {
               "text": " \"",
-              "p": 0.084
+              "p": 0.352
+            },
+            {
+              "text": " \"\",\n",
+              "p": 0.149
             },
             {
               "text": " null",
-              "p": 0.021
+              "p": 0.024
             }
           ],
           "p_check": 0.0,
@@ -216,39 +220,30 @@
           ]
         },
         "source": {
-          "p_model": 0.767,
+          "p_model": 0.522,
           "weakest": "st",
           "alternatives": [
             {
               "text": "none",
-              "p": 0.097
+              "p": 0.42
             },
             {
-              "text": "hand",
-              "p": 0.056
-            },
-            {
-              "text": "signature",
-              "p": 0.036
+              "text": "null",
+              "p": 0.027
             }
           ],
           "p_check": 1.0,
-          "score": 0.767,
+          "score": 0.522,
           "needs_review": true,
           "notes": []
         },
         "lot": {
-          "p_model": 0.383,
-          "weakest": " null",
-          "alternatives": [
-            {
-              "text": " \"?",
-              "p": 0.599
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.383,
-          "needs_review": true,
+          "score": 1.0,
+          "needs_review": false,
           "notes": []
         },
         "expiry": {
@@ -261,25 +256,25 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.981,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.981,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 0.723,
-          "weakest": "signature",
+          "p_model": 0.629,
+          "weakest": "none",
           "alternatives": [
             {
-              "text": "none",
-              "p": 0.256
+              "text": "signature",
+              "p": 0.368
             }
           ],
           "p_check": 1.0,
-          "score": 0.723,
+          "score": 0.629,
           "needs_review": true,
           "notes": []
         }

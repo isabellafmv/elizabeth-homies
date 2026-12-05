@@ -1,0 +1,301 @@
+{
+  "booklet_id": "S21",
+  "language": "de",
+  "patient": {
+    "last_name": "Fischer",
+    "first_name": "Leon",
+    "date_of_birth_raw": "2026-05-04",
+    "date_of_birth": "2026-05-04",
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {
+      "date_of_birth": {
+        "p_model": 1.0,
+        "weakest": "2",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "sex": {
+        "p_model": 0.798,
+        "weakest": " \"?",
+        "alternatives": [
+          {
+            "text": " null",
+            "p": 0.201
+          }
+        ],
+        "p_check": 0.0,
+        "score": 0.0,
+        "needs_review": true,
+        "notes": [
+          "sex not recognised: '?'"
+        ]
+      },
+      "postcode_city": {
+        "p_model": 1.0,
+        "weakest": " null",
+        "alternatives": [],
+        "p_check": 0.5,
+        "score": 0.5,
+        "needs_review": true,
+        "notes": [
+          "canton not derived: confirm"
+        ]
+      },
+      "last_name": {
+        "p_model": 0.997,
+        "weakest": "F",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 0.997,
+        "needs_review": false,
+        "notes": []
+      },
+      "first_name": {
+        "p_model": 1.0,
+        "weakest": "Leon",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      },
+      "allergies": {
+        "p_model": 1.0,
+        "weakest": " null",
+        "alternatives": [],
+        "p_check": 1.0,
+        "score": 1.0,
+        "needs_review": false,
+        "notes": []
+      }
+    },
+    "age_years": 0
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 1,
+      "section": "other",
+      "date_raw": "06.07.2026",
+      "date_iso": "2026-07-06",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "DTaP-IPV-Hib-HepB 1. Infanrix hexa",
+      "brand_raw": "Infanrix hexa",
+      "crossed_out": null,
+      "product": "Infanrix hexa",
+      "vaccine_code": "DTPa-IPV-Hib-HBV",
+      "lot": "A2161000",
+      "expiry_raw": null,
+      "dose_note": "1.",
+      "stamp": "none",
+      "flags": [
+        "dose_number_noted",
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "0",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "Inf",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.036,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "Inf",
+              "p": 0.394
+            },
+            {
+              "text": "brand",
+              "p": 0.043
+            },
+            {
+              "text": "Ch",
+              "p": 0.031
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.036,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 0.95,
+          "weakest": "Ch",
+          "alternatives": [
+            {
+              "text": "A",
+              "p": 0.05
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.95,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.029,
+          "weakest": ".\"\n",
+          "alternatives": [
+            {
+              "text": ".\",\n",
+              "p": 0.971
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.029,
+          "needs_review": true,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.388,
+          "weakest": "none",
+          "alternatives": [
+            {
+              "text": "stamp",
+              "p": 0.311
+            },
+            {
+              "text": "signature",
+              "p": 0.3
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.388,
+          "needs_review": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 2,
+      "section": "other",
+      "date_raw": "07/09/2026",
+      "date_iso": "2026-09-07",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "DTaP-IPV-Hib-HepB 2. Infanrix hexa",
+      "brand_raw": "Infanrix hexa",
+      "crossed_out": null,
+      "product": "Infanrix hexa",
+      "vaccine_code": "DTPa-IPV-Hib-HBV",
+      "lot": "A2161019",
+      "expiry_raw": null,
+      "dose_note": "2.",
+      "stamp": "none",
+      "flags": [
+        "dose_number_noted",
+        "no_stamp"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "/",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "rix",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": 1.0,
+          "weakest": " A",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": ".\"\n",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 1.0,
+          "weakest": "none",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    }
+  ]
+}

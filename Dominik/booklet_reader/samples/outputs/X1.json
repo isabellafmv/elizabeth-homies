@@ -23,9 +23,13 @@
       "date_raw": "4.12.19",
       "date_iso": "2019-12-04",
       "date_precision": "day",
-      "date_other_readings": [],
-      "source": "sticker",
-      "vaccine_raw": "Impfstoff ✕ [crosses: Pneumokokken]",
+      "date_other_readings": [
+        "04.12.1919 (two-digit year)"
+      ],
+      "source": "handwritten",
+      "vaccine_raw": "Impfstoff ✕ [facing page: [crosses: Pneumokokken]]",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "PCV",
       "lot": "Nr. 1345688",
@@ -40,69 +44,70 @@
           "p_model": 1.0,
           "weakest": "1",
           "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
+          "p_check": 0.5,
+          "score": 0.5,
+          "needs_review": true,
           "notes": [
-            "not 04.12.1919 (two-digit year): PCV did not exist before 2000-01",
+            "more than one reading fits: 04.12.1919 (two-digit year), 04.12.2019 (two-digit year)",
             "no date of birth: dates not checked against birth",
             "second reading agrees"
           ]
         },
         "vaccine": {
-          "p_model": 0.797,
-          "weakest": " ✕",
+          "p_model": 0.055,
+          "weakest": " \"\",\n",
           "alternatives": [
             {
-              "text": "�",
-              "p": 0.797
+              "text": " \"",
+              "p": 0.782
             },
             {
-              "text": "�",
-              "p": 0.184
+              "text": " null",
+              "p": 0.158
             }
           ],
           "p_check": 0.8,
-          "score": 0.638,
+          "score": 0.044,
           "needs_review": true,
           "notes": [
             "lookup: columns",
-            "vaccine from ticked columns: confirm"
+            "vaccine from ticked columns: confirm",
+            "vaccine taken from the facing page (row 1, same date): confirm"
           ]
         },
         "source": {
-          "p_model": 0.143,
-          "weakest": "st",
+          "p_model": 0.013,
+          "weakest": "hand",
           "alternatives": [
             {
+              "text": "Ch",
+              "p": 0.267
+            },
+            {
               "text": "Imp",
-              "p": 0.285
+              "p": 0.214
             },
             {
-              "text": "St",
-              "p": 0.092
-            },
-            {
-              "text": "v",
-              "p": 0.076
+              "text": "V",
+              "p": 0.066
             }
           ],
           "p_check": 1.0,
-          "score": 0.143,
+          "score": 0.013,
           "needs_review": true,
           "notes": []
         },
         "lot": {
-          "p_model": 0.651,
+          "p_model": 0.354,
           "weakest": "Ch",
           "alternatives": [
             {
               "text": "1",
-              "p": 0.349
+              "p": 0.646
             }
           ],
           "p_check": 1.0,
-          "score": 0.651,
+          "score": 0.354,
           "needs_review": true,
           "notes": []
         },
@@ -116,29 +121,29 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.996,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.996,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 0.596,
+          "p_model": 0.468,
           "weakest": "none",
           "alternatives": [
             {
               "text": "stamp",
-              "p": 0.343
+              "p": 0.334
             },
             {
               "text": "signature",
-              "p": 0.059
+              "p": 0.196
             }
           ],
           "p_check": 1.0,
-          "score": 0.596,
+          "score": 0.468,
           "needs_review": true,
           "notes": []
         }
@@ -152,51 +157,56 @@
       "date_raw": "4.12.19",
       "date_iso": "2019-12-04",
       "date_precision": "day",
-      "date_other_readings": [],
-      "source": "sticker",
-      "vaccine_raw": "Impfstoff ▲ [crosses: Tetanus, Diphtherie, Pertussis, Poliomylitis, Hib (Haemophilus influenzae b), Hepatitis B]",
+      "date_other_readings": [
+        "04.12.1919 (two-digit year)"
+      ],
+      "source": "handwritten",
+      "vaccine_raw": "Impfstoff ▲",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
-      "vaccine_code": "DTPa-IPV-Hib-HBV",
+      "vaccine_code": null,
       "lot": "Nr. 2345678",
       "expiry_raw": null,
       "dose_note": null,
       "stamp": "none",
       "flags": [
-        "no_stamp"
+        "no_stamp",
+        "unknown_product"
       ],
       "confidence": {
         "date": {
           "p_model": 1.0,
           "weakest": "4",
           "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
+          "p_check": 0.5,
+          "score": 0.5,
+          "needs_review": true,
           "notes": [
-            "not 04.12.1919 (two-digit year): DTPa-IPV-Hib-HBV did not exist before 2000-01",
+            "more than one reading fits: 04.12.1919 (two-digit year), 04.12.2019 (two-digit year)",
             "no date of birth: dates not checked against birth"
           ]
         },
         "vaccine": {
-          "p_model": 0.982,
+          "p_model": 0.98,
           "weakest": " ▲",
           "alternatives": [
             {
               "text": "�",
-              "p": 0.982
+              "p": 0.98
             }
           ],
-          "p_check": 0.8,
-          "score": 0.786,
+          "p_check": 0.0,
+          "score": 0.0,
           "needs_review": true,
           "notes": [
-            "lookup: columns",
-            "vaccine from ticked columns: confirm"
+            "lookup: none",
+            "no match"
           ]
         },
         "source": {
           "p_model": 1.0,
-          "weakest": "st",
+          "weakest": "hand",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -222,11 +232,11 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.994,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.994,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
@@ -249,9 +259,13 @@
       "date_raw": "5.2.20",
       "date_iso": "2020-02-05",
       "date_precision": "day",
-      "date_other_readings": [],
-      "source": "sticker",
-      "vaccine_raw": "Impfstoff ✕ [crosses: Pneumokokken]",
+      "date_other_readings": [
+        "05.02.1920 (two-digit year)"
+      ],
+      "source": "handwritten",
+      "vaccine_raw": "Impfstoff ✕ [facing page: [crosses: Pneumokokken]]",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "PCV",
       "lot": "Nr. 1546287",
@@ -266,30 +280,31 @@
           "p_model": 1.0,
           "weakest": "5",
           "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
+          "p_check": 0.5,
+          "score": 0.5,
+          "needs_review": true,
           "notes": [
-            "not 05.02.1920 (two-digit year): PCV did not exist before 2000-01",
+            "more than one reading fits: 05.02.1920 (two-digit year), 05.02.2020 (two-digit year)",
             "no date of birth: dates not checked against birth",
             "second reading agrees"
           ]
         },
         "vaccine": {
           "p_model": 1.0,
-          "weakest": "fst",
+          "weakest": " \"\",\n",
           "alternatives": [],
           "p_check": 0.8,
           "score": 0.8,
           "needs_review": true,
           "notes": [
             "lookup: columns",
-            "vaccine from ticked columns: confirm"
+            "vaccine from ticked columns: confirm",
+            "vaccine taken from the facing page (row 2, same date): confirm"
           ]
         },
         "source": {
           "p_model": 1.0,
-          "weakest": "st",
+          "weakest": "hand",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -315,8 +330,8 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 1.0,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -342,9 +357,13 @@
       "date_raw": "9.9.20",
       "date_iso": "2020-09-09",
       "date_precision": "day",
-      "date_other_readings": [],
-      "source": "sticker",
-      "vaccine_raw": "Impfstoff ✕ [crosses: Pneumokokken]",
+      "date_other_readings": [
+        "09.09.1920 (two-digit year)"
+      ],
+      "source": "handwritten",
+      "vaccine_raw": "Impfstoff ✕ [facing page: [crosses: Pneumokokken]]",
+      "brand_raw": null,
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "PCV",
       "lot": "Nr. 7695812",
@@ -359,30 +378,31 @@
           "p_model": 1.0,
           "weakest": "9",
           "alternatives": [],
-          "p_check": 1.0,
-          "score": 1.0,
-          "needs_review": false,
+          "p_check": 0.5,
+          "score": 0.5,
+          "needs_review": true,
           "notes": [
-            "not 09.09.1920 (two-digit year): PCV did not exist before 2000-01",
+            "more than one reading fits: 09.09.1920 (two-digit year), 09.09.2020 (two-digit year)",
             "no date of birth: dates not checked against birth",
             "second reading agrees"
           ]
         },
         "vaccine": {
           "p_model": 1.0,
-          "weakest": "Imp",
+          "weakest": " \"\",\n",
           "alternatives": [],
           "p_check": 0.8,
           "score": 0.8,
           "needs_review": true,
           "notes": [
             "lookup: columns",
-            "vaccine from ticked columns: confirm"
+            "vaccine from ticked columns: confirm",
+            "vaccine taken from the facing page (row 3, same date): confirm"
           ]
         },
         "source": {
           "p_model": 1.0,
-          "weakest": "st",
+          "weakest": "hand",
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -408,8 +428,8 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 1.0,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,

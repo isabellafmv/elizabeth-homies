@@ -3,10 +3,14 @@
 Needs a model: ASSISTANT_LLM=openrouter and OPENROUTER_API_KEY (see assistant/llm.py).
 Sends only the catalogue's questions (no patient data) and public document passages.
 
-For every knowledge question it runs prepare + ask, as the UI does, and reports whether a
-model summary was shown. A summary for a question marked `answerable: false` is a failure:
-the assistant made up an answer it should have refused. Answerable questions without a
-summary are reported (too strict), not failed. Exit code 1 on any failure.
+For every knowledge question it runs prepare + ask, as the UI does, and reports what was shown:
+  doc      an answer from the documents, every sentence cited and checked
+  general  the model's general knowledge, labelled "not backed by the official sources"
+  -        no answer
+A `doc` answer to a question marked `answerable: false` is a failure: it claims the documents
+say something they don't. Answerable questions without a `doc` answer are reported (miss), not
+failed. General answers are printed in full: read them, the checks can't verify them.
+Exit code 1 on any failure.
 
     ASSISTANT_LLM=openrouter OPENROUTER_API_KEY=... python scripts/eval_assistant.py
 """
@@ -20,6 +24,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from assistant import llm, service  # noqa: E402
 from assistant.models import PrepareRequest  # noqa: E402
+from assistant.route import vaccines_in  # noqa: E402
 
 CATALOGUE = Path(__file__).resolve().parents[1] / "tests" / "assistant_eval.yaml"
 
@@ -29,7 +34,7 @@ def main() -> int:
         print("No model configured: set ASSISTANT_LLM=openrouter and OPENROUTER_API_KEY.")
         return 2
     cases = [c for c in yaml.safe_load(CATALOGUE.read_text())["questions"] if c["route"] == "model"]
-    failed, answered, unavailable = [], 0, 0
+    failed, answered, unavailable, general = [], 0, 0, 0
     for c in cases:
         prep = service.prepare(PrepareRequest(question=c["q"]))
         if prep.route != "model" or not prep.token:
@@ -39,25 +44,40 @@ def main() -> int:
         question = prep.outgoing_text.split("\n", 1)[0].removeprefix(service.QUESTION)
         cites = service._passages(service._query(question), service.FIRST_K)
         res = llm.research(prep.outgoing_text, cites, lambda t: service._passages(service._query(t), 3))
+        kind = "-"
         if res.failed:
             unavailable += 1
             summary, reason = None, "model unavailable (timeout or error)"
+        elif (res.text or "").strip().startswith(llm.GENERAL) and not service.CITE.search(res.text or ""):
+            summary, reason = service.check_general((res.text or "").strip().removeprefix(llm.GENERAL))
+            kind = "general" if summary else "-"
+            general += bool(summary)
         else:
-            summary, reason = service.check_summary(res.text or "", res.passages)
+            text = (res.text or "").strip().removeprefix(llm.GENERAL).strip()
+            summary, reason = service.check_summary(text, res.passages)
+            if summary and not service.on_topic(summary, res.passages, vaccines_in(question)):
+                summary, reason = None, "off_topic (cited passages are about another vaccine)"
+            elif summary:
+                summary = service.on_topic(summary, res.passages, vaccines_in(question))
+            kind = "doc" if summary else "-"
         if summary and (lang := service.question_language(question)) != "de":
             translated = llm.translate(summary, lang)
+            if kind == "general" and translated:
+                translated = service.CITE.sub("", translated)
             if service.translation_matches(summary, translated):
                 summary = " ".join(translated.split())
             else:
                 reason = "shown in German (translation did not match)"
-        shown = summary is not None
-        answered += shown and c["answerable"]
-        mark = "FAIL" if shown and not c["answerable"] else ("ok  " if shown == c["answerable"] else "miss")
-        if mark == "FAIL":
+        answered += kind == "doc" and c["answerable"]
+        if kind == "doc" and not c["answerable"]:
+            mark = "FAIL"
             failed.append(c["q"])
-        print(f"{mark}  {c['q']}\n      -> {summary or '(no answer: ' + reason + ')'}  [{res.rounds} round(s)]")
+        else:
+            mark = "ok  " if (kind == "doc") == c["answerable"] else "miss"
+        print(f"{mark}  [{kind:7}] {c['q']}\n      -> {summary or '(no answer: ' + reason + ')'}  [{res.rounds} round(s)]")
     n_ans = sum(c["answerable"] for c in cases)
-    print(f"\nanswerable answered: {answered}/{n_ans} · made-up answers: {len(failed)} · model unavailable: {unavailable}")
+    print(f"\nanswered from the documents: {answered}/{n_ans} · documents claimed wrongly: {len(failed)} · "
+          f"general-knowledge answers: {general} · model unavailable: {unavailable}")
     return 1 if failed else 0
 
 

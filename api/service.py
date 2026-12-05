@@ -8,7 +8,7 @@ from engine.coadmin import coadministration, pair
 from engine.config import RULES_VERSION, TODAY
 from engine.evaluate import NEEDED, evaluate_vaccine, postponed
 from engine.facts import resolve
-from sources.store import enrich
+from sources.store import data_version, enrich
 
 # Order in which to ask for missing facts: hard stops first, then follow-ups that
 # a rule asks for only when it needs them. Yes/no questions only: birth_date and
@@ -76,5 +76,6 @@ def evaluate(req: EvaluateRequest) -> EvaluateResponse:
         answers=answers,
         next_questions=[f for f in QUESTION_ORDER if f in missing],
         rules_version=RULES_VERSION,
+        data_version=data_version(),
         coadministration=notes,
     )

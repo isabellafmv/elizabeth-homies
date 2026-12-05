@@ -26,6 +26,8 @@
       "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "COMIRNATY® Ch.-B.: EJ6796",
+      "brand_raw": "COMIRNATY®",
+      "crossed_out": null,
       "product": "Comirnaty",
       "vaccine_code": "COVID-19",
       "lot": null,
@@ -37,12 +39,12 @@
       ],
       "confidence": {
         "date": {
-          "p_model": 0.978,
+          "p_model": 0.97,
           "weakest": "1",
           "alternatives": [
             {
               "text": " ",
-              "p": 0.022
+              "p": 0.03
             }
           ],
           "p_check": 0.0,
@@ -55,35 +57,35 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.997,
+          "p_model": 0.998,
           "weakest": "N",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.997,
+          "score": 0.998,
           "needs_review": false,
           "notes": [
             "lookup: exact"
           ]
         },
         "source": {
-          "p_model": 0.562,
+          "p_model": 0.014,
           "weakest": "st",
           "alternatives": [
             {
               "text": "COM",
-              "p": 0.07
-            },
-            {
-              "text": "St",
-              "p": 0.068
+              "p": 0.221
             },
             {
               "text": "lot",
-              "p": 0.033
+              "p": 0.208
+            },
+            {
+              "text": "E",
+              "p": 0.12
             }
           ],
           "p_check": 1.0,
-          "score": 0.562,
+          "score": 0.014,
           "needs_review": true,
           "notes": []
         },
@@ -115,20 +117,20 @@
           "notes": []
         },
         "stamp": {
-          "p_model": 0.606,
+          "p_model": 0.464,
           "weakest": "none",
           "alternatives": [
             {
               "text": "signature",
-              "p": 0.353
+              "p": 0.425
             },
             {
               "text": "stamp",
-              "p": 0.04
+              "p": 0.109
             }
           ],
           "p_check": 1.0,
-          "score": 0.606,
+          "score": 0.464,
           "needs_review": true,
           "notes": []
         }
@@ -142,11 +144,11 @@
       "date_raw": "19.1.202",
       "date_iso": null,
       "date_precision": "unreadable",
-      "date_other_readings": [
-        "19.01.2021 (second reading)"
-      ],
+      "date_other_readings": [],
       "source": "sticker",
       "vaccine_raw": "COMIRNATY® Ch.-B.: EM0477",
+      "brand_raw": "COMIRNATY®",
+      "crossed_out": null,
       "product": "Comirnaty",
       "vaccine_code": "COVID-19",
       "lot": null,
@@ -158,16 +160,20 @@
       ],
       "confidence": {
         "date": {
-          "p_model": 0.981,
+          "p_model": 0.978,
           "weakest": "1",
-          "alternatives": [],
+          "alternatives": [
+            {
+              "text": " ",
+              "p": 0.022
+            }
+          ],
           "p_check": 0.0,
           "score": 0.0,
           "needs_review": true,
           "notes": [
             "date format not recognised: '19.1.202'",
             "no date of birth: dates not checked against birth",
-            "second reading '19.1.2021' = 19.01.2021: check the photo",
             "low-resolution photo (720x404 px): check the date in the booklet or take a closer photo"
           ]
         },

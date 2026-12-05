@@ -18,14 +18,16 @@ WHY = re.compile(r"^\s*(warum|wieso|weshalb|why|pourquoi|perche|wozu|was bedeute
 
 # topic -> patterns on the folded question (accents removed, lower case)
 TOPICS: list[tuple[str, re.Pattern]] = [
-    ("permission", re.compile(
-        r"\b(darf ich|durfen wir|darf man|duerfen|dürfen sie|durfen sie|konnen sie .*impfen|"
-        r"may i|can i (give|vaccinate)|you (can|may) (give|vaccinate)|can be vaccinated|am i allowed|allowed here|"
-        r"erlaubt|zugelassen in der apotheke|hier impfen|puis-je|peut-on|pouvez|pouvons|peut etre vaccin|"
-        r"ai-je le droit|autorise|posso|potete|puo essere vaccinat|si puo|e consentito|consentit)\w*")),
+    # Same-visit first: "Was kann ich zusammen impfen?" is about combining, not permission.
     ("coadministration", re.compile(
         r"\b(gleichzeitig|zusammen|am selben tag|same (day|visit)|together|at the same time|"
         r"en meme temps|le meme jour|ensemble|lo stesso giorno|insieme|contemporaneamente)\b")),
+    ("permission", re.compile(
+        r"\b(darf ich|durfen wir|darf man|duerfen|dürfen sie|durfen sie|konnen sie .*impfen|"
+        r"(kann ich|konnen wir|kann man)\b.*\b(impfen|geben|verabreichen|spritzen)\b|"
+        r"may i|can i (give|vaccinate)|you (can|may) (give|vaccinate)|can be vaccinated|am i allowed|allowed here|"
+        r"erlaubt|zugelassen in der apotheke|hier impfen|puis-je|peut-on|pouvez|pouvons|peut etre vaccin|"
+        r"ai-je le droit|autorise|posso|potete|puo essere vaccinat|si puo|e consentito|consentit)\w*")),
     ("schedule", re.compile(
         r"\b(wann|when|quand|quando)\b.*\b(dosis|dose|impfung|impfen|booster|auffrisch\w*|rappel|richiamo|"
         r"next|nachste|prochaine|prossima|vaccin\w*)|"
@@ -85,3 +87,24 @@ def route(question: str) -> Route:
         if topic:
             return Route("rules", topic, vs)
     return Route("model", None, vs)
+
+
+FOLLOW_UP_WORDS = 6  # "und Covid?", "und bei Männern?", "what about RSV?"
+
+
+def route_in_chat(question: str, previous: list[str]) -> Route:
+    """route() with the chat's earlier questions (newest last): a question that names no vaccine
+    takes the vaccines of the last one that did; a short follow-up of a rule question with no
+    rule wording of its own ("und Covid?") is the same rule question for its vaccines."""
+    r = route(question)
+    if not previous:
+        return r
+    vs = r.vaccines or next((vaccines_in(q) for q in reversed(previous) if vaccines_in(q)), [])
+    last = route(previous[-1])
+    short = len(fold(question).split()) <= FOLLOW_UP_WORDS
+    if r.route == "model" and short and last.route == "rules" and not WHY.search(fold(question)):
+        if last.topic == "coadministration":
+            vs = list(dict.fromkeys(last.vaccines + vs))
+            return Route("rules", "coadministration", vs) if len(vs) >= 2 else Route("model", None, vs)
+        return Route("rules", last.topic, vs)
+    return Route(r.route, r.topic, vs)

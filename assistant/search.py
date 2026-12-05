@@ -1,7 +1,12 @@
-"""WP2: keyword search (BM25) over the PUBLIC documents, one entry per page.
+"""WP2: keyword search (BM25) over the PUBLIC documents, one entry per window of whole
+sentences (~420 characters) of a page. German compounds and hyphenated words also count as
+their parts ("Grippeimpfung" finds "Grippewelle", "RSV-Impfung" finds "RSV").
 
-Indexed: the official PDFs in sources.json (BAG, KLV, pharmaSuisse). Never the
-booklets, never the GSK-compiled cantonal table (T01): docs/counter-assistant.md.
+Indexed: every document in sources.json marked public (column 'Public' of
+04_Sources_metadata.xlsx, or the D-prefix rule for data built before that column;
+sources.store.is_public). Never the booklets, never the GSK-compiled cantonal table
+(T01): docs/counter-assistant.md. A new public document is searchable after
+scripts/update_data.py --promote and a restart (the index is built at startup).
 Each hit carries a verbatim passage cut out of the page text, so
 sources.store.quote_found() accepts it like any rule citation.
 No model, no vector store: ~90 pages, pure Python, deterministic.
@@ -15,9 +20,8 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 
-from sources.store import docs
+from sources.store import docs, is_public
 
-PUBLIC_DOCS = ("D01", "D02", "D03", "D04", "D05")
 K1, B = 1.5, 0.75
 PASSAGE_CHARS = 420
 
@@ -61,6 +65,7 @@ SYNONYMS = {
 }
 
 
+
 def fold(s: str) -> str:
     """Lowercase, strip accents and soft hyphens (ä -> a, é -> e)."""
     s = unicodedata.normalize("NFKD", s.replace("­", "").lower())
@@ -96,10 +101,34 @@ class Hit:
     score: float
 
 
+MIN_PART = 4  # shortest part of a split compound ("Grippe|impfung", not "Gr|ippe")
+
+
+def split_compound(t: str, vocab: set[str]) -> list[str]:
+    """German compounds: 'grippeimpfung' -> ['grippe', 'impfung'], 'grippewelle' -> ['grippe']:
+    the longest first part that is a word of the documents (also before a linking s), and the
+    rest if it is a word too. [] if no split. Deterministic, no dictionary but the documents."""
+    if "-" in t:  # 'rsv-impfung' -> 'rsv', 'impfung' (and each part split again)
+        parts = [x for x in t.split("-") if len(x) > 1]
+        return parts + [y for x in parts for y in split_compound(x, vocab)]
+    if len(t) < 2 * MIN_PART:
+        return []
+    for i in range(len(t) - MIN_PART, MIN_PART - 1, -1):
+        head, tail = t[:i], t[i:]
+        if head.endswith("s") and head not in vocab and head[:-1] in vocab and len(head) > MIN_PART:
+            head = head[:-1]
+        if head in vocab:  # the tail counts too if it is a word ('grippe|welle': 'welle' may not be)
+            return [head] + ([tail] if tail in vocab else [])
+    return []
+
+
 class Index:
     def __init__(self, pages: list[Page]):
         self.pages = pages
-        self.tf = [Counter(tokens(p.text)) for p in pages]
+        plain = [tokens(p.text) for p in pages]
+        self.vocab = {t for ts in plain for t in ts}
+        # Each compound also counts as its parts, so 'Grippeimpfung' meets 'Grippewelle' and 'Impfung'.
+        self.tf = [Counter(ts + [x for t in ts for x in self._parts(t)]) for ts in plain]
         self.len = [sum(c.values()) for c in self.tf]
         self.avg = sum(self.len) / max(len(self.len), 1)
         df = Counter(t for c in self.tf for t in c)
@@ -114,8 +143,12 @@ class Index:
                 s += self.idf[t] * f * (K1 + 1) / (f + K1 * (1 - B + B * dl / self.avg))
         return s
 
+    def _parts(self, t: str) -> list[str]:
+        return _split_cached(t, self)
+
     def search(self, query: str, k: int = 5) -> list[Hit]:
         terms = expand(query)
+        terms += [x for t in terms for x in self._parts(t)]
         if not terms:
             return []
         scored = sorted(((self._score(i, terms), i) for i in range(len(self.pages))), reverse=True)
@@ -126,6 +159,16 @@ class Index:
             p = self.pages[i]
             hits.append(Hit(p.doc_id, p.page, passage(p.text, terms), round(score, 3)))
         return hits
+
+
+_SPLITS: dict[tuple[int, str], list[str]] = {}
+
+
+def _split_cached(t: str, index: "Index") -> list[str]:
+    key = (id(index), t)
+    if key not in _SPLITS:
+        _SPLITS[key] = split_compound(t, index.vocab)
+    return _SPLITS[key]
 
 
 def passage(text: str, terms: list[str]) -> str:
@@ -147,12 +190,41 @@ def passage(text: str, terms: list[str]) -> str:
     return text[start:end].strip()
 
 
+def chunks(text: str) -> list[str]:
+    """A page cut into consecutive windows of whole sentences, about PASSAGE_CHARS each, each a
+    verbatim slice of the page. Searching windows, not pages, finds the sentence that answers
+    (e.g. the flu timing line on a page about who should get the flu vaccine)."""
+    bounds = [0] + [m.end() for m in re.finditer(r"(?<=[.;:!?])\s+", text)] + [len(text)]
+    out, start = [], 0
+    for end in bounds[1:]:
+        if end - start >= PASSAGE_CHARS:
+            out.append((start, end))
+            start = end
+    if start < len(text):
+        out.append((start, len(text)))
+    res = []
+    for a, b in out:
+        if b - a > PASSAGE_CHARS * 2:  # one very long "sentence" (tables): cut at words
+            while b - a > PASSAGE_CHARS * 2:
+                cut = text.rfind(" ", a, a + PASSAGE_CHARS * 2)
+                cut = cut if cut > a else a + PASSAGE_CHARS * 2
+                res.append(text[a:cut])
+                a = cut
+        res.append(text[a:b])
+    return [c.strip() for c in res if c.strip()]
+
+
+def build_index(d: dict) -> Index:
+    """d: sources.json-shaped {doc_id: {pages: [...], public?}}. Only public documents."""
+    pages = [Page(doc_id, p["page"], c)
+             for doc_id in sorted(d) if is_public(doc_id, d[doc_id])
+             for p in d[doc_id]["pages"] for c in chunks(p["text"])]
+    return Index(pages)
+
+
 @lru_cache
 def index() -> Index:
-    d = docs()
-    pages = [Page(doc_id, p["page"], p["text"])
-             for doc_id in PUBLIC_DOCS if doc_id in d for p in d[doc_id]["pages"]]
-    return Index(pages)
+    return build_index(docs())
 
 
 def search(query: str, k: int = 5) -> list[Hit]:

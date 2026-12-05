@@ -25,11 +25,13 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Menevo",
+      "vaccine_raw": "Menevo MENVEO MenA",
+      "brand_raw": "MENVEO MenA",
+      "crossed_out": null,
       "product": "Menveo",
       "vaccine_code": "MenACWY",
-      "lot": "AMAB036A",
-      "expiry_raw": "11-2025",
+      "lot": null,
+      "expiry_raw": null,
       "dose_note": null,
       "stamp": "none",
       "flags": [
@@ -37,69 +39,59 @@
       ],
       "confidence": {
         "date": {
-          "p_model": 0.988,
+          "p_model": 0.998,
           "weakest": "2",
           "alternatives": [],
-          "p_check": 0.5,
-          "score": 0.494,
-          "needs_review": true,
+          "p_check": 1.0,
+          "score": 0.998,
+          "needs_review": false,
           "notes": [
             "not 18.12.1925 (two-digit year): MenACWY did not exist before 2005-01",
-            "date after sticker expiry 11-2025: date or expiry misread?",
             "no date of birth: dates not checked against birth",
             "second reading agrees"
           ]
         },
         "vaccine": {
-          "p_model": 0.435,
-          "weakest": "ene",
+          "p_model": 0.808,
+          "weakest": " Men",
           "alternatives": [
             {
-              "text": "env",
-              "p": 0.318
-            },
-            {
-              "text": "enne",
-              "p": 0.173
-            },
-            {
-              "text": "EN",
-              "p": 0.054
+              "text": "\",\n",
+              "p": 0.187
             }
           ],
-          "p_check": 0.75,
-          "score": 0.326,
+          "p_check": 1.0,
+          "score": 0.808,
           "needs_review": true,
           "notes": [
-            "lookup: fuzzy",
-            "fuzzy: 'menevo' looks like 'menveo' -- confirm"
+            "lookup: exact"
           ]
         },
         "source": {
-          "p_model": 0.059,
+          "p_model": 0.016,
           "weakest": "st",
           "alternatives": [
             {
               "text": "M",
-              "p": 0.68
+              "p": 0.647
             },
             {
               "text": "Men",
-              "p": 0.109
+              "p": 0.032
             },
             {
-              "text": "St",
-              "p": 0.024
+              "text": "lot",
+              "p": 0.025
             }
           ],
           "p_check": 1.0,
-          "score": 0.059,
+          "score": 0.016,
           "needs_review": true,
           "notes": []
         },
         "lot": {
-          "p_model": 1.0,
-          "weakest": "0",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -107,8 +99,8 @@
           "notes": []
         },
         "expiry": {
-          "p_model": 1.0,
-          "weakest": "1",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -116,29 +108,29 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.982,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.982,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 0.436,
+          "p_model": 0.437,
           "weakest": "none",
           "alternatives": [
             {
-              "text": "stamp",
-              "p": 0.302
+              "text": "signature",
+              "p": 0.281
             },
             {
-              "text": "signature",
-              "p": 0.249
+              "text": "stamp",
+              "p": 0.277
             }
           ],
           "p_check": 1.0,
-          "score": 0.436,
+          "score": 0.437,
           "needs_review": true,
           "notes": []
         }
@@ -154,10 +146,12 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Engerix",
-      "product": "Engerix-B",
+      "vaccine_raw": "Engerix Engerix-B 20 HepB",
+      "brand_raw": "Engerix-B 20 HepB",
+      "crossed_out": null,
+      "product": "Engerix-B 20",
       "vaccine_code": "HepB",
-      "lot": "AHBVD215AI",
+      "lot": null,
       "expiry_raw": null,
       "dose_note": null,
       "stamp": "none",
@@ -179,16 +173,16 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.544,
-          "weakest": "Eng",
+          "p_model": 0.055,
+          "weakest": "En",
           "alternatives": [
             {
-              "text": "En",
-              "p": 0.455
+              "text": "Eng",
+              "p": 0.945
             }
           ],
           "p_check": 1.0,
-          "score": 0.544,
+          "score": 0.055,
           "needs_review": true,
           "notes": [
             "lookup: exact"
@@ -204,43 +198,38 @@
           "notes": []
         },
         "lot": {
-          "p_model": 0.957,
-          "weakest": "AI",
-          "alternatives": [
-            {
-              "text": "A",
-              "p": 0.043
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.957,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "expiry": {
-          "p_model": 0.995,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.995,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.999,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 1.0,
+          "p_model": 0.999,
           "weakest": "none",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 1.0,
+          "score": 0.999,
           "needs_review": false,
           "notes": []
         }
@@ -256,10 +245,12 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Boostrix",
+      "vaccine_raw": "Boostrix Boostrix (dTpa)",
+      "brand_raw": "Boostrix (dTpa)",
+      "crossed_out": null,
       "product": "Boostrix",
       "vaccine_code": "dTpa",
-      "lot": "AC37B509AM",
+      "lot": null,
       "expiry_raw": null,
       "dose_note": null,
       "stamp": "none",
@@ -281,17 +272,17 @@
           ]
         },
         "vaccine": {
-          "p_model": 0.921,
-          "weakest": "Boost",
+          "p_model": 0.22,
+          "weakest": "Bo",
           "alternatives": [
             {
-              "text": "Bo",
-              "p": 0.079
+              "text": "Boost",
+              "p": 0.78
             }
           ],
           "p_check": 1.0,
-          "score": 0.921,
-          "needs_review": false,
+          "score": 0.22,
+          "needs_review": true,
           "notes": [
             "lookup: exact"
           ]
@@ -306,8 +297,8 @@
           "notes": []
         },
         "lot": {
-          "p_model": 1.0,
-          "weakest": "B",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -315,8 +306,8 @@
           "notes": []
         },
         "expiry": {
-          "p_model": 1.0,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -324,8 +315,8 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 1.0,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -353,11 +344,13 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "MMR",
+      "vaccine_raw": "MMR MM RvaxPro®",
+      "brand_raw": "MM RvaxPro®",
+      "crossed_out": null,
       "product": null,
       "vaccine_code": "MMR",
-      "lot": "Y000185",
-      "expiry_raw": "12-2025",
+      "lot": null,
+      "expiry_raw": null,
       "dose_note": null,
       "stamp": "none",
       "flags": [
@@ -365,52 +358,42 @@
       ],
       "confidence": {
         "date": {
-          "p_model": 0.994,
+          "p_model": 0.993,
           "weakest": "9",
           "alternatives": [],
-          "p_check": 0.5,
-          "score": 0.497,
-          "needs_review": true,
+          "p_check": 1.0,
+          "score": 0.993,
+          "needs_review": false,
           "notes": [
             "not 09.01.1926 (two-digit year): MMR did not exist before 1971-01",
-            "date after sticker expiry 12-2025: date or expiry misread?",
             "no date of birth: dates not checked against birth",
             "second reading agrees"
           ]
         },
         "vaccine": {
-          "p_model": 0.728,
+          "p_model": 0.975,
           "weakest": "MM",
-          "alternatives": [
-            {
-              "text": "MR",
-              "p": 0.199
-            },
-            {
-              "text": "M",
-              "p": 0.071
-            }
-          ],
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.728,
-          "needs_review": true,
+          "score": 0.975,
+          "needs_review": false,
           "notes": [
             "lookup: exact",
             "de/en"
           ]
         },
         "source": {
-          "p_model": 0.987,
+          "p_model": 1.0,
           "weakest": "st",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.987,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "lot": {
-          "p_model": 1.0,
-          "weakest": "Y",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -418,8 +401,8 @@
           "notes": []
         },
         "expiry": {
-          "p_model": 1.0,
-          "weakest": "1",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
           "score": 1.0,
@@ -427,34 +410,20 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.097,
-          "weakest": " null",
-          "alternatives": [
-            {
-              "text": " \"",
-              "p": 0.842
-            },
-            {
-              "text": " \"->",
-              "p": 0.045
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.097,
-          "needs_review": true,
+          "score": 1.0,
+          "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 0.972,
+          "p_model": 0.997,
           "weakest": "none",
-          "alternatives": [
-            {
-              "text": "signature",
-              "p": 0.027
-            }
-          ],
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.972,
+          "score": 0.997,
           "needs_review": false,
           "notes": []
         }
@@ -465,15 +434,19 @@
       "page": 1,
       "row": 5,
       "section": "other",
-      "date_raw": "6.1.26",
-      "date_iso": "2026-01-06",
+      "date_raw": "01.07.26",
+      "date_iso": "2026-07-01",
       "date_precision": "day",
-      "date_other_readings": [],
+      "date_other_readings": [
+        "04.07.2026 (second reading)"
+      ],
       "source": "sticker",
-      "vaccine_raw": "Twinrix",
+      "vaccine_raw": "Twinrix Twinrix 720/20 Hep.A+B",
+      "brand_raw": "Twinrix 720/20 Hep.A+B",
+      "crossed_out": null,
       "product": "Twinrix",
       "vaccine_code": "HepA+B",
-      "lot": "AHABB484AA",
+      "lot": null,
       "expiry_raw": null,
       "dose_note": null,
       "stamp": "none",
@@ -482,93 +455,84 @@
       ],
       "confidence": {
         "date": {
-          "p_model": 0.134,
-          "weakest": "6",
+          "p_model": 0.188,
+          "weakest": "7",
           "alternatives": [
             {
               "text": "1",
-              "p": 0.345
+              "p": 0.5
             },
             {
-              "text": "0",
-              "p": 0.301
+              "text": "9",
+              "p": 0.138
             },
             {
-              "text": "2",
-              "p": 0.099
+              "text": "4",
+              "p": 0.06
             }
           ],
-          "p_check": 1.0,
-          "score": 0.134,
+          "p_check": 0.5,
+          "score": 0.094,
           "needs_review": true,
           "notes": [
-            "not 06.01.1926 (two-digit year): HepA+B did not exist before 1996-01",
-            "no date of birth: dates not checked against birth"
+            "not 01.07.1926 (two-digit year): HepA+B did not exist before 1996-01",
+            "no date of birth: dates not checked against birth",
+            "second reading '04/07/26' = 04.07.2026: the readings disagree, check the photo"
           ]
         },
         "vaccine": {
-          "p_model": 0.961,
+          "p_model": 0.996,
           "weakest": "T",
-          "alternatives": [
-            {
-              "text": "Tw",
-              "p": 0.023
-            }
-          ],
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.961,
+          "score": 0.996,
           "needs_review": false,
           "notes": [
             "lookup: exact"
           ]
         },
         "source": {
-          "p_model": 0.991,
+          "p_model": 1.0,
           "weakest": "st",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.991,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "lot": {
-          "p_model": 0.993,
-          "weakest": "AA",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.993,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "expiry": {
-          "p_model": 0.984,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.984,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.845,
-          "weakest": " null",
-          "alternatives": [
-            {
-              "text": " \"",
-              "p": 0.147
-            }
-          ],
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
           "p_check": 1.0,
-          "score": 0.845,
-          "needs_review": true,
+          "score": 1.0,
+          "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 0.992,
+          "p_model": 0.998,
           "weakest": "none",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.992,
+          "score": 0.998,
           "needs_review": false,
           "notes": []
         }

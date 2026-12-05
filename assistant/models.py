@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from contracts.models import Citation, CoadminNote, PatientFacts, Text, Vaccine
+from contracts.models import Citation, CoadminNote, PatientFacts, Text, Vaccine, VaccineAnswer
 
 
 class SearchRequest(BaseModel):
@@ -36,6 +36,9 @@ class PrepareRequest(BaseModel):
     facts: PatientFacts = PatientFacts()
     known: KnownValues = KnownValues()
     today: dt.date | None = None
+    # The chat's earlier questions (newest last), as typed: for follow-ups ("und Covid?").
+    # Kept by the UI only for this session; scrubbed like the question before anything leaves.
+    previous: list[str] = Field(default=[], max_length=10)
 
 
 class RedactionOut(BaseModel):
@@ -64,6 +67,10 @@ class PrepareResponse(BaseModel):
     # route == "rules", topic == "coadministration": the rules' answer for the vaccines named
     # (every pair), or every pair a source names when fewer than two are named. Never a model.
     coadministration: list[CoadminNote] = []
+    # route == "rules", other topics: the engine's answer for each vaccine named, for the
+    # session's patient at this pharmacy (same as the result card). Never a model. Empty
+    # when no vaccine is named or the pharmacy's canton is not set.
+    answers: list[VaccineAnswer] = []
 
 
 class AskRequest(BaseModel):
@@ -77,4 +84,7 @@ class AskResponse(BaseModel):
     summary: str | None = None   # model-written summary of `citations`, cites them as [P1]..[Pn]
                                  # (1-based, in order); validated in assistant/service.py; None = passages only
     model: str = "none"          # which model wrote `summary` ("none" = no summary shown)
+    # "documents": every sentence cites a passage and was checked against it. "general": the
+    # documents had no answer; the model's general knowledge, labelled as such, no sources.
+    summary_source: Literal["documents", "general"] = "documents"
     summary_note: Text | None = None   # e.g. 'assistant_summary_unavailable' when the model call failed

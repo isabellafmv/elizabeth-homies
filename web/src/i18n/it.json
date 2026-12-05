@@ -23,6 +23,7 @@
   "ui_may_vaccinate_here": "Possibile in questa farmacia",
   "ui_not_here": "Non in questa farmacia",
   "ui_rules_version": "Versione delle regole",
+  "ui_data_version": "Versione dei dati",
   "vaccine_influenza": "Influenza",
   "vaccine_covid19": "COVID-19",
   "vaccine_tbe": "Encefalite da zecche (FSME)",
@@ -422,5 +423,16 @@
   "short_pneumococcal": "gli pneumococchi",
   "short_meningococcal": "i meningococchi",
   "short_rsv": "l’RSV",
-  "start_lead_more": "Con la fonte testuale per ogni affermazione; la decisione resta sua."
+  "start_lead_more": "Con la fonte testuale per ogni affermazione; la decisione resta sua.",
+  "assistant_rules_answer": "Risposta delle regole per questo paziente in questa farmacia (nulla è stato inviato):",
+  "assistant_answer_general": "Nei documenti ufficiali non è stato trovato alcun passaggio pertinente.",
+  "assistant_ai_general": "Conoscenze generali dell'IA ({model}), non supportate dalle fonti ufficiali: da verificare.",
+  "assistant_ask_button": "Chiedere",
+  "assistant_thinking": "Ricerca della risposta …",
+  "assistant_sent_title": "Cosa è stato inviato (senza dati del paziente, {n} elementi rimossi)",
+  "assistant_new_question": "Nuova domanda",
+  "assistant_needs_fact": "Mi serve ancora un'informazione:",
+  "assistant_fact_in_entry": "Ancora aperto, da inserire nella registrazione: {facts}.",
+  "assistant_follow_up_placeholder": "Domanda successiva, ad es. «e il Covid?»",
+  "assistant_clear_chat": "Cancellare la conversazione"
 }

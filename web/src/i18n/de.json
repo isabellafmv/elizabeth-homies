@@ -23,6 +23,7 @@
   "ui_may_vaccinate_here": "In dieser Apotheke möglich",
   "ui_not_here": "Nicht in dieser Apotheke",
   "ui_rules_version": "Regelversion",
+  "ui_data_version": "Datenversion",
   "vaccine_influenza": "Grippe (Influenza)",
   "vaccine_covid19": "COVID-19",
   "vaccine_tbe": "FSME (Zeckenenzephalitis)",
@@ -422,5 +423,16 @@
   "short_pneumococcal": "Pneumokokken",
   "short_meningococcal": "Meningokokken",
   "short_rsv": "RSV",
-  "start_lead_more": "Mit wörtlicher Quelle für jede Aussage, die Entscheidung bleibt bei Ihnen."
+  "start_lead_more": "Mit wörtlicher Quelle für jede Aussage, die Entscheidung bleibt bei Ihnen.",
+  "assistant_rules_answer": "Antwort aus den Regeln für diesen Patienten in dieser Apotheke (nichts wurde gesendet):",
+  "assistant_answer_general": "In den offiziellen Dokumenten wurde keine passende Stelle gefunden.",
+  "assistant_ai_general": "KI-Allgemeinwissen ({model}), nicht durch die offiziellen Quellen belegt: bitte prüfen.",
+  "assistant_ask_button": "Fragen",
+  "assistant_thinking": "Antwort wird gesucht …",
+  "assistant_sent_title": "Was gesendet wurde (ohne Patientendaten, {n} Angaben entfernt)",
+  "assistant_new_question": "Neue Frage",
+  "assistant_needs_fact": "Dafür brauche ich noch eine Angabe:",
+  "assistant_fact_in_entry": "Noch offen, bitte in der Erfassung angeben: {facts}.",
+  "assistant_follow_up_placeholder": "Folgefrage, z. B. «und Covid?»",
+  "assistant_clear_chat": "Verlauf leeren"
 }

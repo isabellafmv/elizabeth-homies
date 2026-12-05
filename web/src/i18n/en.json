@@ -23,6 +23,7 @@
   "ui_may_vaccinate_here": "Possible in this pharmacy",
   "ui_not_here": "Not in this pharmacy",
   "ui_rules_version": "Rules version",
+  "ui_data_version": "Data version",
   "vaccine_influenza": "Influenza (flu)",
   "vaccine_covid19": "COVID-19",
   "vaccine_tbe": "Tick-borne encephalitis (TBE)",
@@ -422,5 +423,16 @@
   "short_pneumococcal": "Pneumococcus",
   "short_meningococcal": "Meningococcus",
   "short_rsv": "RSV",
-  "start_lead_more": "With the verbatim source for every statement; the decision stays yours."
+  "start_lead_more": "With the verbatim source for every statement; the decision stays yours.",
+  "assistant_rules_answer": "Answer from the rules for this patient at this pharmacy (nothing was sent):",
+  "assistant_answer_general": "No matching passage was found in the official documents.",
+  "assistant_ai_general": "AI general knowledge ({model}), not backed by the official sources: please check.",
+  "assistant_ask_button": "Ask",
+  "assistant_thinking": "Looking for the answer …",
+  "assistant_sent_title": "What was sent (no patient data, {n} items removed)",
+  "assistant_new_question": "New question",
+  "assistant_needs_fact": "I still need one fact:",
+  "assistant_fact_in_entry": "Still open, please enter it on the entry screen: {facts}.",
+  "assistant_follow_up_placeholder": "Follow-up, e.g. “and Covid?”",
+  "assistant_clear_chat": "Clear chat"
 }

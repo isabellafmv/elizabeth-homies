@@ -25,7 +25,9 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Comirnaty(R) EJ6796; 04/2021",
+      "vaccine_raw": "Covid-19 Comirnaty(R)",
+      "brand_raw": "Comirnaty(R)",
+      "crossed_out": null,
       "product": "Comirnaty",
       "vaccine_code": "COVID-19",
       "lot": null,
@@ -61,24 +63,24 @@
           ]
         },
         "source": {
-          "p_model": 0.586,
+          "p_model": 0.004,
           "weakest": "st",
           "alternatives": [
             {
+              "text": "E",
+              "p": 0.408
+            },
+            {
               "text": "Com",
-              "p": 0.155
+              "p": 0.392
             },
             {
-              "text": "St",
-              "p": 0.047
-            },
-            {
-              "text": "lot",
-              "p": 0.023
+              "text": "EXP",
+              "p": 0.039
             }
           ],
           "p_check": 1.0,
-          "score": 0.586,
+          "score": 0.004,
           "needs_review": true,
           "notes": []
         },
@@ -101,20 +103,20 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.988,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.988,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },
         "stamp": {
-          "p_model": 1.0,
+          "p_model": 0.996,
           "weakest": "none",
           "alternatives": [],
           "p_check": 1.0,
-          "score": 1.0,
+          "score": 0.996,
           "needs_review": false,
           "notes": []
         }
@@ -130,7 +132,9 @@
       "date_precision": "day",
       "date_other_readings": [],
       "source": "sticker",
-      "vaccine_raw": "Comirnaty® EJ6788",
+      "vaccine_raw": "Covid 19 Comirnaty®",
+      "brand_raw": "Comirnaty®",
+      "crossed_out": null,
       "product": "Comirnaty",
       "vaccine_code": "COVID-19",
       "lot": null,
@@ -193,11 +197,11 @@
           "notes": []
         },
         "dose_note": {
-          "p_model": 0.999,
-          "weakest": " null",
+          "p_model": null,
+          "weakest": null,
           "alternatives": [],
           "p_check": 1.0,
-          "score": 0.999,
+          "score": 1.0,
           "needs_review": false,
           "notes": []
         },

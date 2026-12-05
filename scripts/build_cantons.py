@@ -1,7 +1,8 @@
 """Convert 02_Cantonal_table.xlsx to JSON keyed by 'CANTON|Vaccine'.
 
-Usage: python scripts/build_cantons.py <path-to-GSK_Data_Pack>
-Writes data/generated/cantons.json  (gitignored: derived from the data pack)
+Usage: python scripts/build_cantons.py <path-to-GSK_Data_Pack> [OUT_DIR]
+Writes OUT_DIR/cantons.json (default data/generated; gitignored: derived from the data pack).
+scripts/update_data.py calls build() with a new table and data/staging.
 """
 import json
 import sys
@@ -10,7 +11,11 @@ from pathlib import Path
 import openpyxl
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "data" / "generated" / "cantons.json"
+sys.path.insert(0, str(ROOT))
+
+from engine.config import GENERATED  # noqa: E402
+
+OUT = GENERATED / "cantons.json"
 
 PERMISSION = {
     "Allowed": "allowed",
@@ -24,8 +29,13 @@ def sheet_dicts(ws):
     return [dict(zip(rows[0], r)) for r in rows[1:] if any(r)]
 
 
-def main(pack: Path) -> None:
-    wb = openpyxl.load_workbook(pack / "02_Cantonal_table.xlsx", data_only=True)
+def main(pack: Path, out_dir: Path = GENERATED) -> dict:
+    return build(pack / "02_Cantonal_table.xlsx", out_dir)
+
+
+def build(xlsx: Path, out_dir: Path, log=print) -> dict:
+    """Write out_dir/cantons.json from the cantonal table and return it."""
+    wb = openpyxl.load_workbook(xlsx, data_only=True)
     cantons = {c["Canton"]: c for c in sheet_dicts(wb["Cantons"])}
     rules = {}
     for r in sheet_dicts(wb["Rules"]):
@@ -67,10 +77,12 @@ def main(pack: Path) -> None:
             "status": c["Status"]}
         for k, c in cantons.items()
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"rules": rules, "cantons": canton_cells, "national_2027": national}, ensure_ascii=False, indent=1))
-    print(f"{len(rules)} canton|vaccine rows -> {OUT}")
+    data = {"rules": rules, "cantons": canton_cells, "national_2027": national}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "cantons.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    log(f"{len(rules)} canton|vaccine rows -> {out_dir / 'cantons.json'}")
+    return data
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else GENERATED)

@@ -56,6 +56,7 @@ class Flag(str, Enum):
     unknown_product = "unknown_product"
     possibly_skipped = "possibly_skipped"      # seen in the date column, not transcribed
     implausible_date = "implausible_date"      # age at dose / vaccine not yet available: misread?
+    corrected = "corrected"                    # something in the row is struck through: which value counts?
 
 
 class Alternative(BaseModel):
@@ -119,6 +120,8 @@ class Entry(BaseModel):
     date_other_readings: list[str] = Field(default_factory=list)  # e.g. "01.09.1977 (no dots written)"
     source: Source
     vaccine_raw: Optional[str] = None          # as written / printed, e.g. "DiTePer + Polio"
+    brand_raw: Optional[str] = None            # product name on the sticker / brand column, e.g. "Prevenar 13"
+    crossed_out: Optional[str] = None          # struck-through text in the row, e.g. "06.05.2023"
     product: Optional[str] = None              # brand if identifiable, e.g. "Boostrix"
     vaccine_code: Optional[str] = None         # normalised code, see VACCINE_CODES
     lot: Optional[str] = None

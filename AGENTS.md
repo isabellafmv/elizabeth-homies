@@ -11,8 +11,9 @@ verbatim source passage. Full plan: `context/` (if present) and the README.
 ## Hard rules (judging is 70% accuracy + safety)
 1. **No language model decides anything.** Every status, date, coverage and
    permission comes from explicit rules in YAML or Python. A model may only read
-   booklet images (WP3) and search/explain public documents in the counter
-   assistant (`docs/counter-assistant.md`).
+   booklet images (WP3) and, in the counter assistant, search/explain public documents
+   or give a general-knowledge answer labelled as such, never about this patient's
+   permission, due date or coverage (`docs/counter-assistant.md`).
 2. **Every rule cites a verbatim quote** `{doc_id, page, quote}`. `tests/test_quotes.py`
    checks it is really on that PDF page. Never paraphrase a quote. Never invent one.
 3. **Unknown → ask, never guess.** Missing facts go to `missing_facts`; unreadable
@@ -21,8 +22,9 @@ verbatim source passage. Full plan: `context/` (if present) and the README.
    params, rendered from `web/src/i18n/{de,fr,en,it}.json`. Add every new id to ALL FOUR files.
 5. **Nothing about the patient is stored or logged.** No database, no files, no
    localStorage, no patient data in logs. Images stay in memory. Patient data never
-   goes to a model outside the booklet reader: assistant prompts are scrubbed and
-   coarsened locally and previewed before sending.
+   goes to a model outside the booklet reader: assistant questions are scrubbed locally
+   before sending (fail closed if a scrubbing layer is down), and what was sent is shown
+   with the answer (team decision 2026-12-05, replaces the preview before sending).
 6. **Vaccine level only, never brands** in recommendations. Products appear only as
    evidence read from a booklet.
 7. **The canton is the pharmacy's** (`PharmacyProfile.canton`), not the patient's.
@@ -61,6 +63,8 @@ make check                         # pytest + web build, lint, i18n
 uvicorn api.main:app --reload      # dev: API on :8000, with `cd web && npm run dev`
 cd web && npm run dev:mock         # UI without API (engine answers recorded for the demo cases)
 make fixtures                      # after a rule change: re-record the mock fixtures
+python scripts/update_data.py --pdf D02=new.pdf --version D02="…"  # new data → data/staging + REPORT.md (also --table, --pack)
+python scripts/update_data.py --promote   # after review (REVIEWED.txt) + tests; --rollback undoes it. Restart the API.
 make types                         # after a contract change: regenerate web/src/api/openapi.ts
 ```
 

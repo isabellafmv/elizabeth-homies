@@ -1,0 +1,3 @@
+booklet_id,page,row,section,date_raw,date_iso,date_precision,date_score,date_alternatives,date_other_readings,vaccine_raw,vaccine_code,product,vaccine_score,source,lot,lot_score,expiry_raw,dose_note,stamp,flags,needs_review,notes
+S21,1,1,other,06.07.2026,2026-07-06,day,1.0,,,DTaP-IPV-Hib-HepB 1. Infanrix hexa,DTPa-IPV-Hib-HBV,Infanrix hexa,1.0,sticker,A2161000,0.95,,1.,none,dose_number_noted;no_stamp,True,second reading agrees | lookup: exact
+S21,1,2,other,07/09/2026,2026-09-07,day,1.0,,,DTaP-IPV-Hib-HepB 2. Infanrix hexa,DTPa-IPV-Hib-HBV,Infanrix hexa,1.0,sticker,A2161019,1.0,,2.,none,dose_number_noted;no_stamp,False,second reading agrees | lookup: exact

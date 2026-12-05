@@ -23,6 +23,7 @@
   "ui_may_vaccinate_here": "Possible dans cette pharmacie",
   "ui_not_here": "Pas dans cette pharmacie",
   "ui_rules_version": "Version des règles",
+  "ui_data_version": "Version des données",
   "vaccine_influenza": "Grippe (influenza)",
   "vaccine_covid19": "COVID-19",
   "vaccine_tbe": "Encéphalite à tiques (FSME)",
@@ -422,5 +423,16 @@
   "short_pneumococcal": "les pneumocoques",
   "short_meningococcal": "les méningocoques",
   "short_rsv": "le VRS",
-  "start_lead_more": "Avec la source mot pour mot pour chaque affirmation ; la décision reste la vôtre."
+  "start_lead_more": "Avec la source mot pour mot pour chaque affirmation ; la décision reste la vôtre.",
+  "assistant_rules_answer": "Réponse des règles pour ce patient dans cette pharmacie (rien n'a été envoyé) :",
+  "assistant_answer_general": "Aucun passage correspondant trouvé dans les documents officiels.",
+  "assistant_ai_general": "Connaissances générales de l'IA ({model}), non étayées par les sources officielles : à vérifier.",
+  "assistant_ask_button": "Demander",
+  "assistant_thinking": "Recherche de la réponse …",
+  "assistant_sent_title": "Ce qui a été envoyé (sans données du patient, {n} éléments retirés)",
+  "assistant_new_question": "Nouvelle question",
+  "assistant_needs_fact": "Il me manque encore une information :",
+  "assistant_fact_in_entry": "Encore ouvert, à saisir dans la saisie : {facts}.",
+  "assistant_follow_up_placeholder": "Question suivante, p. ex. « et le Covid ? »",
+  "assistant_clear_chat": "Effacer la conversation"
 }

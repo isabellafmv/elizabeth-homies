@@ -9,8 +9,9 @@ interface Props {
   T: T
   answer: VaccineAnswer
   light: Light
-  history: HistoryEntry[] // this vaccine's booklet entries the pharmacist kept
-  figure: number // figure number for the dose timeline
+  history?: HistoryEntry[] // this vaccine's booklet entries the pharmacist kept
+  figure?: number // figure number for the dose timeline; none (assistant chat) → no timeline
+  versions: string // rules and data version, for the audit
   open: boolean
   onToggle: () => void
   onPatient: (() => void) | null
@@ -19,7 +20,7 @@ interface Props {
 
 // One row per vaccine: status dot, what is due, may this pharmacy give it, OKP.
 // The row opens to the reasons, the dose timeline, the calculation and the sources.
-export function ResultCard({ T, answer: a, light, history, figure, open, onToggle, onPatient, onReminder }: Props) {
+export function ResultCard({ T, answer: a, light, history, figure, versions, open, onToggle, onPatient, onReminder }: Props) {
   const upcoming = a.next_date && a.next_date > TODAY ? a.next_date : null
   const reasons = mergeReasons(a.reasons ?? [])
   const id = `detail-${a.vaccine}`
@@ -47,7 +48,7 @@ export function ResultCard({ T, answer: a, light, history, figure, open, onToggl
           <div>
             <h4>{T('why_title')}</h4>
             {reasons.map((r, i) => <p key={i} className="why">{T(r.template, r.params)}</p>)}
-            <DoseTimeline T={T} history={history} next={a.next_date ?? null} figure={figure} vaccine={a.vaccine} />
+            {figure !== undefined && <DoseTimeline T={T} history={history ?? []} next={a.next_date ?? null} figure={figure} vaccine={a.vaccine} />}
             {a.calculation && a.calculation.length > 0 && (
               <div className="calc">
                 <h4>{T('calc_title')}</h4>
@@ -65,6 +66,7 @@ export function ResultCard({ T, answer: a, light, history, figure, open, onToggl
           <div>
             <h4>{T('sources')}</h4>
             <SourceList T={T} citations={[...(a.citations ?? []), ...(a.canton ? [a.canton.citation] : [])]} />
+            <p className="version">{versions}</p>
           </div>
         </div>
       )}

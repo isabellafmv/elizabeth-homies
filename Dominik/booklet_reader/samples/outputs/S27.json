@@ -1,0 +1,524 @@
+{
+  "booklet_id": "S27",
+  "language": "fr",
+  "patient": {
+    "last_name": null,
+    "first_name": null,
+    "date_of_birth_raw": null,
+    "date_of_birth": null,
+    "sex": "unknown",
+    "postcode": null,
+    "city": null,
+    "canton": null,
+    "allergies_raw": null,
+    "confidence": {},
+    "age_years": null
+  },
+  "entries": [
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 1,
+      "section": "other",
+      "date_raw": "06.09.2021",
+      "date_iso": "2021-09-06",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Pneumococc Prevenar 13®",
+      "brand_raw": "Prevenar 13®",
+      "crossed_out": null,
+      "product": "Prevenar 13",
+      "vaccine_code": "PCV13",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": "1.",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.994,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.994,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "ven",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 0.004,
+          "weakest": "st",
+          "alternatives": [
+            {
+              "text": "Pre",
+              "p": 0.372
+            },
+            {
+              "text": "Lot",
+              "p": 0.187
+            },
+            {
+              "text": "lot",
+              "p": 0.157
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.004,
+          "needs_review": true,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 0.004,
+          "weakest": ".\"\n",
+          "alternatives": [
+            {
+              "text": ".\",\n",
+              "p": 0.995
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.004,
+          "needs_review": true,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.566,
+          "weakest": "stamp",
+          "alternatives": [
+            {
+              "text": "none",
+              "p": 0.243
+            },
+            {
+              "text": "signature",
+              "p": 0.188
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.566,
+          "needs_review": true,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 2,
+      "section": "other",
+      "date_raw": "12/09/2022",
+      "date_iso": "2022-09-12",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Pneumococc Pneumovax 23®",
+      "brand_raw": "Pneumovax 23®",
+      "crossed_out": null,
+      "product": "Pneumovax 23",
+      "vaccine_code": "PPV23",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": "2.",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 0.949,
+          "weakest": "/",
+          "alternatives": [
+            {
+              "text": ".",
+              "p": 0.051
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.949,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "ax",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": ".\"\n",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.98,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.98,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 3,
+      "section": "other",
+      "date_raw": "09.10.2023",
+      "date_iso": "2023-10-09",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Influenza Influvac Tetra®",
+      "brand_raw": "Influvac Tetra®",
+      "crossed_out": null,
+      "product": "Influvac Tetra",
+      "vaccine_code": "Influenza",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": "annual",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 0.994,
+          "weakest": "fl",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.994,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "annual",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.953,
+          "weakest": "stamp",
+          "alternatives": [
+            {
+              "text": "signature",
+              "p": 0.029
+            }
+          ],
+          "p_check": 1.0,
+          "score": 0.953,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 1,
+      "row": 4,
+      "section": "other",
+      "date_raw": "14.10.2024",
+      "date_iso": "2024-10-14",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "sticker",
+      "vaccine_raw": "Influenza Influvac Tetra®",
+      "brand_raw": "Influvac Tetra®",
+      "crossed_out": null,
+      "product": "Influvac Tetra",
+      "vaccine_code": "Influenza",
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": "annual",
+      "stamp": "stamp",
+      "flags": [
+        "dose_number_noted"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": 1.0,
+          "weakest": "2",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "no date of birth: dates not checked against birth",
+            "second reading agrees"
+          ]
+        },
+        "vaccine": {
+          "p_model": 1.0,
+          "weakest": "In",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": [
+            "lookup: exact"
+          ]
+        },
+        "source": {
+          "p_model": 1.0,
+          "weakest": "st",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "lot": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "expiry": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "dose_note": {
+          "p_model": 1.0,
+          "weakest": "annual",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 1.0,
+          "needs_review": false,
+          "notes": []
+        },
+        "stamp": {
+          "p_model": 0.999,
+          "weakest": "stamp",
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.999,
+          "needs_review": false,
+          "notes": []
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 1,
+      "section": "other",
+      "date_raw": "06.09.2021",
+      "date_iso": "2021-09-06",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "unknown",
+      "vaccine_raw": "Pneumococcal",
+      "brand_raw": null,
+      "crossed_out": null,
+      "product": null,
+      "vaccine_code": null,
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": null,
+      "flags": [
+        "possibly_skipped"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "row seen in the date column but not transcribed: read it from the photo"
+          ]
+        },
+        "vaccine": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "not read: fill in from the photo",
+            "first word seen: 'Pneumococcal' (looks like PCV)"
+          ]
+        }
+      }
+    },
+    {
+      "photo": 0,
+      "page": 2,
+      "row": 2,
+      "section": "other",
+      "date_raw": "12/09/2022",
+      "date_iso": "2022-09-12",
+      "date_precision": "day",
+      "date_other_readings": [],
+      "source": "unknown",
+      "vaccine_raw": "Pneumococcal",
+      "brand_raw": null,
+      "crossed_out": null,
+      "product": null,
+      "vaccine_code": null,
+      "lot": null,
+      "expiry_raw": null,
+      "dose_note": null,
+      "stamp": null,
+      "flags": [
+        "possibly_skipped"
+      ],
+      "confidence": {
+        "date": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "row seen in the date column but not transcribed: read it from the photo"
+          ]
+        },
+        "vaccine": {
+          "p_model": null,
+          "weakest": null,
+          "alternatives": [],
+          "p_check": 1.0,
+          "score": 0.0,
+          "needs_review": true,
+          "notes": [
+            "not read: fill in from the photo",
+            "first word seen: 'Pneumococcal' (looks like PCV)"
+          ]
+        }
+      }
+    }
+  ]
+}

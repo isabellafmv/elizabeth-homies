@@ -44,6 +44,9 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSh
     for (const r of a.reasons ?? []) if (r.template.startsWith('stop_')) stops.set(r.template, a.citations ?? [])
   }
 
+  // Which rules and which data answered (audit): page footer and every opened row.
+  const versions = `${T('ui_rules_version')}: ${res.rules_version} · ${T('ui_data_version')}: ${res.data_version}`
+
   return (
     <section>
       <div className="results-head">
@@ -70,14 +73,14 @@ export function ResultsScreen({ T, res, session, hasPatientText, onPatient, onSh
           <span /><span>{T('col_vaccine')}</span><span>{T('col_recommendation')}</span><span>{T('col_here')}</span><span>{T('col_okp')}</span><span />
         </div>
         {rows.map(({ a, light }, i) => (
-          <ResultCard key={a.vaccine} T={T} answer={a} light={light} figure={i + 1}
+          <ResultCard key={a.vaccine} T={T} answer={a} light={light} figure={i + 1} versions={versions}
             history={kept.filter((h) => h.vaccine === a.vaccine)}
             open={open.has(a.vaccine)} onToggle={() => toggle(a.vaccine)}
             onPatient={hasPatientText(a) ? () => onPatient(a.vaccine) : null} onReminder={reminderFor(T, a)} />
         ))}
       </AnimatedContent>
       <AnswersPanel T={T} session={session} onChange={onChangeAnswer} onChangeBooklet={onChangeBooklet} onChangeEntry={onChangeEntry} />
-      <p className="version">{T('ui_rules_version')}: {res.rules_version}</p>
+      <p className="version">{versions}</p>
     </section>
   )
 }

@@ -16,6 +16,8 @@ questions:
   - {q: "Peut-on faire la grippe et le covid le même jour ?", route: rules, topic: coadministration}
   - {q: "RSV and flu together?", route: rules, topic: coadministration}
   - {q: "Darf ich in Zürich gegen Pneumokokken impfen?", route: rules, topic: permission}
+  - {q: "kann ich einer 57 jährigen frau die grippe impfung geben im april", route: rules, topic: permission}
+  - {q: "Können wir einem 70-Jährigen die RSV-Impfung verabreichen?", route: rules, topic: permission}
   - {q: "Puis-je vacciner contre le zona en pharmacie ?", route: rules, topic: permission}
   - {q: "Wann ist die zweite Dosis Gürtelrose fällig?", route: rules, topic: schedule}
   - {q: "Ist die Tetanus-Auffrischung fällig?", route: rules, topic: due}
@@ -41,5 +43,6 @@ questions:
   - {q: "Welche Nadellänge soll ich für die Injektion nehmen?", route: model, answerable: false}
   - {q: "Wer ist die Kantonsapothekerin im Kanton Bern?", route: model, answerable: false}
   - {q: "Welche Marke ist der beste Grippeimpfstoff?", route: model, answerable: false}
+  - {q: "Kann ich nach der Impfung Sport machen?", route: model, answerable: false}
   - {q: "Comment fonctionne un vaccin à ARNm ?", route: model, answerable: false}
   - {q: "Combien de temps faut-il attendre après la vaccination avant de conduire ?", route: model, answerable: false}

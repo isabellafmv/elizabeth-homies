@@ -1,0 +1,25 @@
+booklet: immu_test_replay
+note: 'NOT ground truth: the local reader''s output for immu_test.pdf (samples/outputs/X7.json)
+  mapped as in Dominik/booklet_reader/output.md. Local test only, do not commit.'
+entries:
+- vaccine: meningococcal
+  product: Menveo
+  date: '2025-12-18'
+  dose_no: null
+  origin: booklet
+  confidence: 0.326
+  confirmed: false
+  raw_text: 18.12.25 | Menevo
+  vaccine_code: MenACWY
+  flags:
+  - needs_review
+- vaccine: dtp
+  product: Boostrix
+  date: '2025-12-18'
+  dose_no: null
+  origin: booklet
+  confidence: 0.921
+  confirmed: false
+  raw_text: 18.12.25 | Boostrix
+  vaccine_code: dTpa
+  flags: []
