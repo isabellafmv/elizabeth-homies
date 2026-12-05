@@ -19,6 +19,9 @@ interface BookletProps {
   onUpload: (files: File[]) => Promise<void>
   onDecide: (index: number, d: Decision) => void
   onDone: () => void
+  early: string[] // safety questions to answer while the booklet is read
+  facts: Record<string, string>
+  onAnswer: (fact: string, value: 'yes' | 'no') => void
 }
 
 /** Age and sex: read from the booklet's first page if certain, otherwise typed in here. */
@@ -53,7 +56,7 @@ function PersonFields({ T, entry, person, onEntry }: { T: T; entry: EntryForm; p
   )
 }
 
-export function BookletScreen({ T, rows, entry, person, uploadEnabled, onEntry, onUpload, onDecide, onDone }: BookletProps) {
+export function BookletScreen({ T, rows, entry, person, uploadEnabled, onEntry, onUpload, onDecide, onDone, early, facts, onAnswer }: BookletProps) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const open = rows.filter((r) => r.decision === 'pending').length
@@ -84,6 +87,24 @@ export function BookletScreen({ T, rows, entry, person, uploadEnabled, onEntry, 
         {uploadEnabled && !busy && <p className="hint">{T('booklet_upload_order_hint')}</p>}
         {failed && <p className="error" role="alert">{T('booklet_read_error')}</p>}
       </div>
+      {early.length > 0 && (
+        <div className="early">
+          <p className="early-title">{T(busy ? 'booklet_meanwhile' : 'booklet_meanwhile_done')}</p>
+          <ul>
+            {early.map((f) => (
+              <li key={f}>
+                <span>{T(`fact_${f}`)}</span>
+                <div className="segmented" role="group">
+                  {(['yes', 'no'] as const).map((v) => (
+                    <button key={v} type="button" className={facts[f] === v ? 'active' : ''} aria-pressed={facts[f] === v}
+                      onClick={() => onAnswer(f, v)}>{T(v)}</button>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <PersonFields T={T} entry={entry} person={person} onEntry={onEntry} />
       <p>{T('booklet_hint')}</p>
       {rows.length === 0 && <p className="hint">{T('booklet_empty')}</p>}

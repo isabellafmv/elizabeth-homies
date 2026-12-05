@@ -604,3 +604,10 @@ code, input[type="number"] {
 .assistant-answer .summary .high { color: var(--green, #1a7f37); }
 .assistant-answer .summary .mid { color: var(--amber, #b07800); }
 .assistant-answer .summary .low { color: var(--red, #c62828); }
+
+/* Safety questions while the booklet is read */
+.early { background: var(--accent-soft); border-radius: 20px; padding: 14px 20px 8px; margin: 4px 0 18px; }
+.early-title { margin: 0 0 6px; font-weight: 600; font-size: 14px; color: var(--accent); }
+.early ul { list-style: none; padding: 0; margin: 0; }
+.early li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(29, 63, 214, .14); font-size: 15px; }
+.early .segmented button { padding: 4px 16px; font-size: 14px; }

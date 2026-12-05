@@ -437,5 +437,7 @@
   "assistant_clear_chat": "Clear chat",
   "assistant_score": "Agreement with the sources: {score} %",
   "assistant_score_general": "Agreement with the passages found: {score} %. Not backed, please check.",
-  "assistant_score_sentence": "This sentence: {score} % of its terms and numbers are in the sources"
+  "assistant_score_sentence": "This sentence: {score} % of its terms and numbers are in the sources",
+  "booklet_meanwhile": "While the booklet is being read: the safety questions.",
+  "booklet_meanwhile_done": "Safety questions (answered, can be changed here)."
 }
