@@ -6,7 +6,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-GENERATED = ROOT / "data" / "generated"
+from engine.config import GENERATED  # noqa: E402  (NAV_DATA_DIR: tests run against staging)
 # Tests that need the (never committed) data pack are skipped, not failed, when
 # data/generated is empty, so CI and fresh clones still run the rest.
 NEEDS = {
@@ -23,4 +23,4 @@ def pytest_collection_modifyitems(config, items):
         needed = NEEDS.get(item.path.name)
         if needed and not (GENERATED / needed).exists():
             item.add_marker(pytest.mark.skip(
-                reason=f"data/generated/{needed} missing: put the data pack in data/raw and run `make data`"))
+                reason=f"{GENERATED}/{needed} missing: put the data pack in data/raw and run `make data`"))

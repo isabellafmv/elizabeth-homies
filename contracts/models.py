@@ -147,4 +147,7 @@ class EvaluateResponse(BaseModel):
     answers: list[VaccineAnswer]
     next_questions: list[str]               # fact names, most decisive first
     rules_version: str
+    # Which data answered (VERSION.json of data/generated: date + content hash). Audit
+    # only, next to rules_version; never patient data.
+    data_version: str
     coadministration: list[CoadminNote] = []  # for vaccines due now

@@ -7,7 +7,9 @@ client = TestClient(app)
 
 
 def test_health():
-    assert client.get("/api/health").json()["ok"] is True
+    h = client.get("/api/health").json()
+    assert h["ok"] is True
+    assert h["rules_version"] and h["data_version"]  # which rules and which data answer (audit)
 
 
 def test_read_booklet_mock():

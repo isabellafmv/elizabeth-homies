@@ -6,6 +6,7 @@ interface Props {
   T: T
   answer: VaccineAnswer
   light: Light
+  versions: string
   open: boolean
   onToggle: () => void
   onPatient: (() => void) | null
@@ -14,7 +15,7 @@ interface Props {
 
 // One card per vaccine: traffic light, allowed here or doctor needed, covered or
 // not, one-line why, then 'Show calculation' and the sources.
-export function ResultCard({ T, answer: a, light, open, onToggle, onPatient, onReminder }: Props) {
+export function ResultCard({ T, answer: a, light, versions, open, onToggle, onPatient, onReminder }: Props) {
   const upcoming = a.next_date && a.next_date > TODAY ? a.next_date : null
   return (
     <article className={`result ${light}`}>
@@ -48,6 +49,7 @@ export function ResultCard({ T, answer: a, light, open, onToggle, onPatient, onR
             <h4>{T('sources')}</h4>
             <SourceList T={T} citations={[...(a.citations ?? []), ...(a.canton ? [a.canton.citation] : [])]} />
             {a.canton?.conflict_note && <p className="hint">{a.canton.conflict_note}</p>}
+            <p className="version">{versions}</p>
           </div>
         )}
       </div>

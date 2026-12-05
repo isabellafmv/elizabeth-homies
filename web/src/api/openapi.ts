@@ -218,6 +218,8 @@ export interface components {
             next_questions: string[];
             /** Rules Version */
             rules_version: string;
+            /** Data Version */
+            data_version: string;
             /**
              * Coadministration
              * @default []

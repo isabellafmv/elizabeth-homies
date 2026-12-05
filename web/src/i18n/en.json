@@ -23,6 +23,7 @@
   "ui_may_vaccinate_here": "Possible in this pharmacy",
   "ui_not_here": "Not in this pharmacy",
   "ui_rules_version": "Rules version",
+  "ui_data_version": "Data version",
   "vaccine_influenza": "Influenza (flu)",
   "vaccine_covid19": "COVID-19",
   "vaccine_tbe": "Tick-borne encephalitis (TBE)",

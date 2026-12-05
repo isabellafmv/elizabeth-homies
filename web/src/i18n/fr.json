@@ -23,6 +23,7 @@
   "ui_may_vaccinate_here": "Possible dans cette pharmacie",
   "ui_not_here": "Pas dans cette pharmacie",
   "ui_rules_version": "Version des règles",
+  "ui_data_version": "Version des données",
   "vaccine_influenza": "Grippe (influenza)",
   "vaccine_covid19": "COVID-19",
   "vaccine_tbe": "Encéphalite à tiques (FSME)",

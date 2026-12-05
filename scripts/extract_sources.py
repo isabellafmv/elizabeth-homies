@@ -1,21 +1,33 @@
 """Extract the official PDFs to text per page, plus metadata, for citations.
 
-Usage: python scripts/extract_sources.py <path-to-GSK_Data_Pack>
+Usage: python scripts/extract_sources.py <path-to-GSK_Data_Pack> [OUT_DIR]
 Needs poppler's `pdftotext` on PATH (brew install poppler / apt install poppler-utils).
-Writes data/generated/sources.json  (gitignored: derived from the data pack)
+Writes OUT_DIR/sources.json (default data/generated; gitignored: derived from the data pack).
+scripts/update_data.py calls build() with data/staging instead.
+
+Which rows of 04_Sources_metadata.xlsx are documents: every row whose file is a PDF,
+except the cantonal table (T…) and the booklets (B…). A new row is a new doc id.
+Which are public (searchable, may go to a model): column 'Public' (yes/no) if the
+sheet has it, otherwise the D-prefix rule (D = official document). T and B never.
 """
+import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
-
-import subprocess
 
 import openpyxl
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "data" / "generated" / "sources.json"
+sys.path.insert(0, str(ROOT))
+
+from engine.config import GENERATED  # noqa: E402
+from sources.store import NEVER_PUBLIC  # noqa: E402
+
+OUT = GENERATED / "sources.json"
+YES, NO = {"yes", "ja", "oui", "true", "1", "x"}, {"no", "nein", "non", "false", "0"}
 
 
 def norm(text: str) -> str:
@@ -80,26 +92,75 @@ def metadata(pack: Path) -> list[dict]:
     return out
 
 
-def main(pack: Path) -> None:
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def public_flag(meta: dict) -> bool:
+    doc_id = str(meta["ID"])
+    if doc_id.startswith(NEVER_PUBLIC):
+        return False
+    col = next((k for k in meta if k and str(k).strip().lower() == "public"), None)
+    raw = str(meta.get(col) or "").strip().lower() if col else ""
+    if not raw:
+        return doc_id.startswith("D")
+    if raw in YES:
+        return True
+    if raw in NO:
+        return False
+    raise ValueError(f"{doc_id}: Public must be yes or no, not {meta[col]!r}")
+
+
+def document_rows(rows: list[dict]) -> list[dict]:
+    """Rows of the metadata that are PDF documents (not the table, not booklets, not links)."""
+    return [m for m in rows if m.get("ID") and not str(m["ID"]).startswith(NEVER_PUBLIC)
+            and str(m.get("File name") or "").lower().endswith(".pdf")]
+
+
+def build(pack: Path, out_dir: Path, *, rows: list[dict] | None = None,
+          files: dict[str, Path] | None = None, versions: dict[str, str] | None = None,
+          previous: dict | None = None, extract=None, log=print) -> dict:
+    """Write out_dir/sources.json and return it.
+
+    rows: metadata rows (default: read from the pack). files: doc_id -> PDF to use
+    instead of the pack's file (a new version). versions: doc_id -> version string
+    overriding 'Date / version'. previous: the current sources.json; a document whose
+    file has the same sha256 keeps its text from there instead of being re-extracted.
+    """
+    extract = extract or pdf_pages
+    files, versions, previous = files or {}, versions or {}, previous or {}
     docs = {}
-    for meta in metadata(pack):
-        if not meta.get("ID") or not str(meta["ID"]).startswith("D"):
-            continue
-        pages = pdf_pages(pack / meta["Folder"] / meta["File name"])
-        docs[meta["ID"]] = {
-            "doc_id": meta["ID"],
+    for meta in document_rows(rows if rows is not None else metadata(pack)):
+        doc_id = str(meta["ID"])
+        path = Path(files.get(doc_id) or pack / meta["Folder"] / meta["File name"])
+        digest = sha256(path)
+        old = previous.get(doc_id) or {}
+        if old.get("sha256") == digest:
+            pages, how = old["pages"], "unchanged, text reused"
+        else:
+            pages, how = extract(path), "extracted"
+        version = versions.get(doc_id) or (str(meta["Date / version"]) if meta.get("Date / version") else None)
+        docs[doc_id] = {
+            "doc_id": doc_id,
             "title": meta["Title"],
-            "publisher": meta["Publisher / author"],
-            "version": str(meta["Date / version"]) if meta["Date / version"] else None,
-            "url": meta["Source URL"],
+            "publisher": meta.get("Publisher / author"),
+            "version": version,
+            "url": meta.get("Source URL"),
             "file": meta["File name"],
+            "public": public_flag(meta),
+            "sha256": digest,
             "pages": pages,
         }
-        print(f"{meta['ID']}: {len(pages)} pages")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(docs, ensure_ascii=False, indent=1))
-    print(f"wrote {OUT}")
+        log(f"{doc_id}: {len(pages)} pages ({how})")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "sources.json").write_text(json.dumps(docs, ensure_ascii=False, indent=1))
+    log(f"wrote {out_dir / 'sources.json'}")
+    return docs
+
+
+def main(pack: Path, out_dir: Path = GENERATED) -> None:
+    build(pack, out_dir)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else GENERATED)

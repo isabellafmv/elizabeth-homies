@@ -70,6 +70,47 @@ cd web && npm run gen:types        # web/src/api/openapi.ts from the API schema 
 #    explicitly: CORS_ORIGINS=https://ui.example.org uvicorn api.main:app
 ```
 
+## Updating the data
+
+New official data (a new BAG/KLV PDF version, a new cantonal table, a new document) never
+goes live unreviewed. Three steps; `make data` stays the developer's full rebuild.
+
+```bash
+# 1. Stage: builds data/staging (sources.json, cantons.json, mock fixtures, Markdown of new PDFs)
+#    and data/staging/REPORT.md. data/generated is not touched. Exit 0 nothing affected,
+#    1 review needed, 2 build error.
+python scripts/update_data.py --pdf D02=~/Downloads/KLV_2027-07.pdf --version D02="Version of 01.07.2027"
+python scripts/update_data.py --table ~/Downloads/02_Cantonal_table.xlsx
+python scripts/update_data.py --pack ~/Downloads/GSK_Data_Pack_v2       # a whole new pack
+#    (or: make update ARGS='…'; optional: make fetch downloads the public documents and says which changed)
+
+# 2. Review data/staging/REPORT.md: cited passages whose page changed or whose quote is gone
+#    (→ rule ids), changed canton|vaccine rows (→ canton flags/rules), new documents, and the
+#    golden cases whose answer changed (before → after). Fix quotes/pages in the rule files,
+#    update golden `expect`s where the new answer is right, and sign off the rest in
+#    data/staging/REVIEWED.txt, one key per line + your initials:  ZH|Influenza  IMV
+
+# 3. Promote: refuses unless everything is reviewed and `pytest -q` passes against staging.
+python scripts/update_data.py --promote      # make promote; data/generated → data/previous
+python scripts/update_data.py --rollback     # make rollback
+```
+
+- **Versions.** A changed PDF needs a new `Date / version` in `04_Sources_metadata.xlsx` (or
+  `--version DOC_ID=…`, written into the pack's metadata on promote); a changed text under the
+  same version is refused. A new row in the metadata is a new document.
+- **Search.** The counter assistant searches every document marked `Public: yes` in the
+  metadata (no column: the D-prefix rule). Never the cantonal table (T01) or the booklets.
+- **Audit.** `data/generated/VERSION.json` holds `data_version` (date + content hash) and each
+  document's version. `/api/health` and every `EvaluateResponse` carry `data_version` next to
+  `rules_version`; the result page shows both. No patient data.
+- **Running app.** The API is stateless and reads the data once: **restart it** after promote
+  or rollback (the search index is rebuilt at startup). There is no reload endpoint.
+- **Rule files changed** during the review? Bump `RULES_VERSION` in `engine/config.py` by hand
+  (promote reminds you), then `make fixtures`.
+- `python scripts/check_updates.py --demo` (pitch) still shows the PDF part alone;
+  `python scripts/update_data.py --demo` stages a simulated update (D03 amended, two Zurich
+  rows changed) with the full report. A demo build can never be promoted.
+
 ## Tech stack
 
 Python (FastAPI + Pydantic, stateless, no database) and TypeScript (React + Vite).
@@ -102,7 +143,7 @@ Details: [`docs/counter-assistant.md`](docs/counter-assistant.md). Pitch: *AI re
 | `tests/golden/` | One YAML per case: request + expected answer. Target list in its README. | all |
 | `assistant/` | Document search, scrubber (layers 1–3), routing, update check for the counter assistant. | WP2 |
 | `docs/` | Design notes (`counter-assistant.md`). | all |
-| `scripts/` | `make_data.py` (data pack → `data/generated/*.json`, Markdown, fixtures), `dump_openapi.py`, `dump_demo_fixtures.py`. | WP2 |
+| `scripts/` | `make_data.py` (data pack → `data/generated/*.json`, Markdown, fixtures), `update_data.py` (stage → report → promote new data), `fetch_sources.py`, `dump_openapi.py`, `dump_demo_fixtures.py`. | WP2 |
 | `context/` | Planning notes. | — |
 
 ## Where each work package starts

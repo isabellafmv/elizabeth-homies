@@ -23,6 +23,7 @@
   "ui_may_vaccinate_here": "In dieser Apotheke möglich",
   "ui_not_here": "Nicht in dieser Apotheke",
   "ui_rules_version": "Regelversion",
+  "ui_data_version": "Datenversion",
   "vaccine_influenza": "Grippe (Influenza)",
   "vaccine_covid19": "COVID-19",
   "vaccine_tbe": "FSME (Zeckenenzephalitis)",

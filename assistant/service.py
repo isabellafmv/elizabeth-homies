@@ -23,6 +23,7 @@ from assistant.models import (
 )
 from assistant.route import route
 from assistant.scrub import coarse_context, lots_from_history, scrub
+from assistant.search import index as search_index
 from assistant.search import search as bm25
 from contracts.models import Citation, Text
 from engine.config import TODAY
@@ -44,6 +45,15 @@ def warm() -> None:
     try:
         detect.detector()
     except detect.DetectorUnavailable:
+        pass
+
+
+def warm_search() -> None:
+    """Build the BM25 index of the public documents at startup. Without data (fresh
+    clone, no `make data`) there is nothing to index; search then fails as before."""
+    try:
+        search_index()
+    except FileNotFoundError:
         pass
 
 
