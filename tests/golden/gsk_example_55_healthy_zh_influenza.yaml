@@ -1,0 +1,8 @@
+description: GSK slide example. 55, healthy, Zürich, asks for flu and shingles. Flu yes (on request, not paid by OKP); shingles not recommended under 65.
+source: GSK deck slide 10; D01 p.25 (flu for anyone who wants it); D02 p.2 (no cover outside Art. 12a); D01 p.15
+request:
+  profile: {canton: ZH}
+  facts: {age: 55, has_record: "yes", pregnant: "no", immunodeficiency: "no", chronic_illness: "no"}
+expect:
+  influenza: {status: due, coverage: not_covered, may_vaccinate_here: true}
+  herpes_zoster: {status: not_due, may_vaccinate_here: false}

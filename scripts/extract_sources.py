@@ -24,14 +24,37 @@ def norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+# Used only when 04_Sources_metadata.xlsx is missing from the pack (it is missing
+# from our copy). File names only: title, version and URL stay empty rather than
+# being made up. Folder is searched in both known layouts.
+FALLBACK = {
+    "D01": "BAG_Schweizerischer_Impfplan_2026_DE.pdf",
+    "D02": "BAG_KLV_Art12a_Referenzdokument_Impfungen_2027-01-01.pdf",
+    "D03": "BAG_Kommentar_KLV_Aenderungen_2026-07-01_2027-01-01.pdf",
+    "D04": "pharmaSuisse_Erlaubte_Impfungen_Apotheke_Kantone_2026-11-11.pdf",
+    "D05": "BAG_Bulletin_2026_RSV_Impfempfehlung.pdf",
+}
+
+
+def metadata(pack: Path) -> list[dict]:
+    xlsx = pack / "04_Sources_metadata.xlsx"
+    if xlsx.exists():
+        rows = list(openpyxl.load_workbook(xlsx, data_only=True)["Sources"].iter_rows(values_only=True))
+        return [dict(zip(rows[0], r)) for r in rows[1:]]
+    print(f"warning: {xlsx.name} not found; using file names only (no title/version/URL)")
+    out = []
+    for doc_id, name in FALLBACK.items():
+        folder = next((f for f in ("01_Official_documents", "Official Docs") if (pack / f / name).exists()), None)
+        if folder is None:
+            raise FileNotFoundError(f"{doc_id}: {name} not found in {pack}")
+        out.append({"ID": doc_id, "Folder": folder, "File name": name, "Title": None,
+                    "Publisher / author": None, "Date / version": None, "Source URL": None})
+    return out
+
+
 def main(pack: Path) -> None:
-    wb = openpyxl.load_workbook(pack / "04_Sources_metadata.xlsx", data_only=True)
-    ws = wb["Sources"]
-    rows = list(ws.iter_rows(values_only=True))
-    header = rows[0]
     docs = {}
-    for r in rows[1:]:
-        meta = dict(zip(header, r))
+    for meta in metadata(pack):
         if not meta.get("ID") or not str(meta["ID"]).startswith("D"):
             continue
         pdf_path = pack / meta["Folder"] / meta["File name"]
@@ -48,7 +71,7 @@ def main(pack: Path) -> None:
             "doc_id": meta["ID"],
             "title": meta["Title"],
             "publisher": meta["Publisher / author"],
-            "version": str(meta["Date / version"]),
+            "version": str(meta["Date / version"]) if meta["Date / version"] else None,
             "url": meta["Source URL"],
             "file": meta["File name"],
             "pages": pages,

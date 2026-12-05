@@ -8,7 +8,7 @@ import './App.css'
 const CANTONS = ['AG', 'AI', 'AR', 'BE', 'BL', 'BS', 'FR', 'GE', 'GL', 'GR', 'JU', 'LU', 'NE', 'NW',
   'OW', 'SG', 'SH', 'SO', 'SZ', 'TG', 'TI', 'UR', 'VD', 'VS', 'ZG', 'ZH']
 const YNU: YesNoUnknown[] = ['unknown', 'yes', 'no']
-const QUESTIONS = ['has_record', 'pregnant', 'immunodeficiency'] as const
+const QUESTIONS = ['has_record', 'pregnant', 'immunodeficiency'] as string[]
 
 // Minimal end-to-end shell: pharmacy canton -> facts -> result cards.
 // WP4 replaces this with the real counter flow (adaptive questions, booklet
@@ -28,6 +28,11 @@ export default function App() {
       setError(String(e))
     }
   }
+  // Follow-up questions come from the API (next_questions): only what a rule still needs.
+  const asked = [...QUESTIONS, ...(result?.next_questions ?? []).filter((q) => q !== 'age' && !QUESTIONS.includes(q))]
+  const value = (q: string) => (facts as Record<string, unknown>)[q]
+  const set = (q: string, v: unknown) => setFacts({ ...facts, [q]: v })
+
   // 'Forget': everything lives in React state only, so clearing state clears it all.
   const clear = () => { setFacts({}); setResult(null); setError(null) }
 
@@ -49,9 +54,14 @@ export default function App() {
           <input type="number" min={0} max={130} value={facts.age ?? ''}
             onChange={(e) => setFacts({ ...facts, age: e.target.value === '' ? null : Number(e.target.value) })} />
         </label>
-        {QUESTIONS.map((q) => (
+        {asked.map((q) => q === 'birth_date' ? (
           <label key={q}>{t(lang, `fact_${q}`)}{' '}
-            <select value={facts[q] ?? 'unknown'} onChange={(e) => setFacts({ ...facts, [q]: e.target.value as YesNoUnknown })}>
+            <input type="date" value={String(value(q) ?? '')}
+              onChange={(e) => set(q, e.target.value === '' ? null : e.target.value)} />
+          </label>
+        ) : (
+          <label key={q}>{t(lang, `fact_${q}`)}{' '}
+            <select value={String(value(q) ?? 'unknown')} onChange={(e) => set(q, e.target.value as YesNoUnknown)}>
               {YNU.map((v) => <option key={v} value={v}>{t(lang, `ynu_${v}`)}</option>)}
             </select>
           </label>
@@ -63,6 +73,11 @@ export default function App() {
       {result && (
         <section className="results">
           {result.answers.map((a) => <ResultCard key={a.vaccine} answer={a} lang={lang} />)}
+          {(result.coadministration ?? []).map((n) => (
+            <p key={n.vaccines.join('+')} className="coadmin">
+              {n.vaccines.map((v) => t(lang, `vaccine_${v}`)).join(' + ')}: {t(lang, n.reason.template, n.reason.params)}
+            </p>
+          ))}
           <p className="version">{t(lang, 'ui_rules_version')}: {result.rules_version}</p>
         </section>
       )}

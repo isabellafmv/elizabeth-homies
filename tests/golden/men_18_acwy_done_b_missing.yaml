@@ -1,0 +1,13 @@
+description: 18, ACWY given (Menveo 2022), no meningococcal B -> still due (2 doses B until the 20th birthday).
+source: D01 p.14; D02 p.13
+request:
+  profile: {canton: BE}
+  facts:
+    age: 18
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: meningococcal, product: Menveo, date: "2022-05-01"}
+expect:
+  meningococcal: {status: due, coverage: covered, may_vaccinate_here: true}

@@ -1,0 +1,14 @@
+description: 18, ACWY done, Bexsero dose 1 on 01.10.2026 -> B dose 2 from 01.11.2026 (min. 1 month) -> catch-up today.
+source: D01 p.14
+request:
+  profile: {canton: BE}
+  facts:
+    age: 18
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: meningococcal, product: Menveo, date: "2022-05-01"}
+      - {vaccine: meningococcal, product: Bexsero, date: "2026-10-01"}
+expect:
+  meningococcal: {status: catch_up, next_date: "2026-12-05"}

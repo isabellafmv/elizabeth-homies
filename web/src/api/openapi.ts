@@ -101,6 +101,26 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /**
+         * CoadminNote
+         * @description May two vaccines that are due now be given at the same visit? Only pairs a
+         *     source names are reported; an unlisted pair means 'check the product information'.
+         */
+        CoadminNote: {
+            /** Vaccines */
+            vaccines: components["schemas"]["Vaccine"][];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "same_visit_ok" | "interval_needed" | "unknown";
+            reason: components["schemas"]["Text"];
+            /**
+             * Citations
+             * @default []
+             */
+            citations: components["schemas"]["Citation"][];
+        };
         /** EvaluateRequest */
         EvaluateRequest: {
             profile: components["schemas"]["PharmacyProfile"];
@@ -118,6 +138,11 @@ export interface components {
             next_questions: string[];
             /** Rules Version */
             rules_version: string;
+            /**
+             * Coadministration
+             * @default []
+             */
+            coadministration: components["schemas"]["CoadminNote"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -201,6 +226,44 @@ export interface components {
              * @enum {string}
              */
             recent_injury: "yes" | "no" | "unknown";
+            /**
+             * Wound Clean Superficial
+             * @default unknown
+             * @enum {string}
+             */
+            wound_clean_superficial: "yes" | "no" | "unknown";
+            /**
+             * Tbe Exposure
+             * @default unknown
+             * @enum {string}
+             */
+            tbe_exposure: "yes" | "no" | "unknown";
+            /**
+             * Pcv Risk Condition
+             * @default unknown
+             * @enum {string}
+             */
+            pcv_risk_condition: "yes" | "no" | "unknown";
+            /**
+             * Men Risk Condition
+             * @default unknown
+             * @enum {string}
+             */
+            men_risk_condition: "yes" | "no" | "unknown";
+            /**
+             * Rsv High Risk
+             * @default unknown
+             * @enum {string}
+             */
+            rsv_high_risk: "yes" | "no" | "unknown";
+            /**
+             * Rsv Very High Risk
+             * @default unknown
+             * @enum {string}
+             */
+            rsv_very_high_risk: "yes" | "no" | "unknown";
+            /** Birth Date */
+            birth_date?: string | null;
             /**
              * History
              * @default []

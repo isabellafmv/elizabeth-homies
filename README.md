@@ -98,9 +98,11 @@ language is missing one.
 
 ## Status
 
-Working end to end for **herpes zoster** (indication, hard stops, OKP coverage,
-2-dose schedule with Show calculation steps, canton permission incl. NE min. age 65).
-The other seven vaccines return "I don't know" until their rule files exist.
+WP1 rules exist for **all eight vaccines** (indication, hard stops, OKP coverage,
+schedule with Show calculation steps; seasonal flu/COVID-19, dT boosters by age at
+the last dose, tetanus after injury). Canton permission incl. NE min. age 65 (WP2).
+Some branches ask for facts that are not in `PatientFacts` yet (TBE exposure,
+specific risk lists): see "Facts the rules ask for" in `engine/README.md`.
 
 Note for WP1 from the booklets: B2 Rochat's last dT was 07.09.2004 at age 45, so
 the 20-year booster was due in 2024 (D01: 25–64 every 20 years, from 65 every 10).

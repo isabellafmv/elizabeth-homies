@@ -1,0 +1,16 @@
+description: 25 years old, last dT 01.03.2019 at 17/18 (10-year rule would say 2029). At 25 a dTpa dose is due when the last tetanus dose is at least 2 years ago.
+source: D01 p.14; D02 p.4-5
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 25
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    recent_injury: "no"
+    history:
+      - {vaccine: dtp, date: "2002-03-01"}
+      - {vaccine: dtp, date: "2006-03-01"}
+      - {vaccine: dtp, date: "2019-03-01"}
+expect:
+  dtp: {status: booster_due, next_date: "2026-12-05", coverage: covered, may_vaccinate_here: true}

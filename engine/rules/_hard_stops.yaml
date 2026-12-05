@@ -1,6 +1,18 @@
 # Checked before any vaccine rule. A match means: a doctor is needed for OKP
 # coverage, whatever the vaccine. Source: BAG commentary on the KLV change (D03).
+#
+# Not listed here because none of the eight case vaccines needs them:
+# - live vaccines (D03 p.4): all eight are non-live; Zostavax (live) is not
+#   recommended and is excluded from the shingles dose count (herpes_zoster.yaml).
+# - post-exposure vaccination (D03 p.4): tetanus after injury is handled in
+#   dtp.yaml; meningococcal post-exposure is not modelled (no fact for it yet).
+# - catch-up of basic dT/polio immunisation (D03 p.4): handled in dtp.yaml
+#   (fewer than 3 documented doses -> doctor needed).
 hard_stops:
+  - id: stop.under16
+    when: [{fact: age, lt: 16}]
+    reason: stop_under16
+    citations: [d03_min_age16]
   - id: stop.pregnancy
     when: [{fact: pregnant, eq: "yes"}]
     reason: stop_pregnancy
@@ -15,6 +27,10 @@ hard_stops:
     citations: [d03_unknown_status]
 
 citations:
+  d03_min_age16:
+    doc_id: D03
+    page: 3
+    quote: "Für die Kostenübernahme gilt das Mindestalter der Versicherten von 16 Jahren."
   d03_pregnancy:
     doc_id: D03
     page: 4

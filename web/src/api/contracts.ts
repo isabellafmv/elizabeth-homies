@@ -29,6 +29,13 @@ export interface PatientFacts {
   acute_illness_today?: YesNoUnknown
   previous_severe_reaction?: YesNoUnknown
   recent_injury?: YesNoUnknown
+  wound_clean_superficial?: YesNoUnknown
+  tbe_exposure?: YesNoUnknown
+  pcv_risk_condition?: YesNoUnknown
+  men_risk_condition?: YesNoUnknown
+  rsv_high_risk?: YesNoUnknown
+  rsv_very_high_risk?: YesNoUnknown
+  birth_date?: string | null
   history?: HistoryEntry[]
 }
 
@@ -57,4 +64,11 @@ export interface VaccineAnswer {
 export interface EvaluateRequest {
   profile: PharmacyProfile; facts: PatientFacts; vaccines?: Vaccine[] | null; today?: string | null
 }
-export interface EvaluateResponse { answers: VaccineAnswer[]; next_questions: string[]; rules_version: string }
+export interface CoadminNote {
+  vaccines: Vaccine[]; outcome: 'same_visit_ok' | 'interval_needed' | 'unknown'
+  reason: Text; citations?: Citation[]
+}
+export interface EvaluateResponse {
+  answers: VaccineAnswer[]; next_questions: string[]; rules_version: string
+  coadministration?: CoadminNote[]
+}

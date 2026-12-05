@@ -1,0 +1,17 @@
+description: Same booklet as dt_age_at_dose_unclear_asks, now with birth date 01.06.1986 -> 24 at the last dose (01.03.2011) -> 10 years -> booster due since 2021.
+source: D01 p.14
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 40
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    recent_injury: "no"
+    birth_date: "1986-06-01"
+    history:
+      - {vaccine: dtp, date: "1987-01-01"}
+      - {vaccine: dtp, date: "1997-01-01"}
+      - {vaccine: dtp, date: "2011-03-01"}
+expect:
+  dtp: {status: booster_due, missing_facts: []}

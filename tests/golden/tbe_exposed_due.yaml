@@ -1,0 +1,12 @@
+description: 40, lives in a TBE risk area, no TBE dose -> 3-dose series starts now, covered.
+source: D01 p.22; D02 p.14
+request:
+  profile: {canton: ZH}
+  facts:
+    age: 40
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    tbe_exposure: "yes"
+expect:
+  tbe: {status: due, coverage: covered, may_vaccinate_here: true}

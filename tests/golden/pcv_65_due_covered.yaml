@@ -1,0 +1,7 @@
+description: 66, no pneumococcal dose -> one PCV dose, covered. ZH allows it; NE does not list it.
+source: D01 p.15; D02 p.10; T01
+request:
+  profile: {canton: ZH}
+  facts: {age: 66, has_record: "yes", pregnant: "no", immunodeficiency: "no"}
+expect:
+  pneumococcal: {status: due, coverage: covered, may_vaccinate_here: true}
