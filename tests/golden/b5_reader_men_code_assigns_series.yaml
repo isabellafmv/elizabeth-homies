@@ -1,0 +1,15 @@
+description: Booklet B5 (Morand, VD) as the booklet reader read it. "Menveo" was read as "Menevo" (no known product), but the reader's lookup gave vaccine code MenACWY; once the pharmacist confirmed the row, the dose counts for the ACWY series by its code. Bexsero dose 1 -> B dose 2 due.
+source: B5_Morand_p3-4.jpg; Dominik/booklet_reader/samples/outputs/B5.json; D01 p.14
+request:
+  profile: {canton: VD}
+  facts:
+    birth_date: "2007-09-30"
+    sex: f
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    history:
+      - {vaccine: meningococcal, product: null, vaccine_code: MenACWY, raw_text: "04.06.19 | Menevo® Méningocoques ACWY", date: "2019-06-04", confidence: 0.54, flags: [needs_review], confirmed: true}
+      - {vaccine: meningococcal, product: Bexsero, vaccine_code: MenB, date: "2026-09-12", confidence: 1.0}
+expect:
+  meningococcal: {status: catch_up, next_date: "2026-12-05", calculation.template: {excludes: calc_product_unassigned}}

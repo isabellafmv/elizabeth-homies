@@ -318,7 +318,13 @@ def _multi(a: VaccineAnswer, sched: dict, doses: list[HistoryEntry], today: date
            rules: dict, calc: list[Text]) -> None:
     series = sched["series"]
     keys = {id(sub): {_product_key(p) for p in sub["products"]} for sub in series}
-    unassigned = [h for h in doses if not any(_product_key(h.product) in keys[id(sub)] for sub in series)]
+
+    def belongs(h: HistoryEntry, sub: dict) -> bool:
+        # By product name, or by the vaccine code the booklet reader looked up (reader/
+        # lookup table, not a model): 'Menevo' misread, but code MenACWY -> ACWY series.
+        return bool({_product_key(h.product), _product_key(h.vaccine_code)} & keys[id(sub)] - {""})
+
+    unassigned = [h for h in doses if not any(belongs(h, sub) for sub in series)]
     if unassigned:
         # Which series a dose belongs to depends on the product: ask, never guess.
         for h in unassigned:
@@ -329,7 +335,7 @@ def _multi(a: VaccineAnswer, sched: dict, doses: list[HistoryEntry], today: date
     for sub in series:
         part = VaccineAnswer(vaccine=a.vaccine, status="not_due")
         sub_calc = [Text(template=sub["header"])]
-        mine = [h for h in doses if _product_key(h.product) in keys[id(sub)]]
+        mine = [h for h in doses if belongs(h, sub)]
         _series(part, sub, mine, today, rules, sub_calc)
         calc += sub_calc
         a.citations += part.citations
