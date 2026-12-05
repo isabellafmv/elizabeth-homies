@@ -83,13 +83,14 @@ questions about vaccines", it: "Domande generali sui vaccini").
 | Status: possible with a note / later | `#a86400` |
 | Status: doctor needed | `#b4261b` |
 | Status: nothing to do | `#9a978d` |
-| Art: blobs and demo cards | blue, pink, yellow pastels |
 
-The colour blobs (blurred gradients in blue, pink and yellow) appear on the start
-page next to the headline, and on every following page in the right margin,
-behind the white cards. They move to a new place with each step. They are never
-under text. On the result, the patient view and the patient sheet they are only
-blue and paler: there, colour means status.
+No decorative colour blobs: the pages stay calm, so colour is left for the
+step tints and for status. The start page shows only the headline and
+"Neue Beratung erfassen"; the demo cases are not listed there (they still open
+by link, e.g. `?case=morand`, for the pitch).
+
+The wordmark "Vaccine Navigator" at the top left leads back to the start page.
+Like "Sitzung löschen", it ends the consultation: nothing about the patient stays.
 
 ## Type
 
@@ -126,7 +127,8 @@ blue and paler: there, colour means status.
 | Hygi | `web/src/components/Companion.tsx` |
 | Step bar | `web/src/components/StepBar.tsx` |
 | Screen transitions | `web/src/components/Transition.tsx` |
-| Start page, blobs, demo cards | `web/src/components/StartScreens.tsx` |
+| Start page | `web/src/components/StartScreens.tsx` |
+| Header, wordmark to the start page | `web/src/components/Header.tsx` |
 | Result rows, timeline, sources | `web/src/components/ResultCard.tsx` |
 | Animations from React Bits | `web/src/components/reactbits/` (MIT + Commons Clause) |
 | Texts (de, fr, en, it) | `web/src/i18n/` |

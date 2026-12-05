@@ -439,5 +439,6 @@
   "assistant_score_general": "Concordanza con i passaggi trovati: {score} %. Non supportato, da verificare.",
   "assistant_score_sentence": "Questa frase: il {score} % dei suoi termini e numeri si trova nelle fonti",
   "booklet_meanwhile": "Mentre il libretto viene letto: le domande di sicurezza.",
-  "booklet_meanwhile_done": "Domande di sicurezza (risposte, modificabili qui)."
+  "booklet_meanwhile_done": "Domande di sicurezza (risposte, modificabili qui).",
+  "home_label": "Alla pagina iniziale (nuova consulenza)"
 }
