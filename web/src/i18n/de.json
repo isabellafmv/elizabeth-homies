@@ -364,5 +364,9 @@
   "event_alarm": "Impferinnerung",
   "assistant_ai_summary": "KI-Zusammenfassung der Passagen unten ({model}): Quellen prüfen.",
   "assistant_summary_unavailable": "Zusammenfassung nicht verfügbar. Die Passagen unten sind die Antwort.",
-  "assistant_go_to_passage": "Zu Passage {n}"
+  "assistant_go_to_passage": "Zu Passage {n}",
+  "assistant_coadmin_pairs": "Antwort aus den Regeln (nichts wurde gesendet):",
+  "assistant_coadmin_known_pairs": "Diese Kombinationen nennen unsere Quellen ausdrücklich. Für alle anderen der acht Impfungen gilt die allgemeine Regel: am selben Termin möglich, an verschiedenen Körperstellen (Impfplan S. 43). Fachinformation prüfen.",
+  "coadmin_general_non_live": "Zusammen mit {other} am selben Termin möglich, an verschiedenen Körperstellen (allgemeine Regel für Nicht-Lebendimpfstoffe, Impfplan S. 43). Fachinformation prüfen.",
+  "assistant_summary_in_german": "Antwort auf Deutsch, in der Sprache der Quellen: Die Übersetzung stimmte nicht sicher mit der geprüften Antwort überein."
 }

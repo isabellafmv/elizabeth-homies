@@ -496,6 +496,11 @@ export interface components {
             layers?: components["schemas"]["LayerOut"][];
             /** Token */
             token?: string | null;
+            /**
+             * Coadministration
+             * @default []
+             */
+            coadministration?: components["schemas"]["CoadminNote"][];
         };
         /** RedactionOut */
         RedactionOut: {

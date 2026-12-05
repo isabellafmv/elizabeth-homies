@@ -364,5 +364,9 @@
   "event_alarm": "Rappel vaccin",
   "assistant_ai_summary": "Résumé IA des passages ci-dessous ({model}) : vérifiez les sources.",
   "assistant_summary_unavailable": "Résumé indisponible. Les passages ci-dessous sont la réponse.",
-  "assistant_go_to_passage": "Aller au passage {n}"
+  "assistant_go_to_passage": "Aller au passage {n}",
+  "assistant_coadmin_pairs": "Réponse des règles (rien n'a été envoyé) :",
+  "assistant_coadmin_known_pairs": "Nos sources citent expressément ces combinaisons. Pour toutes les autres des huit vaccinations, la règle générale s'applique : possible le même jour, à des sites différents (plan de vaccination p. 43). Vérifier l'information professionnelle.",
+  "coadmin_general_non_live": "Possible le même jour avec {other}, à des sites d'injection différents (règle générale pour les vaccins non vivants, plan de vaccination p. 43). Vérifier l'information professionnelle.",
+  "assistant_summary_in_german": "Réponse en allemand, la langue des sources : la traduction ne correspondait pas avec certitude à la réponse vérifiée."
 }

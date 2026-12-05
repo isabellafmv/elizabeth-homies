@@ -57,6 +57,7 @@ MIN_ROUND_S = 3.0         # don't start a round with less time than this left
 MAX_ROUNDS = 3            # model calls per question, searches included
 MAX_QUERY = 200           # characters of a model search request
 MAX_TOKENS = 200          # 3 cited sentences fit; fewer tokens, faster answer
+TRANSLATE_TIMEOUT_S = 8.0 # the separate translation call (only for questions not in German)
 NO_ANSWER = "NO_ANSWER"
 QUESTION = "Question: "
 
@@ -65,7 +66,7 @@ Rules:
 1. Answer only from the passages. Use no other knowledge.
 2. End every sentence with the citation of the passage it comes from, e.g. [P1] or [P1][P3]. Use only the passage ids given.
 3. At most 3 sentences.
-4. Answer in the language of the question.
+4. Write the answer in German, the language of the passages, staying close to their wording, whatever the language of the question. Never add a translation: that is done separately.
 5. Never say whether this patient should, may or can be vaccinated, when, or whether it is covered for them. That is decided elsewhere.
 6. If the passages do not answer the question and you may still search, reply exactly
 SEARCH: <search terms>
@@ -204,6 +205,32 @@ def research(outgoing_text: str, passages: list[Citation], search: Callable[[str
     except LLMUnavailable:
         out.failed, out.text = True, None
     return out
+
+
+LANGUAGES = {"fr": "French", "it": "Italian", "en": "English"}
+TRANSLATE_PROMPT = """Translate the German text into {language}.
+Keep every citation such as [P1] exactly as it is, at the end of the same sentence.
+Keep every number. Add nothing, leave nothing out. Reply with the translation only."""
+
+
+def translate(german: str, lang: str, transport: Transport | None = None) -> str | None:
+    """Translate an answer that ALREADY passed the checks (assistant/service.py) into the
+    question's language. Sends only that German text: no question, no passages, nothing about
+    the patient. None on any failure; the caller then checks the translation against the German."""
+    if configured() != "openrouter" or lang not in LANGUAGES:
+        return None
+    try:
+        cfg = settings()
+        key = os.environ.get("OPENROUTER_API_KEY") or ""
+        if not key:
+            return None
+        headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+        messages = [{"role": "system", "content": TRANSLATE_PROMPT.format(language=LANGUAGES[lang])},
+                    {"role": "user", "content": german}]
+        return _call(transport or UrllibTransport(), cfg, headers,
+                     body(messages, cfg["model"], cfg["provider"]), TRANSLATE_TIMEOUT_S)[0]
+    except LLMUnavailable:
+        return None
 
 
 _POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="llm")

@@ -109,6 +109,13 @@ function AskTab({ T, canton, facts, known, today, onShowResults }: AskProps) {
         <div className="assistant-rules" role="status">
           <h3>{T('assistant_rules_title')}</h3>
           <p>{T(prep.message.template, prep.message.params)}</p>
+          {/* Same-visit questions: the rules' answer per pair, with its sources. 'unknown' is said as such. */}
+          {(prep.coadministration ?? []).map((n) => (
+            <div key={n.vaccines.join('+')} className={`coadmin ${n.outcome}`}>
+              <p><strong>{n.vaccines.map((v) => T(`vaccine_${v}`)).join(' + ')}</strong>: {T(n.reason.template, { ...n.reason.params, other: n.vaccines[1] })}</p>
+              {n.citations && n.citations.length > 0 && <SourceList T={T} citations={n.citations} />}
+            </div>
+          ))}
           <div className="actions">
             {onShowResults && <button type="button" className="primary" onClick={onShowResults}>{T('assistant_show_card')}</button>}
             <button type="button" onClick={edit}>{T('assistant_edit')}</button>
