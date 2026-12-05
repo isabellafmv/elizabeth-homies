@@ -31,7 +31,7 @@ from engine.coadmin import notes_for, sourced_pairs
 from assistant.search import fold, search as bm25
 from assistant.search import index as search_index
 from api.service import answer_for
-from contracts.models import Citation, EvaluateRequest, Text
+from contracts.models import Citation, EvaluateRequest, Text, Vaccine
 from sources.store import enrich
 
 QUESTION = llm.QUESTION
@@ -73,14 +73,29 @@ def sign(text: str) -> str:
     return hmac.new(_KEY, text.encode(), hashlib.sha256).hexdigest()
 
 
+# RSV: the infants' monoclonal antibodies (not a vaccine) vs. the vaccination of adults / in pregnancy.
+RSV_MAB = re.compile(r"\bmak\b|\bmabs?\b|monoklonal|monoclonal|monoclonaux|monoclonali|nirsevimab|"
+                     r"beyfortus|palivizumab|clesrovimab|enflonsia")
+INFANTS = re.compile(r"saugling|baby|babies|neugebor|\bkind|infant|newborn|nourrisson|bebe|neonat|"
+                     r"lattant|bambin|antikorper|antibod|anticorps|anticorp|\bmabs?\b|\bmak\b|monoklon|monoclon")
+
+BABIES = re.compile(r"saugling|neugebor|infant|newborn|nourrisson|lattant|neonat|kleinkind|\bkinder\b")
+ADULTS = re.compile(r"erwachsen|schwanger|adult|enceinte|grossesse|incinta|gravidanz|pregnan|matern|"
+                    r"\b(60|65|75) (jahr|ans|anni|years)")
+
+
 def _passages(query: str, k: int) -> list[Citation]:
     """The k best passages. A query naming one of the eight vaccines prefers passages that
     name it too ("Mindestabstand Covid" -> the COVID-19 schedule, not an infant pneumococcal
-    one with the same words); the others follow, in BM25 order."""
+    one with the same words); the others follow, in BM25 order. An RSV vaccination query puts
+    passages on the infants' antibodies last (rsv_adults)."""
     hits = [h for h in bm25(query, k * 3) if h.score >= MIN_SCORE]
-    pats = [re.compile(VACCINE_WORDS[v]) for v in vaccines_in(query)]
+    vs = vaccines_in(query)
+    pats = [re.compile(VACCINE_WORDS[v]) for v in vs]
     if pats:
         hits.sort(key=lambda h: not any(p.search(fold(h.quote)) for p in pats))  # stable: BM25 order kept
+    if rsv_adults(query, vs):  # only about the antibodies: last (a passage on both stays)
+        hits.sort(key=lambda h: mab_only(h))
     return [enrich(Citation(doc_id=h.doc_id, page=h.page, quote=h.quote)) for h in hits[:k]]
 
 
@@ -201,20 +216,50 @@ def _coadmin_answer(r) -> PrepareResponse:
                            message=Text(template=template), coadministration=notes)
 
 
+# What to do in an acute reaction is not in the public documents, and a stitched-together
+# summary ("bei Anaphylaxie verschieben") is dangerous: passages only, plus a fixed note.
+_MANAGE = r"(was tun|was mache|was machen|wie verhalte|wie reagiere|wie handle|what (to|should i) do|how to (treat|handle|react)|" \
+          r"que faire|comment reagir|cosa fare|come comportarsi|behandl\w*|treat\w*|traiter|trattare)"
+_ACUTE = r"(anaphyla\w*|allergisch\w* (reaktion|schock)|schock|ohnmacht|ohnmachtig|kollaps|bewusstlos|synkope|" \
+         r"faint\w*|syncope|evanoui\w*|malaise|svenimento|svien\w*|collasso)"
+EMERGENCY = re.compile(rf"\b(notfall\w*|emergency|urgence|emergenza|adrenalin\w*|epinephrin\w*)\b|"
+                       rf"\b{_MANAGE}\b.*\b{_ACUTE}|\b{_ACUTE}.*\b{_MANAGE}\b")
+
+
+def _in_german(question: str) -> str:
+    """The question in German (llm.to_german), or as asked if it is German, no model is set,
+    the translation failed or it changed the placeholders (nothing may be added or lost)."""
+    if question_language(question) == "de" or EMERGENCY.search(fold(question)):
+        return question
+    german = llm.to_german(question)
+    if not german or sorted(PLACEHOLDER.findall(german)) != sorted(PLACEHOLDER.findall(question)):
+        return question
+    return german
+
+
 def ask(req: AskRequest) -> AskResponse:
     if not hmac.compare_digest(sign(req.outgoing_text), req.token):
         raise NotPrepared
     lines = req.outgoing_text.split("\n")
     question = lines[0].removeprefix(QUESTION)
     earlier = [x.removeprefix(llm.EARLIER) for x in lines[1:]]
+    # A question in French, English or Italian takes the German path (search, answer, checks)
+    # and gets the same answer as in German; it is translated back at the end.
+    asked, outgoing = _in_german(question), req.outgoing_text
+    if asked != question:
+        outgoing = "\n".join([QUESTION + asked, *lines[1:]])
     # A follow-up that names no vaccine ("und bei Männern?") searches with the earlier questions.
-    topic_text = question if vaccines_in(question) or not earlier else " ".join([question, *earlier])
+    topic_text = asked if vaccines_in(asked) or not earlier else " ".join([asked, *earlier])
     # Rule questions may be sent too (background from the documents); the verdict itself
     # comes only from the rules in prepare, and a rule-like summary is dropped below.
     cites = _passages(_query(topic_text), 3)
     if llm.configured() == "openrouter":  # more context in round 1, so a second round is rarely needed
         cites = _passages(_query(topic_text), FIRST_K)
-    res = llm.research(req.outgoing_text, cites, lambda terms: _passages(_query(terms), 3))
+    if EMERGENCY.search(fold(question)):
+        out = _answer(cites)
+        out.summary_note = Text(template="assistant_emergency")
+        return out
+    res = llm.research(outgoing, cites, lambda terms: _passages(_query(terms), 3))
     if res is None:  # no model configured: the passages are the answer, as before
         return _answer(cites)
     out = _answer(res.passages)
@@ -232,7 +277,7 @@ def ask(req: AskRequest) -> AskResponse:
             # (low) agreement with the passages found, which are shown for checking.
             return _general(body, question, res.model, res.passages)
     text, note = validate_summary(raw, res.passages), None
-    text = on_topic(text, res.passages, vaccines_in(topic_text))
+    text = without_brands(on_topic(text, res.passages, vaccines_in(topic_text), topic_text))
     german_text = text or ""
     if text and (lang := question_language(question)) != "de":
         # Checked in German (the documents' language), then translated; the translation must
@@ -293,18 +338,35 @@ def cite_from(text: str, passages: list[Citation]) -> str | None:
     return " ".join(out) or None
 
 
-def on_topic(text: str | None, passages: list[Citation], vaccines: list) -> str | None:
+def mab_only(c: Citation) -> bool:
+    """A passage on the infants' RSV antibodies that says nothing about adults or pregnancy."""
+    q = fold(c.quote)
+    return bool(RSV_MAB.search(q)) and not ADULTS.search(q)
+
+
+def rsv_adults(question: str, vaccines: list) -> bool:
+    """An RSV question that is not about infants or antibodies: about the vaccination (adults,
+    pregnancy). The infants' monoclonal antibodies are another product, not "the RSV vaccine"."""
+    return Vaccine.rsv in vaccines and not INFANTS.search(fold(question))
+
+
+def on_topic(text: str | None, passages: list[Citation], vaccines: list, question: str = "") -> str | None:
     """A question about a vaccine is answered only from passages about it: a sentence keeps
     only its sources that name one of the vaccines the question names, and must still be
     supported by them; otherwise it is dropped ("2 months between doses" from a page on
-    another vaccine is grounded, but wrong)."""
+    another vaccine is grounded, but wrong). A sentence about the infants' RSV antibodies is
+    dropped from the answer to an RSV vaccination question (rsv_adults)."""
     if not text or not vaccines:
         return text
     pats = [re.compile(VACCINE_WORDS[v]) for v in vaccines]
+    no_mab = rsv_adults(question, vaccines)
     keep = []
     for x in sentences(text):
+        if no_mab and (RSV_MAB.search(fold(x)) or BABIES.search(fold(x))) and not ADULTS.search(fold(x)):
+            continue  # about the infants only ("… in der Schwangerschaft, sofern das Kind kein mAB erhält" stays)
         ids = [int(i) for i in CITE.findall(x)]
-        on = [i for i in ids if any(p.search(fold(passages[i - 1].quote)) for p in pats)]
+        on = [i for i in ids if any(p.search(fold(passages[i - 1].quote)) for p in pats)
+              and not (no_mab and mab_only(passages[i - 1]))]
         if not on:
             continue
         if on != ids:  # drop the off-topic sources; the sentence must still stand on the rest
@@ -346,6 +408,29 @@ BRAND = re.compile(r"[®™]|\b(shingrix|zostavax|boostrix|revaxis|encepur|fsme-
                    re.IGNORECASE)
 
 
+_BRAND_WORD = BRAND.pattern.replace(r"[®™]|", "", 1)
+
+
+def without_brands(text: str | None) -> str | None:
+    """Vaccine level only (CLAUDE.md rule 6): product names a documents answer took from its
+    passages are removed ("des Subunit-Impfstoffs (Shingrix®)" -> "des Subunit-Impfstoffs",
+    "des RSV-Impfstoffs Abrysvo®" -> "des RSV-Impfstoffs", "Abrysvo® soll …" -> "Der Impfstoff
+    soll …"); a sentence that still names a product is dropped rather than left broken. The
+    quoted passages stay verbatim (rule 2)."""
+    if not text:
+        return text
+    word = rf"(?:{_BRAND_WORD}|[\w-]+[®™])[®™]?"
+    keep = []
+    for x in sentences(text):
+        x = re.sub(rf"\s*\(\s*{word}(?:\s*(?:,|/|und|oder|and|or|et|ou|e|o)\s*{word})*\s*\)", "", x, flags=re.I)
+        x = re.sub(rf"\b((?:[\w-]*impfstoff|vaccin|vaccine|vaccino)\w*)\s+{word}", r"\1", x, flags=re.I)
+        x = re.sub(rf"^{word}(?=\s)", "Der Impfstoff", x, flags=re.I)
+        if BRAND.search(x):
+            continue
+        keep.append(re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"\s{2,}", " ", x)).strip())
+    return " ".join(keep) or None
+
+
 def check_general(text: str) -> tuple[str | None, str]:
     """(answer or None, reason) for a GENERAL answer. Reasons: ok, empty, no_answer, too_long,
     cited, brand, rule_like."""
@@ -383,7 +468,7 @@ CITE = re.compile(r"\[P(\d+)\]")
 MAX_SENTENCES = 3
 # Abbreviations whose period does not end a sentence (DE/FR/EN/IT documents and answers).
 ABBREV = {"z", "b", "bzw", "vgl", "ca", "art", "abs", "bst", "lit", "nr", "s", "p", "dr", "ff", "etc",
-          "e", "g", "i", "usw", "u", "a", "resp", "cf", "env", "ecc", "sig", "al"}
+          "e", "g", "i", "usw", "u", "a", "resp", "cf", "env", "ecc", "sig", "al", "m", "mm", "st", "max", "min"}
 
 
 def sentences(text: str) -> list[str]:
@@ -417,6 +502,7 @@ GERMAN = {"der",  # function words: not content "die", "das", "und", "ist", "sin
           "eine", "ein", "den", "dem", "von", "zu", "im", "auf", "nach", "ab", "oder"}
 MIN_WORD = 5            # shorter words are mostly function words
 MIN_OVERLAP = 0.6       # share of a sentence's content words found in its passages
+NUMBER_CONTEXT = 2      # content words a number's source sentence must share with the answer sentence
 
 
 def _numbers(text: str) -> set[str]:
@@ -432,14 +518,24 @@ def _stems(text: str) -> set[str]:
 def grounded(sentence: str, passages: list[Citation]) -> bool:
     """Every number of the sentence occurs in its passages, and the sentence shares most of
     its content words with them (it is German, like the passages: llm.SYSTEM_PROMPT rule 4).
-    Number words count as numbers ('zwei' = 2)."""
+    Number words count as numbers ('zwei' = 2). A sentence without content words or numbers
+    says nothing checkable: not grounded."""
     body = CITE.sub(" ", sentence)
     source = " ".join(c.quote for c in passages)
     if not _numbers(body) <= _numbers(source):
         return False
     words = re.findall(r"[a-z]+", fold(body))
     content = {w[:MIN_WORD] for w in words if len(w) >= MIN_WORD and w not in NUMBER_WORDS and w not in GERMAN}
-    return not content or len(content & _stems(source)) / len(content) >= MIN_OVERLAP
+    # Each number must stand in a source sentence about the same thing ("FSME alle 5 Jahre" is
+    # not grounded by a "5" in another sentence of the passage): one that shares content words.
+    need = min(NUMBER_CONTEXT, len(content))
+    src_sentences = [x for c in passages for x in sentences(c.quote)]
+    for n in _numbers(body):
+        if not any(n in _numbers(x) and len(content & _stems(x)) >= need for x in src_sentences):
+            return False
+    if not content:  # nothing to check ("Ein Satz [P1]."): grounded only by a number it shares
+        return bool(_numbers(body))
+    return len(content & _stems(source)) / len(content) >= MIN_OVERLAP
 
 
 def _checked(text: str, passages: list[Citation]) -> tuple[list[str] | None, str]:
@@ -452,6 +548,8 @@ def _checked(text: str, passages: list[Citation]) -> tuple[list[str] | None, str
         ids = [int(i) for i in CITE.findall(sentence)]
         if not ids:
             return None, "uncited"
+        if not re.match(r"[A-ZÄÖÜÀ-Ý0-9«\"„]", sentence):  # starts mid-sentence: a broken split
+            return None, "ungrounded"
         if any(not 1 <= i <= len(passages) for i in ids):
             return None, "bad_id"
         if not grounded(sentence, [passages[i - 1] for i in ids]):
@@ -463,22 +561,24 @@ def _checked(text: str, passages: list[Citation]) -> tuple[list[str] | None, str
 
 def check_summary(text: str, passages: list[Citation]) -> tuple[str | None, str]:
     """(German summary or None, reason). Checked against the passages: citations, numbers,
-    content words, rule wording. Reasons: ok, ok_partial (unsupported sentences dropped),
-    no_answer, empty, too_long, uncited, bad_id, ungrounded, rule_like."""
+    content words, rule wording. Reasons: ok, ok_partial (sentences that fail a check dropped,
+    or past MAX_SENTENCES), no_answer, empty, too_long, uncited, bad_id, ungrounded, rule_like."""
     text = " ".join((text or "").split())
     if not text or llm.NO_ANSWER in text:
         return None, "no_answer" if text else "empty"
+    # "[P3] Als …" -> "Als …": a citation goes at the end of its sentence (llm.SYSTEM_PROMPT)
+    text = re.sub(r"(^|[.!?]\s+)(?:\[P\d+\]\s*)+(?=[^\s\[])", r"\1", text).strip()
     parts, reason = _checked(text, passages)
     if parts:
         return text, "ok"
-    if reason in ("uncited", "ungrounded"):
-        # Keep the sentences that each pass every check on their own, drop the rest. A wrong
-        # passage id or rule wording anywhere drops the whole answer (the model went off-track).
-        whole = sentences(text)
-        if not any(_checked(x, passages)[1] in ("bad_id", "rule_like") for x in whole):
-            kept = [x for x in whole if _checked(x, passages)[0]]
-            if kept:
-                return " ".join(kept), "ok_partial"
+    whole = sentences(text)
+    if reason == "empty" or any(_checked(x, passages)[1] == "bad_id" for x in whole):
+        return None, reason  # a wrong passage id: the model went off-track, nothing is kept
+    # Keep the sentences that each pass every check on their own (rule wording is dropped
+    # sentence by sentence: may/due/covered stay with the rules), at most MAX_SENTENCES.
+    kept = [x for x in whole if _checked(x, passages)[0]][:MAX_SENTENCES]
+    if kept:
+        return " ".join(kept), "ok_partial"
     return None, reason
 
 
@@ -500,7 +600,8 @@ def translation_matches(german: str, translation: str | None) -> bool:
 # Question language, deterministic: function words. German is the default (and the documents').
 LANG_WORDS = {
     "fr": {"le", "la", "les", "est", "des", "une", "quel", "quelle", "pourquoi", "comment", "peut", "faut", "pas", "du", "au"},
-    "it": {"il", "lo", "gli", "della", "perche", "quale", "come", "sono", "puo", "non", "una"},
+    "it": {"il", "lo", "gli", "della", "perche", "quale", "come", "sono", "puo", "non", "una", "che", "di",
+           "per", "contro", "quanto", "dopo", "eta", "vaccino", "vaccinazione", "dura", "chi", "quando", "nel"},
     "en": {"the", "is", "are", "what", "why", "how", "which", "does", "can", "of", "for", "after"},
     "de": {"der", "die", "das", "ist", "wie", "warum", "welche", "wird", "werden", "und", "fur", "ab", "gilt"},
 }

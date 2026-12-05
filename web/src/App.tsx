@@ -6,7 +6,7 @@
 // engine still needs (next_questions, hard stops first) and shows the answer.
 // Nothing about the patient is stored: React state only. "Clear session" drops it.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { USE_MOCK, evaluate, readBooklet } from './api/client'
+import { USE_MOCK, evaluate, installedPharmacy, readBooklet } from './api/client'
 import type { EvaluateRequest, EvaluateResponse, HistoryEntry, PatientFacts, Vaccine } from './api/contracts'
 import { AssistantPanel } from './components/AssistantPanel'
 import { AgeQuestion, DetailsScreen, QuestionScreen, ScanScreen } from './components/FlowScreens'
@@ -57,7 +57,8 @@ function demoStart(c: DemoCase, skip: boolean): { session: Session; screen: Scre
 // Rehearsal shortcuts: ?case=gsk|rochat|morand starts a demo case; &skip=1 confirms
 // every booklet entry and answers every question "no" (screenshots, tests).
 // ?canton=NE&case=manual&age=62&sex=f&want=herpes_zoster,rsv fills the entry form. &lang= sets the language.
-// &sheet=1 (with skip=1) opens the patient sheet; &branch= sets the pharmacy branch name printed on it.
+// &sheet=1 (with skip=1) opens the patient sheet; &branch= sets the pharmacy branch name printed on it;
+// &sheetlangs=de,fr prints it in those languages, one page each (components/PatientSheet.tsx).
 function fromUrl(): { lang: Lang; canton: string | null; branch: string; screen: Screen; session: Session } {
   const params = new URLSearchParams(location.search)
   const branch = params.get('branch') ?? ''
@@ -92,6 +93,19 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [assistantOpen, setAssistantOpen] = useState(false)
   const [sessionNo, setSessionNo] = useState(0) // remounts the assistant panel on "Clear session"
+  // The pharmacy set at installation, unless a link already gave the canton. A change
+  // in the setup lasts until reload: nothing is stored in the browser.
+  useEffect(() => {
+    if (boot.canton) return
+    installedPharmacy().then((p) => {
+      if (!p || !CANTONS.includes(p.canton)) return
+      setCanton((c) => c ?? p.canton)
+      setBranch((b) => b || p.name)
+      setScreen((sc) => (sc === 'setup' ? 'start' : sc))
+    })
+    // once, at start
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const screenRef = useRef(screen)
   useEffect(() => { screenRef.current = screen }, [screen])
   const detailsRef = useRef(s.detailsDone)
@@ -303,7 +317,7 @@ export default function App() {
       {screen !== 'start' && screen !== 'setup' && (
         <div className="ribbon page" aria-hidden="true"><span /><span /><span /></div>
       )}
-      <Header T={T} lang={lang} canton={canton}
+      <Header T={T} lang={lang} canton={canton} branch={branch}
         onLang={setLang} onCanton={() => setScreen('setup')} onClear={clear} onHome={clear} />
       {USE_MOCK && <p className="mock">{T('mock_badge')}</p>}
       {error && <p className="error" role="alert">{T('ui_api_error')} ({error})</p>}

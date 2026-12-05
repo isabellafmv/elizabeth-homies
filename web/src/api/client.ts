@@ -24,6 +24,23 @@ export async function evaluate(req: EvaluateRequest, demo: DemoId | null = null)
   return r.json()
 }
 
+/** The pharmacy this installation belongs to (set when installing, see web/README.md).
+ *  Mock mode: VITE_PHARMACY_CANTON / VITE_PHARMACY_NAME. Nothing is stored in the browser. */
+export async function installedPharmacy(): Promise<{ canton: string; name: string } | null> {
+  if (USE_MOCK) {
+    const canton = (import.meta.env.VITE_PHARMACY_CANTON ?? '').trim().toUpperCase()
+    return canton ? { canton, name: (import.meta.env.VITE_PHARMACY_NAME ?? '').trim() } : null
+  }
+  try {
+    const r = await fetch('/api/health')
+    if (!r.ok) return null
+    const body: { pharmacy?: { canton: string; name: string } | null } = await r.json()
+    return body.pharmacy ?? null
+  } catch {
+    return null // no API: the pharmacist picks the canton
+  }
+}
+
 /** Photos in upload order (personal-data spread first) -> birth date, sex and booklet rows.
  *  The local reader takes about 20-60 s per photo. A failed read throws: never a partial result. */
 export async function readBooklet(pages: File[]): Promise<{ person: BookletPerson | null; entries: HistoryEntry[] }> {

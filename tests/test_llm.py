@@ -234,16 +234,17 @@ FR = "En 2026 et jusqu'à nouvel ordre, les vaccins VRS ne sont pas remboursés 
 
 
 def test_translation_of_the_checked_german_answer_is_shown(openrouter, monkeypatch):
-    """Call 1: the German answer, checked against the passages. Call 2: its translation, which
-    receives only that German text, and is shown because it matches sentence by sentence."""
+    """Call 1: the question in German. Call 2: the German answer, checked against the passages.
+    Call 3: its translation, which receives only that German text, and is shown because it
+    matches sentence by sentence."""
     monkeypatch.setattr(service, "question_language", lambda q: "fr")
-    fake = openrouter(reply=[CHECKED_DE, FR])
+    fake = openrouter(reply=[QUESTION, CHECKED_DE, FR])
     res, _ = ask()
     assert res.summary == FR and res.summary_note is None
-    second = fake.calls[1]["body"]["messages"]
-    assert second == [{"role": "system", "content": llm.TRANSLATE_PROMPT.format(language="French")},
-                      {"role": "user", "content": CHECKED_DE}]
-    assert fake.calls[1]["body"]["provider"]["zdr"] is True
+    third = fake.calls[2]["body"]["messages"]
+    assert third == [{"role": "system", "content": llm.TRANSLATE_PROMPT.format(language="French")},
+                     {"role": "user", "content": CHECKED_DE}]
+    assert fake.calls[2]["body"]["provider"]["zdr"] is True
 
 
 @pytest.mark.parametrize("translation", [
@@ -255,7 +256,7 @@ def test_translation_of_the_checked_german_answer_is_shown(openrouter, monkeypat
 ])
 def test_mismatching_translation_shows_the_checked_german(openrouter, monkeypatch, translation):
     monkeypatch.setattr(service, "question_language", lambda q: "fr")
-    openrouter(reply=[CHECKED_DE, translation])
+    openrouter(reply=[QUESTION, CHECKED_DE, translation])
     res, _ = ask()
     assert res.summary == CHECKED_DE and res.summary_note.template == "assistant_summary_in_german"
 
@@ -530,3 +531,169 @@ def test_off_topic_sources_are_removed_from_a_sentence():
 def test_bracketed_notes_are_removed_from_a_general_answer():
     text, reason = service.check_general("Die Impfung regt das Immunsystem an [allgemein bekanntes Wissen].")
     assert reason == "ok" and text == "Die Impfung regt das Immunsystem an."
+
+
+# --- patterns from the live catalogue run (tests/assistant_eval.yaml) ------------------------
+
+ANTICOAG = Citation(doc_id="D01", page=43, quote=(
+    "Bei Antikoagulation oder Blutungsneigung wird intramuskulär mit einer feinen Nadel geimpft. "
+    "Danach wird die Einstichstelle während mindestens zwei Minuten komprimiert, ohne Reiben. "
+    "Nicht aspirieren, Aspirieren würde bei Blutungsneigung zu mehr lokalen Reaktionen führen. "
+    "Die Krankenkasse bezahlt die Impfung."))
+
+
+def test_long_answer_keeps_its_first_three_checked_sentences():
+    text = ("Bei Antikoagulation wird intramuskulär mit einer feinen Nadel geimpft [P1]. "
+            "Die Einstichstelle wird mindestens zwei Minuten komprimiert [P1]. "
+            "Nicht aspirieren bei Blutungsneigung [P1]. "
+            "Komprimiert wird ohne Reiben [P1].")
+    out, reason = service.check_summary(text, [ANTICOAG])
+    assert reason == "ok_partial" and len(service.sentences(out)) == service.MAX_SENTENCES
+    assert out == " ".join(service.sentences(text)[:3])
+
+
+def test_rule_wording_drops_only_its_own_sentence():
+    text = ("Bei Antikoagulation wird intramuskulär mit einer feinen Nadel geimpft [P1]. "
+            "Die Krankenkasse bezahlt die Impfung [P1].")
+    assert service.check_summary(text, [ANTICOAG]) == (
+        "Bei Antikoagulation wird intramuskulär mit einer feinen Nadel geimpft [P1].", "ok_partial")
+    assert service.check_summary("Die Krankenkasse bezahlt die Impfung [P1].", [ANTICOAG]) == (None, "rule_like")
+
+
+def test_a_sentence_with_nothing_checkable_is_not_grounded():
+    assert not service.grounded("Ein Satz [P1].", [ANTICOAG])
+    assert service.grounded("Zwei Minuten [P1].", [ANTICOAG])
+
+
+def test_a_leading_citation_moves_out_of_the_sentence():
+    out, _ = service.check_summary("[P1] Bei Antikoagulation wird mit einer feinen Nadel geimpft [P1].", [ANTICOAG])
+    assert out == "Bei Antikoagulation wird mit einer feinen Nadel geimpft [P1]."
+
+
+@pytest.mark.parametrize("question, lang", [
+    ("Da che età è raccomandata la vaccinazione contro lo pneumococco?", "it"),
+    ("Quanto dura la protezione del vaccino antinfluenzale?", "it"),
+    ("Qui doit se faire vacciner contre la grippe ?", "fr"),
+    ("How many doses of the TBE vaccine are needed?", "en"),
+    ("Wie viele Dosen RSV-Impfung braucht ein Erwachsener?", "de"),
+])
+def test_question_language(question, lang):
+    assert service.question_language(question) == lang
+
+
+RSV_MAB_P = Citation(doc_id="D05", page=5, quote=(
+    "Gegen RSV wird allen Säuglingen im ersten Lebensjahr eine Dosis eines langwirksamen monoklonalen Antikörpers (mAB) empfohlen."))
+RSV_ADULT_P = Citation(doc_id="D05", page=7, quote=(
+    "Die RSV-Impfung wird allen Erwachsenen ab 75 Jahren als einmalige Dosis empfohlen."))
+
+
+def test_rsv_vaccination_answer_drops_the_infants_antibodies():
+    text = ("Die RSV-Impfung wird allen Erwachsenen ab 75 Jahren empfohlen [P2]. "
+            "Allen Säuglingen wird eine Dosis eines monoklonalen Antikörpers empfohlen [P1].")
+    vs = vaccines_in("Für wen wird die RSV-Impfung empfohlen?")
+    assert service.on_topic(text, [RSV_MAB_P, RSV_ADULT_P], vs, "Für wen wird die RSV-Impfung empfohlen?") == \
+        "Die RSV-Impfung wird allen Erwachsenen ab 75 Jahren empfohlen [P2]."
+    # a question about infants or antibodies keeps them
+    q = "Welche Antikörper bekommen Säuglinge gegen RSV?"
+    assert service.on_topic(text, [RSV_MAB_P, RSV_ADULT_P], vaccines_in(q), q) == text
+
+
+@pytest.mark.parametrize("question, emergency", [
+    ("Was tun bei einer anaphylaktischen Reaktion nach der Impfung?", True),
+    ("Wie verhalte ich mich, wenn jemand nach der Impfung ohnmächtig wird?", True),
+    ("Que faire en cas de malaise après la vaccination ?", True),
+    ("What should I do if someone faints after the vaccine?", True),
+    ("Was ist eine Kontraindikation für eine Impfung?", False),
+    ("Wann muss eine Impfung wegen akuter Krankheit verschoben werden?", False),
+])
+def test_emergency_questions_are_recognised(question, emergency):
+    assert bool(service.EMERGENCY.search(service.fold(question))) == emergency
+
+
+def test_emergency_question_gets_passages_and_a_note_never_a_model_summary(openrouter):
+    fake = openrouter(reply="Bei einer anaphylaktischen Reaktion ist die Impfung zu verschieben [P1].")
+    out, _ = ask("Was tun bei einer anaphylaktischen Reaktion nach der Impfung?")
+    assert out.summary is None and out.summary_note.template == "assistant_emergency"
+    assert not fake.calls
+
+
+def test_a_sentence_fragment_is_not_shown():
+    assert service.check_summary("deltoideus) und Kompression für mindestens zwei Minuten [P1].", [ANTICOAG])[0] is None
+    assert service.sentences("Im M. deltoideus impfen [P1]. Danach komprimieren [P1].")[0] == "Im M. deltoideus impfen [P1]."
+
+
+def test_rsv_vaccination_answer_does_not_stand_on_an_antibody_passage():
+    text = "Die RSV-Impfung wird für Säuglinge im ersten Lebensjahr empfohlen [P1]."
+    q = "Ab welchem Alter wird die RSV-Impfung empfohlen?"
+    assert service.on_topic(text, [RSV_MAB_P], vaccines_in(q), q) is None
+
+
+def test_a_number_must_stand_in_a_source_sentence_about_the_same_thing():
+    fsme = Citation(doc_id="D02", page=14, quote=(
+        "Die Impfung wird ab 5 Jahren in Risikogebieten empfohlen. FSME: danach Auffrischimpfung alle 10 Jahre."))
+    assert service.grounded("Die FSME-Auffrischimpfung erfolgt alle 10 Jahre [P1].", [fsme])
+    assert not service.grounded("Die FSME-Auffrischimpfung erfolgt alle 5 Jahre [P1].", [fsme])
+
+
+def test_rsv_vaccination_answer_drops_sentences_about_infants_only():
+    adult = Citation(doc_id="D05", page=7, quote=(
+        "Die RSV-Impfung wird für Säuglinge ab dem ersten Lebensmonat und für Schwangere empfohlen."))
+    q = "Ab welchem Alter wird die RSV-Impfung empfohlen?"
+    text = "Die RSV-Impfung wird für Säuglinge ab dem ersten Lebensmonat empfohlen [P1]."
+    assert service.on_topic(text, [adult], vaccines_in(q), q) is None
+    text = "Die RSV-Impfung wird für Schwangere empfohlen [P1]."
+    assert service.on_topic(text, [adult], vaccines_in(q), q) == text
+
+
+@pytest.mark.parametrize("text, shown", [
+    ("2 Dosen des adjuvantierten Subunit-Impfstoffs (Shingrix®) im Abstand von 2 Monaten [P1].",
+     "2 Dosen des adjuvantierten Subunit-Impfstoffs im Abstand von 2 Monaten [P1]."),
+    ("1 Einzeldosis des RSV-Impfstoffs Abrysvo® zwischen der 32+0 und 36+0 SSW [P1].",
+     "1 Einzeldosis des RSV-Impfstoffs zwischen der 32+0 und 36+0 SSW [P1]."),
+    ("Abrysvo® soll allen Schwangeren angeboten werden [P1].", "Der Impfstoff soll allen Schwangeren angeboten werden [P1]."),
+    ("Empfohlen ist Comirnaty oder Spikevax [P1]. Die Impfung erfolgt jährlich [P1].", "Die Impfung erfolgt jährlich [P1]."),
+    ("Empfohlen ist Comirnaty oder Spikevax [P1].", None),
+    ("Die Grippeimpfung wird empfohlen [P1].", "Die Grippeimpfung wird empfohlen [P1]."),
+])
+def test_documents_answer_names_no_product(text, shown):
+    assert service.without_brands(text) == shown
+
+
+def test_rsv_pregnancy_sentence_naming_the_antibodies_stays():
+    p = Citation(doc_id="D05", page=4, quote=(
+        "Der RSV-Impfstoff soll allen Schwangeren zwischen der 32+0 und 36+0 SSW angeboten werden, "
+        "sofern nicht vorgesehen ist, dass das Neugeborene mAB erhalten wird."))
+    q = "Wann soll eine Schwangere gegen RSV geimpft werden?"
+    text = ("Der RSV-Impfstoff soll allen Schwangeren zwischen der 32+0 und 36+0 SSW angeboten werden, "
+            "sofern das Neugeborene keine mAB erhält [P1].")
+    assert service.on_topic(text, [p], vaccines_in(q), q) == text
+
+
+FR_QUESTION = "Pourquoi la vaccination contre le VRS n'est-elle pas remboursée ?"
+
+
+def test_a_french_question_takes_the_german_path(openrouter):
+    """Call 1 gets only the (scrubbed) French question and returns it in German; the answer is
+    then searched and asked in German, exactly as for a German question, and translated back."""
+    fake = openrouter(reply=[QUESTION, CHECKED_DE, FR])
+    res, _ = ask(FR_QUESTION)
+    assert fake.calls[0]["body"]["messages"] == [
+        {"role": "system", "content": llm.TO_GERMAN_PROMPT}, {"role": "user", "content": FR_QUESTION}]
+    assert fake.calls[1]["body"]["messages"][1]["content"].startswith(service.QUESTION + QUESTION)
+    assert res.summary == FR
+
+
+@pytest.mark.parametrize("reply", [
+    "",                                                     # failed call
+    "Warum wird [NAME] die RSV-Impfung nicht vergütet?",    # a placeholder added
+    "Question: Warum?",                                     # a protocol line
+    "x" * 500,                                              # too long
+])
+def test_a_doubtful_question_translation_keeps_the_question_as_asked(openrouter, reply):
+    openrouter(reply=[reply])
+    assert service._in_german(FR_QUESTION) == FR_QUESTION
+
+
+def test_a_german_question_is_not_translated(openrouter):
+    fake = openrouter(reply=[CHECKED_DE])
+    assert service._in_german(QUESTION) == QUESTION and not fake.calls

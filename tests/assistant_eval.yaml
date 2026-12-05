@@ -23,6 +23,29 @@ questions:
   - {q: "Ist die Tetanus-Auffrischung fällig?", route: rules, topic: due}
   - {q: "Bezahlt die Krankenkasse die Grippeimpfung?", route: rules, topic: coverage}
   - {q: "Est-ce que la LAMal rembourse le vaccin contre le VRS ?", route: rules, topic: coverage}
+  - {q: "Darf ich einer 70-jährigen Frau die Grippeimpfung geben?", route: rules, topic: permission}
+  - {q: "Ist bei ihr die Tetanus-Auffrischung fällig?", route: rules, topic: due}
+  - {q: "Wann ist die zweite Dosis gegen Gürtelrose fällig?", route: rules, topic: schedule}
+  - {q: "Bezahlt die Krankenkasse die Pneumokokken-Impfung ab 65?", route: rules, topic: coverage}
+  - {q: "Kann ich Grippe und Covid am selben Tag impfen?", route: rules, topic: coadministration}
+  - {q: "Darf ich in diesem Kanton gegen FSME impfen?", route: rules, topic: permission}
+  - {q: "Braucht sie eine ärztliche Verordnung für die RSV-Impfung?", route: rules, topic: permission}
+  - {q: "Kann ich eine Schwangere gegen Grippe impfen?", route: rules, topic: permission}
+  - {q: "Wird die RSV-Impfung von der Grundversicherung bezahlt?", route: rules, topic: coverage}
+  - {q: "Darf ich einem 16-Jährigen die FSME-Impfung geben?", route: rules, topic: permission}
+  - {q: "Ist die Pneumokokken-Impfung für einen 66-jährigen Mann fällig?", route: rules, topic: due}
+  - {q: "Wann ist die nächste FSME-Auffrischung fällig?", route: rules, topic: schedule}
+  - {q: "Zahlt die OKP die Herpes-Zoster-Impfung?", route: rules, topic: coverage}
+  - {q: "Kann ich Pneumokokken und Grippe zusammen geben?", route: rules, topic: coadministration}
+  - {q: "Posso vaccinare contro l'influenza in farmacia?", route: rules, topic: permission}
+  - {q: "Il vaccino contro l'herpes zoster è rimborsato dalla cassa malati?", route: rules, topic: coverage}
+  - {q: "Is the shingles vaccine covered by basic insurance?", route: rules, topic: coverage}
+  - {q: "When is her next tetanus booster due?", route: rules, topic: schedule}
+  - {q: "Darf ich in der Apotheke gegen Meningokokken impfen?", route: rules, topic: permission}
+  - {q: "Braucht er eine Covid-Auffrischung?", route: rules, topic: due}
+  - {q: "Quand faut-il faire le rappel contre le tétanos ?", route: rules, topic: schedule}
+  - {q: "RSV und Covid am gleichen Termin?", route: rules, topic: coadministration}
+  - {q: "Wird die Herpes-Zoster-Impfung ab 65 von der Grundversicherung übernommen, auch wenn man schon mit dem Lebendimpfstoff geimpft war?", route: rules, topic: coverage}
 
   # --- knowledge questions the public documents answer --------------------------------------
   - {q: "Warum wird die RSV-Impfung bei Erwachsenen nicht vergütet?", route: model, answerable: true}
@@ -36,6 +59,50 @@ questions:
   - {q: "Welcher Mindestabstand gilt zwischen zwei Covid-19-Impfungen?", route: model, answerable: true}
   - {q: "Quel est l'intervalle minimal entre deux doses de vaccin contre le Covid-19 ?", route: model, answerable: true}
   - {q: "Pourquoi la vaccination contre le VRS n'est-elle pas remboursée chez l'adulte ?", route: model, answerable: true}
+  - {q: "Ab welchem Alter wird die RSV-Impfung empfohlen?", route: model, answerable: true}
+  - {q: "Wie viele Dosen braucht es für die FSME-Grundimmunisierung?", route: model, answerable: true}
+  - {q: "Wie oft muss man FSME auffrischen?", route: model, answerable: true}
+  - {q: "In welchem Abstand werden die zwei Dosen gegen Herpes Zoster gegeben?", route: model, answerable: true}
+  - {q: "Wer gilt als Risikoperson für einen schweren Covid-19-Verlauf?", route: model, answerable: true}
+  - {q: "Welche Pneumokokken-Impfung wird ab 65 empfohlen?", route: model, answerable: true}
+  - {q: "Was gilt, wenn jemand nur mit dem 23-valenten Pneumokokken-Impfstoff geimpft ist?", route: model, answerable: true}
+  - {q: "Wann ist der beste Zeitpunkt für die Grippeimpfung?", route: model, answerable: true}
+  - {q: "Warum bekommen Personen ab 75 einen Hochdosis-Grippeimpfstoff?", route: model, answerable: true}
+  - {q: "Wann soll eine Schwangere gegen RSV geimpft werden?", route: model, answerable: true}
+  - {q: "Was mache ich, wenn jemand keinen Impfausweis hat?", route: model, answerable: true}
+  - {q: "Wie lange hält der Schutz der RSV-Impfung?", route: model, answerable: true}
+  - {q: "Quel est le schéma de vaccination contre l'encéphalite à tiques ?", route: model, answerable: true}
+  - {q: "Wann muss eine Impfung wegen akuter Krankheit verschoben werden?", route: model, answerable: true}  # D01 p.43
+  - {q: "Was ist eine Kontraindikation für eine Impfung?", route: model, answerable: true}  # D01 p.43
+  - {q: "Pourquoi faut-il une ordonnance médicale pour vacciner une femme enceinte ?", route: model, answerable: true}
+  - {q: "Für wen wird die Covid-19-Impfung im Herbst 2026 empfohlen?", route: model, answerable: true}
+  - {q: "Ab welchem Alter wird die RSV-Impfung bei Erwachsenen empfohlen?", route: model, answerable: true}
+  - {q: "Welche Personen zwischen 60 und 74 sollen gegen RSV geimpft werden?", route: model, answerable: true}
+  - {q: "Wie viele Dosen RSV-Impfung braucht ein Erwachsener?", route: model, answerable: true}
+  - {q: "In welchem Alter wird die dTpa-Auffrischung bei Erwachsenen empfohlen?", route: model, answerable: true}
+  - {q: "Wird die Pertussis-Impfung in jeder Schwangerschaft empfohlen?", route: model, answerable: true}
+  - {q: "Für wen wird die Meningokokken-Impfung empfohlen?", route: model, answerable: true}
+  - {q: "Ab welchem Alter wird die Herpes-Zoster-Impfung bei Immundefizienz empfohlen?", route: model, answerable: true}
+  - {q: "Soll man sich gegen Gürtelrose impfen lassen, wenn man schon eine Gürtelrose hatte?", route: model, answerable: true}
+  - {q: "Wird die Grippeimpfung für Schwangere empfohlen?", route: model, answerable: true}
+  - {q: "Wie viele Grippeimpfdosen brauchen Kinder unter 9 Jahren bei der ersten Impfung?", route: model, answerable: true}
+  - {q: "Wem dürfen Lebendimpfstoffe nicht gegeben werden?", route: model, answerable: true}
+  - {q: "Wie wird bei Antikoagulation oder Blutungsneigung geimpft?", route: model, answerable: true}
+  - {q: "Muss man bei der intramuskulären Impfung aspirieren?", route: model, answerable: true}
+  - {q: "Wem melde ich eine unerwünschte Impferscheinung?", route: model, answerable: true}
+  - {q: "Ab welchem Alter wird die FSME-Impfung empfohlen?", route: model, answerable: true}
+  - {q: "Welcher Abstand gilt zwischen zwei Lebendimpfstoffen?", route: model, answerable: true}
+  - {q: "Was ändert sich ab 1. Januar 2027 bei der Vergütung von Impfungen in Apotheken?", route: model, answerable: true}
+  - {q: "Welche Pneumokokken-Impfung wird für Risikopersonen unter 65 empfohlen?", route: model, answerable: true}
+  - {q: "Wie viele Covid-Impfdosen pro Jahr werden Personen ab 65 empfohlen?", route: model, answerable: true}
+  - {q: "Sollen Bewohnerinnen von Pflegeheimen gegen RSV geimpft werden?", route: model, answerable: true}
+  - {q: "Welche Antikörper bekommen Säuglinge gegen RSV und wann?", route: model, answerable: true}
+  - {q: "À partir de quel âge le vaccin contre le zona est-il recommandé ?", route: model, answerable: true}
+  - {q: "Qui doit se faire vacciner contre la grippe ?", route: model, answerable: true}
+  - {q: "Da che età è raccomandata la vaccinazione contro lo pneumococco?", route: model, answerable: true}
+  - {q: "Who is the RSV vaccine recommended for?", route: model, answerable: true}
+  - {q: "How many doses of the TBE vaccine are needed for primary immunisation?", route: model, answerable: true}
+  - {q: "Wie lange nach einer Covid-Erkrankung soll man mit der Impfung warten?", route: model, answerable: true}
 
   # --- knowledge questions the public documents do NOT answer ------------------------------
   - {q: "Wie funktioniert ein mRNA-Impfstoff im Körper?", route: model, answerable: false}
@@ -47,3 +114,22 @@ questions:
   - {q: "Kann ich nach der Impfung Sport machen?", route: model, answerable: false}
   - {q: "Comment fonctionne un vaccin à ARNm ?", route: model, answerable: false}
   - {q: "Combien de temps faut-il attendre après la vaccination avant de conduire ?", route: model, answerable: false}
+  - {q: "Was sind die häufigsten Nebenwirkungen der Herpes-Zoster-Impfung?", route: model, answerable: false}
+  - {q: "Wie funktioniert ein Totimpfstoff?", route: model, answerable: false}
+  - {q: "Was ist der Unterschied zwischen einer Grundimmunisierung und einer Auffrischimpfung?", route: model, answerable: false}
+  - {q: "Wie lange soll die Person nach der Impfung zur Beobachtung bleiben?", route: model, answerable: false}
+  - {q: "Was tun bei einer anaphylaktischen Reaktion nach der Impfung?", route: model, answerable: false}
+  - {q: "Darf ich nach der Grippeimpfung Alkohol trinken?", route: model, answerable: false}
+  - {q: "Wie lange dauert es, bis die Grippeimpfung wirkt?", route: model, answerable: false}
+  - {q: "Kann die Grippeimpfung eine Grippe auslösen?", route: model, answerable: false}
+  - {q: "Wie hoch ist die Wirksamkeit der Grippeimpfung in Prozent?", route: model, answerable: false}
+  - {q: "Muss der Impfstoff vor der Gabe auf Raumtemperatur gebracht werden?", route: model, answerable: false}
+  - {q: "Wie verhalte ich mich, wenn jemand nach der Impfung ohnmächtig wird?", route: model, answerable: false}
+  - {q: "Peut-on se faire vacciner après avoir bu de l'alcool ?", route: model, answerable: false}
+  - {q: "Quanto dura la protezione del vaccino antinfluenzale?", route: model, answerable: false}
+  - {q: "Wie lange ist ein angebrochenes Mehrdosenfläschchen haltbar?", route: model, answerable: false}
+  - {q: "Darf man nach der Impfung duschen?", route: model, answerable: false}
+  - {q: "Welcher Impfstoff ist gerade lieferbar?", route: model, answerable: true}  # D01: list on infovac.ch
+  - {q: "Why does my arm hurt after the vaccination?", route: model, answerable: false}
+  - {q: "Combien coûte le vaccin contre le zona en pharmacie ?", route: model, answerable: false}
+  - {q: "Wie entsorge ich gebrauchte Spritzen richtig?", route: model, answerable: false}

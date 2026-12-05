@@ -104,7 +104,11 @@ next to each row (`page`, `row`, `photo`). The reader has them; the contract doe
 ## Rules this folder keeps
 
 - **Text:** all visible text comes from the i18n files. When the engine adds a template id, add it to all four (`tests/test_i18n.py` checks the engine's ids, `npm run check:i18n` that the four files agree).
-- **No storage:** nothing about the patient is stored. React state only, no localStorage; even the canton is set per session (or `?canton=ZH`). "Clear session" resets it.
+- **No storage:** nothing about the patient is stored. React state only, no localStorage. The
+  pharmacy (canton, name) is set once at installation: `PHARMACY_CANTON=NE PHARMACY_NAME="Apotheke
+  am See" uvicorn api.main:app` (mock mode: `VITE_PHARMACY_CANTON`, `VITE_PHARMACY_NAME`); `/api/health`
+  passes it to the UI. Without it the UI asks for the canton; `?canton=ZH` in the link wins. The canton
+  and pharmacy buttons in the header change both until reload. "Clear session" clears the patient only.
 - **Patient text:** each reason template gets a `pt_<template>` text. If there's none, the patient button doesn't show.
 
 ## Counter assistant panel (built: `src/components/AssistantPanel.tsx`)

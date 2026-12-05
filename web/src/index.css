@@ -135,6 +135,23 @@ legend { font-weight: 500; margin-bottom: 8px; padding: 0; }
 .row-editor label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .upload input { display: none; }
 .upload .button { display: inline-flex; gap: 8px; align-items: center; border-style: dashed; color: var(--ink-2); }
+.camera:focus { outline: none; }
+.camera h3 { margin: 0 0 10px; }
+.camera-view { position: relative; background: #000; border: 1px solid var(--rule); max-width: 960px; aspect-ratio: 16 / 9; overflow: hidden; }
+.camera-view video { width: 100%; height: 100%; object-fit: contain; display: block; }
+/* Double page: landscape, about 1.4 : 1, centred. Only a guide; the whole frame is sent. */
+.camera-frame { position: absolute; inset: 8% 10%; border: 2px dashed rgba(255,255,255,.85); box-shadow: 0 0 0 9999px rgba(0,0,0,.25); pointer-events: none; }
+.camera-frame::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed rgba(255,255,255,.6); }
+.camera-wait { position: absolute; inset: auto 0 12px; text-align: center; color: #fff; }
+.camera-switch { display: inline-block; margin: 10px 0 0; font-size: 13.5px; }
+.camera-actions { margin-top: 12px; }
+.camera-thumbs { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.camera-thumbs li { display: flex; flex-direction: column; gap: 4px; width: 160px; padding: 4px; border: 1px solid var(--rule); background: var(--sheet); }
+.camera-thumbs li.active { border-color: var(--accent); }
+.camera-thumbs img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.camera-thumbs .actions { display: flex; gap: 6px; align-items: center; }
+.camera-thumbs .actions button { padding: 3px 10px; font-size: 13px; }
+@media (max-width: 600px) { .camera-thumbs li { width: calc(50% - 6px); } }
 fieldset.person { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 14px 0 16px; margin: 6px 0 18px; }
 fieldset.person legend { font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); float: left; width: 100%; margin-bottom: 8px; }
 .person-row { clear: both; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
@@ -528,6 +545,9 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
 .patient .sheet-qr { margin-top: 12px; }
 .sheet-empty { color: var(--muted); padding: 16px 0; }
 .sheet-foot { font-size: 0.85rem; color: var(--muted); margin-top: 14px; }
+.sheet-lang-label { font-size: 0.85rem; color: var(--muted); margin-right: 4px; }
+/* One copy per chosen language: separated on screen, each on its own page in print / PDF. */
+.sheet-copy + .sheet-copy { border-top: 2px dashed var(--line); margin-top: 26px; padding-top: 22px; }
 @media (max-width: 600px) {
   .sheet { padding: 20px; }
   .sheet-item { flex-direction: column; }
@@ -551,6 +571,7 @@ pre.outgoing mark { background: var(--amber-soft); color: #6b4b00; border-radius
   .sheet-source, .sheet-foot, .sheet-qr figcaption { color: #000; }
   .sheet-foot { break-inside: avoid; page-break-inside: avoid; }
   .sheet-qr svg { width: 5cm; height: 5cm; }
+  .sheet-copy + .sheet-copy { border-top: 0; margin-top: 0; padding-top: 0; break-before: page; page-break-before: always; }
 }
 
 /* ---- After merging main: main's styles use a few token names of the old theme ---- */
@@ -617,3 +638,7 @@ code, input[type="number"] {
 
 /* Hygi's chest spot: light, elongated, under the head */
 .belly { fill: #c4edd2; }
+
+/* Header: the pharmacy's name next to the canton, opens the setup like the canton */
+button.chip.pharmacy b { display: inline-block; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+button.chip.pharmacy b.empty { color: var(--ink-3); font-weight: 400; }
