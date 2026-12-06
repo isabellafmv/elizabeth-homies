@@ -186,8 +186,10 @@ def main():
         imgs = sorted(img_dir.glob(f"{bid}_*.jpg")) or \
             [Path(a.extra_images) / n for n in dict.fromkeys(e["image"] for e in gt.get(bid, []))]
         for photo, (img_name, src) in enumerate(views(imgs)):
-            pages = {2 * photo + 1, 2 * photo + 2}     # same numbering as extract.py
-            rows = [(g, e) for g, e in pairs if ((g or {}).get("page") or int((e or {}).get("page", 0))) in pages]
+            # A photo shows one to three pages (extract.py): read rows by their photo; a
+            # reference row the reader missed sits on the photo its image column names.
+            rows = [(g, e) for g, e in pairs
+                    if (g.get("photo") == photo if g else (e or {}).get("image") == img_name)]
             rows.sort(key=lambda ge: (int((ge[0] or ge[1])["page"]), int((ge[0] or ge[1])["row"])))
             photos.append(
                 f'<div class="photo"><div class="left"><div class="imgwrap"><img src="{src}" alt="{img_name}" '

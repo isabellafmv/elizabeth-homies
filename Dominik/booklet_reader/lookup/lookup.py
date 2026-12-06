@@ -32,6 +32,8 @@ SECTION_EXPECTS = {
     "mmr": {"other"},  # MMR / MMRV are case_vaccine "other"
 }
 SECTION_EXPECTS_CODES = {"mmr": {"MMR", "MMRV"}}
+# Codes that also belong on a section's page: oral polio on the polio page ("Kinderlähmung").
+SECTION_ALSO = {"dtp_polio": {"OPV"}}
 
 
 @dataclass
@@ -139,9 +141,16 @@ FILLER = {"rappel", "booster", "auffrischung", "lt", "pat", "laut", "reise", "re
           "dose", "ch", "lot", "und", "et", "+"}
 
 
+# Maker and toxoid brand words next to the shorthand in older booklets ("DiTePer Anatoxal
+# Berna", "Di-Te-Anatoxal"): they name no antigen, the Di/Te/Per letters do.
+MAKER_WORDS = re.compile(r"(?<![a-zà-ÿ])(anatoxal|berna)(?![a-zà-ÿ])", re.I)
+
+
 def _shorthand(text: str) -> Match | None:
     """Whole string first ("DiTePer+Polio"); else union of the words that parse ("DiTe Per Polio")."""
-    a, partial, chunk = _parse_shorthand(text), [], text
+    chunk = text
+    text = MAKER_WORDS.sub(" ", text)
+    a, partial = _parse_shorthand(text), []
     if not a:
         a = set()
         for w in re.split(r"[\s+]+", text):
@@ -267,7 +276,7 @@ def match(text: str | None, section: str | None = None) -> Match:
     if m.code and section in SECTION_EXPECTS:
         ok = (m.code in SECTION_EXPECTS_CODES[section]) if section in SECTION_EXPECTS_CODES \
             else m.case_vaccine in SECTION_EXPECTS[section]
-        if not ok:
+        if not ok and m.code not in SECTION_ALSO.get(section, set()):
             m.notes.append(f"section_mismatch: {m.code} written in '{section}' section")
     return m
 

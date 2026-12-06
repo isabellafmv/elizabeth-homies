@@ -52,8 +52,26 @@ python3 -m lookup.lookup "DiTePer + Polio" "Boostrix Polio" "Dukor.. 2x"
    least certain token in that value, plus the runner-up readings.
    **Photo order:** pass the photos in upload order, the personal-data spread first (see
    `docs/guided-scan.md`; the rest in any order). Page numbers come from that order, never
-   from file names: photo 1 = pages 1–2, photo 2 = pages 3–4, … Each row records its `photo`
-   index, so the confirm screen can show the right photo next to it.
+   from file names. A photo shows two pages (open booklet), one (a cover with the personal
+   data) or three (a fold-out, e.g. the older Swiss booklet `J1`); pages are counted left to
+   right across the photos: photo 1 = pages 1–2, photo 2 = pages 3–4 for ordinary booklets,
+   a cover then a fold-out = page 1, pages 2–4. Each row records its `photo` index, so the
+   confirm screen can show the right photo next to it.
+   **Crop:** a booklet lying on a clearly darker background is cropped to the booklet (plus a
+   3 % margin) before the model sees it, only when that removes at least 30 % of the photo
+   (`booklet_box`): fewer image tokens, so faster. The pack photos B1–B5 and the extra photos
+   are passed on unchanged; J1 loses about 40-50 % of its pixels.
+   **Fold-outs:** a booklet whose outline shows three portrait pages side by side is cut at the
+   folds (`split_pages`) and each page is read on its own, enlarged; a lone portrait page is
+   read as exactly one page. Two-page spreads stay whole. On J1: 14/14 rows on the right page
+   (whole photo: 8/14).
+   **Unreadable, per field:** the model lists the fields holding a `?` (`unreadable`); only
+   those go to review (an unreadable lot no longer blocks a clean date and vaccine).
+   **Measure a change:** `python tools/bench.py J1 B1 B2 B3 B4 B5 X1 X2 X3 X4 X5 X6 --tag NAME`
+   (native Ollama), then `python evaluate.py --run NAME B1 ...` and `python tools/review_reasons.py
+   runs/NAME B1 ...` to see which check sends what to review.
+   **Not vaccinations:** tuberculin skin tests (Moro, Mantoux; they share the BCG page in older
+   booklets) are left out, by the prompt and again in code (`is_tuberculin_test`).
 3. **Code, not the model**, does the rest: date parsing (two-digit years via date of birth,
    `?` → lower precision, never filled in), vaccine lookup, age, canton hint, flags, checks.
 
@@ -83,7 +101,7 @@ address), `allergies_raw`, `confidence{field → FieldConfidence}`.
 
 | Column | Example | Notes |
 |---|---|---|
-| `photo`, `page`, `row` | 0, 2, 4 | Upload order (0-based); page = 2·photo+1 (left) or +2 (right); row from the top |
+| `photo`, `page`, `row` | 0, 2, 4 | Upload order (0-based); pages counted left to right across the photos (see Pipeline); row from the top |
 | `section` | `dtp_polio` | Page heading: `dtp_polio, mmr, tbe, influenza, other` |
 | `date_raw` | `5.11.93` | Exactly as written |
 | `date_iso` | `1993-11-05` | First of month/year when less precise |

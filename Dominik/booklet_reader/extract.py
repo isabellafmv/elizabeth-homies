@@ -44,11 +44,13 @@ PARALLEL = max(1, int(os.environ.get("VLM_PARALLEL", "4")))
 
 S = {"type": "string"}
 SN = {"type": ["string", "null"]}
+MAX_PAGES = 3   # pages one photo can show: a fold-out booklet opens to three
 FORMAT = {
     "type": "object",
-    # Exactly two pages per photo (left, right), max 12 rows each: generation is constrained
-    # by this schema, so the model cannot loop on empty pages / rows until it is cut off.
-    "properties": {"pages": {"type": "array", "minItems": 2, "maxItems": 2, "items": {
+    # One to three pages per photo (a cover, an open booklet, a fold-out), max 12 rows each:
+    # generation is constrained by this schema, so the model cannot loop on empty pages / rows
+    # until it is cut off.
+    "properties": {"pages": {"type": "array", "minItems": 1, "maxItems": MAX_PAGES, "items": {
         "type": "object",
         "properties": {
             "page_number": {"type": ["integer", "null"]},
@@ -64,23 +66,30 @@ FORMAT = {
                     "sticker_expiry": SN,
                     "dose_note": SN,
                     "stamp": {"type": "string", "enum": ["stamp", "signature_only", "none"]},
-                    "illegible": {"type": "boolean"},
+                    # Which fields hold a character the model could not read ("?"): one
+                    # yes/no per row made an unreadable lot send a clean date and vaccine to review.
+                    "unreadable": {"type": "array", "maxItems": 5, "items": {
+                        "type": "string", "enum": ["date", "vaccine", "brand", "lot", "dose_note"]}},
                     "ticked_columns": {"type": "array", "maxItems": 12, "items": S},
                 },
                 "required": ["date_as_written", "vaccine_as_written", "brand", "source",
-                             "stamp", "illegible", "ticked_columns"]}},
+                             "stamp", "unreadable", "ticked_columns"]}},
         },
         "required": ["section_title", "rows"]}}},
     "required": ["pages"],
 }
 
-PROMPT = """This photo shows an open Swiss vaccination booklet (two pages, German or French).
-Transcribe it exactly. The photo shows exactly two pages: return two page objects, the LEFT
-page first, then the RIGHT page. Each row belongs only to the page it is printed on: never
-copy a row to both pages. For each page give its own printed section title and every filled
-table row from top to bottom. Skip empty rows. The personal-data page (titled "Impfausweis",
+PROMPT = """This photo shows a Swiss vaccination booklet (German or French). Transcribe it exactly.
+Count the pages in the photo first: usually an open booklet with two pages, but it can be a
+single page (a cover) or a fold-out with three pages side by side. Return one page object per
+page, from left to right. Each row belongs only to the page it is printed on: never copy a row
+to another page. For each page give its own printed section title (if a page holds several
+tables, the title of its first table) and every filled table row from top to bottom, all tables
+of the page included. Skip empty rows. The personal-data page (titled "Impfausweis",
 "Persönliche Angaben" or "Données personnelles": name, birth date, address) has no
-vaccination table: return it with rows: [].
+vaccination table: return it with rows: []. Tuberculin skin tests ("Tuberkulinproben",
+"Tests tuberculiniques", Moro, Mantoux) are not vaccinations: skip their rows (the BCG
+vaccination is one: keep it).
 - date_as_written: the date in the Datum/Date column exactly as written. Do not reformat.
   If a date is struck through and a new date written next to it, give only the new date here.
 - vaccine_as_written: the vaccine or disease as written in the vaccine / "Impfung gegen" /
@@ -98,8 +107,11 @@ vaccination table: return it with rows: [].
   across both pages (date on the left, crosses on the right) is ONE row: report it once, on the
   page with the date. Use [] if the booklet has no such columns.
 - If a field is not in the row at all (no lot, no dose note ...), use null.
-- If a character is there but cannot be read with certainty, write "?" in its place and
-  set illegible=true. Never guess a character.
+- If a character is there but cannot be read with certainty, write "?" in its place. Never
+  guess a character.
+- unreadable: the fields of this row in which you wrote "?" (date, vaccine, brand, lot,
+  dose_note); [] if you could read every character of them. A stamp, a signature or a
+  table line crossing the row does not make a field unreadable.
 - Handwritten abbreviations are common, e.g. DiTePer, DiTe, DTPa, dT, Td, IPV, Polio, MMR,
   ROR, FSME. Copy them letter by letter."""
 
@@ -115,8 +127,9 @@ PATIENT_FORMAT = {
     "properties": {"found": {"type": "boolean"}, **{k: SN for k in PATIENT_KEYS.values()}},
     "required": ["found", *PATIENT_KEYS.values()],
 }
-PATIENT_PROMPT = """This photo shows an open Swiss vaccination booklet. Find the personal-data page
-("Persönliche Angaben" / "Données personnelles"). Only that page counts: a name or birth date
+PATIENT_PROMPT = """This photo shows a Swiss vaccination booklet. Find the personal-data page
+("Persönliche Angaben" / "Données personnelles", or a cover titled "Impfausweis" /
+"Certificat de vaccination" with Name, Vorname, Geburtsdatum). Only that page counts: a name or birth date
 on a sticker or in the header of a vaccination-table page does not. If the personal-data page
 is not in the photo, set found=false and everything else null. Otherwise copy each handwritten value exactly as written, next to
 its printed label (German / French):
@@ -132,7 +145,7 @@ If a character cannot be read with certainty, write "?" in its place. Never gues
 # Skipped-row check: a second, much simpler pass that only reads the Date column.
 DATES_FORMAT = {
     "type": "object",
-    "properties": {"pages": {"type": "array", "minItems": 2, "maxItems": 2, "items": {
+    "properties": {"pages": {"type": "array", "minItems": 1, "maxItems": MAX_PAGES, "items": {
         "type": "object",
         "properties": {"rows": {"type": "array", "maxItems": 12, "items": {
             "type": "object",
@@ -144,9 +157,10 @@ DATES_FORMAT = {
         "required": ["rows"]}}},
     "required": ["pages"],
 }
-DATES_PROMPT = """This photo shows two pages of a Swiss vaccination booklet. For each page (LEFT page
-first, then RIGHT page), go down the vaccination table and list EVERY filled row, top to
-bottom. For each row give only:
+DATES_PROMPT = """This photo shows pages of a Swiss vaccination booklet: usually two, but it can be a
+single page or a fold-out with three pages side by side. For each page (from left to right),
+go down its vaccination tables and list EVERY filled row, top to bottom. Skip tuberculin skin
+tests (Tuberkulinproben, Moro, Mantoux): they are not vaccinations. For each row give only:
 - date_cell: EVERYTHING written in the Datum/Date cell, line by line, separated by " / ".
   Include text that is struck through (a line drawn through it): a corrected cell can hold
   an old, crossed-out date and a new date.
@@ -158,11 +172,38 @@ bottom. For each row give only:
 Do not skip any filled row. Do not list empty rows. A page without a vaccination table
 (the personal-data page) has rows: []."""
 
+# One page cut out of a fold-out photo (split_pages): exactly one page object.
+ONE_PAGE = """This image shows ONE page of a Swiss vaccination booklet (German or French). If it was
+cut out of a photo of the opened booklet, a narrow strip at its left or right edge may belong
+to the neighbouring page; ignore anything there. Return exactly one page object."""
+
+
+def _one_page(fmt: dict) -> dict:
+    out = json.loads(json.dumps(fmt))
+    out["properties"]["pages"]["minItems"] = out["properties"]["pages"]["maxItems"] = 1
+    return out
+
+
+PAGE_FORMAT = _one_page(FORMAT)
+PAGE_PROMPT = ONE_PAGE + """ Transcribe it exactly: its printed section title (if the page holds several
+tables, the title of its first table) and every filled table row from top to bottom, all
+tables of the page included. Skip empty rows. A personal-data page (titled "Impfausweis",
+"Persönliche Angaben" or "Données personnelles": name, birth date, address) has no
+vaccination table: return it with rows: []. Tuberculin skin tests ("Tuberkulinproben",
+"Tests tuberculiniques", Moro, Mantoux) are not vaccinations: skip their rows (the BCG
+vaccination is one: keep it).
+""" + PROMPT[PROMPT.index("- date_as_written"):]
+DATES_PAGE_FORMAT = _one_page(DATES_FORMAT)
+DATES_PAGE_PROMPT = ONE_PAGE + """ Go down its vaccination tables and list EVERY filled row, top to
+bottom. Skip tuberculin skin tests (Tuberkulinproben, Moro, Mantoux): they are not
+vaccinations. For each row give only:
+""" + DATES_PROMPT[DATES_PROMPT.index("- date_cell"):]
+
 PERSONAL_PAGE = re.compile(r"impfausweis|certificat de vaccination|persönliche|données personnelles|"
                            r"dati personali|personal data", re.I)
 
 SECTIONS = [
-    (r"diphth|dipht|tetan|tétan|pertuss|coqueluche|polio", Section.dtp_polio),
+    (r"diphth|dipht|tetan|tétan|pertuss|coqueluche|polio|kinderlähm", Section.dtp_polio),
     (r"masern|rougeole|morbillo|mumps|röteln|rubéole", Section.mmr),
     (r"fsme|frühsommer|encéphalite|encefalite|tbe", Section.tbe),
     (r"grippe|influenza", Section.influenza),
@@ -177,48 +218,186 @@ SECOND_READ_SIDE = 2000   # the second date reading sees the photo enlarged to t
 
 @dataclass
 class Photo:
+    """One image the model reads: an uploaded photo, or one page cut out of it (fold-out)."""
     name: str
     data: bytes   # JPEG / PNG bytes; never written to disk
     width: int
     height: int
+    origin: int = 0          # index of the uploaded photo it comes from (what the app shows)
+    single: bool = False     # one page cut out of a photo of several pages (split_pages)
+    detail: int = 0          # long side in source pixels before any enlarging (LOW_RES check)
 
 
 MAX_SIDE = 2048   # phone photos (~4000 px) are scaled down to this: 5-10x faster, same detail as the pack photos
 
+# Crop to the booklet: a photo of a booklet lying on a dark table can be half table. Cropping
+# gives the model fewer image tokens (faster) and, for large photos, more detail on the booklet
+# after the MAX_SIDE scaling. Only when the booklet clearly stands out; otherwise nothing changes.
+CROP_KEEP_MAX = 0.70      # crop (margin included) keeps more than this share: too little gained,
+                          # the photo is passed on unchanged (the pack photos B1-B5 among them)
+CROP_KEEP_MIN = 0.10      # booklet found covers less than this: not sure what was found, no crop
+CROP_CONTRAST = 40        # grey levels between booklet and background, at least
+CROP_MARGIN = 0.03        # kept around the booklet, share of the photo's width / height
 
-def _photo(name: str, data: bytes) -> Photo:
+
+def booklet_box(im: np.ndarray) -> tuple[int, int, int, int] | None:
+    """(x0, y0, x1, y1) of the booklet on a clearly darker background (with a margin), or
+    None: no crop. Only when the crop keeps at most CROP_KEEP_MAX of the photo."""
+    found = booklet_outline(im)
+    return found[1] if found else None
+
+
+def booklet_outline(im: np.ndarray) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int] | None] | None:
+    """(tight box, crop box or None) of the booklet on a clearly darker background, or None if
+    it does not clearly stand out. Bright paper against a dark surface (Otsu threshold); every
+    large bright region counts (a fold-out's panels, a shadowed fold), and nearly no bright
+    pixel may lie outside. The crop box adds CROP_MARGIN and is None when it would keep more
+    than CROP_KEEP_MAX of the photo (too little gained)."""
+    h, w = im.shape[:2]
+    s = 600 / max(h, w)
+    small = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA) if s < 1 else im
+    s = min(s, 1.0)
+    gray = cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), (5, 5), 0)
+    _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    k = max(3, int(0.015 * max(gray.shape)))
+    kernel = np.ones((k, k), np.uint8)
+    mask = cv2.morphologyEx(cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel), cv2.MORPH_OPEN, kernel)
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    area = gray.shape[0] * gray.shape[1]
+    big = [c for c in contours if cv2.contourArea(c) >= 0.02 * area]
+    if not big:
+        return None
+    x0, y0 = min(cv2.boundingRect(c)[0] for c in big), min(cv2.boundingRect(c)[1] for c in big)
+    x1 = max(cv2.boundingRect(c)[0] + cv2.boundingRect(c)[2] for c in big)
+    y1 = max(cv2.boundingRect(c)[1] + cv2.boundingRect(c)[3] for c in big)
+    inside = np.zeros_like(mask, bool)
+    inside[y0:y1, x0:x1] = True
+    if inside.sum() < CROP_KEEP_MIN * area or inside.all():   # nothing found, or nothing around it
+        return None
+    if (mask[~inside] > 0).sum() > 0.01 * area:      # bright content outside: would be cut off
+        return None
+    if float(gray[inside].mean()) - float(gray[~inside].mean()) < CROP_CONTRAST:
+        return None
+
+    def full(a, b, c, d):   # back to the photo's own pixels
+        return int(a / s), int(b / s), min(w, int(np.ceil(c / s))), min(h, int(np.ceil(d / s)))
+    tight = full(x0, y0, x1, y1)
+    mx, my = int(CROP_MARGIN * gray.shape[1]), int(CROP_MARGIN * gray.shape[0])
+    x0, y0 = max(0, x0 - mx), max(0, y0 - my)
+    x1, y1 = min(gray.shape[1], x1 + mx), min(gray.shape[0], y1 + my)
+    return tight, (None if (x1 - x0) * (y1 - y0) > CROP_KEEP_MAX * area else full(x0, y0, x1, y1))
+
+
+# Fold-outs: three pages side by side are too much for one reading (each page gets about a
+# third of the pixels; the model mixes up the tables and drops rows). They are cut into pages,
+# each read on its own, enlarged. Ordinary two-page spreads stay whole: rows can run across
+# both pages there (dates left, crosses right), and they read well as they are.
+PAGE_ASPECT = 0.70        # width / height of one booklet page (Swiss booklets: A6 portrait)
+SPLIT_FROM = 3            # pages side by side from which a photo is cut into pages
+PAGE_SIDE = 1600          # a cut-out page is enlarged to this long side (at most 2.5x)
+PAGE_OVERLAP = 0.015      # share of the booklet width kept beyond each fold
+
+
+def page_count(tight: tuple[int, int, int, int]) -> int:
+    """Pages side by side in a booklet outline, from its shape (pages are portrait, PAGE_ASPECT)."""
+    x0, y0, x1, y1 = tight
+    return round((x1 - x0) / (y1 - y0) / PAGE_ASPECT) if y1 > y0 else 0
+
+
+def split_pages(im: np.ndarray, tight: tuple[int, int, int, int]) -> list[tuple[int, int]]:
+    """x ranges of the pages of a booklet whose outline (tight) was found, or [] when it is not
+    a fold-out. The page count comes from the outline's shape (pages are portrait, PAGE_ASPECT);
+    each fold is placed at the column with the least ink near its expected place."""
+    x0, y0, x1, y1 = tight
+    bw = x1 - x0
+    n = page_count(tight)
+    if not SPLIT_FROM <= n <= MAX_PAGES:
+        return []
+    s = min(1.0, 1200 / bw)
+    g = cv2.cvtColor(cv2.resize(im[y0:y1, x0:x1], None, fx=s, fy=s, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+    H, W = g.shape
+    ink = cv2.adaptiveThreshold(g, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, 25, 15)
+    prof = (ink[int(0.1 * H):int(0.9 * H)] > 0).mean(axis=0)
+    k = max(3, W // 100)
+    prof = np.convolve(prof, np.ones(k) / k, mode="same")
+    cuts = []
+    for i in range(1, n):
+        c, r = int(i * W / n), int(0.06 * W)
+        cuts.append(c - r + int(np.argmin(prof[c - r:c + r])))
+    xs = [0] + [int(c / s) for c in cuts] + [bw]
+    ov = int(PAGE_OVERLAP * bw)
+    return [(x0 + max(0, a - ov), x0 + min(bw, b + ov)) for a, b in zip(xs, xs[1:])]
+
+
+def _jpeg(im: np.ndarray) -> bytes:
+    return cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()   # drops all EXIF
+
+
+def _photo(name: str, data: bytes) -> list[Photo]:
     """Decode once and hand the model exactly what a person sees:
     - EXIF rotation applied: phones store photos sideways plus a rotation tag, which the model
       server ignores, so it would read the booklet on its side ("biTePer" for "DiTePer").
+    - Cropped to the booklet when it lies on a clearly darker background (booklet_box).
+    - A fold-out (three pages side by side) is cut into its pages (split_pages), each
+      enlarged to PAGE_SIDE: one image per page.
     - Long side at most MAX_SIDE px.
-    Photos that need neither (pack scans, PDF pages) are passed on byte for byte."""
+    Photos that need none of this (pack scans, PDF pages) are passed on byte for byte."""
     buf = np.frombuffer(data, np.uint8)
     im = cv2.imdecode(buf, cv2.IMREAD_COLOR)                    # applies the EXIF rotation
     if im is None:
         raise ValueError(f"{name}: not an image (JPEG or PNG expected; HEIC is not supported)")
     stored = cv2.imdecode(buf, cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
     rotated = stored.shape != im.shape or not np.array_equal(stored, im)
+    found = booklet_outline(im)
+    pages = split_pages(im, found[0]) if found else []
+    if pages:
+        _, ty0, _, ty1 = found[0]
+        my = int(CROP_MARGIN * im.shape[0])
+        out = []
+        for i, (a, b) in enumerate(pages):
+            page = im[max(0, ty0 - my):min(im.shape[0], ty1 + my), a:b]
+            detail = max(page.shape[:2])
+            k = min(PAGE_SIDE / detail, 2.5)
+            page = cv2.resize(page, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC if k > 1 else cv2.INTER_AREA)
+            out.append(Photo(f"{name}#p{i + 1}", _jpeg(page), page.shape[1], page.shape[0], single=True, detail=detail))
+        return out
+    box = found[1] if found else None
+    if box:
+        x0, y0, x1, y1 = box
+        im = im[y0:y1, x0:x1]
+    # One portrait page (a cover photographed on its own): read as exactly one page. Asked for
+    # one to three, the model returned the J1 cover as three identical pages.
+    single = bool(found) and page_count(found[0]) == 1
     k = MAX_SIDE / max(im.shape[:2])
-    if not rotated and k >= 1:
-        return Photo(name, data, im.shape[1], im.shape[0])
+    if not rotated and not box and k >= 1:
+        return [Photo(name, data, im.shape[1], im.shape[0], single=single, detail=max(im.shape[:2]))]
     if k < 1:
         im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-    ok, out = cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 92])   # also drops all EXIF metadata
-    return Photo(name, out.tobytes(), im.shape[1], im.shape[0])
+    return [Photo(name, _jpeg(im), im.shape[1], im.shape[0], single=single, detail=max(im.shape[:2]))]
 
 
 def load_photos(items: list[str | bytes]) -> list[Photo]:
-    """Photos in upload order: file paths (CLI) or raw bytes (API upload: JPEG, PNG or PDF).
-    A PDF (a scanned booklet) gives one photo per page, rendered at the resolution of the
-    scan it contains. Everything stays in memory."""
-    out = []
+    """Images to read, in upload order: file paths (CLI) or raw bytes (API upload: JPEG, PNG or
+    PDF). A PDF (a scanned booklet) gives one photo per page, rendered at the resolution of the
+    scan it contains; a fold-out photo gives one image per page (Photo.origin: which photo).
+    Everything stays in memory."""
+    out: list[Photo] = []
+    n_photo = 0
+
+    def add(views: list[Photo]) -> None:
+        nonlocal n_photo
+        for v in views:
+            v.origin = n_photo
+        out.extend(views)
+        n_photo += 1
+
     for n, p in enumerate(items):
         if isinstance(p, (bytes, bytearray)):
             name, data, is_pdf = f"photo{n + 1}", bytes(p), bytes(p[:5]) == b"%PDF-"
         else:
             name, data, is_pdf = Path(p).name, None, p.lower().endswith(".pdf")
         if not is_pdf:
-            out.append(_photo(name, data if data is not None else Path(p).read_bytes()))
+            add(_photo(name, data if data is not None else Path(p).read_bytes()))
             continue
         import pymupdf
         doc = pymupdf.open(stream=data, filetype="pdf") if data is not None else pymupdf.open(p)
@@ -231,7 +410,7 @@ def load_photos(items: list[str | bytes]) -> list[Photo]:
                 if rects and rects[0].width > 0:
                     zoom = min(max(w / rects[0].width, 1.0), 4.0)
             pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
-            out.append(_photo(f"{name}#page{i + 1}", pix.tobytes("png")))
+            add(_photo(f"{name}#page{i + 1}", pix.tobytes("png")))
     return out
 
 
@@ -376,7 +555,7 @@ CITY_CANTON = {"zürich": "ZH", "zurich": "ZH", "winterthur": "ZH", "bern": "BE"
                "neuchâtel": "NE", "neuchatel": "NE", "la chaux-de-fonds": "NE", "brig": "VS", "sion": "VS",
                "sierre": "VS", "visp": "VS", "lausanne": "VD", "vevey": "VD", "montreux": "VD", "genève": "GE",
                "geneve": "GE", "basel": "BS", "luzern": "LU", "st. gallen": "SG", "fribourg": "FR",
-               "lugano": "TI", "bellinzona": "TI", "chur": "GR", "aarau": "AG", "zug": "ZG", "solothurn": "SO"}
+               "tafers": "FR", "lugano": "TI", "bellinzona": "TI", "chur": "GR", "aarau": "AG", "zug": "ZG", "solothurn": "SO"}
 
 
 def build_patient(raw: dict, tc: TokenConfidence) -> Patient:
@@ -490,8 +669,20 @@ def build_entry(row: dict, photo: int, page_no: int, row_no: int, section: Secti
         conf[key] = finish(tc.field(path + (field,)))
 
     text = f"{vac_raw or ''} {row.get('dose_note') or ''}"
-    if row.get("illegible") or "?" in (date_raw or "") + (vac_raw or ""):
+    # Unreadable characters, per field: only the field concerned goes to review. An older
+    # answer format ("illegible": true for the row) still sends both.
+    bad = set(row.get("unreadable") or []) | ({"date", "vaccine"} if row.get("illegible") else set())
+    bad_date = "date" in bad or "?" in (date_raw or "")
+    bad_vac = bool(bad & {"vaccine", "brand"}) or "?" in (vac_raw or "")
+    if bad_date or bad_vac:
         flags.add(Flag.illegible)
+    for field, unread in (("date", bad_date), ("vaccine", bad_vac)):
+        if unread:
+            conf[field].needs_review = True
+            conf[field].notes.append("a character could not be read")
+    if "lot" in bad or "?" in (row.get("lot") or ""):
+        conf["lot"].needs_review = True
+        conf["lot"].notes.append("a character could not be read")
     if re.search(r"lt\.?\s*pat|laut pat|selon (le )?patient|sec\. paziente", text, re.I):
         flags.add(Flag.patient_reported)
     if re.search(r"recopi|übertrag|kopie|copia", text, re.I):
@@ -500,7 +691,7 @@ def build_entry(row: dict, photo: int, page_no: int, row_no: int, section: Secti
         flags.add(Flag.no_stamp)
     if row.get("dose_note") or re.search(r"\b\d\s*/\s*\d\b|1re|2e|\b\d\.\s*$", text):
         flags.add(Flag.dose_number_noted)
-    if flags & {Flag.illegible, Flag.patient_reported, Flag.copied_entry}:
+    if flags & {Flag.patient_reported, Flag.copied_entry}:
         for k in ("date", "vaccine"):
             conf[k].needs_review = True
 
@@ -519,11 +710,16 @@ DATE_LIKE = re.compile(r"(^|\D)[0-9?]{1,2}\s*[./\-]\s*[0-9?]{1,2}\s*[./\-]\s*[0-
 def is_noise(row: dict, personal_page: bool = False, dob: date | None = None) -> bool:
     """Not a vaccination row, e.g. the model turned name/address lines into rows.
     - no vaccine text and nothing date-like, or
+    - a tuberculin skin test (Moro, Mantoux), or
     - on the personal-data page, or dated on the birth date, and no vaccine recognised."""
     vac = (row.get("vaccine_as_written") or "").strip()
     date_ = (row.get("date_as_written") or "").strip()
     if not vac and not DATE_LIKE.search(date_):
         return True
+    # The vaccine cell decides; the brand only if the cell is empty. Its stamp ("BCG Freiburg,
+    # Tuberkulose-Liga") must not turn a Moro test into a BCG vaccination, nor the other way round.
+    if is_tuberculin_test(vac or row.get("brand")):
+        return True            # tuberculin skin test (Moro, Mantoux): not a vaccination
     on_dob = False
     if dob:
         d, *_ = dates.resolve(date_, None)
@@ -535,7 +731,23 @@ def is_noise(row: dict, personal_page: bool = False, dob: date | None = None) ->
     return personal_page and not DATE_LIKE.search(date_)
 
 
+# A title that starts with "Andere" is the page for other vaccinations, even when it names
+# examples: "Andere, einfache oder kombinierte Impfungen (Diphtherie, Keuchhusten, ...)".
+OTHER_TITLE = re.compile(r"\W*(andere|autres|altre|other)\b", re.I)
+
+# Tuberculin skin tests share the BCG page in older booklets; they are not vaccinations.
+TUBERCULIN_TEST = re.compile(r"\b(moro|mantoux|tuberkulin\w*|tuberculin\w*|tine[- ]?test|ppd)\b", re.I)
+
+
+def is_tuberculin_test(text: str | None) -> bool:
+    """A tuberculin skin test row (Moro, Mantoux), not a vaccination: no vaccine is
+    recognised in it and it names the test. 'BCG' or 'Tuberkulose' is a vaccine: kept."""
+    return bool(text and TUBERCULIN_TEST.search(text) and match(text).code is None)
+
+
 def section_of(title: str) -> Section:
+    if OTHER_TITLE.match(title or ""):
+        return Section.other
     for pat, sec in SECTIONS:
         if re.search(pat, title or "", re.I):
             return sec
@@ -562,7 +774,9 @@ def merge_facing(entries: list[Entry]) -> tuple[list[Entry], list[Entry]]:
     recognised vaccine and a right-page row without a lot have the same date. Same-day
     vaccinations that are both recognised (DTP + MMR) stay two rows. -> (entries, merged away)"""
     out, gone = list(entries), []
-    for left in [e for e in entries if e.page % 2 == 1 and not e.vaccine_code and e.date_iso
+    # Any page with a next page on the same photo (page numbers run on across photos, so a
+    # left page is not always odd: cover photo, then a spread on pages 2-3).
+    for left in [e for e in entries if not e.vaccine_code and e.date_iso
                  and Flag.illegible not in e.flags]:
         right = next((r for r in out if r.photo == left.photo and r.page == left.page + 1
                       and r.vaccine_code and not r.lot and r.date_iso == left.date_iso
@@ -626,13 +840,14 @@ def mark_facing_copies(left: list[dict], right: list[dict]) -> list[str | None]:
 def read_photo(ph: Photo, model: str) -> tuple[dict, TokenConfidence]:
     """Main reading of one photo: both pages, every row."""
     t = time.time()
-    content, tokens = call_model(ph.data, model)
+    prompt, fmt = (PAGE_PROMPT, PAGE_FORMAT) if ph.single else (PROMPT, FORMAT)
+    content, tokens = call_model(ph.data, model, prompt, fmt)
     tc = TokenConfidence(content, tokens)
     try:
         data = json.loads(content)
     except json.JSONDecodeError:
         print(f"  {ph.name}: answer was cut off or not JSON -- retrying once")
-        content, tokens = call_model(ph.data, model)
+        content, tokens = call_model(ph.data, model, prompt, fmt)
         tc = TokenConfidence(content, tokens)
         data = json.loads(content)
     print(f"  {ph.name} ({ph.width}x{ph.height}): {time.time() - t:.0f}s, token probabilities "
@@ -643,7 +858,8 @@ def read_photo(ph: Photo, model: str) -> tuple[dict, TokenConfidence]:
 def read_dates(ph: Photo, model: str) -> dict | None:
     """Second, independent reading of the date column on an enlarged copy (see date_pass)."""
     t = time.time()
-    content, _ = call_model(enlarged(ph), model, DATES_PROMPT, DATES_FORMAT)
+    prompt, fmt = (DATES_PAGE_PROMPT, DATES_PAGE_FORMAT) if ph.single else (DATES_PROMPT, DATES_FORMAT)
+    content, _ = call_model(enlarged(ph), model, prompt, fmt)
     try:
         data = json.loads(content)
     except json.JSONDecodeError:
@@ -653,8 +869,9 @@ def read_dates(ph: Photo, model: str) -> dict | None:
     return data
 
 
-def extract(paths: list[str | bytes], booklet_id: str, model: str = MODEL) -> Booklet:
-    """Photos (paths or bytes, upload order, personal-data spread first) -> Booklet.
+def extract(paths: list[str | bytes], booklet_id: str, model: str = MODEL, raw: dict | None = None) -> Booklet:
+    """Photos (paths or bytes, upload order, personal-data page first) -> Booklet. A photo may
+    show one page (a cover), two (an open booklet) or three (a fold-out).
     Entry point for the app's adapter: see output.md. Writes nothing, logs no patient data."""
     photos = load_photos(paths)
     # The model calls do not depend on each other (the date of birth is only used in the
@@ -667,32 +884,41 @@ def extract(paths: list[str | bytes], booklet_id: str, model: str = MODEL) -> Bo
         patient = f_patient.result()
         readings = [f.result() for f in f_pages]
         date_readings = [f.result() for f in f_dates]
+    if raw is not None:   # CLI --raw only (test booklets): the model's own answers, to debug a reading
+        raw.update(photos=[{"name": ph.name, "photo": ph.origin, "sent_px": [ph.width, ph.height],
+                            "detail_px": ph.detail} for ph in photos],
+                   main=[data for data, _ in readings], dates=date_readings)
     print(f"  model calls: {time.time() - t:.0f}s ({len(photos)} photo(s), up to {PARALLEL} at once)")
     pages_out = []
     for photo, (data, tc) in enumerate(readings):
         for pi, pg in enumerate(data.get("pages", [])):
             pages_out.append((pg, pi, tc, photo))
+    # Page numbers come from the upload order, never from file names (the API gets bare
+    # images): they run on from photo to photo, left to right, as many pages as each photo
+    # shows (two for an open booklet, one for a cover, three for a fold-out).
+    n_pages = [max(1, len(data.get("pages", []))) for data, _ in readings]
+    first_page = [1 + sum(n_pages[:photo]) for photo in range(len(photos))]
 
     copies: dict[int, list] = {}
     for photo in range(len(photos)):
         pgs = [pg for pg, _, _, pp in pages_out if pp == photo]
-        if len(pgs) == 2:
-            copies[photo] = mark_facing_copies(pgs[0].get("rows", []), pgs[1].get("rows", []))
+        copies[photo] = []
+        for a, b in zip(pgs, pgs[1:]):   # each pair of neighbouring pages
+            copies[photo] += mark_facing_copies([r for r in a.get("rows", []) if not r.get("_copy")],
+                                                b.get("rows", []))
 
     entries, seen = [], set()
     for pg, pi, tc, photo in pages_out:
-        # Page numbers come from the upload order, never from file names (the API gets bare
-        # images): photo 1 = pages 1-2, photo 2 = pages 3-4, ... Left page first (pi = 0).
-        start = 2 * photo + 1
+        start = first_page[photo]
         page_no = start + pi
         title = pg.get("section_title", "")
         sec = section_of(title)
-        if PERSONAL_PAGE.search(title):
-            # The personal-data page has no vaccination table. If the model filed rows under
-            # its title, they belong to the facing page of the same photo.
-            sec = Section.other
-            page_no = start + 1
         personal = PERSONAL_PAGE.search(title) is not None
+        if personal:
+            # The personal-data page has no vaccination table. If the model filed rows under
+            # its title, they belong to the next page of the same photo (if it shows one).
+            sec = Section.other
+            page_no = min(start + pi + 1, start + n_pages[photo] - 1)
         rows = [r for r in pg.get("rows", []) if not r.get("_copy")
                 and not is_noise(r, personal, patient.date_of_birth)]
         # Same row twice on the same page (model copied it): keep it once.
@@ -715,16 +941,22 @@ def extract(paths: list[str | bytes], booklet_id: str, model: str = MODEL) -> Bo
                             for pg, pi, _, pp in pages_out) or photo == 0
         entries += date_pass(ph, photo, date_readings[photo], [e for e in entries if e.photo == photo],
                              [e.date_raw for e in merged if e.photo == photo] + copies.get(photo, []),
-                             patient.date_of_birth, personal_left, page_sections)
-        if max(ph.width, ph.height) < LOW_RES:
+                             patient.date_of_birth, personal_left, page_sections,
+                             first_page[photo], n_pages[photo])
+        # Detail in source pixels (before any enlarging): a page cut out of a photo needs
+        # about a page's share of LOW_RES (PAGE_ASPECT of a two-page photo's long side).
+        need = LOW_RES * (PAGE_ASPECT if ph.single else 1.0)
+        if (ph.detail or max(ph.width, ph.height)) < need:
             for e in entries:
                 if e.photo == photo:
                     e.confidence["date"].notes.append(
-                        f"low-resolution photo ({ph.width}x{ph.height} px): check the date in the "
-                        f"booklet or take a closer photo")
+                        (f"low-resolution page ({ph.detail} px long side before enlarging)" if ph.single
+                         else f"low-resolution photo ({ph.width}x{ph.height} px)")
+                        + ": check the date in the booklet or take a closer photo")
                     e.confidence["date"].needs_review = True
     for e in entries:
         trust_agreeing_checks(e)
+        e.photo = photos[e.photo].origin   # pages cut out of one photo: the uploaded photo's index
     entries.sort(key=lambda e: (e.page, e.row, Flag.possibly_skipped in e.flags))
 
     text = " ".join(pg.get("section_title", "") for pg, *_ in pages_out).lower()
@@ -862,15 +1094,22 @@ def mark_corrected(r: dict, photo_entries: list[Entry], dob: date | None, page_r
 
 
 def date_pass(ph: Photo, photo: int, data: dict | None, photo_entries: list[Entry], absorb: list[str | None],
-              dob: date | None, personal_left: bool, page_sections: dict[int, Section]) -> list[Entry]:
+              dob: date | None, personal_left: bool, page_sections: dict[int, Section],
+              first_page: int | None = None, n_pages: int = 2) -> list[Entry]:
     """Second pass: the date column read on its own (read_dates, an enlarged copy of the photo).
     - Same row found: compare the two date readings (compare_dates).
     - Row only this pass sees: placeholder row, flag possibly_skipped, score 0, nothing guessed.
     Rows merged or dropped as copies of the facing page (absorb: their dates) are consumed
-    without a placeholder."""
+    without a placeholder. first_page / n_pages: this photo's pages as the main reading
+    numbered them (default: two pages per photo)."""
     if data is None:
         return []
-    handled = {id(r): mark_corrected(r, [e for e in photo_entries if e.page == 2 * photo + 1 + pi], dob,
+    start = 2 * photo + 1 if first_page is None else first_page
+
+    def page_of(pi: int) -> int:   # this pass may count the pages differently: stay on the photo
+        return start + min(pi, max(n_pages, 1) - 1)
+
+    handled = {id(r): mark_corrected(r, [e for e in photo_entries if e.page == page_of(pi)], dob,
                                      pg.get("rows", []))
                for pi, pg in enumerate(data.get("pages", [])) for r in pg.get("rows", []) if r.get("date_struck_through")}
     corrected = {id(e) for hits in handled.values() for e in hits}
@@ -886,6 +1125,8 @@ def date_pass(ph: Photo, photo: int, data: dict | None, photo_entries: list[Entr
             if not raw and not word or (pi, raw, word) in seen:
                 continue
             seen.add((pi, raw, word))
+            if is_tuberculin_test(word):
+                continue   # tuberculin skin test (Moro, Mantoux): not a vaccination, not skipped
             m = match(word)
             if dob and raw and dates.resolve(raw, None)[0] == dob and m.method == "none":
                 continue   # birth date on the personal-data page
@@ -910,16 +1151,16 @@ def date_pass(ph: Photo, photo: int, data: dict | None, photo_entries: list[Entr
             # Right half of a table running across both pages: same date as a left-page row of
             # this photo and the same vaccine word (or none). The same vaccine twice on one day
             # is not a skipped row.
-            if pi == 1 and raw and any(
-                    e.page == 2 * photo + 1 and same_row_date(e.date_raw, raw, dob)
+            if pi >= 1 and raw and any(
+                    e.page == page_of(pi - 1) and same_row_date(e.date_raw, raw, dob)
                     and (not word or word.lower() in (e.vaccine_raw or "").lower())
                     for e in photo_entries):
                 continue
             if not DATE_LIKE.search(raw):
                 continue   # no date: a column header or note, not a skipped vaccination
-            page = 2 * photo + 1 + pi
+            page = page_of(pi)
             if pi == 0 and personal_left:
-                page = 2 * photo + 2
+                page = page_of(1)   # a cover photo (one page) has no next page: stays on it
             dt, prec, _, dnotes, others = dates.resolve(raw, dob)
             hint = f"first word seen: {word!r}" + (f" (looks like {m.code})" if m.code else "")
             out.append(Entry(
@@ -970,11 +1211,16 @@ def main():
     ap.add_argument("--id", required=True)
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--out", default="data/outputs")
+    ap.add_argument("--raw", action="store_true", help="also write the model's raw answers to <id>.raw.json "
+                    "(test booklets only: it holds everything read)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     print(f"{a.id}: {len(a.images)} photo(s) with {a.model}")
-    b = extract(a.images, a.id, a.model)
+    raw: dict | None = {} if a.raw else None
+    b = extract(a.images, a.id, a.model, raw)
+    if raw is not None:
+        (out / f"{a.id}.raw.json").write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / f"{a.id}.json").write_text(b.model_dump_json(indent=2), encoding="utf-8")
     write_csv(b, out / f"{a.id}.csv")
     p = b.patient

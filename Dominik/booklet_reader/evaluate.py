@@ -27,7 +27,7 @@ def load_gt():
     return pats, rows
 
 
-def main(ids):
+def main(ids, folder: str = "data/outputs"):
     pats, gt_rows = load_gt()
     stats = defaultdict(lambda: defaultdict(int))   # field -> counters
     problems = []
@@ -44,7 +44,7 @@ def main(ids):
             s["false_alarm"] += review
 
     for bid in ids:
-        out = json.load(open(f"data/outputs/{bid}.json", encoding="utf-8"))
+        out = json.load(open(f"{folder}/{bid}.json", encoding="utf-8"))
         p, gp = out["patient"], pats[bid]
         pc = p["confidence"]
         for field, got, exp, ck in [
@@ -116,4 +116,8 @@ def g_date(g):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["B1", "B2", "B3", "B4", "B5"])
+    args = sys.argv[1:]
+    folder = "data/outputs"
+    if args[:1] == ["--run"]:   # score an earlier run: data/outputs/runs/<tag>
+        folder, args = f"data/outputs/runs/{args[1]}", args[2:]
+    main(args or ["B1", "B2", "B3", "B4", "B5"], folder)

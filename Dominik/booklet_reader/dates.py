@@ -87,6 +87,7 @@ def readings(raw: str | None, dob: date | None) -> tuple[list[Reading], list[str
     if not raw or not raw.strip():
         return [], ["no date"]
     t = re.sub(r"\s+", "", raw.strip())
+    t = re.sub(r"([./\-])[./\-]+", r"\1", t)   # a doubled separator is one: "16.4..61" -> "16.4.61"
     sep = r"[./\-]"
     if m := re.fullmatch(rf"([0-9?]{{1,2}}){sep}([0-9?]{{1,2}}){sep}([0-9?]{{2}}|[0-9?]{{4}})", t):
         d, mo, y = m.groups()

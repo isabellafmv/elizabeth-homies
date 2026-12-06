@@ -84,7 +84,7 @@ Booklet
 | Field | Type | Example | Notes |
 |---|---|---|---|
 | `photo` | int | `0` | Upload order, 0-based. Use it to show the right photo next to the row |
-| `page`, `row` | int | `2`, `4` | Page = 2·photo+1 (left) or +2 (right); row from the top |
+| `page`, `row` | int | `2`, `4` | Pages counted left to right across the photos in upload order (an open booklet = 2 pages, a cover = 1, a fold-out = 3): photo 0 = pages 1-2, photo 1 = pages 3-4 for ordinary booklets; row from the top |
 | `section` | `dtp_polio\|mmr\|tbe\|influenza\|other` | `dtp_polio` | Printed page heading |
 | `date_raw` | string \| null | `"5.11.93"` | Exactly as written |
 | `date_iso` | date \| null | `1993-11-05` | First of month/year when less precise |

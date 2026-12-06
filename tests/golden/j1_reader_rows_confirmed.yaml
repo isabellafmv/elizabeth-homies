@@ -1,0 +1,28 @@
+description: Booklet J1 (Spicher, born 10.04.1961, 65; older Swiss Impfausweis, a cover page then a three-page fold-out), every row confirmed, as in the reference answers (Dominik/booklet_reader/ground_truth, rows mapped by reader/booklet_map.entry). Oral polio (Poloral), BCG and MMR are outside the eight and dropped; the Moro tuberculin test is not a vaccination. dTpa 18.06.2004 at 43 -> 20-year interval -> booster due. TBE complete 2012-2013 -> 10-year booster due. Sex is not in the booklet, so it stays unknown (never taken from the first name).
+source: J1_Spicher_p1_cover.jpg, J1_Spicher_p2-4.jpg; D01 p.14-15, p.22
+request:
+  profile: {canton: FR}
+  facts:
+    birth_date: "1961-04-10"
+    sex: "unknown"
+    has_record: "yes"
+    pregnant: "no"
+    immunodeficiency: "no"
+    previous_severe_reaction: "no"
+    acute_illness_today: "no"
+    recent_injury: "no"
+    chronic_illness: "no"
+    tbe_exposure: "yes"
+    history:
+      - {"vaccine": "dtp", "date": "1961-07-14", "confidence": 1.0, "raw_text": "14.7.61 | DiTePer Anatoxal Berna", "vaccine_code": "DTP", "confirmed": true}
+      - {"vaccine": "dtp", "date": "1961-09-02", "confidence": 1.0, "raw_text": "2.9.61 | DiTePer Anatoxal Berna", "vaccine_code": "DTP", "confirmed": true}
+      - {"vaccine": "dtp", "date": "1961-11-16", "confidence": 1.0, "raw_text": "16.11.61 | DiTePer Anatoxal Berna", "vaccine_code": "DTP", "confirmed": true}
+      - {"vaccine": "dtp", "date": "1963-05-25", "confidence": 1.0, "raw_text": "25.5.63 | DiTe Anatoxal Berna", "vaccine_code": "DT", "confirmed": true}
+      - {"vaccine": "dtp", "date": "1978-07-28", "confidence": 1.0, "raw_text": "28.7.78 | Di-Te-Anatoxal Berna", "vaccine_code": "DT", "confirmed": true}
+      - {"vaccine": "dtp", "product": "Boostrix", "date": "2004-06-18", "confidence": 1.0, "raw_text": "18.6.04 | Boostrix", "vaccine_code": "dTpa", "confirmed": true}
+      - {"vaccine": "tbe", "product": "FSME-Immun", "date": "2012-03-12", "confidence": 1.0, "raw_text": "12.3.12 | FSME-Immun", "vaccine_code": "TBE", "confirmed": true}
+      - {"vaccine": "tbe", "product": "FSME-Immun", "date": "2012-04-16", "confidence": 1.0, "raw_text": "16.4.12 | FSME-Immun", "vaccine_code": "TBE", "confirmed": true}
+      - {"vaccine": "tbe", "product": "FSME-Immun", "date": "2013-03-22", "confidence": 1.0, "raw_text": "22.3.13 | FSME-Immun", "vaccine_code": "TBE", "confirmed": true}
+expect:
+  dtp: {status: booster_due, next_date: "2026-12-05", calculation.template: {contains: calc_age_at_dose}}
+  tbe: {status: booster_due, next_date: "2026-12-05", calculation.template: {contains: calc_series_complete}}
